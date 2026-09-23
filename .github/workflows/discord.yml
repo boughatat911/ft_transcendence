@@ -1,0 +1,42 @@
+name: Notify Discord
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send Discord notification
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          curl -H "Content-Type: application/json" \
+          -d "{
+            \"content\": \"<@&1527265121926254683>\",
+            \"embeds\": [{
+              \"title\": \"🚀 New Push to main\",
+              \"color\": 5763719,
+              \"fields\": [
+                {
+                  \"name\": \"Author\",
+                  \"value\": \"${{ github.actor }}\",
+                  \"inline\": true
+                },
+                {
+                  \"name\": \"Repository\",
+                  \"value\": \"${{ github.repository }}\",
+                  \"inline\": true
+                },
+                {
+                  \"name\": \"Commit\",
+                  \"value\": \"${{ github.event.head_commit.message }}\"
+                }
+              ],
+              \"url\": \"https://github.com/${{ github.repository }}/commit/${{ github.sha }}\"
+            }]
+          }" \
+          "$WEBHOOK"
