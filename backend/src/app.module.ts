@@ -1,10 +1,11 @@
+
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { OrganizationModule } from './organization/organization.module.js';
-import { UsersModule } from './users/users.module.js';
-import { CustomersModule } from './customers/customers.module.js';
-
+import { InventoryModule } from './inventory/inventory.module.js';
+import { createObserveModule } from '@nestjs/observe';
+export const { ObserveModule, ObserveInstrument } =
+  createObserveModule();
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -13,27 +14,19 @@ import { CustomersModule } from './customers/customers.module.js';
 
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-
       useFactory: (config: ConfigService) => ({
         type: 'postgres',
-
-        host: config.get<string>('DATABASE_HOST'),
-        port: config.get<number>('DATABASE_PORT'),
-        username: config.get<string>('DATABASE_USER'),
-        password: config.get<string>('DATABASE_PASSWORD'),
-        database: config.get<string>('DATABASE_NAME'),
-
+        host: config.get<string>('DB_HOST', 'localhost'),
+        port: Number(config.get<string>('DB_PORT', '5432')),
+        username: config.get<string>('DB_USERNAME'),
+        password: config.get<string>('DB_PASSWORD'),
+        database: config.get<string>('DB_NAME'),
         autoLoadEntities: true,
-
-        synchronize: true,
+        synchronize: config.get<string>('NODE_ENV') !== 'production',
       }),
     }),
 
-    OrganizationModule,
-
-    UsersModule,
-
-    CustomersModule,
+    InventoryModule,
   ],
 })
 export class AppModule {}
