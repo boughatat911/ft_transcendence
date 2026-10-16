@@ -1,4 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Product } from './entities/inventory.entity.js';
 
 @Injectable()
 export class InventoryService {
@@ -40,4 +43,19 @@ export class InventoryService {
 
     return product;
   }
+  constructor(
+	@InjectRepository(Product)
+	pritvate readonly productRepository: Repository<Product>,
+  ){}
+   async create(body: any) {
+    const inventory = this.productRepository.create(body);
+
+    return this.productRepository.save(inventory);
+  }
+//    async create(body: any) {
+// 	const product = this.
+//     // Step 1
+//     // Step 2
+//     // Step 3
+//   }
 }

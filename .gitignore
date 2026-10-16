@@ -1,1 +1,70 @@
-node_modules
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+coverage/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# TypeScript
+*.tsbuildinfo
+
+# Next.js
+.next/
+.vercel/
+
+# NestJS
+**/dist/
+
+# Testing
+.nyc_output/
+coverage/
+
+# IDE and editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/
+
+# Docker local overrides
+docker-compose.override.yml
+
+# Local databases and backups
+*.sqlite
+*.sqlite3
+*.db
+*.sql.bak
+*.dump
+
+# Secrets and certificates
+*.pem
+*.key
+*.crt
+secrets/
+
+# Package manager debug files
+.pnpm-debug.log*
