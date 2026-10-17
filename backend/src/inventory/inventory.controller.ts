@@ -23,11 +23,7 @@ export class InventoryController {
     return this.inventoryService.findOne(id);
   }
   @Post()
-  CreatProduct(@Body() body: any) {
-    return this.inventoryService.create(body);
-  }
-  @Post()
-  createProduct(@Body() body: any) {
+  createInventory(@Body() body: any) {
     return this.inventoryService.create(body);
   }
 

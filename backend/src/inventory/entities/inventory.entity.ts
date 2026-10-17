@@ -19,6 +19,7 @@ export class Inventory {
 
   @Column()
   city: string;
+
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;
 
