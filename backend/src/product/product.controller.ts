@@ -1,4 +1,27 @@
-import { Controller } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Body,
+} from '@nestjs/common';
+import { ProductService } from './product.service.js';
 
 @Controller('product')
-export class ProductController {}
+export class ProductController {
+  constructor(private readonly productService: ProductService) {}
+
+  @Get()
+  findAll() {
+    return this.productService.findAll();
+  }
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id:number){
+	return this.productService.findOne(id);
+  }
+    @Post()
+  createProduct(@Body() body: any) {
+    return this.productService.create(body);
+  }
+}

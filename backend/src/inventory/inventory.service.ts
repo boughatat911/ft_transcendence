@@ -26,7 +26,6 @@ export class InventoryService {
 
   async create(body: any) {
     const inventory = this.inventoryRepository.create(body);
-
     return this.inventoryRepository.save(inventory);
   }
 }

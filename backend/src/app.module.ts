@@ -34,6 +34,6 @@ export const { ObserveModule, ObserveInstrument } =
     ProductModule,
   ],
   controllers: [ProductController],
-  providers: [ProductService],
+//   providers: [ProductService],
 })
 export class AppModule {}
