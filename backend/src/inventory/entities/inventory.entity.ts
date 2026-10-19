@@ -4,9 +4,12 @@ import {
   PrimaryGeneratedColumn,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
+import { Product } from '../../product/entities/product.entity.js';
+import type { Relation } from 'typeorm';
 
-@Entity()
+@Entity('inventory')
 export class Inventory {
   @PrimaryGeneratedColumn()
   id: number;
@@ -19,6 +22,9 @@ export class Inventory {
 
   @Column()
   city: string;
+
+  @OneToMany(() => Product, (product) => product.inventory)
+  products: Relation<Product[]>;
 
   @CreateDateColumn({ type: 'timestamp' })
   created_at: Date;

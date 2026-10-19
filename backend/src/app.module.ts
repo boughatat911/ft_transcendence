@@ -7,6 +7,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { ProductController } from './product/product.controller.js';
 import { ProductService } from './product/product.service.js';
 import { ProductModule } from './product/product.module.js';
+import { CategoriesModule } from './categories/categories.module.js';
 export const { ObserveModule, ObserveInstrument } =
   createObserveModule();
 @Module({
@@ -32,6 +33,7 @@ export const { ObserveModule, ObserveInstrument } =
     InventoryModule,
 
     ProductModule,
+    CategoriesModule,
   ],
   controllers: [ProductController],
 //   providers: [ProductService],

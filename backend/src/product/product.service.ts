@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Product } from './entities/product.entity.js';
 import { Repository } from 'typeorm';
 
+import { CreateProductDto } from './dto/create-product.dto.js';
 @Injectable()
 export class ProductService {
   constructor(
@@ -21,8 +22,19 @@ export class ProductService {
     }
     return product;
   }
-  async create(body: any) {
-    const product = this.productRepository.create(body);
+  async create(dto: CreateProductDto) {
+    const product = this.productRepository.create({
+      inventory_id: dto.inventory_id,
+      category_id: dto.category_id ?? null,
+      name: dto.name,
+      sku: dto.sku,
+      description: dto.description ?? null,
+      purchase_price: String(dto.purchase_price),
+      selling_price: String(dto.selling_price),
+      stock_quantity: dto.stock_quantity ?? 0,
+      minimum_stock: dto.minimum_stock ?? 0,
+    });
+
     return this.productRepository.save(product);
   }
 }
