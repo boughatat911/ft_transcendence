@@ -37,4 +37,11 @@ export class ProductService {
 
     return this.productRepository.save(product);
   }
+  async deleteProduct(id: number): Promise<void>{
+	const result = await this.productRepository.delete(id);
+
+	if (result.affected === 0) {
+		throw new NotFoundException('Product whit ID ${id} not found');
+	}
+  }
 }

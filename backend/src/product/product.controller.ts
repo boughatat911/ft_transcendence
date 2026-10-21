@@ -33,6 +33,7 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Delete,
 } from '@nestjs/common';
 
 import { ProductService } from './product.service.js';
@@ -55,5 +56,9 @@ export class ProductController {
   @Post()
   createProduct(@Body() dto: CreateProductDto) {
     return this.productService.create(dto);
+  }
+  @Delete(':id')
+  async deleteProduct(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.productService.deleteProduct(id);
   }
 }
