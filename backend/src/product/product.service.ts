@@ -4,6 +4,7 @@ import { Product } from './entities/product.entity.js';
 import { Repository } from 'typeorm';
 
 import { CreateProductDto } from './dto/create-product.dto.js';
+import { UpdateProductDto } from './dto/update-product.dto.js';
 @Injectable()
 export class ProductService {
   constructor(
@@ -37,11 +38,45 @@ export class ProductService {
 
     return this.productRepository.save(product);
   }
-  async deleteProduct(id: number): Promise<void>{
-	const result = await this.productRepository.delete(id);
 
-	if (result.affected === 0) {
-		throw new NotFoundException('Product whit ID ${id} not found');
-	}
+  async update(id: number, dto: UpdateProductDto) {
+    const product = await this.findOne(id);
+
+    if (dto.inventory_id !== undefined) {
+      product.inventory_id = dto.inventory_id;
+    }
+    if (dto.category_id !== undefined) {
+      product.category_id = dto.category_id;
+    }
+    if (dto.name !== undefined) {
+      product.name = dto.name;
+    }
+    if (dto.sku !== undefined) {
+      product.sku = dto.sku;
+    }
+    if (dto.description !== undefined) {
+      product.description = dto.description;
+    }
+    if (dto.purchase_price !== undefined) {
+      product.purchase_price = String(dto.purchase_price);
+    }
+    if (dto.selling_price !== undefined) {
+      product.selling_price = String(dto.selling_price);
+    }
+    if (dto.stock_quantity !== undefined) {
+      product.stock_quantity = dto.stock_quantity;
+    }
+    if (dto.minimum_stock !== undefined) {
+      product.minimum_stock = dto.minimum_stock;
+    }
+
+    return this.productRepository.save(product);
+  }
+
+  async remove(id: number) {
+    const product = await this.findOne(id);
+    await this.productRepository.remove(product);
+
+    return { deleted: true, id };
   }
 }

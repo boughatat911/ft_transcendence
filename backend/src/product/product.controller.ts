@@ -29,8 +29,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
+  Patch,
   ParseIntPipe,
   Post,
   Delete,
@@ -39,8 +41,7 @@ import {
 
 import { ProductService } from './product.service.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
-import { SearchProductsDto } from './dto/search-products.dto.js';
-
+import { UpdateProductDto } from './dto/update-product.dto.js';
 
 @Controller('product')
 export class ProductController {
@@ -60,12 +61,17 @@ export class ProductController {
   createProduct(@Body() dto: CreateProductDto) {
     return this.productService.create(dto);
   }
-  @Delete(':id')
-  async deleteProduct(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    await this.productService.deleteProduct(id);
+
+  @Patch(':id')
+  updateProduct(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateProductDto,
+  ) {
+    return this.productService.update(id, dto);
   }
-  @Get('search')
-  search(@Query() dto: SearchProductsDto) {
-    return this.productsService.search(dto);
+
+  @Delete(':id')
+  deleteProduct(@Param('id', ParseIntPipe) id: number) {
+    return this.productService.remove(id);
   }
 }
