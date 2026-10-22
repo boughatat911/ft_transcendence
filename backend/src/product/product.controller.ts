@@ -34,10 +34,13 @@ import {
   ParseIntPipe,
   Post,
   Delete,
+  Query,
 } from '@nestjs/common';
 
 import { ProductService } from './product.service.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
+import { SearchProductsDto } from './dto/search-products.dto.js';
+
 
 @Controller('product')
 export class ProductController {
@@ -60,5 +63,9 @@ export class ProductController {
   @Delete(':id')
   async deleteProduct(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.productService.deleteProduct(id);
+  }
+  @Get('search')
+  search(@Query() dto: SearchProductsDto) {
+    return this.productsService.search(dto);
   }
 }
