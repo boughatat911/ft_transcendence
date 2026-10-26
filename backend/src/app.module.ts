@@ -3,9 +3,33 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
-  imports: [AuthModule, UsersModule],
+  imports: [ 
+            UsersModule, 
+            TypeOrmModule.forRootAsync({
+              inject: [ConfigService],
+              useFactory : (config : ConfigService) => {
+                return {
+                    type : 'postgres',
+                    database : config.get<string>("DB_NAME"),
+                    username : config.get<string>("DB_USERNAME"),
+                    password : config.get<string>("DB_PASSWORD"),
+                    port : config.get<number>("DB_PORT"),
+                    host : 'localhost',
+                    synchronize : true, //only in development
+                    entities : []
+                }
+              }
+             
+            }),
+            ConfigModule.forRoot({
+              isGlobal : true,
+              envFilePath : '.env.development'
+            }) 
+          ],
   controllers: [AppController],
   providers: [AppService],
 })
