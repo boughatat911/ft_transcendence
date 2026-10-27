@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
 import { Repository } from 'typeorm';
 import { User } from './user.Entity.js';
@@ -6,15 +6,17 @@ import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt'
 import { LoginDto } from '../auth/dto/login.dto.js';
 import { JwtService } from '@nestjs/jwt';
+import { JWTpayloadtypes, AccessToken } from '../utils/types.js'
+
 
 @Injectable()
 export class UsersService {
     constructor(
         @InjectRepository(User) private readonly usersRepository : Repository<User>,
-        private readonly jwtService : JwtService
+        private readonly jwtService : JwtService,
     ) {}
 
-    public async Register (registerdto : RegisterDto){
+    public async Register (registerdto : RegisterDto): Promise<AccessToken> {
 
         const {email , password, username} = registerdto;
         const UserfromDb = await this.usersRepository.findOne({ where : {email} });
@@ -29,19 +31,31 @@ export class UsersService {
 
         newUser = await this.usersRepository.save(newUser);
         
-        const payload = {id: newUser.id, usertype: newUser.role};
-        const accessToken = await this.jwtService.signAsync(payload);
+        const payload : JWTpayloadtypes = {id: newUser.id, usertype: newUser.role};
+        const accessToken = await this.generatJWT(payload);
         
         return {accessToken}
     }
 
-    public async Login(loginDto : LoginDto) {
+    public async Login(loginDto : LoginDto): Promise<AccessToken> {
         const {email, password} = loginDto;
-        const user = await this.usersRepository.findOne({where: {email}});
+        const user = await this.usersRepository.findOne({ where: {email}});
         if (!user) throw new BadRequestException("invalid password or email");
         const isPasswordMatch = await bcrypt.compare(password, user.password);
         if (!isPasswordMatch) throw new BadRequestException("invalid password or email");
 
+        const accessToken = await this.generatJWT({id: user.id, usertype: user.role});
+
+        return {accessToken}; 
+    }
+
+    public async getcurrentUser(id: number){
+        const user = await this.usersRepository.findOne({ where: { id }});
+        if (!user) throw new NotFoundException("user not found");
         return user;
+    }
+
+    private async generatJWT(payload : JWTpayloadtypes) : Promise<string> {
+        return this.jwtService.signAsync(payload);
     }
 }
