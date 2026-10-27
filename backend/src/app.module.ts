@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { User } from './users/user.Entity.js';
 
 @Module({
   imports: [ 
@@ -20,7 +21,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
                     port : config.get<number>("DB_PORT"),
                     host : 'localhost',
                     synchronize : true, //only in development
-                    entities : []
+                    entities : [User]
                 }
               }
              

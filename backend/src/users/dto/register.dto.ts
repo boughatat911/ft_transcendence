@@ -17,6 +17,6 @@ export class RegisterDto{
     @IsOptional()
     @IsString()
     @Length(2, 150)
-    username? : string
+    username : string
     
 } 

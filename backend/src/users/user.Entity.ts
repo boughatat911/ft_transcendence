@@ -1,12 +1,8 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
 import { CURRENT_TIMESTAMP } from "../utils/constants.js"
 
-enum userType {
-    ADMIN = 'admin',
-    MANAGER = 'manager',
-    CACHIER = 'cachier'
-}
+import { userType } from "../utils/enums.js"
 
 @Entity({name : 'users'})
 export class User {
@@ -20,25 +16,25 @@ export class User {
     @Column({type : "varchar", length : 250, unique : true})
     email : string;
     
-    @Column()
+    @Column({})
     password : string;
     
-    @Column()
+    @Column({type: "varchar", nullable: true})
     phoneNumber : string;
     
     @Column({type : 'enum', enum : userType, default: userType.ADMIN})
     role : userType;
 
-    @Column()
+    @Column({default : false})
     isAccountVerified : boolean;
     
-    @Column()
+    @Column({nullable: true})
     organization_id : number;
 
     @CreateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP})
     createat : Date;
     
-    @CreateDateColumn({type : 'timestamp', default : CURRENT_TIMESTAMP, onUpdate : CURRENT_TIMESTAMP})
-    updateat : Date;
+    @UpdateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP, onUpdate : CURRENT_TIMESTAMP})
+    updateDat : Date;
 
 }
