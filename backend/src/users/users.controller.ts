@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Headers, UseGuards, Req } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
 import { UsersService } from './users.service.js';
-import { LoginDto } from '../auth/dto/login.dto.js';
+import { LoginDto } from './dto/login.dto.js';
 import { AuthGuard } from './Guards/auth.guards.js';
 import { CURRENT_USER_KEY } from '../utils/constants.js';
 import { Roles } from './Decorator/user-role.decorator.js';

@@ -1,12 +1,14 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
+import { LoginDto } from './dto/login.dto.js';
 import { Repository } from 'typeorm';
 import { User } from './user.Entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt'
-import { LoginDto } from '../auth/dto/login.dto.js';
 import { JwtService } from '@nestjs/jwt';
 import { JWTpayloadtypes, AccessToken } from '../utils/types.js'
+import { updateUserDto } from './dto/update-user.dto.js';
+import { userType } from '../utils/enums.js';
 
 
 @Injectable()
@@ -58,6 +60,30 @@ export class UsersService {
 
     public getall(): Promise<User[]> {
         return this.usersRepository.find();
+    }
+
+    public async update(id : number, updatedto: updateUserDto){
+        const {password, email} = updatedto;
+        const user = await this.usersRepository.findOne({ where: { id } });
+        if (!user){
+            throw new NotFoundException();
+        }
+
+        user.email = email ?? user?.email;
+        if (password){
+            user.password = await bcrypt.hash(password, 12);
+        }
+
+        return this.usersRepository.save(user);
+    }
+
+    public async delete(id : number, payload: JWTpayloadtypes){
+        const user = await this.getcurrentUser(id);
+        if (user.id === payload.id || payload.usertype === userType.ADMIN){
+            await this.usersRepository.remove(user);
+            return {message : "user deleted seccesfully"}
+        }
+        throw new ForbiddenException("access denied ,you are not allowed");
     }
 
     private async generatJWT(payload : JWTpayloadtypes) : Promise<string> {
