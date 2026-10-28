@@ -18,7 +18,7 @@ import { User } from './users/user.Entity.js';
                     database : config.get<string>("POSTGRES_DB"),
                     username : config.get<string>("POSTGRES_USER"),
                     password : config.get<string>("POSTGRES_PASSWORD"),
-                    port : config.get<number>("DB_PORT"),
+                    port : config.get<number>("POSTGRES_PORT"),
                     host : 'localhost',
                     synchronize : true, //only in development
                     entities : [User]
