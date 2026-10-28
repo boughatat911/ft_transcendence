@@ -4,6 +4,9 @@ import { UsersService } from './users.service.js';
 import { LoginDto } from '../auth/dto/login.dto.js';
 import { AuthGuard } from './Guards/auth.guards.js';
 import { CURRENT_USER_KEY } from '../utils/constants.js';
+import { Roles } from './Decorator/user-role.decorator.js';
+import { userType } from '../utils/enums.js';
+import { AuthRoleGuard } from './Guards/auth-role.guards.js';
 
 @Controller('users')
 export class UsersController {
@@ -27,6 +30,13 @@ export class UsersController {
     public getCurrentUser(@Req() request: any){
         const paylod = request[CURRENT_USER_KEY]
         return this.userservice.getcurrentUser(paylod.id);
+    }
+
+    @Get()
+    @Roles(userType.ADMIN)
+    @UseGuards(AuthRoleGuard)
+    public getallUsers() {
+        return this.userservice.getall();
     }
 }
 

@@ -55,6 +55,11 @@ export class UsersService {
         return user;
     }
 
+
+    public getall(): Promise<User[]> {
+        return this.usersRepository.find();
+    }
+
     private async generatJWT(payload : JWTpayloadtypes) : Promise<string> {
         return this.jwtService.signAsync(payload);
     }
