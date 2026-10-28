@@ -1,0 +1,86 @@
+name: sellerflow
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sellerflow_db
+    restart: unless-stopped # restard on failer
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    ports:
+      # Only reachable from your own machine (needed now so Prisma can run
+      # from the host). REMOVE this block when the backend runs in Docker.
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - sellerflow_net
+
+  # ------------------------------------------------------------------
+  # DB viewer (optional): docker compose --profile tools up -d
+  # then open http://localhost:8080
+  # System: PostgreSQL | Server: postgres | user/password/db from your .env
+  # ------------------------------------------------------------------
+  # adminer:
+  #   image: adminer:latest
+  #   container_name: sellerflow_adminer
+  #   restart: unless-stopped
+  #   profiles: ["tools"]
+  #   ports:
+  #     - "127.0.0.1:8080:8080"
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   networks:
+  #     - sellerflow_net
+
+  # ------------------------------------------------------------------
+  # BACKEND (NestJS + typeorm) — uncomment when backend/Dockerfile exists
+  # ------------------------------------------------------------------
+  # backend:
+  #   build: ./backend
+  #   container_name: sellerflow_backend
+  #   restart: unless-stopped
+  #   environment:
+  #     # inside Docker the host is the service name "postgres", not localhost
+  #     DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+  #     JWT_SECRET: ${JWT_SECRET}
+  #     PORT: 3001
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   expose:
+  #     - "3001"            # reachable by other containers only (not by your browser)
+  #   networks:
+  #     - sellerflow_net
+
+  # ------------------------------------------------------------------
+  # FRONTEND (Next.js) — uncomment when frontend/Dockerfile exists
+  # ------------------------------------------------------------------
+  # frontend:
+  #   build: ./frontend
+  #   container_name: sellerflow_frontend
+  #   restart: unless-stopped
+  #   environment:
+  #     NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
+  #   depends_on:
+  #     - backend
+  #   ports:
+  #     - "3000:3000"       # later: remove and let Nginx (HTTPS) be the only entry point
+  #   networks:
+  #     - sellerflow_net
+
+networks:
+  sellerflow_net:
+    name: sellerflow_net
+    driver: bridge
+
+volumes:
+  postgres_data:

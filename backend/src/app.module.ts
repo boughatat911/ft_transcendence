@@ -15,9 +15,9 @@ import { User } from './users/user.Entity.js';
               useFactory : (config : ConfigService) => {
                 return {
                     type : 'postgres',
-                    database : config.get<string>("DB_NAME"),
-                    username : config.get<string>("DB_USERNAME"),
-                    password : config.get<string>("DB_PASSWORD"),
+                    database : config.get<string>("POSTGRES_DB"),
+                    username : config.get<string>("POSTGRES_USER"),
+                    password : config.get<string>("POSTGRES_PASSWORD"),
                     port : config.get<number>("DB_PORT"),
                     host : 'localhost',
                     synchronize : true, //only in development
@@ -28,7 +28,7 @@ import { User } from './users/user.Entity.js';
             }),
             ConfigModule.forRoot({
               isGlobal : true,
-              envFilePath : '.env.development'
+              envFilePath : '.env'
             }) 
           ],
   controllers: [AppController],
