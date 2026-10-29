@@ -9,7 +9,7 @@ import * as bcrypt from 'bcrypt'
 import { JWTpayloadtypes, AccessToken } from '../utils/types.js'
 
 @Injectable()
-export class AuthService {
+export class AuthProvider {
     constructor(
         @InjectRepository(User) private readonly usersRepository : Repository<User>,
         private readonly jwtService : JwtService,

@@ -8,22 +8,22 @@ import * as bcrypt from 'bcrypt'
 import { JWTpayloadtypes, AccessToken } from '../utils/types.js'
 import { updateUserDto } from './dto/update-user.dto.js';
 import { userType } from '../utils/enums.js';
-import { AuthService } from './auth.service.js';
+import { AuthProvider } from './auth.provider.js';
 
 
 @Injectable()
 export class UsersService {
     constructor(
         @InjectRepository(User) private readonly usersRepository : Repository<User>,
-        private readonly authservice: AuthService
+        private readonly authProvider: AuthProvider
     ) {}
 
     public async Register (registerdto : RegisterDto): Promise<AccessToken> {
-        return this.authservice.Register(registerdto);
+        return this.authProvider.Register(registerdto);
     }
 
     public async Login(loginDto : LoginDto): Promise<AccessToken> {
-        return this.authservice.Login(loginDto);
+        return this.authProvider.Login(loginDto);
     }
 
     public async getcurrentUser(id: number){
