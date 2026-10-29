@@ -54,7 +54,7 @@ export default function BusinessProfileForm({ data, errors, onChange }: Props) {
         <div className="sm:col-span-2">
           <FormField
             label="Address"
-            value={data.address}
+            value={data.address ?? ""}
             onChange={(v) => onChange({ address: v })}
             placeholder="Street, district, city"
           />
