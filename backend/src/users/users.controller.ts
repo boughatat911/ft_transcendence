@@ -9,6 +9,8 @@ import { AuthRoleGuard } from './Guards/auth-role.guards.js';
 import { CurrentUser } from './Decorator/current-user.decorator.js';
 import type { JWTpayloadtypes } from '../utils/types.js';
 import { updateUserDto } from './dto/update-user.dto.js';
+import { UseInterceptors } from '@nestjs/common';
+import { LoggerInterceptor } from '../utils/Interceptor/logger.interceptor.js';
 
 @Controller('users')
 export class UsersController {
@@ -29,8 +31,9 @@ export class UsersController {
 
     @Get("/auth/current-user")
     @UseGuards(AuthGuard)
+    @UseInterceptors(LoggerInterceptor)
     public getCurrentUser(@CurrentUser() payload: JWTpayloadtypes) {
-        // const paylod = request[CURRENT_USER_KEY]
+        console.log("Get current user route hundler called");
         return this.userservice.getcurrentUser(payload.id);
     }
 

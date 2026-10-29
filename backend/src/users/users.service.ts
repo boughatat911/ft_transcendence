@@ -63,7 +63,7 @@ export class UsersService {
     }
 
     public async update(id : number, updatedto: updateUserDto){
-        const {password, email} = updatedto;
+        const {password, email, username} = updatedto;
         const user = await this.usersRepository.findOne({ where: { id } });
         if (!user){
             throw new NotFoundException();
@@ -73,6 +73,8 @@ export class UsersService {
         if (password){
             user.password = await bcrypt.hash(password, 12);
         }
+        if (username)
+            user.username = username ?? user.username; 
 
         return this.usersRepository.save(user);
     }
