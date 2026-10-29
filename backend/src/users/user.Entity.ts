@@ -3,6 +3,7 @@ import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateCol
 import { CURRENT_TIMESTAMP } from "../utils/constants.js"
 
 import { userType } from "../utils/enums.js"
+import { Exclude } from "class-transformer";
 
 @Entity({name : 'users'})
 export class User {
@@ -17,6 +18,7 @@ export class User {
     email : string;
     
     @Column({})
+    @Exclude()
     password : string;
     
     @Column({type: "varchar", nullable: true})

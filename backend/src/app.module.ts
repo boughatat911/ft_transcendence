@@ -1,10 +1,9 @@
-import { Module } from '@nestjs/common';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
+import { ClassSerializerInterceptor, Module } from '@nestjs/common';
 import { UsersModule } from './users/users.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { User } from './users/user.Entity.js';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 
 @Module({
   imports: [ 
@@ -30,7 +29,11 @@ import { User } from './users/user.Entity.js';
               envFilePath : '.env'
             }) 
           ],
-  controllers: [AppController],
-  providers: [AppService],
+  providers: [
+      {
+        provide: APP_INTERCEPTOR,
+        useClass: ClassSerializerInterceptor
+      }
+  ],
 })
 export class AppModule {}

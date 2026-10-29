@@ -1,54 +1,29 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { Repository } from 'typeorm';
 import { User } from './user.Entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt'
-import { JwtService } from '@nestjs/jwt';
 import { JWTpayloadtypes, AccessToken } from '../utils/types.js'
 import { updateUserDto } from './dto/update-user.dto.js';
 import { userType } from '../utils/enums.js';
+import { AuthService } from './auth.service.js';
 
 
 @Injectable()
 export class UsersService {
     constructor(
         @InjectRepository(User) private readonly usersRepository : Repository<User>,
-        private readonly jwtService : JwtService,
+        private readonly authservice: AuthService
     ) {}
 
     public async Register (registerdto : RegisterDto): Promise<AccessToken> {
-
-        const {email , password, username} = registerdto;
-        const UserfromDb = await this.usersRepository.findOne({ where : {email} });
-        if (UserfromDb) throw new BadRequestException("user already exist");
-
-        const passwordHach = await bcrypt.hash(password, 12);
-        let newUser = this.usersRepository.create({
-            email,
-            username,
-            password: passwordHach,
-        });
-
-        newUser = await this.usersRepository.save(newUser);
-        
-        const payload : JWTpayloadtypes = {id: newUser.id, usertype: newUser.role};
-        const accessToken = await this.generatJWT(payload);
-        
-        return {accessToken}
+        return this.authservice.Register(registerdto);
     }
 
     public async Login(loginDto : LoginDto): Promise<AccessToken> {
-        const {email, password} = loginDto;
-        const user = await this.usersRepository.findOne({ where: {email}});
-        if (!user) throw new BadRequestException("invalid password or email");
-        const isPasswordMatch = await bcrypt.compare(password, user.password);
-        if (!isPasswordMatch) throw new BadRequestException("invalid password or email");
-
-        const accessToken = await this.generatJWT({id: user.id, usertype: user.role});
-
-        return {accessToken}; 
+        return this.authservice.Login(loginDto);
     }
 
     public async getcurrentUser(id: number){
@@ -86,9 +61,5 @@ export class UsersService {
             return {message : "user deleted seccesfully"}
         }
         throw new ForbiddenException("access denied ,you are not allowed");
-    }
-
-    private async generatJWT(payload : JWTpayloadtypes) : Promise<string> {
-        return this.jwtService.signAsync(payload);
     }
 }
