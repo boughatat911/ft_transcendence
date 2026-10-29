@@ -1,12 +1,14 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Headers, UseGuards, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Headers, UseGuards, Req, Put, Delete, Param, ParseIntPipe } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
 import { UsersService } from './users.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { AuthGuard } from './Guards/auth.guards.js';
-import { CURRENT_USER_KEY } from '../utils/constants.js';
 import { Roles } from './Decorator/user-role.decorator.js';
 import { userType } from '../utils/enums.js';
 import { AuthRoleGuard } from './Guards/auth-role.guards.js';
+import { CurrentUser } from './Decorator/current-user.decorator.js';
+import type { JWTpayloadtypes } from '../utils/types.js';
+import { updateUserDto } from './dto/update-user.dto.js';
 
 @Controller('users')
 export class UsersController {
@@ -27,9 +29,9 @@ export class UsersController {
 
     @Get("/auth/current-user")
     @UseGuards(AuthGuard)
-    public getCurrentUser(@Req() request: any){
-        const paylod = request[CURRENT_USER_KEY]
-        return this.userservice.getcurrentUser(paylod.id);
+    public getCurrentUser(@CurrentUser() payload: JWTpayloadtypes) {
+        // const paylod = request[CURRENT_USER_KEY]
+        return this.userservice.getcurrentUser(payload.id);
     }
 
     @Get()
@@ -38,6 +40,21 @@ export class UsersController {
     public getallUsers() {
         return this.userservice.getall();
     }
+
+    @Put()
+    @Roles(userType.ADMIN, userType.CACHIER, userType.MANAGER)
+    @UseGuards(AuthRoleGuard)
+    public updateUser(@CurrentUser() payload: JWTpayloadtypes, @Body() body: updateUserDto){
+        return this.userservice.update(payload.id, body);
+    }
+
+    @Delete(":id")
+    @Roles(userType.ADMIN, userType.CACHIER, userType.MANAGER)
+    @UseGuards(AuthRoleGuard)
+    public deleteUser(@Param("id", ParseIntPipe) id: number, @CurrentUser() payload: JWTpayloadtypes){
+        return this.userservice.delete(id, payload);
+    }
+
 }
 
 
