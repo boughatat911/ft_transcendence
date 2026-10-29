@@ -28,7 +28,7 @@ export type SectionId =
 export const defaultSettings: SettingsData = {
   businessName: "Atlas Cosmetics",
   businessType: "cosmetics",
-  phone: "+212 5 22 44 55 66",
+  phone: "+212522445566",
   currency: "MAD",
   address: "14 Rue Ibn Battouta, Maârif, Casablanca",
   language: "en",
@@ -40,14 +40,22 @@ export const defaultSettings: SettingsData = {
   notifyWeeklyDigest: false,
 };
 
+function validatePhone(phoneNumber: string) {
+  const regionPhone = phoneNumber.slice(0, 4)
+  const numbers = phoneNumber.slice(4, phoneNumber.length);
+  if (regionPhone == "+212" && Number(numbers))
+    return true
+  return false
+}
+
 export function validateSettings(data: SettingsData): SettingsErrors {
   const errors: SettingsErrors = {};
   if (data.businessName.trim().length < 2)
     errors.businessName = "Business name must have at least 2 characters.";
   if (!data.businessType)
     errors.businessType = "Please select a business type.";
-  if (data.phone.trim().length == 13 || data.phone.trim().at(0) != '+')
-    errors.phone = "Enter a valid phone number.";
+  if (data.phone.trim().length != 13 || !validatePhone(data.phone.trim()))
+    errors.phone = "Enter a valid phone number, example : +212XXXXXXXXX";
   if (!data.currency)
     errors.currency = "Please select a currency.";
   return errors;
