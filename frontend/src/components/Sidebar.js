@@ -1,0 +1,120 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import {
+  LayoutGrid,
+  TrendingUp,
+  Sparkles,
+  Wallet,
+  ShoppingCart,
+  Box,
+  Truck,
+  Receipt,
+  Users,
+  Settings,
+  HelpCircle,
+} from 'lucide-react';
+
+const navSections = [
+  {
+    label: 'OVERVIEW',
+    items: [
+      { name: 'Dashboard', href: '/dashboard', icon: LayoutGrid },
+      { name: 'Analytics', href: '/analytics', icon: TrendingUp },
+      { name: 'AI Assistant', href: '/ai-assistant', icon: Sparkles, dot: true },
+    ],
+  },
+  {
+    label: 'OPERATIONS',
+    items: [
+      { name: 'Caisse', href: '/caisse', icon: Wallet },
+      { name: 'Sales & Orders', href: '/sales-orders', icon: ShoppingCart },
+      { name: 'Inventory', href: '/inventory', icon: Box, badge: '12' },
+      { name: 'Purchases', href: '/purchases', icon: Truck },
+      { name: 'Expenses', href: '/expenses', icon: Receipt },
+      { name: 'Employees', href: '/employees', icon: Users },
+    ],
+  },
+  {
+    label: 'WORKSPACE',
+    items: [
+      { name: 'Settings', href: '/settings', icon: Settings },
+      { name: 'Help & Support', href: '/help-support', icon: HelpCircle },
+    ],
+  },
+];
+
+export default function Sidebar({ collapsed, onToggle }) {
+  const pathname = usePathname();
+
+  return (
+    <>
+      <aside className={`sidebar${collapsed ? ' collapsed' : ''}`}>
+        {/* Logo */}
+        <div className="sidebar-logo">
+          <div className="sidebar-logo-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 14l4.5-6 4.5 7 4-5 5 6" />
+            </svg>
+          </div>
+          <span className="sidebar-logo-text">SellerFlow</span>
+        </div>
+
+        {/* Navigation */}
+        <nav className="sidebar-nav">
+          {navSections.map((section) => (
+            <div key={section.label} className="sidebar-section">
+              <div className="sidebar-section-label">{section.label}</div>
+              {section.items.map((item) => {
+                const isActive =
+                  pathname === item.href || pathname.startsWith(item.href + '/');
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`sidebar-nav-item${isActive ? ' active' : ''}`}
+                  >
+                    <span className="sidebar-nav-item-icon">
+                      <Icon />
+                    </span>
+                    <span className="sidebar-nav-item-text">{item.name}</span>
+                    {item.badge && (
+                      <span className="sidebar-nav-item-badge">{item.badge}</span>
+                    )}
+                    {item.dot && <span className="sidebar-nav-item-dot" />}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        {/* User Footer */}
+        <div className="sidebar-footer">
+          <div className="sidebar-user">
+            <div className="sidebar-user-avatar">YE</div>
+            <div className="sidebar-user-info">
+              <div className="sidebar-user-name">yahya EL MAACHI</div>
+              <div className="sidebar-user-role">Owner · Atlas Cosmetics</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile Overlay */}
+      <div
+        className={`sidebar-overlay${!collapsed ? '' : ''}`}
+        onClick={onToggle}
+      />
+    </>
+  );
+}
