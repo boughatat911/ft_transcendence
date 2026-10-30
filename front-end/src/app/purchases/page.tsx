@@ -5,6 +5,7 @@ import PageHead from "@/components/ui/PageHead";
 import StatisticCard from "@/components/sales/StatisticCard";
 import FilterTabs from "@/components/sales/FilterTabs";
 import StatusBadge from "@/components/sales/StatusBadge";
+import PurchasesVsSalesChart from "@/components/purchases/PurchasesVsSalesChart";
 import {
   Dialog,
   DialogContent,
@@ -88,8 +89,8 @@ export default function PurchasesPage() {
   return (
     <div className="space-y-6">
       <PageHead title="Purchases" subtitle="Track supplier orders and outstanding payments.">
-        <button className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700" onClick={() => setToast("Suppliers list opened")}>Suppliers</button>
-        <button className="rounded-lg bg-indigo-600 px-3.5 py-2 text-[13px] font-semibold text-white" onClick={() => setToast("New purchase form opened")}>New purchase</button>
+        <button className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 transition-colors" onClick={() => setToast("Suppliers list opened")}>Suppliers</button>
+        <button className="cursor-pointer rounded-lg bg-indigo-600 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-indigo-700 transition-colors" onClick={() => setToast("New purchase form opened")}>New purchase</button>
       </PageHead>
       {toast && (
         <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-700 flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
@@ -133,7 +134,7 @@ export default function PurchasesPage() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {paginated.map((p) => (
-                <tr key={p.id}>
+                <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
                   <td className="px-4 py-3 font-semibold text-indigo-600">{p.id}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
@@ -292,19 +293,7 @@ export default function PurchasesPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-[14px] border border-slate-200 bg-white shadow-card p-5">
-          <h3 className="text-[14.5px] font-semibold text-slate-900">Purchases vs Sales</h3>
-          <p className="mt-0.5 text-xs text-slate-500">Last 6 months, MAD</p>
-          <div className="mt-4 flex items-end gap-3 h-40">
-            {[58, 66, 74, 62, 88, 96].map((h, i) => (
-              <div key={i} className="flex flex-1 items-end gap-1">
-                <div className="flex-1 rounded-t bg-indigo-600" style={{ height: `${h}%` }} />
-                <div className="flex-1 rounded-t bg-indigo-100" style={{ height: `${[38, 44, 41, 52, 49, 61][i]}%` }} />
-              </div>
-            ))}
-          </div>
-          <div className="mt-2 flex justify-between text-[11px] text-slate-400">
-            <span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span>
-          </div>
+          <PurchasesVsSalesChart />
         </div>
 
         <div className="rounded-[14px] border border-slate-200 bg-white shadow-card p-5">
