@@ -1,0 +1,63 @@
+# SellerFlow - Comptabilite analytique
+
+- Objectif
+  - Calculer le cout reel
+  - Mesurer la rentabilite par produit, categorie, canal et centre
+  - Expliquer les resultats au proprietaire
+- Donnees sources
+  - Ventes, lignes de vente, achats et stock
+  - Depenses
+  - Employes, managers et temps travaille
+- Objets d'analyse
+  - Produits
+  - Categories
+  - Commandes
+  - Canaux: magasin, vente en ligne
+  - Activites: livraison, marketing, administration
+- Centres de cout
+  - Magasin
+  - Vente en ligne
+  - Livraison
+  - Marketing
+  - Achats
+  - Administration
+- Saisie depense
+  - Description, montant, date, categorie, moyen de paiement
+  - Directe ou indirecte
+  - Produit, categorie, commande ou activite cible
+  - Centre de cout
+  - Regle de repartition
+- Traitement
+  - Enregistrer la charge
+  - Directe: affecter directement a la cible
+  - Indirecte: affecter au centre de cout
+  - Partagee: repartir par pourcentage, chiffre d'affaires, unites, quantites, heures, livraisons ou surface
+  - Calculer le cout moyen pondere
+  - Calculer le cout complet
+  - Calculer le resultat analytique
+- Formules
+  - Cout moyen pondere = valeur stock / quantite stock
+  - Cout produit vendu = quantite vendue x cout moyen pondere
+  - Cout complet = cout produit + charges directes + charges indirectes reparties
+  - Resultat analytique = chiffre d'affaires - cout complet
+  - Marge = resultat analytique / chiffre d'affaires x 100
+- Exemple
+  - Loyer 1 000 MAD
+  - Magasin 60% = 600 MAD
+  - Vente en ligne 40% = 400 MAD
+- Parcours
+  - Employe saisit
+  - Manager verifie
+  - Proprietaire configure
+  - Systeme calcule
+  - Analytics explique
+  - Chatbot repond avec les sources
+- Pages
+  - Expenses: creer, approuver, filtrer, allocations, alertes
+  - Analytics: revenus, couts, resultats, rentabilite
+- Controle
+  - Isolation par organisation
+  - Roles owner/admin, manager, employee
+  - Seules les depenses approuvees sont incluses
+  - Allocations totalisent 100%
+  - Chiffres tracables
