@@ -40,10 +40,10 @@ export default function FilterTabs({
           items={items}
           value={activeTab}
           onChange={onChange}
-          trackColor="#F8FAFC"
-          thumbColor="#A39EF3"
+          trackColor="#FFFFFF"
+          thumbColor="#4F46E5"
           textColor="#64748B"
-          activeTextColor="#4F46E5"
+          activeTextColor="#FFFFFF"
           size="md"
           radius={9}
           inset={3}

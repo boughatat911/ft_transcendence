@@ -349,9 +349,9 @@ export default function SalesPage() {
           <div className="rounded-[14px] border border-slate-200 bg-white shadow-card overflow-hidden">
             <Table
               orders={paginatedOrders}
-              totalOrders={filteredOrders.length > pageSize ? 1284 : filteredOrders.length}
+              totalOrders={filteredOrders.length}
               currentPage={currentPage}
-              totalPages={totalPages > 1 ? totalPages : 257}
+              totalPages={totalPages}
               pageSize={pageSize}
               onPageChange={setCurrentPage}
               onViewOrder={(order) => setActiveOrder(order)}
