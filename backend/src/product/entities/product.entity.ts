@@ -1,5 +1,6 @@
 import { Inventory } from '../../inventory/entities/inventory.entity.js';
 import { Category } from '../../categories/entities/category.entity.js';
+import { StockMovement } from '../../stock-movement/entities/stock-movement.entity.js';
 import type { Relation } from 'typeorm';
 import {
   Entity,
@@ -10,6 +11,7 @@ import {
   ManyToOne,
   JoinColumn,
   Index,
+  OneToMany,
 } from 'typeorm';
 
 @Entity('products')
@@ -63,4 +65,7 @@ export class Product {
   })
   @JoinColumn({ name: 'category_id' })
   category: Relation<Category> | null;
+
+  @OneToMany(() => StockMovement, (movement) => movement.product)
+  stock_movements: Relation<StockMovement[]>;
 }

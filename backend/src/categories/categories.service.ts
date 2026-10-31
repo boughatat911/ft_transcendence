@@ -8,12 +8,15 @@ import { QueryFailedError, Repository } from 'typeorm';
 import { Category } from './entities/category.entity.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { UpdateCategoryDto } from './dto/update-category.dto.js';
+import { Organization } from '../organization/entities/organization.entity.js';
 
 @Injectable()
 export class CategoriesService {
   constructor(
     @InjectRepository(Category)
     private readonly categoryRepository: Repository<Category>,
+    @InjectRepository(Organization)
+    private readonly organizationRepository: Repository<Organization>,
   ) {}
 
   findAll(organizationId?: number) {
@@ -34,6 +37,16 @@ export class CategoriesService {
   }
 
   async create(dto: CreateCategoryDto) {
+    const organization = await this.organizationRepository.findOne({
+      where: { id: dto.organization_id },
+    });
+
+    if (!organization) {
+      throw new NotFoundException(
+        `Organization ${dto.organization_id} not found`,
+      );
+    }
+
     try {
       const category = this.categoryRepository.create(dto);
       return await this.categoryRepository.save(category);

@@ -4,6 +4,10 @@ import type { Product } from "../../types/product";
 
 interface ProductTableProps {
   products: Product[];
+  selectedIds: number[];
+  onSelectionChange: (ids: number[]) => void;
+  onEdit: (product: Product) => void;
+  onDelete: (product: Product) => void;
 }
 
 function getStockStatus(product: Product) {
@@ -20,6 +24,10 @@ const statusStyles = {
 
 export default function ProductTable({
   products,
+  selectedIds,
+  onSelectionChange,
+  onEdit,
+  onDelete,
 }: ProductTableProps) {
   if (products.length === 0) {
     return (
@@ -38,11 +46,28 @@ export default function ProductTable({
     );
   }
 
+  const allSelected = products.every((product) => selectedIds.includes(product.id));
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[900px] text-left text-sm">
         <thead className="bg-slate-50 text-xs uppercase text-slate-500">
           <tr>
+            <th className="px-5 py-4">
+              <input
+                type="checkbox"
+                aria-label="Select all visible products"
+                checked={allSelected}
+                onChange={(event) => {
+                  const visibleIds = products.map((product) => product.id);
+                  onSelectionChange(
+                    event.target.checked
+                      ? [...new Set([...selectedIds, ...visibleIds])]
+                      : selectedIds.filter((id) => !visibleIds.includes(id)),
+                  );
+                }}
+              />
+            </th>
             <th className="px-5 py-4">Product</th>
             <th className="px-4 py-4">SKU</th>
             <th className="px-4 py-4">Category</th>
@@ -64,11 +89,25 @@ export default function ProductTable({
                 className="hover:bg-slate-50"
               >
                 <td className="px-5 py-4">
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${product.name}`}
+                    checked={selectedIds.includes(product.id)}
+                    onChange={(event) =>
+                      onSelectionChange(
+                        event.target.checked
+                          ? [...selectedIds, product.id]
+                          : selectedIds.filter((id) => id !== product.id),
+                      )
+                    }
+                  />
+                </td>
+                <td className="px-5 py-4">
                   <p className="font-semibold text-slate-800">
                     {product.name}
                   </p>
                   <p className="mt-1 text-xs text-slate-500">
-                    {product.description}
+                    {product.description || "No description"}
                   </p>
                 </td>
 
@@ -116,9 +155,7 @@ export default function ProductTable({
                       type="button"
                       aria-label={`Edit ${product.name}`}
                       title="Edit product"
-                      onClick={() =>
-                        alert(`Edit form for ${product.name} is next`)
-                      }
+                      onClick={() => onEdit(product)}
                       className="rounded-md border border-slate-200 p-2 text-slate-500 hover:bg-slate-100"
                     >
                       <Pencil size={15} />
@@ -128,9 +165,7 @@ export default function ProductTable({
                       type="button"
                       aria-label={`Delete ${product.name}`}
                       title="Delete product"
-                      onClick={() =>
-                        alert(`Delete confirmation for ${product.name} is next`)
-                      }
+                      onClick={() => onDelete(product)}
                       className="rounded-md border border-slate-200 p-2 text-red-500 hover:bg-red-50"
                     >
                       <Trash2 size={15} />

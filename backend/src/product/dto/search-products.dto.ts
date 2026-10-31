@@ -2,11 +2,9 @@ import { Type } from 'class-transformer';
 import {
   IsIn,
   IsInt,
-  IsNumber,
   IsOptional,
   IsString,
   MaxLength,
-  Max,
   Min,
 } from 'class-validator';
 
@@ -14,55 +12,54 @@ export class SearchProductsDto {
   @IsOptional()
   @IsString()
   @MaxLength(100)
-  q?: string;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
-  minPrice?: number;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
-  maxPrice?: number;
+  search?: string;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  inventoryId?: number;
+  inventory_id?: number;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  categoryId?: number;
+  organization_id?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  category_id?: number;
 
   @IsOptional()
   @IsIn(['in_stock', 'low_stock', 'out_of_stock'])
-  stockStatus?: 'in_stock' | 'low_stock' | 'out_of_stock';
+  status?: 'in_stock' | 'low_stock' | 'out_of_stock';
 
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  page = 1;
+  page?: number = 1;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(100)
-  limit = 10;
+  limit?: number = 20;
 
   @IsOptional()
-  @IsIn(['name', 'stock_quantity', 'selling_price', 'created_at'])
-  sortBy: 'name' | 'stock_quantity' | 'selling_price' | 'created_at' =
-    'created_at';
+  @IsIn([
+    'name',
+    'stock_quantity',
+    'purchase_price',
+    'selling_price',
+    'updated_at',
+  ])
+  sort?: 'name' | 'stock_quantity' | 'purchase_price' | 'selling_price' | 'updated_at' =
+    'updated_at';
 
   @IsOptional()
-  @IsIn(['ASC', 'DESC'])
-  order: 'ASC' | 'DESC' = 'DESC';
+  @IsIn(['asc', 'desc'])
+  order?: 'asc' | 'desc' = 'desc';
 }

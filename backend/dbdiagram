@@ -115,6 +115,10 @@ Table inventory {
 
   created_at timestamp [default: `now()`]
   updated_at timestamp
+
+  indexes {
+    (organization_id, name) [unique]
+  }
 }
 
 

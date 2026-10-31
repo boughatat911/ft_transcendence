@@ -8,6 +8,8 @@ import { ProductController } from './product/product.controller.js';
 import { ProductService } from './product/product.service.js';
 import { ProductModule } from './product/product.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
+import { StockMovementModule } from './stock-movement/stock-movement.module.js';
+import { PurchaseModule } from './purchase/purchase.module.js';
 export const { ObserveModule, ObserveInstrument } =
   createObserveModule();
 @Module({
@@ -34,6 +36,8 @@ export const { ObserveModule, ObserveInstrument } =
 
     ProductModule,
     CategoriesModule,
+    StockMovementModule,
+    PurchaseModule,
   ],
   controllers: [ProductController],
 //   providers: [ProductService],

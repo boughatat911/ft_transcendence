@@ -22,45 +22,45 @@
 
 ## 1. Category management
 
-- [ ] Create the `Category` entity.
-- [ ] Add `id`.
-- [ ] Add `organization_id`.
-- [ ] Add `name`.
-- [ ] Add `created_at`.
-- [ ] Add `updated_at`.
-- [ ] Add the `Category` → `Organization` relation.
-- [ ] Add the `Category` → `Product` relation.
-- [ ] Add a unique `(organization_id, name)` constraint.
-- [ ] Create `CategoryModule`.
-- [ ] Create `CategoryController`.
-- [ ] Create `CategoryService`.
-- [ ] Add `GET /categories`.
-- [ ] Add `GET /categories/:id`.
-- [ ] Add `POST /categories`.
-- [ ] Add `PATCH /categories/:id`.
-- [ ] Add `DELETE /categories/:id`.
-- [ ] Add the nullable `Product` → `Category` relation with `ON DELETE SET NULL`.
+- [x] Create the `Category` entity.
+- [x] Add `id`.
+- [x] Add `organization_id`.
+- [x] Add `name`.
+- [x] Add `created_at`.
+- [x] Add `updated_at`.
+- [x] Add the `Category` → `Organization` relation.
+- [x] Add the `Category` → `Product` relation.
+- [x] Add a unique `(organization_id, name)` constraint.
+- [x] Create `CategoryModule`.
+- [x] Create `CategoryController`.
+- [x] Create `CategoryService`.
+- [x] Add `GET /categories`.
+- [x] Add `GET /categories/:id`.
+- [x] Add `POST /categories`.
+- [x] Add `PATCH /categories/:id`.
+- [x] Add `DELETE /categories/:id`.
+- [x] Add the nullable `Product` → `Category` relation with `ON DELETE SET NULL`.
 
 ## 2. Product listing, filtering, and pagination
 
-- [ ] Add product query DTOs.
-- [ ] Scope product queries by inventory.
-- [ ] Scope product queries by organization.
-- [ ] Add search by product name.
-- [ ] Add search by SKU.
-- [ ] Add category filtering.
-- [ ] Add stock-status filtering.
-- [ ] Support `in_stock` filtering.
-- [ ] Support `low_stock` filtering.
-- [ ] Support `out_of_stock` filtering.
-- [ ] Add sorting by name.
-- [ ] Add sorting by stock quantity.
-- [ ] Add sorting by purchase price.
-- [ ] Add sorting by selling price.
-- [ ] Add sorting by update date.
-- [ ] Add pagination with `page` and `limit`.
-- [ ] Return pagination metadata.
-- [ ] Add an endpoint such as `GET /product?inventory_id=1`.
+- [x] Add product query DTOs.
+- [x] Scope product queries by inventory.
+- [x] Scope product queries by organization.
+- [x] Add search by product name.
+- [x] Add search by SKU.
+- [x] Add category filtering.
+- [x] Add stock-status filtering.
+- [x] Support `in_stock` filtering.
+- [x] Support `low_stock` filtering.
+- [x] Support `out_of_stock` filtering.
+- [x] Add sorting by name.
+- [x] Add sorting by stock quantity.
+- [x] Add sorting by purchase price.
+- [x] Add sorting by selling price.
+- [x] Add sorting by update date.
+- [x] Add pagination with `page` and `limit`.
+- [x] Return pagination metadata.
+- [x] Add an endpoint such as `GET /product?inventory_id=1`.
 
 Example query:
 
@@ -70,14 +70,14 @@ GET /product?inventory_id=1&search=argan&category_id=2&status=low_stock&sort=nam
 
 ## 3. Inventory dashboard statistics
 
-- [ ] Add `GET /inventory/:id/stats`.
-- [ ] Calculate total product count.
-- [ ] Calculate total stock value using purchase price.
-- [ ] Calculate low-stock product count.
-- [ ] Calculate out-of-stock product count.
-- [ ] Calculate category count.
-- [ ] Scope statistics by organization.
-- [ ] Return database-calculated values instead of hardcoded values.
+- [x] Add `GET /inventory/:id/stats`.
+- [x] Calculate total product count.
+- [x] Calculate total stock value using purchase price.
+- [x] Calculate low-stock product count.
+- [x] Calculate out-of-stock product count.
+- [x] Calculate category count.
+- [x] Scope statistics by organization.
+- [x] Return database-calculated values instead of hardcoded values.
 
 Required calculations:
 
@@ -90,67 +90,67 @@ Total products = COUNT(products.id)
 
 ## 4. Product update and deletion
 
-- [ ] Add `UpdateProductDto`.
-- [ ] Add `PATCH /product/:id`.
-- [ ] Add `DELETE /product/:id`.
-- [ ] Allow updating the product name.
-- [ ] Allow updating the SKU.
-- [ ] Allow updating the category.
-- [ ] Allow updating the description.
-- [ ] Allow updating the purchase price.
-- [ ] Allow updating the selling price.
-- [ ] Allow updating the minimum stock.
-- [ ] Allow moving a product to another inventory when authorized.
-- [ ] Validate duplicate `(inventory_id, sku)` values.
-- [ ] Return `404` when the product does not exist.
-- [ ] Prevent updates across organizations.
+- [x] Add `UpdateProductDto`.
+- [x] Add `PATCH /product/:id`.
+- [x] Add `DELETE /product/:id`.
+- [x] Allow updating the product name.
+- [x] Allow updating the SKU.
+- [x] Allow updating the category.
+- [x] Allow updating the description.
+- [x] Allow updating the purchase price.
+- [x] Allow updating the selling price.
+- [x] Allow updating the minimum stock.
+- [x] Allow moving a product to another inventory when authorized.
+- [x] Validate duplicate `(inventory_id, sku)` values.
+- [x] Return `404` when the product does not exist.
+- [x] Prevent updates across organizations.
 
 ## 5. Stock movement history and stock adjustments
 
-- [ ] Create the `StockMovement` entity.
-- [ ] Add `id`.
-- [ ] Add `product_id`.
-- [ ] Add `user_id`.
-- [ ] Add movement `type`.
-- [ ] Add `quantity`.
-- [ ] Add `reference_id`.
-- [ ] Add `note`.
-- [ ] Add `created_at`.
-- [ ] Add the `StockMovement` → `Product` relation.
+- [x] Create the `StockMovement` entity.
+- [x] Add `id`.
+- [x] Add `product_id`.
+- [x] Add `user_id`.
+- [x] Add movement `type`.
+- [x] Add `quantity`.
+- [x] Add `reference_id`.
+- [x] Add `note`.
+- [x] Add `created_at`.
+- [x] Add the `StockMovement` → `Product` relation.
 - [ ] Add the `StockMovement` → `User` relation.
-- [ ] Support `purchase` movements.
-- [ ] Support `sale` movements.
-- [ ] Support `adjustment` movements.
-- [ ] Support `return` movements.
-- [ ] Add `GET /product/:id/stock-movements`.
-- [ ] Add `POST /product/:id/stock-movements`.
-- [ ] Update product stock in the same transaction as the movement insert.
-- [ ] Reject negative stock unless negative stock is intentionally supported.
-- [ ] Store the user responsible for each adjustment.
-- [ ] Store an optional reference ID.
-- [ ] Store an optional note.
+- [x] Support `purchase` movements.
+- [x] Support `sale` movements.
+- [x] Support `adjustment` movements.
+- [x] Support `return` movements.
+- [x] Add `GET /product/:id/stock-movements`.
+- [x] Add `POST /product/:id/stock-movements`.
+- [x] Update product stock in the same transaction as the movement insert.
+- [x] Reject negative stock unless negative stock is intentionally supported.
+- [x] Store the user responsible for each adjustment.
+- [x] Store an optional reference ID.
+- [x] Store an optional note.
 - [ ] Display movement history in product details.
 
 ## 6. Supplier and purchase workflow
 
-- [ ] Create the `Supplier` entity.
-- [ ] Create the `Purchase` entity.
-- [ ] Create the `PurchaseItem` entity.
-- [ ] Add supplier list and detail endpoints.
-- [ ] Add `GET /suppliers`.
-- [ ] Add `GET /suppliers/:id`.
-- [ ] Add `POST /suppliers`.
-- [ ] Add purchase creation.
-- [ ] Add purchase listing.
-- [ ] Add purchase details.
-- [ ] Add purchase item creation.
-- [ ] Add `POST /purchases`.
-- [ ] Add `GET /purchases`.
-- [ ] Add `GET /purchases/:id`.
-- [ ] Add `POST /purchases/:id/items`.
-- [ ] Validate supplier ownership by organization.
-- [ ] Increase stock when a purchase is received.
-- [ ] Create a positive stock movement when a purchase is received.
+- [x] Create the `Supplier` entity.
+- [x] Create the `Purchase` entity.
+- [x] Create the `PurchaseItem` entity.
+- [x] Add supplier list and detail endpoints.
+- [x] Add `GET /suppliers`.
+- [x] Add `GET /suppliers/:id`.
+- [x] Add `POST /suppliers`.
+- [x] Add purchase creation.
+- [x] Add purchase listing.
+- [x] Add purchase details.
+- [x] Add purchase item creation.
+- [x] Add `POST /purchases`.
+- [x] Add `GET /purchases`.
+- [x] Add `GET /purchases/:id`.
+- [x] Add `POST /purchases/:id/items`.
+- [x] Validate supplier ownership by organization.
+- [x] Increase stock when a purchase is received.
+- [x] Create a positive stock movement when a purchase is received.
 - [ ] Show the supplier in product details.
 - [ ] Support the “New purchase order” action.
 
@@ -177,15 +177,15 @@ Total products = COUNT(products.id)
 
 ## 8. Bulk product editing
 
-- [ ] Add `PATCH /product/bulk`.
-- [ ] Accept a list of product IDs.
-- [ ] Accept editable product fields.
-- [ ] Support bulk category changes.
-- [ ] Support bulk minimum-stock changes.
-- [ ] Validate every product belongs to the current organization.
-- [ ] Run bulk updates inside a transaction.
-- [ ] Return the updated product count.
-- [ ] Connect the endpoint to the “Bulk edit” UI action.
+- [x] Add `PATCH /product/bulk`.
+- [x] Accept a list of product IDs.
+- [x] Accept editable product fields.
+- [x] Support bulk category changes.
+- [x] Support bulk minimum-stock changes.
+- [x] Validate every product belongs to the current organization.
+- [x] Run bulk updates inside a transaction.
+- [x] Return the updated product count.
+- [x] Connect the endpoint to the “Bulk edit” UI action.
 
 Example body:
 
@@ -267,13 +267,13 @@ city: string
 
 ## Recommended implementation order
 
-- [ ] 1. Finish the Category entity, module, service, and controller.
-- [ ] 2. Add product update and delete endpoints.
-- [ ] 3. Add product filtering, sorting, and pagination.
-- [ ] 4. Add inventory statistics.
-- [ ] 5. Add the StockMovement entity and transactional stock adjustments.
+- [x] 1. Finish the Category entity, module, service, and controller.
+- [x] 2. Add product update and delete endpoints.
+- [x] 3. Add product filtering, sorting, and pagination.
+- [x] 4. Add inventory statistics.
+- [x] 5. Add the StockMovement entity and transactional stock adjustments.
 - [ ] 6. Add suppliers and the purchase workflow.
-- [ ] 7. Add bulk product editing.
+- [x] 7. Add bulk product editing.
 - [ ] 8. Add CSV import and export.
 - [ ] 9. Add organization-based authorization and query scoping.
 - [ ] 10. Add migrations and production database safeguards.

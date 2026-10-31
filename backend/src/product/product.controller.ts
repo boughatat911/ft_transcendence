@@ -29,7 +29,6 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
   Param,
   Patch,
@@ -42,14 +41,16 @@ import {
 import { ProductService } from './product.service.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
+import { SearchProductsDto } from './dto/search-products.dto.js';
+import { BulkUpdateProductsDto } from './dto/bulk-update-products.dto.js';
 
 @Controller('product')
 export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
   @Get()
-  findAll() {
-    return this.productService.findAll();
+  findAll(@Query() query: SearchProductsDto) {
+    return this.productService.findAll(query);
   }
 
   @Get(':id')
@@ -60,6 +61,11 @@ export class ProductController {
   @Post()
   createProduct(@Body() dto: CreateProductDto) {
     return this.productService.create(dto);
+  }
+
+  @Patch('bulk')
+  bulkUpdate(@Body() dto: BulkUpdateProductsDto) {
+    return this.productService.bulkUpdate(dto);
   }
 
   @Patch(':id')

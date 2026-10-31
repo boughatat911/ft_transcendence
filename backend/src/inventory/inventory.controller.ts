@@ -5,9 +5,11 @@ import {
   ParseIntPipe,
   Post,
   Body,
+  Query,
 } from '@nestjs/common';
 
 import { InventoryService } from './inventory.service.js';
+import { CreateInventoryDto } from './dto/create-inventory.dto.js';
 
 @Controller('inventory')
 export class InventoryController {
@@ -22,9 +24,19 @@ export class InventoryController {
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.inventoryService.findOne(id);
   }
+
+  @Get(':id/stats')
+  getStats(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('organization_id', new ParseIntPipe({ optional: true }))
+    organizationId?: number,
+  ) {
+    return this.inventoryService.getStats(id, organizationId);
+  }
+
   @Post()
-  createInventory(@Body() body: any) {
-    return this.inventoryService.create(body);
+  createInventory(@Body() dto: CreateInventoryDto) {
+    return this.inventoryService.create(dto);
   }
 
   // @Get()

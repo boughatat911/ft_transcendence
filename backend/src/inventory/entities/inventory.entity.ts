@@ -5,11 +5,13 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToMany,
+  Index,
 } from 'typeorm';
 import { Product } from '../../product/entities/product.entity.js';
 import type { Relation } from 'typeorm';
 
 @Entity('inventory')
+@Index(['organization_id', 'name'], { unique: true })
 export class Inventory {
   @PrimaryGeneratedColumn()
   id: number;

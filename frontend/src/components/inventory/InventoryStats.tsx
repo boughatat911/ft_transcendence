@@ -55,7 +55,7 @@ export default function InventoryStats({
 
   return (
     <section className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {cards.map((card) => {
+      {/* {cards.map((card) => {
         const Icon = card.icon;
         const value = values[card.key];
 
@@ -79,9 +79,18 @@ export default function InventoryStats({
                 ? `${Number(value).toLocaleString("en-US")} MAD`
                 : value}
             </p>
+            <p className="mt-2 text-xs text-slate-500">
+              {card.key === "totalProducts"
+                ? "Across your catalogue"
+                : card.key === "stockValue"
+                  ? "At purchase price"
+                  : card.key === "lowStock"
+                    ? "Below minimum level"
+                    : "Unavailable to sell"}
+            </p>
           </div>
         );
-      })}
+      })} */}
     </section>
   );
 }

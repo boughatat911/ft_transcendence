@@ -14,6 +14,7 @@
     "start:dev": "node --env-file=../.env ./node_modules/@nestjs/cli/bin/nest.js start --watch",
     "start:debug": "node --env-file=../.env ./node_modules/@nestjs/cli/bin/nest.js start --debug --watch",
     "start:prod": "node dist/main",
+    "seed:demo-products": "PATH=\"/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH\" psql -h \"${DB_HOST:-localhost}\" -p \"${DB_PORT:-5432}\" -U \"${DB_USERNAME:-postgres}\" -d \"${DB_NAME:-shop_db}\" -f scripts/seed-demo-products.sql",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",
