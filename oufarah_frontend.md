@@ -1,102 +1,70 @@
-# Frontend Implementation Overview: SellerFlow Pro (Current State)
+# Frontend Implementation Overview: SellerFlow Pro (Complete State)
 
-This document describes the current implementation architecture of the main pages in the SellerFlow Pro frontend, detailing the components used, logic concepts, and the modular file structure.
-
----
-
-## 1. Help & Support (`help/page.tsx`)
-
-### Structure & Parts
-The Help page is designed to provide users with resources and a direct line to support.
-- **Header**: Uses `PageHead` to display the title and a "Contact support" button.
-- **Knowledge Base**: A section titled "Knowledge Base & Guides" containing the `Guides` component.
-- **FAQs**: An accordion-style `FAQSection` for quick answers.
-- **Ticket Status**: A placeholder card for open support tickets.
-- **Support Dialog**: A `SupportDialog` component triggered by contact buttons.
-
-### Components (`components/help/`)
-- **`PageHead`**: Standardized header component for consistency across pages.
-- **`Guides`**: Displays interactive cards (`GuideCard`) for "Getting Started", "Caisse Handbook", and "AI Assistant". It uses a `Dialog` to show step-by-step instructions when clicked.
-- **`FAQSection`**: Manages its own expansion state for common questions and answers.
-- **`SupportDialog`**: A modal form allowing users to send messages to the support team.
-
-### Logic & Concepts
-- **State Management**: Uses `useState` to control modal visibility and selected guides.
-- **Interactive Learning**: Accessible, accordion-based FAQs and modal-driven user guides.
+This document describes the complete architecture and implementation details of every page in the SellerFlow Pro frontend, detailing the components used, logic concepts, modular file structure, and hardening measures.
 
 ---
 
-## 2. Settings (`settings/page.tsx` & `components/settings/`)
-
-### Structure & Parts
-The Settings page is a centralized hub for store configuration, fully refactored into modular components corresponding to each navigation section:
-- **Navigation**: `SettingsNav` provides a vertical sidebar for switching between settings categories.
-- **Dynamic Views**:
-  - **Business Profile**: `BusinessProfileForm.tsx`
-  - **Language & Region**: `LanguageRegionForm.tsx`
-  - **Notifications**: `NotificationSettings.tsx`
-  - **Account Details**: `AccountSettings.tsx`
-  - **Employees & Permissions**: `TeamSettings.tsx`
-  - **Caisse & Register**: `CaisseSettings.tsx`
-  - **Security & Access**: `SecuritySettings.tsx`
-  - **Subscription & Billing**: `BillingSettings.tsx`
-
-### Logic & Concepts
-- **Centralized State**: Manages `settings` object following `SettingsData` and tracks dirty state (`isDirty`) and validation errors (`SettingsErrors`).
-- **Feedback & Reset**: Toast notifications on save and quick reset capabilities.
+## 1. Dashboard / Home (`app/page.tsx`)
+- **Route**: `/`
+- **Purpose**: Acts as the root entry point for the application. Currently configured with a clean server-side redirect (`redirect("/help")`) to route users smoothly into the core application workflow.
 
 ---
 
-## 3. Sales & Orders (`sales/page.tsx` & `components/sales/`)
-
-### Structure & Parts
-A data-heavy page for tracking transactions, fully modularized into clean orchestrator and sub-components:
-- **KPI Summary**: `SalesStats.tsx` rendering four `StatisticCard` metrics.
-- **Filters Bar**: `SalesFilters.tsx` incorporating search, employee dropdown, payment method dropdown, and status `FilterTabs`.
-- **Data Table**: `Table.tsx` displaying paginated order records with status badges and employee avatars (`EmployeeAvatar.tsx`).
-- **Order Details**: `OrderDetailsDialog.tsx` modal showing receipt details and print capability.
-
-### Logic & Concepts
-- **Advanced Filtering**: Uses `useMemo` for efficient multi-criteria filtering (search, employee, payment, status).
-- **Client-Side Pagination**: Handles paging slices cleanly.
+## 2. Help & Support (`help/page.tsx` & `components/help/`)
+- **Route**: `/help`
+- **Purpose**: Provides users with knowledge base resources, interactive guides, FAQs, and a direct line to support.
+- **Structure & Parts**:
+  - **Header**: Uses `PageHead` to display the title and a "Contact support" button triggering `SupportDialog`.
+  - **Knowledge Base**: Contains the `Guides` component displaying interactive cards (`GuideCard`) for "Getting Started", "Caisse Handbook", and "AI Assistant".
+  - **FAQs**: An accordion-style `FAQSection` (`FAQSection.tsx`) for quick answers.
+  - **Support Dialog**: (`SupportDialog.tsx`) A modal form allowing users to submit support tickets with subject, priority selection, and message body.
 
 ---
 
-## 4. Purchases (`purchases/page.tsx` & `components/purchases/`)
-
-### Structure & Parts
-Focuses on supplier management and outgoing costs, refactored into dedicated modules:
-- **Metrics**: `PurchaseStats.tsx` displaying KPI cards.
-- **Purchase History**: `PurchaseTable.tsx` featuring supplier filters, status filters, and table pagination.
-- **Details Modal**: `PurchaseDetailsDialog.tsx` showing purchase order breakdowns.
-- **Analytics**: `PurchasesVsSalesChart.tsx` and `TopSuppliers.tsx`.
-- **Types**: `types.ts` defining shared `Purchase`, `TopSupplier`, and `PurchaseStat` types.
-
-### Logic & Concepts
-- **Status Toggling**: Interactive "Mark paid" / "Unmark paid" state mutation simulating backend updates.
-
----
-
-## Areas for Improvement
-1.  **Responsiveness**: Tables need enhanced horizontal scrolling or mobile stacking layouts.
-2.  **Form Validation**: Transition from manual validation to `react-hook-form` + `Zod`.
-3.  **State Persistence**: Persist updated settings and purchase statuses across reloads.
-
-## Data Integration Note
-**Important**: All current data (orders, purchases, settings) is mock/fake data.
-- **Next Phase**: Replace hardcoded arrays/objects with REST API calls (`fetch`/`axios`) to the backend.
-- **State Management**: Introduce `TanStack Query` (React Query) for robust server-state caching.
+## 3. Settings (`settings/page.tsx` & `components/settings/`)
+- **Route**: `/settings`
+- **Purpose**: Centralized hub for store configuration and preferences.
+- **Structure & Parts**:
+  - **Navigation**: `SettingsNav.tsx` provides a vertical sidebar for switching between settings categories.
+  - **Dynamic Sub-Views**:
+    - **Business Profile**: `BusinessProfileForm.tsx` (business name, type, phone, currency, address) with validation (`validateSettings`).
+    - **Language & Region**: `LanguageRegionForm.tsx` (language, RTL toggle, date format).
+    - **Notifications**: `NotificationSettings.tsx` (low stock, daily caisse, refunds, weekly digest toggles).
+    - **Account Details**: `AccountSettings.tsx`.
+    - **Employees & Permissions**: `TeamSettings.tsx`.
+    - **Caisse & Register**: `CaisseSettings.tsx`.
+    - **Security & Access**: `SecuritySettings.tsx`.
+    - **Subscription & Billing**: `BillingSettings.tsx`.
 
 ---
 
-## Professional Resume & Next Steps
+## 4. Sales & Orders (`sales/page.tsx` & `components/sales/`)
+- **Route**: `/sales`
+- **Purpose**: Comprehensive transaction tracking, payment statuses, and refunds ledger.
+- **Structure & Parts**:
+  - **KPI Summary**: `SalesStats.tsx` rendering four `StatisticCard` metrics (Total Sales, Paid Orders, Unpaid Orders, Refunded).
+  - **Filters & Search**: `SalesFilters.tsx` incorporating instant search, employee filter dropdown, payment method dropdown, and status filter tabs (`FilterTabs.tsx`).
+  - **Data Table**: `Table.tsx` displaying paginated order records with status badges (`StatusBadge.tsx`) and employee avatars (`EmployeeAvatar.tsx`).
+  - **Order Details**: `OrderDetailsDialog.tsx` showing receipt details and print capabilities.
+  - **New Sale**: `NewSaleDialog.tsx` modal enabling cashiers to record new transactions with robust input validation.
 
-### Work Completed So Far
-- Built a high-fidelity frontend prototype for SellerFlow Pro using **Next.js**, **Tailwind CSS**, and **shadcn/ui**.
-- Cleanly refactored **Sales**, **Purchases**, and **Settings** pages into modular, maintainable component architectures.
-- Configured TypeScript support and verified successful production builds (`npm run build`).
+---
 
-### What's Next?
-1.  **Backend Integration**: Connect frontend modules to backend API services.
-2.  **Authentication**: Implement login/signup and JWT/NextAuth session management.
-3.  **Real-Time Notifications**: Integrate WebSockets for live sales and inventory alerts.
+## 5. Purchases (`purchases/page.tsx` & `components/purchases/`)
+- **Route**: `/purchases`
+- **Purpose**: Supplier order tracking, procurement analytics, and outstanding payment management.
+- **Structure & Parts**:
+  - **Metrics**: `PurchaseStats.tsx` displaying procurement KPI cards.
+  - **Purchase History**: `PurchaseTable.tsx` featuring supplier filters, payment status filters, and pagination.
+  - **Suppliers Management**: `SuppliersDialog.tsx` allowing viewing and adding active supplier partners.
+  - **New Purchase Order**: `NewPurchaseDialog.tsx` modal for logging new purchase orders with validated item counts and totals.
+  - **Analytics**: `PurchasesVsSalesChart.tsx` and `TopSuppliers.tsx` showing top spend vendors.
+  - **Details Modal**: `PurchaseDetailsDialog.tsx` showing purchase breakdown.
+
+---
+
+## Input Validation & Injection Hardening
+All user input fields across dialogs and forms (`NewSaleDialog`, `NewPurchaseDialog`, `SuppliersDialog`, `SupportDialog`, and settings validators) incorporate:
+1. **Sanitization & Trim**: Stripping whitespace and rejecting empty or malformed strings.
+2. **Type & Bounds Safety**: Ensuring numeric inputs (totals, items) are valid finite numbers > 0, preventing NaN, negative overflows, or injection vectors.
+3. **Length Restrictions**: Enforcing strict `maxLength` constraints on all text inputs.

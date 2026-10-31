@@ -17,7 +17,7 @@ import OrderDetailsDialog from "@/components/sales/OrderDetailsDialog";
 import { Order, SalesStat } from "@/components/sales/types";
 
 // Sample orders data matching sellerflow.html
-const allOrders: Order[] = [
+const initialOrders: Order[] = [
   {
     id: "#SF1204",
     customer: "Nadia Lamrani",
@@ -110,6 +110,8 @@ const allOrders: Order[] = [
   },
 ];
 
+import NewSaleDialog from "@/components/sales/NewSaleDialog";
+
 const dateRangeOptions = [
   { value: "last30days", label: "Last 30 days" },
   { value: "today", label: "Today" },
@@ -173,20 +175,22 @@ export default function SalesPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
   const [exportMessage, setExportMessage] = useState<string | null>(null);
+  const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const [isNewSaleOpen, setIsNewSaleOpen] = useState(false);
 
   const pageSize = 5;
 
   // Filter counts calculation
   const statusCounts = useMemo(() => {
     const counts: Record<string, number> = {
-      All: allOrders.length,
+      All: orders.length,
       Paid: 0,
       Pending: 0,
       Refunded: 0,
       Cancelled: 0,
     };
 
-    allOrders.forEach((o) => {
+    orders.forEach((o) => {
       const s = o.status.toLowerCase();
       if (s === "paid") counts.Paid += 1;
       else if (s === "pending") counts.Pending += 1;
@@ -195,7 +199,7 @@ export default function SalesPage() {
     });
 
     return counts;
-  }, []);
+  }, [orders]);
 
   const statusTabItems = useMemo(() => {
     return [
@@ -209,7 +213,7 @@ export default function SalesPage() {
 
   // Filter orders according to user selection
   const filteredOrders = useMemo(() => {
-    return allOrders.filter((order) => {
+    return orders.filter((order) => {
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase().trim();
         const matchesId = order.id.toLowerCase().includes(query);
@@ -237,7 +241,7 @@ export default function SalesPage() {
 
       return true;
     });
-  }, [searchQuery, selectedEmployee, selectedPayment, selectedStatus]);
+  }, [orders, searchQuery, selectedEmployee, selectedPayment, selectedStatus]);
 
   // Paginated slice
   const paginatedOrders = useMemo(() => {
@@ -262,6 +266,12 @@ export default function SalesPage() {
 
   const handleExport = () => {
     setExportMessage(`Exported CSV for ${dateRange}!`);
+    setTimeout(() => setExportMessage(null), 3000);
+  };
+
+  const handleAddOrder = (newOrder: Order) => {
+    setOrders((prev) => [newOrder, ...prev]);
+    setExportMessage("New sale recorded successfully!");
     setTimeout(() => setExportMessage(null), 3000);
   };
 
@@ -304,9 +314,7 @@ export default function SalesPage() {
 
           <button
             type="button"
-            onClick={() => {
-              console.log("New sale initiated");
-            }}
+            onClick={() => setIsNewSaleOpen(true)}
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-[13px] font-semibold text-white shadow-card hover:bg-indigo-700 transition-colors cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -364,6 +372,15 @@ export default function SalesPage() {
       <OrderDetailsDialog
         order={activeOrder}
         onClose={() => setActiveOrder(null)}
+      />
+
+      {/* New Sale Dialog */}
+      <NewSaleDialog
+        open={isNewSaleOpen}
+        onClose={() => setIsNewSaleOpen(false)}
+        onAddOrder={handleAddOrder}
+        employees={employeeOptions.filter((o) => o.value !== "all").map((o) => o.label)}
+        paymentMethods={paymentMethodOptions.filter((o) => o.value !== "all").map((o) => o.label)}
       />
     </div>
   );

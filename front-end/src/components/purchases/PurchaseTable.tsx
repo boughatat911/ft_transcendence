@@ -97,7 +97,7 @@ export default function PurchaseTable({
                         onClick={() => onMarkPaid(p.id)}
                         className="cursor-pointer rounded-md bg-amber-50 px-2 py-1 text-[11.5px] font-semibold text-amber-600"
                       >
-                        Unmark paid
+                        Mark unpaid
                       </button>
                     ) : p.status === "Pending" || p.status === "Partial" ? (
                       <button

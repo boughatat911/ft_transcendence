@@ -1,0 +1,180 @@
+"use client";
+
+import { useState } from "react";
+import { CheckCircle2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Purchase } from "./types";
+
+type Props = {
+  open: boolean;
+  onClose: () => void;
+  onAddPurchase: (purchase: Purchase) => void;
+  suppliers: string[];
+};
+
+export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppliers }: Props) {
+  const [supplier, setSupplier] = useState(suppliers.filter(s => s !== "All suppliers")[0] || "Atlas Argan Coop");
+  const [items, setItems] = useState("4");
+  const [total, setTotal] = useState("");
+  const [status, setStatus] = useState<"Paid" | "Pending" | "Partial">("Pending");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [success, setSuccess] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const newErrors: Record<string, string> = {};
+
+    const numItems = parseInt(items, 10);
+    if (!items || isNaN(numItems) || numItems <= 0) {
+      newErrors.items = "Items count must be at least 1.";
+    }
+
+    const numTotal = parseFloat(total);
+    if (!total || isNaN(numTotal) || numTotal <= 0) {
+      newErrors.total = "Total amount must be greater than 0.";
+    }
+
+    setErrors(newErrors);
+
+    if (Object.keys(newErrors).length === 0) {
+      const initials = supplier.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
+      const newPurchase: Purchase = {
+        id: `#PO-${Math.floor(1000 + Math.random() * 9000)}`,
+        supplier,
+        initials,
+        date: "Today",
+        items: numItems,
+        total: numTotal,
+        status,
+      };
+
+      onAddPurchase(newPurchase);
+      setSuccess(true);
+    }
+  };
+
+  const handleClose = () => {
+    setItems("4");
+    setTotal("");
+    setStatus("Pending");
+    setErrors({});
+    setSuccess(false);
+    onClose();
+  };
+
+  const supplierList = suppliers.filter(s => s !== "All suppliers");
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>New Purchase Order</DialogTitle>
+          <DialogDescription>Create a new purchase order for a supplier.</DialogDescription>
+        </DialogHeader>
+
+        {success ? (
+          <div className="py-6 text-center space-y-3">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <CheckCircle2 className="h-6 w-6" />
+            </div>
+            <h4 className="text-[15px] font-semibold text-slate-900">Purchase Order Created</h4>
+            <p className="text-[13px] text-slate-500">The purchase order has been successfully logged.</p>
+            <DialogFooter>
+              <button
+                type="button"
+                onClick={handleClose}
+                className="w-full rounded-lg bg-indigo-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-indigo-700"
+              >
+                Done
+              </button>
+            </DialogFooter>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Supplier</label>
+              <select
+                value={supplier}
+                onChange={(e) => setSupplier(e.target.value)}
+                className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
+              >
+                {supplierList.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Number of Items</label>
+                <input
+                  type="number"
+                  min="1"
+                  value={items}
+                  onChange={(e) => {
+                    setItems(e.target.value);
+                    if (errors.items) setErrors(p => ({ ...p, items: "" }));
+                  }}
+                  className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
+                />
+                {errors.items && <p className="mt-1 text-xs text-red-600">{errors.items}</p>}
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Total (MAD)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={total}
+                  onChange={(e) => {
+                    setTotal(e.target.value);
+                    if (errors.total) setErrors(p => ({ ...p, total: "" }));
+                  }}
+                  placeholder="e.g. 5200"
+                  className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
+                />
+                {errors.total && <p className="mt-1 text-xs text-red-600">{errors.total}</p>}
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Payment Status</label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as "Paid" | "Pending" | "Partial")}
+                className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
+              >
+                <option value="Pending">Pending</option>
+                <option value="Paid">Paid</option>
+                <option value="Partial">Partial</option>
+              </select>
+            </div>
+
+            <DialogFooter className="pt-2">
+              <button
+                type="button"
+                onClick={handleClose}
+                className="rounded-lg border border-slate-200 px-3.5 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+              >
+                Create purchase
+              </button>
+            </DialogFooter>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

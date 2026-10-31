@@ -8,6 +8,8 @@ import PurchaseStats from "@/components/purchases/PurchaseStats";
 import PurchaseTable from "@/components/purchases/PurchaseTable";
 import PurchaseDetailsDialog from "@/components/purchases/PurchaseDetailsDialog";
 import TopSuppliers from "@/components/purchases/TopSuppliers";
+import SuppliersDialog from "@/components/purchases/SuppliersDialog";
+import NewPurchaseDialog from "@/components/purchases/NewPurchaseDialog";
 import { Purchase, TopSupplier, PurchaseStat } from "@/components/purchases/types";
 
 const initialPurchases: Purchase[] = [
@@ -23,7 +25,7 @@ const initialPurchases: Purchase[] = [
   { id: "#PO-0133", supplier: "B C", initials: "BC3", date: "Aug 28, 2026", items: 8, total: 9000, status: "Paid" },
 ];
 
-const supplierOptions = ["All suppliers", "Atlas Argan Coop", "MedTech Import"];
+const initialSuppliers = ["All suppliers", "Atlas Argan Coop", "MedTech Import", "Textile Souss", "BeautyCo Casa"];
 
 const stats: PurchaseStat[] = [
   { title: "Total Purchases", value: 38220, currency: "MAD", tone: "indigo", icon: <Package className="h-4 w-4" />, foot: "This month" },
@@ -43,10 +45,13 @@ const topSuppliers: TopSupplier[] = [
 export default function PurchasesPage() {
   const [filter, setFilter] = useState("all");
   const [supplier, setSupplier] = useState("All suppliers");
+  const [supplierOptions, setSupplierOptions] = useState<string[]>(initialSuppliers);
   const [toast, setToast] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [activePurchase, setActivePurchase] = useState<Purchase | null>(null);
   const [purchases, setPurchases] = useState<Purchase[]>(initialPurchases);
+  const [isSuppliersOpen, setIsSuppliersOpen] = useState(false);
+  const [isNewPurchaseOpen, setIsNewPurchaseOpen] = useState(false);
   const pageSize = 4;
 
   const filtered = useMemo(() => {
@@ -73,6 +78,18 @@ export default function PurchasesPage() {
     setToast("Updated payment status");
   };
 
+  const handleAddSupplier = (newSup: string) => {
+    if (!supplierOptions.includes(newSup)) {
+      setSupplierOptions((prev) => [...prev, newSup]);
+    }
+    setToast(`Added supplier "${newSup}" successfully`);
+  };
+
+  const handleAddPurchase = (newPur: Purchase) => {
+    setPurchases((prev) => [newPur, ...prev]);
+    setToast("New purchase order created successfully");
+  };
+
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 3000);
@@ -84,13 +101,13 @@ export default function PurchasesPage() {
       <PageHead title="Purchases" subtitle="Track supplier orders and outstanding payments.">
         <button
           className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-          onClick={() => setToast("Suppliers list opened")}
+          onClick={() => setIsSuppliersOpen(true)}
         >
           Suppliers
         </button>
         <button
           className="cursor-pointer rounded-lg bg-indigo-600 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-indigo-700 transition-colors"
-          onClick={() => setToast("New purchase form opened")}
+          onClick={() => setIsNewPurchaseOpen(true)}
         >
           New purchase
         </button>
@@ -122,6 +139,20 @@ export default function PurchasesPage() {
       <PurchaseDetailsDialog
         purchase={activePurchase}
         onClose={() => setActivePurchase(null)}
+      />
+
+      <SuppliersDialog
+        open={isSuppliersOpen}
+        onClose={() => setIsSuppliersOpen(false)}
+        suppliers={supplierOptions}
+        onAddSupplier={handleAddSupplier}
+      />
+
+      <NewPurchaseDialog
+        open={isNewPurchaseOpen}
+        onClose={() => setIsNewPurchaseOpen(false)}
+        onAddPurchase={handleAddPurchase}
+        suppliers={supplierOptions}
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
