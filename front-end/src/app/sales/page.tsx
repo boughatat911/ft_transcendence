@@ -6,71 +6,15 @@ import {
   Check,
   Clock,
   RotateCcw,
-  Search,
   Plus,
   Download,
-  X,
-  Printer,
-  Receipt,
-  RotateCw,
 } from "lucide-react";
 import PageHead from "@/components/ui/PageHead";
-import StatisticCard from "@/components/sales/StatisticCard";
-import Table, { type Order } from "@/components/sales/Table";
-import FilterTabs from "@/components/sales/FilterTabs";
-import StatusBadge from "@/components/sales/StatusBadge";
-import EmployeeAvatar from "@/components/sales/EmployeeAvatar";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
-
-// Backwards compatibility types & exports
-export type Payment = {
-  id: string;
-  amount: number;
-  status: "pending" | "processing" | "success" | "failed";
-  email: string;
-};
-
-export const payments: Payment[] = [
-  {
-    id: "728ed52f",
-    amount: 100,
-    status: "pending",
-    email: "m@example.com",
-  },
-  {
-    id: "489e1d42",
-    amount: 125,
-    status: "processing",
-    email: "example@gmail.com",
-  },
-];
-
-const dateRangeOptions = [
-  { value: "last30days", label: "Last 30 days" },
-  { value: "today", label: "Today" },
-  { value: "thismonth", label: "This month" },
-];
-
-const employeeOptions = [
-  { value: "all", label: "All employees" },
-  { value: "Sara B.", label: "Sara B." },
-  { value: "Youssef K.", label: "Youssef K." },
-  { value: "Imane R.", label: "Imane R." },
-];
-
-const paymentMethodOptions = [
-  { value: "all", label: "All payment methods" },
-  { value: "Cash", label: "Cash" },
-  { value: "Card", label: "Card" },
-  { value: "Transfer", label: "Transfer" },
-];
+import Table from "@/components/sales/Table";
+import SalesStats from "@/components/sales/SalesStats";
+import SalesFilters from "@/components/sales/SalesFilters";
+import OrderDetailsDialog from "@/components/sales/OrderDetailsDialog";
+import { Order, SalesStat } from "@/components/sales/types";
 
 // Sample orders data matching sellerflow.html
 const allOrders: Order[] = [
@@ -166,7 +110,61 @@ const allOrders: Order[] = [
   },
 ];
 
-export default function Sales() {
+const dateRangeOptions = [
+  { value: "last30days", label: "Last 30 days" },
+  { value: "today", label: "Today" },
+  { value: "thismonth", label: "This month" },
+];
+
+const employeeOptions = [
+  { value: "all", label: "All employees" },
+  { value: "Sara B.", label: "Sara B." },
+  { value: "Youssef K.", label: "Youssef K." },
+  { value: "Imane R.", label: "Imane R." },
+];
+
+const paymentMethodOptions = [
+  { value: "all", label: "All payment methods" },
+  { value: "Cash", label: "Cash" },
+  { value: "Card", label: "Card" },
+  { value: "Transfer", label: "Transfer" },
+];
+
+const stats: SalesStat[] = [
+  {
+    title: "Total Sales",
+    value: "62,400",
+    currency: "MAD",
+    foot: "1,284 orders",
+    tone: "indigo",
+    stats: "9.1%",
+    trendDirection: "up",
+    icon: <ShoppingCart className="h-4 w-4 stroke-[1.9]" />,
+  },
+  {
+    title: "Paid Orders",
+    value: "1,192",
+    foot: "92.8% of all orders",
+    tone: "emerald",
+    icon: <Check className="h-4 w-4 stroke-[2.2]" />,
+  },
+  {
+    title: "Unpaid Orders",
+    value: "67",
+    foot: "8,940 MAD outstanding",
+    tone: "amber",
+    icon: <Clock className="h-4 w-4 stroke-[1.9]" />,
+  },
+  {
+    title: "Refunded",
+    value: "25",
+    foot: "2,110 MAD returned",
+    tone: "red",
+    icon: <RotateCcw className="h-4 w-4 stroke-[1.9]" />,
+  },
+];
+
+export default function SalesPage() {
   const [dateRange, setDateRange] = useState("last30days");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedEmployee, setSelectedEmployee] = useState("all");
@@ -318,218 +316,55 @@ export default function Sales() {
       </PageHead>
 
       {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        <StatisticCard
-          title="Total Sales"
-          value="62,400"
-          currency="MAD"
-          foot="1,284 orders"
-          tone="indigo"
-          stats="9.1%"
-          trendDirection="up"
-          icon={<ShoppingCart className="h-4 w-4 stroke-[1.9]" />}
+      <SalesStats stats={stats} />
+
+      {/* Filters and Table Container */}
+      <div className="space-y-4">
+        <SalesFilters
+          searchQuery={searchQuery}
+          onSearchChange={handleSearchChange}
+          selectedEmployee={selectedEmployee}
+          onEmployeeChange={(val) => {
+            setSelectedEmployee(val);
+            setCurrentPage(1);
+          }}
+          employeeOptions={employeeOptions}
+          selectedPayment={selectedPayment}
+          onPaymentChange={(val) => {
+            setSelectedPayment(val);
+            setCurrentPage(1);
+          }}
+          paymentMethodOptions={paymentMethodOptions}
+          selectedStatus={selectedStatus}
+          onStatusChange={(val) => {
+            setSelectedStatus(val);
+            setCurrentPage(1);
+          }}
+          statusTabItems={statusTabItems}
+          onResetFilters={handleResetFilters}
+          hasResults={filteredOrders.length > 0}
         />
-        <StatisticCard
-          title="Paid Orders"
-          value="1,192"
-          foot="92.8% of all orders"
-          tone="emerald"
-          icon={<Check className="h-4 w-4 stroke-[2.2]" />}
-        />
-        <StatisticCard
-          title="Unpaid Orders"
-          value="67"
-          foot="8,940 MAD outstanding"
-          tone="amber"
-          icon={<Clock className="h-4 w-4 stroke-[1.9]" />}
-        />
-        <StatisticCard
-          title="Refunded"
-          value="25"
-          foot="2,110 MAD returned"
-          tone="red"
-          icon={<RotateCcw className="h-4 w-4 stroke-[1.9]" />}
-        />
-      </div>
 
-      {/* Main Table Card */}
-      <div className="rounded-[14px] border border-slate-200 bg-white shadow-card overflow-hidden">
-        {/* Filters bar */}
-        <div className="flex flex-wrap items-center gap-2.5 p-3.5 sm:px-4.5 border-b border-slate-100">
-          {/* Search box with quick clear button */}
-          <div className="relative flex-1 min-w-[200px] max-w-[280px]">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              placeholder="Search order ID or customer…"
-              className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-8 text-[13px] outline-none placeholder:text-slate-400 focus:border-indigo-600 focus:bg-white focus:ring-[3px] focus:ring-indigo-50 transition-all"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => handleSearchChange("")}
-                className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
-                aria-label="Clear search"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-
-          {/* Employee dropdown */}
-          <select
-            value={selectedEmployee}
-            onChange={(e) => {
-              setSelectedEmployee(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 shadow-card outline-none hover:border-slate-300 focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50 transition-all"
-            aria-label="Filter by employee"
-          >
-            {employeeOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-
-          {/* Payment method dropdown */}
-          <select
-            value={selectedPayment}
-            onChange={(e) => {
-              setSelectedPayment(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 shadow-card outline-none hover:border-slate-300 focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50 transition-all"
-            aria-label="Filter by payment method"
-          >
-            {paymentMethodOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-
-          {/* Status Tabs with count badges */}
-          <div className="w-full sm:w-auto sm:ml-auto">
-            <FilterTabs
-              tabs={statusTabItems}
-              activeTab={selectedStatus}
-              onChange={(s) => {
-                setSelectedStatus(s);
-                setCurrentPage(1);
-              }}
-              className="w-full sm:w-auto justify-between sm:justify-start"
-            />
-          </div>
-        </div>
-
-        {/* Empty state reset button if no orders match */}
-        {filteredOrders.length === 0 && (
-          <div className="p-8 text-center space-y-3">
-            <p className="text-sm text-slate-500">
-              No transactions match your current search and filter combination.
-            </p>
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-indigo-600 hover:bg-slate-50 shadow-sm"
-            >
-              <RotateCw className="h-3.5 w-3.5" />
-              Reset all filters
-            </button>
-          </div>
-        )}
-
-        {/* Orders Table - Reusing shadcn Table primitives */}
         {filteredOrders.length > 0 && (
-          <Table
-            orders={paginatedOrders}
-            totalOrders={filteredOrders.length > pageSize ? 1284 : filteredOrders.length}
-            currentPage={currentPage}
-            totalPages={totalPages > 1 ? totalPages : 257}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-            onViewOrder={(order) => setActiveOrder(order)}
-          />
+          <div className="rounded-[14px] border border-slate-200 bg-white shadow-card overflow-hidden">
+            <Table
+              orders={paginatedOrders}
+              totalOrders={filteredOrders.length > pageSize ? 1284 : filteredOrders.length}
+              currentPage={currentPage}
+              totalPages={totalPages > 1 ? totalPages : 257}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              onViewOrder={(order) => setActiveOrder(order)}
+            />
+          </div>
         )}
       </div>
 
-      {/* Reusable shadcn Dialog: Interactive Order Details */}
-      <Dialog
-        open={!!activeOrder}
-        onOpenChange={(open) => !open && setActiveOrder(null)}
-      >
-        <DialogContent className="max-w-md">
-          {activeOrder && (
-            <>
-              <DialogHeader>
-                <div className="flex items-center gap-2">
-                  <Receipt className="h-5 w-5 text-indigo-600" />
-                  <DialogTitle>Order {activeOrder.id}</DialogTitle>
-                </div>
-                <DialogDescription>
-                  Transaction recorded by {activeOrder.employee.name} on {activeOrder.date}
-                </DialogDescription>
-              </DialogHeader>
-
-              <div className="space-y-3 text-[13px] py-1">
-                <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">Customer</span>
-                  <span className="font-semibold text-slate-800">{activeOrder.customer}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">Date & Time</span>
-                  <span className="text-slate-700">{activeOrder.date}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">Cashier / Staff</span>
-                  <div className="flex items-center gap-1.5">
-                    <EmployeeAvatar name={activeOrder.employee.name} color={activeOrder.employee.color} />
-                    <span className="font-medium text-slate-800">{activeOrder.employee.name}</span>
-                  </div>
-                </div>
-                <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">Payment Method</span>
-                  <StatusBadge status="neutral" label={activeOrder.payment} showDot={false} />
-                </div>
-                <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">Payment Status</span>
-                  <StatusBadge status={activeOrder.status} />
-                </div>
-                <div className="flex justify-between py-2 text-[15px] font-bold">
-                  <span className="text-slate-900">Total Amount</span>
-                  <span className={activeOrder.total < 0 ? "text-red-600" : "text-indigo-600"}>
-                    {activeOrder.total < 0
-                      ? `−${Math.abs(activeOrder.total)} MAD`
-                      : `${activeOrder.total.toLocaleString("en-US")} MAD`}
-                  </span>
-                </div>
-              </div>
-
-              <DialogFooter>
-                <button
-                  type="button"
-                  onClick={() => window.print?.()}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                >
-                  <Printer className="h-4 w-4 text-slate-500" />
-                  Print receipt
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveOrder(null)}
-                  className="flex-1 rounded-lg bg-indigo-600 py-2 text-[13px] font-semibold text-white shadow-card hover:bg-indigo-700 cursor-pointer"
-                >
-                  Done
-                </button>
-              </DialogFooter>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* Order Details Dialog */}
+      <OrderDetailsDialog
+        order={activeOrder}
+        onClose={() => setActiveOrder(null)}
+      />
     </div>
   );
 }

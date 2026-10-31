@@ -1,7 +1,6 @@
-// Table component – Zod validation removed
 import { Eye, ChevronLeft, ChevronRight } from "lucide-react";
 import StatusBadge from "./StatusBadge";
-import EmployeeAvatar, { type AvatarColor } from "./EmployeeAvatar";
+import EmployeeAvatar from "./EmployeeAvatar";
 import {
   Table as ShadcnTable,
   TableHeader,
@@ -10,24 +9,7 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-
-// Simple TypeScript types for Order
-export type OrderStatus = string;
-
-export type Order = {
-  id: string;
-  customer: string;
-  date: string;
-  employee: {
-    name: string;
-    initials?: string;
-    color?: AvatarColor;
-  };
-  payment: string;
-  total: number;
-  currency?: string;
-  status: OrderStatus;
-};
+import { Order } from "./types";
 
 export type TableProps = {
   orders: Order[];
