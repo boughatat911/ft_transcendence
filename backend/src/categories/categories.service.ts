@@ -12,6 +12,8 @@ import { Organization } from '../organization/entities/organization.entity.js';
 
 @Injectable()
 export class CategoriesService {
+  private static readonly ORGANIZATION_ID = 1;
+
   constructor(
     @InjectRepository(Category)
     private readonly categoryRepository: Repository<Category>,
@@ -38,17 +40,20 @@ export class CategoriesService {
 
   async create(dto: CreateCategoryDto) {
     const organization = await this.organizationRepository.findOne({
-      where: { id: dto.organization_id },
+      where: { id: CategoriesService.ORGANIZATION_ID },
     });
 
     if (!organization) {
       throw new NotFoundException(
-        `Organization ${dto.organization_id} not found`,
+        `Organization ${CategoriesService.ORGANIZATION_ID} not found`,
       );
     }
 
     try {
-      const category = this.categoryRepository.create(dto);
+      const category = this.categoryRepository.create({
+        organization_id: CategoriesService.ORGANIZATION_ID,
+        name: dto.name,
+      });
       return await this.categoryRepository.save(category);
     } catch (error) {
       this.handleConstraintError(error);

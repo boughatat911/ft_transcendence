@@ -68,3 +68,7 @@ secrets/
 
 # Package manager debug files
 .pnpm-debug.log*
+
+# Local planning checklists
+/caisse_checklist
+/caisse.md

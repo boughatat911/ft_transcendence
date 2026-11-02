@@ -8,7 +8,6 @@ export interface InventoryInput {
 }
 
 export interface CategoryInput {
-  organization_id: number;
   name: string;
 }
 

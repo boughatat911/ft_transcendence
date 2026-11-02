@@ -81,10 +81,7 @@ export default function InventoryPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [inventoryFormOpen, setInventoryFormOpen] = useState(false);
   const [categoryFormOpen, setCategoryFormOpen] = useState(false);
-  const [categoryForm, setCategoryForm] = useState({
-    organization_id: "1",
-    name: "",
-  });
+  const [categoryForm, setCategoryForm] = useState({ name: "" });
   const [inventoryForm, setInventoryForm] = useState({
     organization_id: "1",
     name: "boughatat",
@@ -188,7 +185,6 @@ export default function InventoryPage() {
     setActionError(null);
     try {
       const createdCategory = await inventoryState.addCategory({
-        organization_id: Number(categoryForm.organization_id),
         name: categoryForm.name.trim(),
       });
       setCategory(createdCategory.id.toString());
@@ -507,7 +503,6 @@ export default function InventoryPage() {
             </div>
             {actionError && <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</p>}
             <div className="grid gap-4">
-              <label><span className="mb-1 block text-sm font-medium">Organization ID</span><input required min="1" type="number" value={categoryForm.organization_id} onChange={(event) => setCategoryForm({ ...categoryForm, organization_id: event.target.value })} className="field" /></label>
               <label><span className="mb-1 block text-sm font-medium">Category name</span><input required maxLength={100} value={categoryForm.name} onChange={(event) => setCategoryForm({ ...categoryForm, name: event.target.value })} className="field" /></label>
             </div>
             <div className="mt-6 flex justify-end gap-2">
