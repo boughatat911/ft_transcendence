@@ -1,7 +1,7 @@
 services:
   frontend:
     build:
-      context: ./front-end
+      context: ./frontend
       dockerfile: Dockerfile
     image: ft-transcendence:latest
     container_name: frontend
