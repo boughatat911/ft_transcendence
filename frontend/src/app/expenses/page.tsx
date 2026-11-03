@@ -1,6 +1,7 @@
+import type { Metadata } from 'next';
 import ComingSoon from '@/components/ComingSoon';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Expenses — SellerFlow',
   description: 'Record and categorize everything your business spends.',
 };
