@@ -1,6 +1,11 @@
 import { Rocket } from 'lucide-react';
 
-export default function ComingSoon({ title, description }) {
+interface ComingSoonProps {
+  title?: string;
+  description?: string;
+}
+
+export default function ComingSoon({ title, description }: ComingSoonProps) {
   return (
     <div className="coming-soon-container">
       <div className="coming-soon-icon">

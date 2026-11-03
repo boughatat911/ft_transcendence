@@ -7,7 +7,11 @@ import {
   Bell,
 } from 'lucide-react';
 
-export default function Topbar({ onToggleSidebar }) {
+interface TopbarProps {
+  onToggleSidebar: () => void;
+}
+
+export default function Topbar({ onToggleSidebar }: TopbarProps) {
   return (
     <header className="topbar">
       <div className="topbar-left">
