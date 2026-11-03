@@ -120,10 +120,10 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
         {/* User Footer */}
         <div className="sidebar-footer">
           <div className="sidebar-user">
-            <div className="sidebar-user-avatar">YE</div>
+            <div className="sidebar-user-avatar">OF</div>
             <div className="sidebar-user-info">
-              <div className="sidebar-user-name">yahya EL MAACHI</div>
-              <div className="sidebar-user-role">Owner · Atlas Cosmetics</div>
+              <div className="sidebar-user-name">Oussama Fieska</div>
+              <div className="sidebar-user-role">Owner · 1337 CM</div>
             </div>
           </div>
         </div>

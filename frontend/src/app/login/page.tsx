@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 
 export default function SignInPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('yahya@atlascosmetics.ma');
+  const [email, setEmail] = useState('oufarah@1337.ma');
   const [password, setPassword] = useState('•••••••••');
   const [rememberMe, setRememberMe] = useState(true);
 
