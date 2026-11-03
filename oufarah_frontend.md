@@ -4,12 +4,6 @@ This document describes the complete architecture and implementation details of 
 
 ---
 
-## 1. Dashboard / Home (`app/page.tsx`)
-- **Route**: `/`
-- **Purpose**: Acts as the root entry point for the application. Currently configured with a clean server-side redirect (`redirect("/help")`) to route users smoothly into the core application workflow.
-
----
-
 ## 2. Help & Support (`help/page.tsx` & `components/help/`)
 - **Route**: `/help`
 - **Purpose**: Provides users with knowledge base resources, interactive guides, FAQs, and a direct line to support.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Link from 'next/link';
 import {
   ShoppingCart,
   Check,
@@ -264,16 +265,11 @@ export default function SalesPage() {
     setCurrentPage(1);
   };
 
-  const handleExport = () => {
-    setExportMessage(`Exported CSV for ${dateRange}!`);
-    setTimeout(() => setExportMessage(null), 3000);
-  };
-
-  const handleAddOrder = (newOrder: Order) => {
-    setOrders((prev) => [newOrder, ...prev]);
-    setExportMessage("New sale recorded successfully!");
-    setTimeout(() => setExportMessage(null), 3000);
-  };
+  // const handleAddOrder = (newOrder: Order) => {
+  //   setOrders((prev) => [newOrder, ...prev]);
+  //   setExportMessage("New sale recorded successfully!");
+  //   setTimeout(() => setExportMessage(null), 3000);
+  // };
 
   return (
     <div className="space-y-[18px]">
@@ -303,23 +299,25 @@ export default function SalesPage() {
             ))}
           </select>
 
-          <button
-            type="button"
-            onClick={handleExport}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-[13px] font-semibold text-slate-700 shadow-card hover:bg-slate-50 hover:border-slate-300 transition-colors cursor-pointer"
-          >
-            <Download className="h-3.5 w-3.5 text-slate-500" />
-            Export
-          </button>
+          <Link href="/caisse">
+            <button
+              type="button"
+              onClick={() => setIsNewSaleOpen(true)}
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-[13px] font-semibold text-white shadow-card hover:bg-indigo-700 transition-colors cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              New sale
+            </button>
+          </Link>
 
-          <button
+          {/* <button
             type="button"
             onClick={() => setIsNewSaleOpen(true)}
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-[13px] font-semibold text-white shadow-card hover:bg-indigo-700 transition-colors cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             New sale
-          </button>
+          </button> */}
         </div>
       </PageHead>
 
@@ -375,13 +373,13 @@ export default function SalesPage() {
       />
 
       {/* New Sale Dialog */}
-      <NewSaleDialog
+      {/* <NewSaleDialog
         open={isNewSaleOpen}
         onClose={() => setIsNewSaleOpen(false)}
         onAddOrder={handleAddOrder}
         employees={employeeOptions.filter((o) => o.value !== "all").map((o) => o.label)}
         paymentMethods={paymentMethodOptions.filter((o) => o.value !== "all").map((o) => o.label)}
-      />
+      /> */}
     </div>
   );
 }
