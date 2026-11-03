@@ -14,9 +14,28 @@ import {
   Users,
   Settings,
   HelpCircle,
+  type LucideIcon,
 } from 'lucide-react';
 
-const navSections = [
+interface NavItem {
+  name: string;
+  href: string;
+  icon: LucideIcon;
+  badge?: string;
+  dot?: boolean;
+}
+
+interface NavSection {
+  label: string;
+  items: NavItem[];
+}
+
+interface SidebarProps {
+  collapsed: boolean;
+  onToggle: () => void;
+}
+
+const navSections: NavSection[] = [
   {
     label: 'OVERVIEW',
     items: [
@@ -45,7 +64,7 @@ const navSections = [
   },
 ];
 
-export default function Sidebar({ collapsed, onToggle }) {
+export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const pathname = usePathname();
 
   return (
