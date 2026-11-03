@@ -22,7 +22,17 @@ import { Check, RotateCcw } from "lucide-react";
 
 export default function SettingsPage() {
   const [active, setActive] = useState<SectionId>("business");
-  const [settings, setSettings] = useState<SettingsData>(defaultSettings);
+  const [settings, setSettings] = useState<SettingsData>(() => {
+    if (typeof window === "undefined") return defaultSettings;
+    try {
+      const saved = localStorage.getItem("sellerflow_settings");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return { ...defaultSettings, ...parsed };
+      }
+    } catch {}
+    return defaultSettings;
+  });
   const [errors, setErrors] = useState<SettingsErrors>({});
   const [toast, setToast] = useState<string | null>(null);
   const [isDirty, setIsDirty] = useState(false);
@@ -35,7 +45,13 @@ export default function SettingsPage() {
   }, [toast]);
 
   const update = (changes: Partial<SettingsData>) => {
-    setSettings((prev) => ({ ...prev, ...changes }));
+    setSettings((prev) => {
+      const next = { ...prev, ...changes };
+      try {
+        localStorage.setItem("sellerflow_settings", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
     setIsDirty(true);
   };
 
@@ -43,6 +59,9 @@ export default function SettingsPage() {
     setSettings(defaultSettings);
     setErrors({});
     setIsDirty(false);
+    try {
+      localStorage.removeItem("sellerflow_settings");
+    } catch {}
   };
 
   const handleSave = () => {
@@ -54,7 +73,10 @@ export default function SettingsPage() {
       return;
     }
 
-    console.log("Saving settings:", settings);
+    try {
+      localStorage.setItem("sellerflow_settings", JSON.stringify(settings));
+    } catch {}
+
     setIsDirty(false);
     setToast("Changes saved successfully");
   };

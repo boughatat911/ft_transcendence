@@ -11,13 +11,22 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 
-export default function SupportDialog({
-  open,
-  onClose,
-}: {
+export type Ticket = {
+  id: string;
+  subject: string;
+  priority: "normal" | "high";
+  message: string;
+  date: string;
+  status: "Open" | "In progress" | "Resolved";
+};
+
+type Props = {
   open: boolean;
   onClose: () => void;
-}) {
+  onAddTicket: (ticket: Ticket) => void;
+};
+
+export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [priority, setPriority] = useState<"normal" | "high">("normal");
@@ -30,7 +39,18 @@ export default function SupportDialog({
     if (!subject.trim() || subject.length < 3) next.subject = "Subject must be at least 3 characters.";
     if (!message.trim() || message.length < 10) next.message = "Message must be at least 10 characters.";
     setErrors(next);
-    if (Object.keys(next).length === 0) setSubmitted(true);
+    if (Object.keys(next).length === 0) {
+      const newTicket: Ticket = {
+        id: `#TK-${Math.floor(1000 + Math.random() * 9000)}`,
+        subject: subject.trim(),
+        priority,
+        message: message.trim(),
+        date: "Just now",
+        status: "Open",
+      };
+      onAddTicket(newTicket);
+      setSubmitted(true);
+    }
   };
 
   const close = () => {
