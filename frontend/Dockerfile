@@ -1,4 +1,4 @@
-FROM node:20.12-alpine AS base
+FROM node:22-alpine AS base
 
 WORKDIR /app
 
@@ -12,7 +12,7 @@ COPY . .
 RUN npm run build
 
 # Production image – use a smaller runtime
-FROM node:20.12-alpine AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 
 COPY --from=base /app/.next ./.next
