@@ -42,3 +42,13 @@ Thumbs.db
 
 # Temp / logs
 *.log
+
+# Added from the oufarah frontend
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+/coverage
+*.pem
