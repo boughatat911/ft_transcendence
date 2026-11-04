@@ -1,0 +1,85 @@
+# Caisse / POS Checklist
+
+## Session management
+- [ ] Display current cashier
+- [ ] Display session status
+- [ ] Display opening balance
+- [ ] Display current cash balance
+- [ ] Display sales count
+- [ ] Open a caisse session
+- [ ] Close a caisse session
+- [ ] Enter counted cash
+- [ ] Calculate expected balance and cash difference
+- [ ] Generate daily caisse report
+
+## Product catalog
+- [ ] Search by product name or SKU
+- [ ] Scan product barcode
+- [ ] Filter by category
+- [ ] Display price and available stock
+- [ ] Add product to the sale
+- [ ] Prevent selling unavailable stock
+
+## Current sale
+- [ ] Display order number
+- [ ] Increase and decrease quantities
+- [ ] Remove an item
+- [ ] Clear the cart
+- [ ] Calculate line totals
+- [ ] Calculate subtotal
+- [ ] Apply and validate discounts
+- [ ] Calculate final total
+
+## Payment
+- [ ] Support cash payments
+- [ ] Support card payments
+- [ ] Support bank transfers
+- [ ] Support other payment methods
+- [ ] Enter cash received
+- [ ] Calculate change automatically
+- [ ] Reject insufficient payment
+- [ ] Validate payment amount
+
+## Complete sale
+- [ ] Confirm the sale
+- [ ] Create sale and sale-item records
+- [ ] Decrease product stock
+- [ ] Create a sale stock movement
+- [ ] Update caisse balance
+- [ ] Save payment details
+- [ ] Clear the cart after success
+- [ ] Prevent duplicate submissions
+- [ ] Preserve the cart after an error
+
+## Receipt and customer
+- [ ] Generate a receipt number
+- [ ] Display the receipt
+- [ ] Print or download the receipt
+- [ ] Send the receipt by email or SMS
+- [ ] Attach an optional customer
+
+## Reports and history
+- [ ] View daily sales
+- [ ] Show totals by payment method
+- [ ] Show discounts and refunds
+- [ ] Filter by date, session, cashier, and payment method
+- [ ] Export caisse reports
+
+## Refunds and security
+- [ ] Search previous sales
+- [ ] Refund a full sale or selected items
+- [ ] Restore returned stock
+- [ ] Create a return stock movement
+- [ ] Record refund reason and user
+- [ ] Restrict access by role
+- [ ] Record cashier and audit history
+- [ ] Prevent direct edits to completed sales
+
+## Usability
+- [ ] Responsive caisse layout
+- [ ] Keyboard-friendly search
+- [ ] Barcode scanner support
+- [ ] Loading, empty, and error states
+- [ ] Disable buttons during requests
+- [ ] Confirm destructive actions
+- [ ] Preserve the cart during refresh

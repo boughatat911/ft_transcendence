@@ -139,12 +139,12 @@ export default function CaissePage() {
               <div>
                 <p className="text-sm text-slate-500">Opening balance</p>
                 <p className="text-xl font-semibold">
-                  {formatAmount(session.initial_amount)}
+                  {formatAmount(session.opening_balance)}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-slate-500">Opened</p>
-                <p className="text-sm font-medium">{formatDate(session.start_time)}</p>
+                <p className="text-sm font-medium">{formatDate(session.open_time)}</p>
               </div>
             </div>
 

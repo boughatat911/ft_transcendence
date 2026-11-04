@@ -28,7 +28,7 @@ export class CaisseService {
     const newSession = this.caisseSessionRepository.create({
       organization_id: CaisseService.ORGANIZATION_ID,
       user_id: null,
-      initial_amount: dto.initial_amount,
+      opening_balance: dto.opening_balance,
     });
 
     return this.caisseSessionRepository.save(newSession);
@@ -63,8 +63,8 @@ export class CaisseService {
       throw new ConflictException('Caisse session is already closed');
     }
 
-    session.final_amount = dto.final_amount;
-    session.end_time = new Date();
+    session.closing_balance = dto.closing_balance;
+    session.close_time = new Date();
     session.is_active = false;
 
     return this.caisseSessionRepository.save(session);

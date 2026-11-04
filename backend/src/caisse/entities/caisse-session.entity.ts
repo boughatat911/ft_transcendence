@@ -18,16 +18,16 @@ export class CaisseSession {
   user_id: number | null;
 
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
-  start_time: Date;
+  open_time: Date;
 
   @Column({ type: 'timestamp', nullable: true })
-  end_time: Date | null;
+  close_time: Date | null;
 
   @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
-  initial_amount: number;
+  opening_balance: number;
 
   @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
-  final_amount: number;
+  closing_balance: number;
 
   @Column({ type: 'boolean', default: true })
   is_active: boolean;
