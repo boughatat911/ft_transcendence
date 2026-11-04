@@ -48,7 +48,7 @@ const navSections: NavSection[] = [
     label: 'OPERATIONS',
     items: [
       { name: 'Caisse', href: '/caisse', icon: Wallet },
-      { name: 'Sales & Orders', href: '/sales-orders', icon: ShoppingCart },
+      { name: 'Sales & Orders', href: '/sales', icon: ShoppingCart },
       { name: 'Inventory', href: '/inventory', icon: Box, badge: '12' },
       { name: 'Purchases', href: '/purchases', icon: Truck },
       { name: 'Expenses', href: '/expenses', icon: Receipt },
@@ -59,7 +59,7 @@ const navSections: NavSection[] = [
     label: 'WORKSPACE',
     items: [
       { name: 'Settings', href: '/settings', icon: Settings },
-      { name: 'Help & Support', href: '/help-support', icon: HelpCircle },
+      { name: 'Help & Support', href: '/help', icon: HelpCircle },
     ],
   },
 ];
@@ -120,10 +120,10 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
         {/* User Footer */}
         <div className="sidebar-footer">
           <div className="sidebar-user">
-            <div className="sidebar-user-avatar">YE</div>
+            <div className="sidebar-user-avatar">OF</div>
             <div className="sidebar-user-info">
-              <div className="sidebar-user-name">yahya EL MAACHI</div>
-              <div className="sidebar-user-role">Owner · Atlas Cosmetics</div>
+              <div className="sidebar-user-name">Oussama Fieska</div>
+              <div className="sidebar-user-role">Owner · 1337 CM</div>
             </div>
           </div>
         </div>

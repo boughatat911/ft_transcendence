@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SellerFlow — Business Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   SELLERFLOW DESIGN SYSTEM
+   Tokens → Shell → Components → Pages
+   ============================================================ */
+:root{
+  /* brand */
+  --indigo:#4F46E5;
+  --indigo-600:#4338CA;
+  --indigo-50:#EEF2FF;
+  --indigo-100:#E0E7FF;
+  --violet:#7C3AED;
+  --violet-50:#F5F3FF;
+  /* status */
+  --green:#059669;
+  --green-bg:#ECFDF5;
+  --amber:#D97706;
+  --amber-bg:#FFFBEB;
+  --red:#DC2626;
+  --red-bg:#FEF2F2;
+  --sky:#0284C7;
+  --sky-bg:#F0F9FF;
+  /* neutrals */
+  --bg:#F8FAFC;
+  --card:#FFFFFF;
+  --ink:#0F172A;
+  --ink-2:#334155;
+  --muted:#64748B;
+  --faint:#94A3B8;
+  --line:#E2E8F0;
+  --line-soft:#F1F5F9;
+  /* shape */
+  --r-sm:6px; --r:10px; --r-lg:14px;
+  --sh:0 1px 2px rgba(15,23,42,.04), 0 1px 3px rgba(15,23,42,.06);
+  --sh-md:0 4px 12px rgba(15,23,42,.07);
+  --sh-lg:0 12px 32px -8px rgba(15,23,42,.16);
+  --sidebar-w:248px;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif; font-size:14px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0; font-weight:600; letter-spacing:-.011em;}
+button,input,select,textarea{font-family:inherit; font-size:inherit; color:inherit;}
+button{cursor:pointer;}
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+:focus-visible{outline:2px solid var(--indigo); outline-offset:2px;}
+
+/* ============ SHELL ============ */
+#app{display:flex; min-height:100vh;}
+#app.hidden{display:none;}
+
+/* ---- Sidebar ---- */
+.sidebar{
+  width:var(--sidebar-w); flex-shrink:0; background:var(--card);
+  border-right:1px solid var(--line); display:flex; flex-direction:column;
+  position:sticky; top:0; height:100vh; transition:width .2s ease;
+}
+.sidebar.collapsed{width:72px;}
+.sidebar.collapsed .lbl,
+.sidebar.collapsed .brand-name,
+.sidebar.collapsed .nav-section,
+.sidebar.collapsed .user-meta{display:none;}
+.sidebar.collapsed .nav-link{justify-content:center; padding:11px 0;}
+.sidebar.collapsed .brand{justify-content:center; padding:20px 0;}
+.sidebar.collapsed .user-row{justify-content:center;}
+
+.brand{display:flex; align-items:center; gap:11px; padding:20px 18px 18px;}
+.brand .logo{
+  width:34px;height:34px;border-radius:9px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--indigo),var(--violet));
+  display:flex;align-items:center;justify-content:center;
+}
+.brand .logo svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.02em;}
+
+.nav-scroll{flex:1; overflow-y:auto; padding:4px 12px 12px;}
+.nav-section{
+  font-size:10.5px;font-weight:600;letter-spacing:.06em;color:var(--faint);
+  padding:16px 10px 7px; text-transform:uppercase;
+}
+.nav-link{
+  display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:8px;
+  color:var(--ink-2);font-size:13.5px;font-weight:500;margin-bottom:2px;
+  cursor:pointer;user-select:none;position:relative;transition:background .13s,color .13s;
+}
+.nav-link svg{width:17px;height:17px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.nav-link:hover{background:var(--line-soft);color:var(--ink);}
+.nav-link.active{background:var(--indigo-50);color:var(--indigo-600);font-weight:600;}
+.nav-link.active::before{
+  content:"";position:absolute;left:-12px;top:50%;transform:translateY(-50%);
+  width:3px;height:20px;background:var(--indigo);border-radius:0 3px 3px 0;
+}
+.nav-link .count{
+  margin-left:auto;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:20px;
+  background:var(--red-bg);color:var(--red);
+}
+.nav-link.ai .ai-dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--violet);}
+
+.sidebar-foot{border-top:1px solid var(--line);padding:12px;}
+.user-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;}
+.user-row:hover{background:var(--line-soft);}
+.av{
+  border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-weight:600;color:#fff;font-size:12px;width:34px;height:34px;
+}
+.av.i{background:linear-gradient(135deg,var(--indigo),var(--violet));}
+.av.g{background:linear-gradient(135deg,#059669,#0891B2);}
+.av.a{background:linear-gradient(135deg,#D97706,#DC2626);}
+.av.s{background:linear-gradient(135deg,#0284C7,#4F46E5);}
+.av.sm{width:28px;height:28px;font-size:10.5px;}
+.user-meta .nm{font-size:13px;font-weight:600;line-height:1.3;}
+.user-meta .rl{font-size:11.5px;color:var(--muted);}
+
+/* ---- Header ---- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{
+  height:60px;background:var(--card);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:14px;padding:0 22px;
+  position:sticky;top:0;z-index:30;
+}
+.icon-btn{
+  width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--card);
+  display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;
+}
+.icon-btn:hover{background:var(--line-soft);}
+.icon-btn svg{width:16px;height:16px;stroke:var(--ink-2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.icon-btn .ping{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid #fff;}
+.searchbox{position:relative;flex:1;max-width:380px;}
+.searchbox input{
+  width:100%;height:36px;border:1px solid var(--line);border-radius:8px;
+  padding:0 12px 0 36px;background:var(--bg);font-size:13px;outline:none;
+}
+.searchbox input:focus{border-color:var(--indigo);background:#fff;}
+.searchbox input::placeholder{color:var(--faint);}
+.searchbox svg{position:absolute;left:12px;top:10px;width:16px;height:16px;stroke:var(--faint);fill:none;stroke-width:1.9;}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:9px;}
+.lang{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px;}
+.lang button{border:none;background:none;font-size:11.5px;font-weight:600;color:var(--muted);padding:5px 9px;border-radius:6px;}
+.lang button.on{background:var(--card);color:var(--indigo-600);box-shadow:var(--sh);}
+
+.content{padding:24px 22px 40px;flex:1;}
+.page{display:none;}
+.page.active{display:block;animation:fade .18s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:none;}}
+
+/* ============ COMPONENTS ============ */
+.page-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+.page-head h1{font-size:22px;font-weight:700;letter-spacing:-.02em;}
+.page-head .sub{font-size:13.5px;color:var(--muted);margin-top:3px;}
+.head-actions{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap;}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:36px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:600;
+  border:1px solid transparent;white-space:nowrap;transition:background .13s,border-color .13s;
+}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.btn-primary{background:var(--indigo);color:#fff;box-shadow:var(--sh);}
+.btn-primary:hover{background:var(--indigo-600);}
+.btn-outline{background:var(--card);border-color:var(--line);color:var(--ink-2);box-shadow:var(--sh);}
+.btn-outline:hover{background:var(--line-soft);border-color:#CBD5E1;}
+.btn-ghost{background:transparent;color:var(--muted);}
+.btn-ghost:hover{background:var(--line-soft);color:var(--ink);}
+.btn-danger{background:var(--red-bg);color:var(--red);}
+.btn-sm{height:30px;padding:0 10px;font-size:12px;}
+.btn-lg{height:44px;padding:0 20px;font-size:14px;}
+.btn-block{width:100%;}
+
+.select{
+  height:36px;border:1px solid var(--line);border-radius:8px;background:var(--card);
+  padding:0 30px 0 12px;font-size:13px;font-weight:500;color:var(--ink-2);box-shadow:var(--sh);
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;background-size:14px;
+}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh);}
+.card-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line-soft);}
+.card-head h3{font-size:14.5px;font-weight:600;}
+.card-head .sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.card-head .right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.card-body{padding:18px;}
+.card-foot{padding:12px 18px;border-top:1px solid var(--line-soft);display:flex;align-items:center;gap:10px;}
+.link{font-size:12.5px;font-weight:600;color:var(--indigo);background:none;border:none;padding:0;}
+.link:hover{text-decoration:underline;}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:18px;}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;box-shadow:var(--sh);transition:box-shadow .15s,transform .15s;}
+.kpi:hover{box-shadow:var(--sh-md);transform:translateY(-1px);}
+.kpi .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.kpi .ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.kpi .ico svg{width:16px;height:16px;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.ico.indigo{background:var(--indigo-50);} .ico.indigo svg{stroke:var(--indigo);}
+.ico.green{background:var(--green-bg);}  .ico.green svg{stroke:var(--green);}
+.ico.amber{background:var(--amber-bg);}  .ico.amber svg{stroke:var(--amber);}
+.ico.red{background:var(--red-bg);}      .ico.red svg{stroke:var(--red);}
+.ico.sky{background:var(--sky-bg);}      .ico.sky svg{stroke:var(--sky);}
+.ico.violet{background:var(--violet-50);}.ico.violet svg{stroke:var(--violet);}
+.kpi .lbl-sm{font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:500;}
+.kpi .val{font-size:21px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2;}
+.kpi .val .cur{font-size:12.5px;font-weight:600;color:var(--muted);margin-left:3px;}
+.kpi .foot{font-size:11.5px;color:var(--muted);margin-top:7px;display:flex;align-items:center;gap:5px;}
+.trend{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:20px;}
+.trend svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.4;}
+.trend.up{background:var(--green-bg);color:var(--green);}
+.trend.down{background:var(--red-bg);color:var(--red);}
+.trend.warn{background:var(--amber-bg);color:var(--amber);}
+.trend.flat{background:var(--line-soft);color:var(--muted);}
+
+/* grids */
+.grid{display:grid;gap:16px;margin-bottom:16px;}
+.g-2{grid-template-columns:repeat(2,1fr);}
+.g-3{grid-template-columns:repeat(3,1fr);}
+.g-4{grid-template-columns:repeat(4,1fr);}
+.g-21{grid-template-columns:2fr 1fr;}
+.g-12{grid-template-columns:1fr 2fr;}
+.g-main{grid-template-columns:1.9fr 1.1fr;}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap;}
+.badge i{width:5px;height:5px;border-radius:50%;background:currentColor;}
+.badge.green{background:var(--green-bg);color:var(--green);}
+.badge.amber{background:var(--amber-bg);color:var(--amber);}
+.badge.red{background:var(--red-bg);color:var(--red);}
+.badge.sky{background:var(--sky-bg);color:var(--sky);}
+.badge.indigo{background:var(--indigo-50);color:var(--indigo-600);}
+.badge.violet{background:var(--violet-50);color:var(--violet);}
+.badge.gray{background:var(--line-soft);color:var(--muted);}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{
+  text-align:left;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;
+  text-transform:uppercase;padding:10px 14px;background:var(--bg);white-space:nowrap;
+  border-bottom:1px solid var(--line);
+}
+thead th:first-child{padding-left:18px;} thead th:last-child{padding-right:18px;}
+tbody td{padding:13px 14px;border-bottom:1px solid var(--line-soft);vertical-align:middle;}
+tbody td:first-child{padding-left:18px;} tbody td:last-child{padding-right:18px;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--bg);}
+.num{font-variant-numeric:tabular-nums;font-weight:600;}
+.t-right{text-align:right;}
+.cell-prod{display:flex;align-items:center;gap:11px;}
+.thumb{
+  width:36px;height:36px;border-radius:9px;background:var(--line-soft);
+  display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;
+}
+.cell-prod .nm{font-weight:600;font-size:13px;line-height:1.3;}
+.cell-prod .meta{font-size:11.5px;color:var(--muted);}
+.check{width:15px;height:15px;accent-color:var(--indigo);cursor:pointer;}
+.row-actions{display:flex;gap:4px;justify-content:flex-end;}
+.mini-btn{width:28px;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;}
+.mini-btn:hover{background:var(--line-soft);}
+.mini-btn svg{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:1.9;stroke-linecap:round;}
+.mini-btn:hover svg{stroke:var(--ink);}
+.pager{display:flex;align-items:center;gap:8px;padding:12px 18px;border-top:1px solid var(--line-soft);font-size:12.5px;color:var(--muted);}
+.pager .pages{margin-left:auto;display:flex;gap:4px;}
+.pager .pages button{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--card);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.pager .pages button.on{background:var(--indigo);border-color:var(--indigo);color:#fff;}
+
+/* filter bar */
+.filters{display:flex;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap;align-items:center;}
+.filters .searchbox{max-width:260px;}
+.tabs{display:flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:3px;}
+.tabs button{border:none;background:none;font-size:12.5px;font-weight:600;color:var(--muted);padding:6px 13px;border-radius:7px;white-space:nowrap;}
+.tabs button.on{background:var(--card);color:var(--indigo-600);box-shadow:var(--sh);}
+
+/* progress + rank */
+.track{height:6px;background:var(--line-soft);border-radius:4px;overflow:hidden;}
+.track i{display:block;height:100%;border-radius:4px;background:var(--indigo);}
+.track i.green{background:var(--green);} .track i.amber{background:var(--amber);} .track i.red{background:var(--red);}
+.rank-row{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line-soft);}
+.rank-row:last-child{border-bottom:none;}
+.rank-n{width:22px;height:22px;border-radius:7px;background:var(--line-soft);color:var(--muted);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.rank-row:nth-child(1) .rank-n{background:var(--indigo-50);color:var(--indigo-600);}
+
+/* activity */
+.act{display:flex;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line-soft);}
+.act:last-child{border-bottom:none;}
+.act .ico{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.act .ico svg{width:15px;height:15px;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.act .tx{font-size:13px;line-height:1.45;}
+.act .tm{font-size:11.5px;color:var(--faint);margin-top:2px;}
+.act .badge{margin-left:auto;align-self:flex-start;}
+
+/* charts */
+.chart-legend{display:flex;gap:16px;font-size:11.5px;color:var(--muted);font-weight:500;}
+.chart-legend span{display:flex;align-items:center;gap:6px;}
+.chart-legend i{width:8px;height:8px;border-radius:3px;}
+.bars{display:flex;align-items:flex-end;gap:8px;height:190px;}
+.bars .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:0;position:relative;}
+.bars .b{border-radius:4px 4px 0 0;background:var(--indigo);transition:opacity .15s;}
+.bars .col:hover .b{opacity:.78;}
+.bars .b.soft{background:var(--indigo-100);}
+.bars .b.green{background:var(--green);}
+.x-axis{display:flex;gap:8px;margin-top:9px;}
+.x-axis span{flex:1;text-align:center;font-size:10.5px;color:var(--faint);}
+.hbar{display:flex;align-items:center;gap:12px;padding:9px 18px;}
+.hbar .nm{width:130px;font-size:12.5px;flex-shrink:0;}
+.hbar .track{flex:1;}
+.hbar .v{width:74px;text-align:right;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;}
+.donut-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:center;}
+.dleg{display:flex;flex-direction:column;gap:9px;min-width:170px;}
+.dleg .r{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink-2);}
+.dleg .r i{width:9px;height:9px;border-radius:3px;flex-shrink:0;}
+.dleg .r b{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12.5px;}
+
+/* POS */
+.pos-bar{
+  display:flex;align-items:center;gap:20px;padding:12px 18px;margin-bottom:16px;flex-wrap:wrap;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh);
+}
+.pos-stat .l{font-size:11px;color:var(--muted);font-weight:500;}
+.pos-stat .v{font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px;}
+.pos-sep{width:1px;height:30px;background:var(--line);}
+.pos-grid{display:grid;grid-template-columns:1fr 372px;gap:16px;align-items:start;}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:12px;padding:16px 18px;}
+.prod-card{
+  border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);
+  text-align:left;transition:border-color .13s,box-shadow .13s,transform .13s;
+}
+.prod-card:hover{border-color:var(--indigo);box-shadow:var(--sh-md);transform:translateY(-2px);}
+.prod-card .img{
+  width:100%;aspect-ratio:1.5;border-radius:9px;background:var(--line-soft);
+  display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:10px;
+}
+.prod-card .nm{font-size:12.5px;font-weight:600;line-height:1.35;margin-bottom:3px;}
+.prod-card .st{font-size:11px;color:var(--muted);}
+.prod-card .pr{font-size:14px;font-weight:700;margin-top:7px;color:var(--indigo-600);}
+.cart-line{display:flex;align-items:center;gap:11px;padding:11px 18px;border-bottom:1px solid var(--line-soft);}
+.cart-line .nm{font-size:12.5px;font-weight:600;line-height:1.3;}
+.cart-line .up{font-size:11px;color:var(--muted);}
+.qty{display:flex;align-items:center;gap:1px;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex-shrink:0;}
+.qty button{width:24px;height:26px;border:none;background:var(--card);font-size:14px;color:var(--muted);line-height:1;}
+.qty button:hover{background:var(--line-soft);color:var(--ink);}
+.qty span{width:26px;text-align:center;font-size:12.5px;font-weight:600;}
+.sum-row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;color:var(--ink-2);}
+.sum-row.total{font-size:18px;font-weight:700;color:var(--ink);padding-top:12px;margin-top:6px;border-top:1px solid var(--line);}
+.pay-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0;}
+.pay{
+  border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--card);
+  display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink-2);
+}
+.pay svg{width:17px;height:17px;stroke:var(--muted);fill:none;stroke-width:1.8;}
+.pay.on{border-color:var(--indigo);background:var(--indigo-50);color:var(--indigo-600);}
+.pay.on svg{stroke:var(--indigo);}
+.inp{
+  width:100%;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 12px;
+  background:var(--card);font-size:13.5px;outline:none;
+}
+.inp:focus{border-color:var(--indigo);box-shadow:0 0 0 3px var(--indigo-50);}
+.inp-lbl{font-size:12px;font-weight:600;color:var(--ink-2);display:block;margin-bottom:6px;}
+.field{margin-bottom:14px;}
+
+/* AI */
+.ai-shell{display:grid;grid-template-columns:1fr 290px;gap:16px;align-items:start;}
+.chat-card{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:520px;}
+.chat-log{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:18px;}
+.bubble{max-width:82%;font-size:13.5px;line-height:1.65;padding:13px 16px;border-radius:14px;}
+.bubble.me{align-self:flex-end;background:var(--indigo);color:#fff;border-bottom-right-radius:4px;}
+.bubble.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px;max-width:92%;}
+.ai-head{display:flex;align-items:center;gap:9px;margin-bottom:11px;}
+.ai-avatar{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--indigo),var(--violet));display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ai-avatar svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;}
+.verified{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:var(--green);background:var(--green-bg);padding:3px 9px;border-radius:20px;}
+.verified svg{width:11px;height:11px;stroke:var(--green);fill:none;stroke-width:2.6;}
+.insight{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:14px;margin:12px 0;}
+.insight .ttl{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:10px;}
+.insight-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.insight-grid .c{background:var(--bg);border-radius:8px;padding:9px 10px;}
+.insight-grid .c .l{font-size:10.5px;color:var(--muted);margin-bottom:3px;}
+.insight-grid .c .v{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;}
+.insight-grid .c .v.green{color:var(--green);}
+.mini-bars{display:flex;align-items:flex-end;gap:9px;height:76px;margin-top:6px;}
+.mini-bars .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:5px;align-items:center;}
+.mini-bars .c i{width:100%;border-radius:3px 3px 0 0;background:var(--indigo-100);display:block;}
+.mini-bars .c.hi i{background:var(--indigo);}
+.mini-bars .c span{font-size:9.5px;color:var(--faint);text-align:center;line-height:1.2;}
+.followups{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;}
+.chip{
+  font-size:12px;font-weight:500;border:1px solid var(--line);background:var(--card);
+  border-radius:20px;padding:6px 13px;color:var(--ink-2);transition:border-color .13s,color .13s;
+}
+.chip:hover{border-color:var(--indigo);color:var(--indigo-600);}
+.chat-in{display:flex;gap:10px;padding:16px 22px;border-top:1px solid var(--line-soft);}
+.sugg{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 13px;font-size:12.5px;line-height:1.45;color:var(--ink-2);margin-bottom:8px;transition:border-color .13s,background .13s;}
+.sugg:hover{border-color:var(--violet);background:var(--violet-50);}
+.typing{display:flex;gap:4px;padding:4px 0;}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--faint);animation:blink 1.2s infinite;}
+.typing i:nth-child(2){animation-delay:.2s;} .typing i:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,60%,100%{opacity:.3;}30%{opacity:1;}}
+
+/* permissions */
+.perm-tbl td{text-align:center;}
+.perm-tbl td:first-child{text-align:left;font-weight:600;}
+.sw{position:relative;display:inline-block;width:34px;height:19px;}
+.sw input{opacity:0;width:0;height:0;}
+.sw span{position:absolute;inset:0;background:#CBD5E1;border-radius:20px;transition:background .18s;cursor:pointer;}
+.sw span::before{content:"";position:absolute;width:15px;height:15px;left:2px;top:2px;background:#fff;border-radius:50%;transition:transform .18s;box-shadow:var(--sh);}
+.sw input:checked + span{background:var(--indigo);}
+.sw input:checked + span::before{transform:translateX(15px);}
+
+/* settings */
+.set-grid{display:grid;grid-template-columns:210px 1fr;gap:18px;align-items:start;}
+.set-nav button{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;background:none;
+  padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:var(--ink-2);margin-bottom:2px;
+}
+.set-nav button svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;}
+.set-nav button:hover{background:var(--line-soft);}
+.set-nav button.on{background:var(--indigo-50);color:var(--indigo-600);font-weight:600;}
+.set-row{display:flex;align-items:center;gap:16px;padding:15px 18px;border-bottom:1px solid var(--line-soft);}
+.set-row:last-child{border-bottom:none;}
+.set-row .t{font-size:13.5px;font-weight:600;}
+.set-row .d{font-size:12.5px;color:var(--muted);margin-top:2px;}
+.set-row .ctrl{margin-left:auto;flex-shrink:0;}
+
+/* empty */
+.empty{text-align:center;padding:44px 20px;}
+.empty .ico{width:46px;height:46px;border-radius:13px;background:var(--line-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+.empty .ico svg{width:22px;height:22px;stroke:var(--faint);fill:none;stroke-width:1.8;}
+.empty h4{font-size:14.5px;margin-bottom:5px;}
+.empty p{font-size:13px;color:var(--muted);margin:0 0 16px;}
+
+/* ============ AUTH / ONBOARDING ============ */
+.auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;}
+.auth.hidden{display:none;}
+.auth-left{display:flex;align-items:center;justify-content:center;padding:40px 28px;background:var(--card);}
+.auth-form{width:100%;max-width:360px;}
+.auth-form .brand{padding:0 0 26px;}
+.auth-form h2{font-size:23px;font-weight:700;margin-bottom:6px;letter-spacing:-.02em;}
+.auth-form .sub{font-size:13.5px;color:var(--muted);margin-bottom:26px;}
+.auth-right{
+  background:linear-gradient(150deg,var(--indigo) 0%,var(--violet) 100%);
+  display:flex;align-items:center;justify-content:center;padding:40px;position:relative;overflow:hidden;
+}
+.auth-right::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.07);top:-110px;right:-110px;}
+.auth-right::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.06);bottom:-90px;left:-60px;}
+.auth-quote{position:relative;max-width:400px;color:#fff;}
+.auth-quote h3{font-size:25px;line-height:1.3;font-weight:700;margin-bottom:14px;letter-spacing:-.02em;}
+.auth-quote p{font-size:14.5px;line-height:1.65;color:rgba(255,255,255,.82);margin:0 0 26px;}
+.auth-mini{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:15px;backdrop-filter:blur(8px);}
+.auth-mini .r{display:flex;justify-content:space-between;font-size:12.5px;color:rgba(255,255,255,.8);padding:6px 0;}
+.auth-mini .r b{color:#fff;font-variant-numeric:tabular-nums;}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--faint);font-size:12px;}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line);}
+.row-between{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;font-size:12.5px;}
+.cbx{display:flex;align-items:center;gap:7px;color:var(--ink-2);}
+
+.onb{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:36px 20px;}
+.onb.hidden{display:none;}
+.onb-card{width:100%;max-width:660px;}
+.steps{display:flex;align-items:center;margin-bottom:26px;}
+.step{display:flex;align-items:center;flex:1;}
+.step .dot{
+  width:28px;height:28px;border-radius:50%;background:var(--card);border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:var(--faint);flex-shrink:0;
+}
+.step.done .dot{background:var(--green);border-color:var(--green);color:#fff;}
+.step.on .dot{background:var(--indigo);border-color:var(--indigo);color:#fff;box-shadow:0 0 0 4px var(--indigo-50);}
+.step .bar{flex:1;height:2px;background:var(--line);margin:0 6px;}
+.step.done .bar{background:var(--green);}
+.step:last-child .bar{display:none;}
+.step-labels{display:flex;margin-bottom:24px;}
+.step-labels span{flex:1;font-size:11px;color:var(--faint);text-align:left;}
+.step-labels span.on{color:var(--indigo-600);font-weight:600;}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;}
+.type-card{border:1px solid var(--line);border-radius:11px;padding:16px 13px;background:var(--card);text-align:center;transition:border-color .13s,background .13s;}
+.type-card:hover{border-color:var(--indigo);}
+.type-card.on{border-color:var(--indigo);background:var(--indigo-50);}
+.type-card .e{font-size:24px;display:block;margin-bottom:8px;}
+.type-card .n{font-size:12.5px;font-weight:600;}
+
+/* mobile */
+.mobile-bar{display:none;}
+.fab{display:none;}
+.scrim{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:45;display:none;}
+.scrim.on{display:block;}
+
+@media (max-width:1280px){
+  .kpi-grid{grid-template-columns:repeat(3,1fr);}
+  .g-main{grid-template-columns:1fr;}
+}
+@media (max-width:1080px){
+  .g-4{grid-template-columns:repeat(2,1fr);}
+  .g-3{grid-template-columns:1fr;}
+  .g-21,.g-12{grid-template-columns:1fr;}
+  .pos-grid{grid-template-columns:1fr;}
+  .ai-shell{grid-template-columns:1fr;}
+  .ai-side{display:none;}
+  .auth{grid-template-columns:1fr;}
+  .auth-right{display:none;}
+}
+@media (max-width:860px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:50;transform:translateX(-100%);box-shadow:var(--sh-lg);}
+  .sidebar.open{transform:translateX(0);width:var(--sidebar-w);}
+  .sidebar.open .lbl,.sidebar.open .brand-name,.sidebar.open .nav-section,.sidebar.open .user-meta{display:block;}
+  .sidebar.open .nav-link{justify-content:flex-start;padding:9px 11px;}
+  .g-2{grid-template-columns:1fr;}
+  .searchbox{max-width:none;}
+  .lang,.collapse-btn{display:none;}
+  .content{padding:18px 16px 96px;}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);gap:11px;}
+  .kpi .val{font-size:18px;}
+  .insight-grid{grid-template-columns:repeat(2,1fr);}
+  .set-grid{grid-template-columns:1fr;}
+  .page-head h1{font-size:19px;}
+  .chat-card{height:calc(100vh - 250px);}
+  .bubble{max-width:92%;}
+  .mobile-bar{
+    display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);
+    border-top:1px solid var(--line);padding:7px 4px 9px;justify-content:space-around;
+  }
+  .mobile-bar button{
+    border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:9.5px;font-weight:600;color:var(--faint);padding:3px 8px;border-radius:8px;flex:1;
+  }
+  .mobile-bar button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .mobile-bar button.on{color:var(--indigo);}
+  .fab{
+    display:flex;position:fixed;right:16px;bottom:78px;z-index:41;width:50px;height:50px;border-radius:50%;
+    background:linear-gradient(135deg,var(--indigo),var(--violet));border:none;
+    align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(79,70,229,.42);
+  }
+  .fab svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;}
+  .type-grid{grid-template-columns:repeat(2,1fr);}
+  .step-labels{display:none;}
+}
+@media (max-width:520px){
+  .g-4{grid-template-columns:1fr;}
+  .insight-grid{grid-template-columns:repeat(2,1fr);}
+  .head-actions{width:100%;}
+  .head-actions .btn,.head-actions .select{flex:1;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;}
+}
+</style>
+</head>
+<body>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- ==================== AUTH ==================== -->
+<div class="auth hidden" id="auth">
+  <div class="auth-left">
+    <div class="auth-form">
+      <div class="brand">
+        <span class="logo"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+        <span class="brand-name">SellerFlow</span>
+      </div>
+      <h2>Welcome back</h2>
+      <div class="sub">Sign in to manage your business.</div>
+
+      <div class="field">
+        <label class="inp-lbl">Email</label>
+        <input class="inp" type="email" value="soufiane@atlascosmetics.ma" />
+      </div>
+      <div class="field">
+        <label class="inp-lbl">Password</label>
+        <input class="inp" type="password" value="••••••••••" />
+      </div>
+      <div class="row-between">
+        <label class="cbx"><input class="check" type="checkbox" checked /> Remember me</label>
+        <button class="link">Forgot password?</button>
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" onclick="enterApp()">Sign in</button>
+      <div class="divider">or</div>
+      <button class="btn btn-outline btn-lg btn-block" onclick="enterApp()">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8"/></svg>
+        Continue with Google
+      </button>
+      <p style="font-size:13px;color:var(--muted);text-align:center;margin-top:20px;">
+        New to SellerFlow? <button class="link" onclick="showOnboarding()">Create a business account</button>
+      </p>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-quote">
+      <h3>Every dirham accounted for.</h3>
+      <p>SellerFlow keeps your caisse, stock, and profit in one place — with numbers calculated from real transactions, never estimates.</p>
+      <div class="auth-mini">
+        <div class="r"><span>Today's sales</span><b>12,450 MAD</b></div>
+        <div class="r"><span>Cash balance</span><b>28,650 MAD</b></div>
+        <div class="r"><span>Estimated profit</span><b>9,210 MAD</b></div>
+        <div class="r"><span>Orders</span><b>148</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ONBOARDING ==================== -->
+<div class="onb hidden" id="onb">
+  <div class="onb-card">
+    <div class="brand" style="justify-content:center;padding-bottom:22px;">
+      <span class="logo"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+      <span class="brand-name">SellerFlow</span>
+    </div>
+
+    <div class="steps">
+      <div class="step done"><span class="dot">✓</span><span class="bar"></span></div>
+      <div class="step on"><span class="dot">2</span><span class="bar"></span></div>
+      <div class="step"><span class="dot">3</span><span class="bar"></span></div>
+      <div class="step"><span class="dot">4</span><span class="bar"></span></div>
+      <div class="step"><span class="dot">5</span><span class="bar"></span></div>
+      <div class="step"><span class="dot">6</span></div>
+    </div>
+    <div class="step-labels">
+      <span>Create business</span><span class="on">Business type</span><span>First products</span>
+      <span>Invite team</span><span>Configure caisse</span><span>Start selling</span>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>What kind of business do you run?</h3>
+          <div class="sub">This sets up your default categories, units, and caisse settings.</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="type-grid">
+          <button class="type-card on"><span class="e">💄</span><span class="n">Cosmetics</span></button>
+          <button class="type-card"><span class="e">👕</span><span class="n">Clothing</span></button>
+          <button class="type-card"><span class="e">📱</span><span class="n">Electronics</span></button>
+          <button class="type-card"><span class="e">🛒</span><span class="n">Mini-market</span></button>
+          <button class="type-card"><span class="e">📦</span><span class="n">Online seller</span></button>
+          <button class="type-card"><span class="e">✂️</span><span class="n">Services</span></button>
+        </div>
+      </div>
+      <div class="card-foot">
+        <button class="btn btn-ghost" onclick="showAuth()">Back</button>
+        <div style="margin-left:auto;display:flex;gap:9px;">
+          <button class="btn btn-outline" onclick="enterApp()">Skip setup</button>
+          <button class="btn btn-primary" onclick="enterApp()">Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP ==================== -->
+<div id="app">
+
+  <!-- ---------- SIDEBAR ---------- -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="logo"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+      <span class="brand-name">SellerFlow</span>
+    </div>
+
+    <div class="nav-scroll">
+      <div class="nav-section">Overview</div>
+      <div class="nav-link active" data-page="dashboard">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="lbl">Dashboard</span>
+      </div>
+      <div class="nav-link" data-page="analytics">
+        <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+        <span class="lbl">Analytics</span>
+      </div>
+      <div class="nav-link ai" data-page="ai">
+        <svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M18 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+        <span class="lbl">AI Assistant</span><span class="ai-dot"></span>
+      </div>
+
+      <div class="nav-section">Operations</div>
+      <div class="nav-link" data-page="caisse">
+        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><path d="M2 12h20"/></svg>
+        <span class="lbl">Caisse</span>
+      </div>
+      <div class="nav-link" data-page="sales">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="19" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a2 2 0 002 1.6h8.3a2 2 0 002-1.6L21.5 7H6"/></svg>
+        <span class="lbl">Sales &amp; Orders</span>
+      </div>
+      <div class="nav-link" data-page="inventory">
+        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg>
+        <span class="lbl">Inventory</span><span class="count">12</span>
+      </div>
+      <div class="nav-link" data-page="purchases">
+        <svg viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M21 3l-7 7"/><path d="M21 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5"/></svg>
+        <span class="lbl">Purchases</span>
+      </div>
+      <div class="nav-link" data-page="expenses">
+        <svg viewBox="0 0 24 24"><path d="M4 2v20l2.5-1.8L9 22l2.5-1.8L14 22l2.5-1.8L19 22V2l-2.5 1.8L14 2l-2.5 1.8L9 2 6.5 3.8z"/><path d="M8 8h8M8 12h5"/></svg>
+        <span class="lbl">Expenses</span>
+      </div>
+      <div class="nav-link" data-page="employees">
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.1a4 4 0 010 7.75"/></svg>
+        <span class="lbl">Employees</span>
+      </div>
+
+      <div class="nav-section">Workspace</div>
+      <div class="nav-link" data-page="settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-2.82 1.17V21a2 2 0 11-4 0v-.09A1.65 1.65 0 007.3 19.4l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15H4.5a2 2 0 110-4h.09A1.65 1.65 0 006.4 9.3l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 0112 5.6V4.5a2 2 0 114 0v.09a1.65 1.65 0 002.82 1.17l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 12v.09z"/></svg>
+        <span class="lbl">Settings</span>
+      </div>
+      <div class="nav-link" data-page="help">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        <span class="lbl">Help &amp; Support</span>
+      </div>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="user-row">
+        <div class="av i">ST</div>
+        <div class="user-meta">
+          <div class="nm">Soufiane T.</div>
+          <div class="rl">Owner · Atlas Cosmetics</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ---------- MAIN ---------- -->
+  <div class="main">
+    <!-- Header -->
+    <div class="topbar">
+      <button class="icon-btn collapse-btn" id="collapse" title="Collapse sidebar">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <button class="icon-btn" id="burger" style="display:none;">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.4-3.4"/></svg>
+        <input type="text" placeholder="Search products, orders, employees…" />
+      </div>
+      <div class="topbar-right">
+        <div class="lang">
+          <button class="on">EN</button><button>FR</button><button>ع</button>
+        </div>
+        <button class="icon-btn" title="Notifications">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+          <span class="ping"></span>
+        </button>
+        <div class="av i sm" style="cursor:pointer;" onclick="showAuth()" title="Sign out">ST</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ========================================================= -->
+      <!-- DASHBOARD                                                 -->
+      <!-- ========================================================= -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-head">
+          <div>
+            <h1>Good morning, Soufiane 👋</h1>
+            <div class="sub">Here's what's happening with your business today.</div>
+          </div>
+          <div class="head-actions">
+            <select class="select"><option>Atlas Cosmetics — Casablanca</option><option>Atlas Cosmetics — Rabat</option></select>
+            <select class="select"><option>Last 30 days</option><option>Today</option><option>Last 7 days</option><option>Last 12 months</option></select>
+            <button class="btn btn-outline">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>
+              Export
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="top"><span class="ico indigo"><svg viewBox="0 0 24 24"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></span>
+              <span class="trend up"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>12.5%</span></div>
+            <div class="lbl-sm">Today's Sales</div>
+            <div class="val">12,450<span class="cur">MAD</span></div>
+            <div class="foot">vs 11,067 yesterday</div>
+          </div>
+          <div class="kpi">
+            <div class="top"><span class="ico green"><svg viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 010-4h14v4"/><path d="M3 5v14a2 2 0 002 2h16v-5"/><path d="M18 12a2 2 0 000 4h4v-4z"/></svg></span>
+              <span class="badge green"><i></i>Open</span></div>
+            <div class="lbl-sm">Cash Balance</div>
+            <div class="val">28,650<span class="cur">MAD</span></div>
+            <div class="foot">Caisse open since 08:42</div>
+          </div>
+          <div class="kpi">
+            <div class="top"><span class="ico sky"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 01-8 0"/></svg></span>
+              <span class="trend up"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>8.2%</span></div>
+            <div class="lbl-sm">Orders</div>
+            <div class="val">148</div>
+            <div class="foot">vs 137 yesterday</div>
+          </div>
+          <div class="kpi">
+            <div class="top"><span class="ico amber"><svg viewBox="0 0 24 24"><path d="M4 2v20l2.5-1.8L9 22l2.5-1.8L14 22l2.5-1.8L19 22V2l-2.5 1.8L14 2l-2.5 1.8L9 2 6.5 3.8z"/><path d="M8 9h8M8 13h5"/></svg></span>
+              <span class="trend flat">This month</span></div>
+            <div class="lbl-sm">Expenses</div>
+            <div class="val">3,240<span class="cur">MAD</span></div>
+            <div class="foot">6 entries recorded</div>
+          </div>
+          <div class="kpi">
+            <div class="top"><span class="ico green"><svg viewBox="0 0 24 24"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg></span>
+              <span class="trend up"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>15.4%</span></div>
+            <div class="lbl-sm">Estimated Profit</div>
+            <div class="val">9,210<span class="cur">MAD</span></div>
+            <div class="foot">vs last month</div>
+          </div>
+          <div class="kpi">
+            <div class="top"><span class="ico red"><svg viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+              <span class="trend down">Action</span></div>
+            <div class="lbl-sm">Low Stock</div>
+            <div class="val">12 <span class="cur">products</span></div>
+            <div class="foot">Needs attention</div>
+          </div>
+        </div>
+
+        <div class="grid g-main">
+          <!-- Sales overview chart -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Sales Overview</h3>
+                <div class="sub">Revenue and profit performance</div>
+              </div>
+              <div class="right">
+                <div class="tabs"><button class="on">Revenue</button><button>Profit</button><button>Orders</button></div>
+                <div class="tabs"><button>7D</button><button class="on">30D</button><button>3M</button><button>12M</button></div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-legend" style="margin-bottom:14px;">
+                <span><i style="background:var(--indigo)"></i>Revenue</span>
+                <span><i style="background:var(--green)"></i>Profit</span>
+              </div>
+              <svg viewBox="0 0 760 240" style="width:100%;height:auto;display:block;">
+                <defs>
+                  <linearGradient id="gRev" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4F46E5" stop-opacity=".22"/>
+                    <stop offset="100%" stop-color="#4F46E5" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="gPro" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#059669" stop-opacity=".18"/>
+                    <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <g stroke="#F1F5F9" stroke-width="1">
+                  <line x1="46" y1="20" x2="748" y2="20"/><line x1="46" y1="65" x2="748" y2="65"/>
+                  <line x1="46" y1="110" x2="748" y2="110"/><line x1="46" y1="155" x2="748" y2="155"/>
+                  <line x1="46" y1="200" x2="748" y2="200"/>
+                </g>
+                <g font-family="Inter" font-size="10" fill="#94A3B8">
+                  <text x="38" y="24" text-anchor="end">20k</text><text x="38" y="69" text-anchor="end">15k</text>
+                  <text x="38" y="114" text-anchor="end">10k</text><text x="38" y="159" text-anchor="end">5k</text>
+                  <text x="38" y="204" text-anchor="end">0</text>
+                </g>
+                <path fill="url(#gRev)" d="M46,150 C110,132 150,108 200,116 C255,125 290,78 340,86 C395,95 425,52 480,62 C535,72 570,40 620,48 C670,56 705,34 748,40 L748,200 L46,200 Z"/>
+                <path fill="none" stroke="#4F46E5" stroke-width="2.4" stroke-linecap="round"
+                      d="M46,150 C110,132 150,108 200,116 C255,125 290,78 340,86 C395,95 425,52 480,62 C535,72 570,40 620,48 C670,56 705,34 748,40"/>
+                <path fill="url(#gPro)" d="M46,182 C110,174 150,162 200,166 C255,171 290,148 340,152 C395,157 425,134 480,140 C535,146 570,128 620,132 C670,136 705,120 748,124 L748,200 L46,200 Z"/>
+                <path fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round"
+                      d="M46,182 C110,174 150,162 200,166 C255,171 290,148 340,152 C395,157 425,134 480,140 C535,146 570,128 620,132 C670,136 705,120 748,124"/>
+                <line x1="480" y1="20" x2="480" y2="200" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+                <circle cx="480" cy="62" r="5" fill="#4F46E5" stroke="#fff" stroke-width="2.5"/>
+                <circle cx="480" cy="140" r="4.5" fill="#059669" stroke="#fff" stroke-width="2.5"/>
+                <g transform="translate(400,10)">
+                  <rect width="150" height="54" rx="9" fill="#0F172A"/>
+                  <text x="12" y="19" font-family="Inter" font-size="10" fill="#94A3B8">Sep 20, 2026</text>
+                  <text x="12" y="35" font-family="Inter" font-size="11.5" font-weight="600" fill="#fff">Revenue · 16,820 MAD</text>
+                  <text x="12" y="48" font-family="Inter" font-size="11.5" font-weight="600" fill="#6EE7B7">Profit · 6,340 MAD</text>
+                </g>
+                <g font-family="Inter" font-size="10" fill="#94A3B8" text-anchor="middle">
+                  <text x="60" y="222">Aug 18</text><text x="200" y="222">Aug 25</text><text x="340" y="222">Sep 1</text>
+                  <text x="480" y="222">Sep 8</text><text x="620" y="222">Sep 15</text><text x="740" y="222">Sep 22</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Low stock -->
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Low Stock Alert</h3><div class="sub">12 products below minimum</div></div>
+              <div class="right"><button class="link" onclick="go('inventory')">View all</button></div>
+            </div>
+            <div style="padding:6px 0;">
+              <div class="rank-row">
+                <div class="thumb">🧴</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                    <span style="font-size:12.5px;font-weight:600;">Argan Oil 100ml</span>
+                    <span style="font-size:11.5px;color:var(--red);font-weight:600;">4 / 15</span>
+                  </div>
+                  <div class="track"><i class="red" style="width:27%"></i></div>
+                </div>
+                <button class="btn btn-outline btn-sm">Restock</button>
+              </div>
+              <div class="rank-row">
+                <div class="thumb">💄</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                    <span style="font-size:12.5px;font-weight:600;">Matte Lipstick — Rose</span>
+                    <span style="font-size:11.5px;color:var(--red);font-weight:600;">6 / 12</span>
+                  </div>
+                  <div class="track"><i class="red" style="width:50%"></i></div>
+                </div>
+                <button class="btn btn-outline btn-sm">Restock</button>
+              </div>
+              <div class="rank-row">
+                <div class="thumb">🎧</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                    <span style="font-size:12.5px;font-weight:600;">Wireless Earbuds</span>
+                    <span style="font-size:11.5px;color:var(--amber);font-weight:600;">9 / 10</span>
+                  </div>
+                  <div class="track"><i class="amber" style="width:90%"></i></div>
+                </div>
+                <button class="btn btn-outline btn-sm">Restock</button>
+              </div>
+              <div class="rank-row">
+                <div class="thumb">💧</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                    <span style="font-size:12.5px;font-weight:600;">Face Serum</span>
+                    <span style="font-size:11.5px;color:var(--amber);font-weight:600;">13 / 15</span>
+                  </div>
+                  <div class="track"><i class="amber" style="width:87%"></i></div>
+                </div>
+                <button class="btn btn-outline btn-sm">Restock</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid g-main">
+          <!-- Best selling -->
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Best-Selling Products</h3><div class="sub">Ranked by revenue this month</div></div>
+              <div class="right"><button class="link" onclick="go('analytics')">Full report</button></div>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>#</th><th>Product</th><th>Category</th><th class="t-right">Units</th><th class="t-right">Revenue</th><th class="t-right">Margin</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><span class="rank-n">1</span></td>
+                    <td><div class="cell-prod"><div class="thumb">🧴</div><div><div class="nm">Argan Oil 100ml</div><div class="meta">SKU ARG-100</div></div></div></td>
+                    <td><span class="badge gray">Skincare</span></td>
+                    <td class="t-right num">86</td><td class="t-right num">8,600</td>
+                    <td class="t-right"><span class="badge green">49.4%</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="rank-n">2</span></td>
+                    <td><div class="cell-prod"><div class="thumb">🎧</div><div><div class="nm">Wireless Earbuds</div><div class="meta">SKU WEB-220</div></div></div></td>
+                    <td><span class="badge gray">Electronics</span></td>
+                    <td class="t-right num">42</td><td class="t-right num">7,980</td>
+                    <td class="t-right"><span class="badge green">31.2%</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="rank-n">3</span></td>
+                    <td><div class="cell-prod"><div class="thumb">👕</div><div><div class="nm">Cotton T-Shirt</div><div class="meta">SKU CTS-011</div></div></div></td>
+                    <td><span class="badge gray">Clothing</span></td>
+                    <td class="t-right num">124</td><td class="t-right num">6,200</td>
+                    <td class="t-right"><span class="badge green">42.0%</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="rank-n">4</span></td>
+                    <td><div class="cell-prod"><div class="thumb">💧</div><div><div class="nm">Face Serum</div><div class="meta">SKU FSR-050</div></div></div></td>
+                    <td><span class="badge gray">Skincare</span></td>
+                    <td class="t-right num">58</td><td class="t-right num">5,220</td>
+                    <td class="t-right"><span class="badge green">38.5%</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="rank-n">5</span></td>
+                    <td><div class="cell-prod"><div class="thumb">🧥</div><div><div class="nm">Premium Hoodie</div><div class="meta">SKU PHD-004</div></div></div></td>
+                    <td><span class="badge gray">Clothing</span></td>
+                    <td class="t-right num">31</td><td class="t-right num">4,650</td>
+                    <td class="t-right"><span class="badge amber">22.8%</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Activity -->
+          <div class="card">
+            <div class="card-head"><div><h3>Recent Activity</h3><div class="sub">Live business events</div></div></div>
+            <div>
+              <div class="act">
+                <span class="ico green"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+                <div><div class="tx">Sale completed — <b>320 MAD</b> by Sara B.</div><div class="tm">6 minutes ago</div></div>
+                <span class="badge green">Paid</span>
+              </div>
+              <div class="act">
+                <span class="ico indigo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+                <div><div class="tx">Product added — Rose Water Toner 200ml</div><div class="tm">28 minutes ago</div></div>
+                <span class="badge indigo">New</span>
+              </div>
+              <div class="act">
+                <span class="ico amber"><svg viewBox="0 0 24 24"><path d="M4 2v20l2.5-1.8L9 22l2.5-1.8L14 22l2.5-1.8L19 22V2"/><path d="M8 9h8"/></svg></span>
+                <div><div class="tx">Expense registered — Transport, 180 MAD</div><div class="tm">1 hour ago</div></div>
+                <span class="badge amber">Pending</span>
+              </div>
+              <div class="act">
+                <span class="ico sky"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg></span>
+                <div><div class="tx">Employee logged in — Youssef K. (Cashier)</div><div class="tm">4 hours ago</div></div>
+                <span class="badge sky">Session</span>
+              </div>
+              <div class="act">
+                <span class="ico red"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 019-9 9 9 0 019 9 9 9 0 01-9 9"/><path d="M3 12l3-3M3 12l3 3"/></svg></span>
+                <div><div class="tx">Refund processed — Order #SF1042, 90 MAD</div><div class="tm">5 hours ago</div></div>
+                <span class="badge red">Refund</span>
+              </div>
+              <div class="act">
+                <span class="ico indigo"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8"/><path d="M3.3 7L12 12l8.7-5"/></svg></span>
+                <div><div class="tx">Stock updated — Argan Oil 100ml (−2)</div><div class="tm">5 hours ago</div></div>
+                <span class="badge gray">Auto</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- CAISSE / POS                                              -->
+      <!-- ========================================================= -->
+      <div class="page" id="page-caisse">
+        <div class="page-head">
+          <div>
+            <h1>Caisse</h1>
+            <div class="sub">Record sales quickly and keep the drawer balanced.</div>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-outline">Daily report</button>
+            <button class="btn btn-danger">Close session</button>
+          </div>
+        </div>
+
+        <div class="pos-bar">
+          <div class="pos-stat"><div class="l">Cashier</div><div class="v">Youssef K.</div></div>
+          <div class="pos-sep"></div>
+          <div class="pos-stat"><div class="l">Session</div><div class="v"><span class="badge green"><i></i>Open · 08:42</span></div></div>
+          <div class="pos-sep"></div>
+          <div class="pos-stat"><div class="l">Opening balance</div><div class="v">2,000 MAD</div></div>
+          <div class="pos-sep"></div>
+          <div class="pos-stat"><div class="l">Current balance</div><div class="v" style="color:var(--green)">28,650 MAD</div></div>
+          <div class="pos-sep"></div>
+          <div class="pos-stat"><div class="l">Sales this session</div><div class="v">148 orders</div></div>
+        </div>
+
+        <div class="pos-grid">
+          <!-- Catalog -->
+          <div class="card">
+            <div class="filters">
+              <div class="searchbox" style="flex:1;">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.4-3.4"/></svg>
+                <input type="text" placeholder="Scan barcode or search product…" />
+              </div>
+            </div>
+            <div class="filters" style="padding-top:10px;padding-bottom:10px;">
+              <div class="tabs">
+                <button class="on">All</button><button>Skincare</button><button>Makeup</button>
+                <button>Electronics</button><button>Clothing</button>
+              </div>
+            </div>
+            <div class="prod-grid">
+              <button class="prod-card"><div class="img">🧴</div><div class="nm">Argan Oil 100ml</div><div class="st">4 in stock</div><div class="pr">100 MAD</div></button>
+              <button class="prod-card"><div class="img">💧</div><div class="nm">Face Serum</div><div class="st">13 in stock</div><div class="pr">90 MAD</div></button>
+              <button class="prod-card"><div class="img">💄</div><div class="nm">Matte Lipstick</div><div class="st">6 in stock</div><div class="pr">70 MAD</div></button>
+              <button class="prod-card"><div class="img">🌹</div><div class="nm">Rose Water Toner</div><div class="st">38 in stock</div><div class="pr">55 MAD</div></button>
+              <button class="prod-card"><div class="img">🎧</div><div class="nm">Wireless Earbuds</div><div class="st">9 in stock</div><div class="pr">190 MAD</div></button>
+              <button class="prod-card"><div class="img">👕</div><div class="nm">Cotton T-Shirt</div><div class="st">62 in stock</div><div class="pr">50 MAD</div></button>
+              <button class="prod-card"><div class="img">🧥</div><div class="nm">Premium Hoodie</div><div class="st">18 in stock</div><div class="pr">150 MAD</div></button>
+              <button class="prod-card"><div class="img">🧼</div><div class="nm">Charcoal Mask</div><div class="st">27 in stock</div><div class="pr">45 MAD</div></button>
+              <button class="prod-card"><div class="img">🪞</div><div class="nm">Travel Mirror Set</div><div class="st">31 in stock</div><div class="pr">35 MAD</div></button>
+            </div>
+          </div>
+
+          <!-- Cart -->
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Current Sale</h3><div class="sub">Order #SF1205</div></div>
+              <div class="right"><button class="link">Clear</button></div>
+            </div>
+            <div>
+              <div class="cart-line">
+                <div class="thumb">🧴</div>
+                <div style="flex:1;min-width:0;"><div class="nm">Argan Oil 100ml</div><div class="up">100 MAD each</div></div>
+                <div class="qty"><button>−</button><span>2</span><button>+</button></div>
+                <div class="num" style="width:62px;text-align:right;">200</div>
+              </div>
+              <div class="cart-line">
+                <div class="thumb">💧</div>
+                <div style="flex:1;min-width:0;"><div class="nm">Face Serum</div><div class="up">90 MAD each</div></div>
+                <div class="qty"><button>−</button><span>1</span><button>+</button></div>
+                <div class="num" style="width:62px;text-align:right;">90</div>
+              </div>
+              <div class="cart-line">
+                <div class="thumb">🌹</div>
+                <div style="flex:1;min-width:0;"><div class="nm">Rose Water Toner</div><div class="up">55 MAD each</div></div>
+                <div class="qty"><button>−</button><span>3</span><button>+</button></div>
+                <div class="num" style="width:62px;text-align:right;">165</div>
+              </div>
+            </div>
+            <div class="card-body" style="border-top:1px solid var(--line-soft);">
+              <div class="field">
+                <label class="inp-lbl">Discount</label>
+                <input class="inp" type="text" value="30 MAD" />
+              </div>
+              <div class="sum-row"><span>Subtotal</span><span class="num">455 MAD</span></div>
+              <div class="sum-row"><span>Discount</span><span class="num" style="color:var(--red)">−30 MAD</span></div>
+              <div class="sum-row total"><span>Total</span><span>425 MAD</span></div>
+
+              <label class="inp-lbl" style="margin-top:16px;">Payment method</label>
+              <div class="pay-grid">
+                <button class="pay on"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Cash</button>
+                <button class="pay"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Card</button>
+                <button class="pay"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M3 10l9-6 9 6"/></svg>Transfer</button>
+                <button class="pay"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>Other</button>
+              </div>
+
+              <div class="field">
+                <label class="inp-lbl">Cash received</label>
+                <input class="inp" type="text" value="500 MAD" />
+              </div>
+              <div class="sum-row" style="background:var(--green-bg);border-radius:8px;padding:11px 13px;margin-bottom:14px;">
+                <span style="font-weight:600;color:var(--green);">Change to return</span>
+                <span class="num" style="color:var(--green);font-size:16px;">75 MAD</span>
+              </div>
+              <button class="btn btn-primary btn-lg btn-block">Complete sale · 425 MAD</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- INVENTORY                                                 -->
+      <!-- ========================================================= -->
+      <div class="page" id="page-inventory">
+        <div class="page-head">
+          <div>
+            <h1>Inventory</h1>
+            <div class="sub">Manage products, stock levels, and product information.</div>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-outline">Import</button>
+            <button class="btn btn-outline">Export</button>
+            <button class="btn btn-primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add Product</button>
+          </div>
+        </div>
+
+        <div class="grid g-4">
+          <div class="kpi">
+            <div class="top"><span class="ico indigo"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></span></div>
+            <div class="lbl-sm">Total Products</div><div class="val">284</div>
+            <div class="foot">Across 9 categories</div>
+          </div>
+          <div class="kpi">
+            <div class="top"><span class="ico green"><svg viewBox="0 0 24 24"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></span></div>
+            <div class="lbl-sm">Total Stock Value</div><div class="val">184,320<span class="cur">MAD</span></div>
+            <div class="foot">At purchase price</div>
+          </div>
+          <div class="kpi">
+            <div class="top"><span class="ico amber"><svg viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span></div>
+            <div class="lbl-sm">Low Stock</div><div class="val">12</div>
+            <div class="foot">Below minimum level</div>
+          </div>
+          <div class="kpi">
+            <div class="top"><span class="ico red"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span></div>
+            <div class="lbl-sm">Out of Stock</div><div class="val">3</div>
+            <div class="foot">Unavailable to sell</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="filters">
+            <div class="searchbox">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.4-3.4"/></svg>
+              <input type="text" placeholder="Search by name or SKU…" />
+            </div>
+            <select class="select"><option>All categories</option><option>Skincare</option><option>Makeup</option><option>Electronics</option><option>Clothing</option></select>
+            <select class="select"><option>All stock status</option><option>In stock</option><option>Low stock</option><option>Out of stock</option></select>
+            <select class="select"><option>Sort: Name A–Z</option><option>Sort: Stock low→high</option><option>Sort: Price high→low</option></select>
+            <button class="btn btn-ghost btn-sm" style="margin-left:auto;">3 selected · Bulk edit</button>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36px;"><input class="check" type="checkbox" /></th>
+                  <th>Product</th><th>SKU</th><th>Category</th>
+                  <th class="t-right">Purchase</th><th class="t-right">Selling</th>
+                  <th class="t-right">Stock</th><th>Status</th><th>Last updated</th><th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><input class="check" type="checkbox" checked /></td>
+                  <td><div class="cell-prod"><div class="thumb">🧴</div><div><div class="nm">Argan Oil 100ml</div><div class="meta">Pure cosmetic grade</div></div></div></td>
+                  <td class="meta">ARG-100</td><td><span class="badge gray">Skincare</span></td>
+                  <td class="t-right num">52</td><td class="t-right num">100</td><td class="t-right num" style="color:var(--red)">4</td>
+                  <td><span class="badge red"><i></i>Low stock</span></td>
+                  <td style="color:var(--muted);font-size:12px;">2 hours ago</td>
+                  <td><div class="row-actions">
+                    <button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4v16h16v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4z"/></svg></button>
+                    <button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td><input class="check" type="checkbox" checked /></td>
+                  <td><div class="cell-prod"><div class="thumb">💄</div><div><div class="nm">Matte Lipstick — Rose</div><div class="meta">Long wear</div></div></div></td>
+                  <td class="meta">LIP-R02</td><td><span class="badge gray">Makeup</span></td>
+                  <td class="t-right num">32</td><td class="t-right num">70</td><td class="t-right num" style="color:var(--red)">6</td>
+                  <td><span class="badge red"><i></i>Low stock</span></td>
+                  <td style="color:var(--muted);font-size:12px;">Yesterday</td>
+                  <td><div class="row-actions">
+                    <button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4v16h16v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4z"/></svg></button>
+                    <button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td><input class="check" type="checkbox" checked /></td>
+                  <td><div class="cell-prod"><div class="thumb">🎧</div><div><div class="nm">Wireless Earbuds</div><div class="meta">Bluetooth 5.3</div></div></div></td>
+                  <td class="meta">WEB-220</td><td><span class="badge gray">Electronics</span></td>
+                  <td class="t-right num">130</td><td class="t-right num">190</td><td class="t-right num" style="color:var(--amber)">9</td>
+                  <td><span class="badge amber"><i></i>Running low</span></td>
+                  <td style="color:var(--muted);font-size:12px;">Yesterday</td>
+                  <td><div class="row-actions">
+                    <button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4v16h16v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4z"/></svg></button>
+                    <button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td><input class="check" type="checkbox" /></td>
+                  <td><div class="cell-prod"><div class="thumb">🌹</div><div><div class="nm">Rose Water Toner</div><div class="meta">200ml spray</div></div></div></td>
+                  <td class="meta">RWT-200</td><td><span class="badge gray">Skincare</span></td>
+                  <td class="t-right num">28</td><td class="t-right num">55</td><td class="t-right num">38</td>
+                  <td><span class="badge green"><i></i>In stock</span></td>
+                  <td style="color:var(--muted);font-size:12px;">3 days ago</td>
+                  <td><div class="row-actions">
+                    <button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4v16h16v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4z"/></svg></button>
+                    <button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td><input class="check" type="checkbox" /></td>
+                  <td><div class="cell-prod"><div class="thumb">👕</div><div><div class="nm">Cotton T-Shirt</div><div class="meta">Unisex, 5 sizes</div></div></div></td>
+                  <td class="meta">CTS-011</td><td><span class="badge gray">Clothing</span></td>
+                  <td class="t-right num">29</td><td class="t-right num">50</td><td class="t-right num">62</td>
+                  <td><span class="badge green"><i></i>In stock</span></td>
+                  <td style="color:var(--muted);font-size:12px;">4 days ago</td>
+                  <td><div class="row-actions">
+                    <button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4v16h16v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4z"/></svg></button>
+                    <button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td><input class="check" type="checkbox" /></td>
+                  <td><div class="cell-prod"><div class="thumb">🪞</div><div><div class="nm">Travel Mirror Set</div><div class="meta">Compact, 2 pcs</div></div></div></td>
+                  <td class="meta">TMS-003</td><td><span class="badge gray">Accessories</span></td>
+                  <td class="t-right num">18</td><td class="t-right num">35</td><td class="t-right num" style="color:var(--red)">0</td>
+                  <td><span class="badge red"><i></i>Out of stock</span></td>
+                  <td style="color:var(--muted);font-size:12px;">1 week ago</td>
+                  <td><div class="row-actions">
+                    <button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4v16h16v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4z"/></svg></button>
+                    <button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
+                  </div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span>Showing 1–6 of 284 products</span>
+            <div class="pages">
+              <button>‹</button><button class="on">1</button><button>2</button><button>3</button><button>…</button><button>48</button><button>›</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product detail -->
+        <div class="grid g-12" style="margin-top:16px;">
+          <div class="card">
+            <div class="card-head"><h3>Product Details</h3></div>
+            <div class="card-body">
+              <div style="aspect-ratio:1.4;border-radius:11px;background:var(--line-soft);display:flex;align-items:center;justify-content:center;font-size:58px;margin-bottom:11px;">🧴</div>
+              <div style="display:flex;gap:8px;">
+                <div style="flex:1;aspect-ratio:1;border-radius:8px;background:var(--indigo-50);border:2px solid var(--indigo);display:flex;align-items:center;justify-content:center;font-size:20px;">🧴</div>
+                <div style="flex:1;aspect-ratio:1;border-radius:8px;background:var(--line-soft);display:flex;align-items:center;justify-content:center;font-size:20px;">📦</div>
+                <div style="flex:1;aspect-ratio:1;border-radius:8px;background:var(--line-soft);display:flex;align-items:center;justify-content:center;font-size:20px;">🏷️</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Argan Oil 100ml</h3><div class="sub">SKU ARG-100 · Skincare</div></div>
+              <div class="right"><span class="badge red"><i></i>Low stock</span><button class="btn btn-primary btn-sm">Edit product</button></div>
+            </div>
+            <div class="card-body">
+              <p style="font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 16px;">
+                Cold-pressed cosmetic-grade argan oil in a 100ml amber glass bottle. Top seller in the skincare category and the single highest-margin product in the catalogue.
+              </p>
+              <div class="grid g-4" style="margin-bottom:16px;gap:11px;">
+                <div style="background:var(--bg);border-radius:9px;padding:11px;">
+                  <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Purchase price</div>
+                  <div class="num" style="font-size:15px;">52 MAD</div>
+                </div>
+                <div style="background:var(--bg);border-radius:9px;padding:11px;">
+                  <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Selling price</div>
+                  <div class="num" style="font-size:15px;">100 MAD</div>
+                </div>
+                <div style="background:var(--bg);border-radius:9px;padding:11px;">
+                  <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Profit margin</div>
+                  <div class="num" style="font-size:15px;color:var(--green);">48.0%</div>
+                </div>
+                <div style="background:var(--bg);border-radius:9px;padding:11px;">
+                  <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Stock / min</div>
+                  <div class="num" style="font-size:15px;color:var(--red);">4 / 15</div>
+                </div>
+              </div>
+              <div style="font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:9px;">Stock movement history</div>
+              <table>
+                <tbody>
+                  <tr><td style="padding-left:0;">Sale — Order #SF1204</td><td class="t-right" style="color:var(--red);">−2</td><td class="t-right" style="color:var(--muted);font-size:12px;padding-right:0;">2 hours ago</td></tr>
+                  <tr><td style="padding-left:0;">Sale — Order #SF1198</td><td class="t-right" style="color:var(--red);">−3</td><td class="t-right" style="color:var(--muted);font-size:12px;padding-right:0;">Yesterday</td></tr>
+                  <tr><td style="padding-left:0;">Purchase — Atlas Argan Coop</td><td class="t-right" style="color:var(--green);">+40</td><td class="t-right" style="color:var(--muted);font-size:12px;padding-right:0;">Sep 2</td></tr>
+                </tbody>
+              </table>
+              <div style="display:flex;align-items:center;gap:11px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft);">
+                <div class="av g sm">AC</div>
+                <div><div style="font-size:12.5px;font-weight:600;">Atlas Argan Coop</div><div style="font-size:11.5px;color:var(--muted);">Supplier · Essaouira · +212 6 12 34 56 78</div></div>
+                <button class="btn btn-outline btn-sm" style="margin-left:auto;">New purchase order</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- SALES & ORDERS                                            -->
+      <!-- ========================================================= -->
+      <div class="page" id="page-sales">
+        <div class="page-head">
+          <div><h1>Sales &amp; Orders</h1><div class="sub">Track every transaction, payment, and refund.</div></div>
+          <div class="head-actions">
+            <select class="select"><option>Last 30 days</option><option>Today</option><option>This month</option></select>
+            <button class="btn btn-outline">Export</button>
+            <button class="btn btn-primary" onclick="go('caisse')">New sale</button>
+          </div>
+        </div>
+
+        <div class="grid g-4">
+          <div class="kpi">
+            <div class="top"><span class="ico indigo"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="19" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a2 2 0 002 1.6h8.3a2 2 0 002-1.6L21.5 7H6"/></svg></span>
+              <span class="trend up"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>9.1%</span></div>
+            <div class="lbl-sm">Total Sales</div><div class="val">62,400<span class="cur">MAD</span></div>
+            <div class="foot">1,284 orders</div>
+          </div>
+          <div class="kpi">
+            <div class="top"><span class="ico green"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span></div>
+            <div class="lbl-sm">Paid Orders</div><div class="val">1,192</div>
+            <div class="foot">92.8% of all orders</div>
+          </div>
+          <div class="kpi">
+            <div class="top"><span class="ico amber"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
+            <div class="lbl-sm">Unpaid Orders</div><div class="val">67</div>
+            <div class="foot">8,940 MAD outstanding</div>
+          </div>
+          <div class="kpi">
+            <div class="top"><span class="ico red"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 019-9 9 9 0 019 9 9 9 0 01-9 9"/><path d="M3 12l3-3M3 12l3 3"/></svg></span></div>
+            <div class="lbl-sm">Refunded</div><div class="val">25</div>
+            <div class="foot">2,110 MAD returned</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="filters">
+            <div class="searchbox">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.4-3.4"/></svg>
+              <input type="text" placeholder="Search order ID or customer…" />
+            </div>
+            <select class="select"><option>All employees</option><option>Sara B.</option><option>Youssef K.</option><option>Imane R.</option></select>
+            <select class="select"><option>All payment methods</option><option>Cash</option><option>Card</option><option>Transfer</option></select>
+            <div class="tabs" style="margin-left:auto;">
+              <button class="on">All</button><button>Paid</button><button>Pending</button><button>Refunded</button><button>Cancelled</button>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Employee</th><th>Payment</th><th class="t-right">Total</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span style="font-weight:600;color:var(--indigo);">#SF1204</span></td>
+                  <td>Nadia Lamrani</td><td style="color:var(--muted);">Sep 16, 13:55</td>
+                  <td><div style="display:flex;align-items:center;gap:8px;"><div class="av g sm">SB</div>Sara B.</div></td>
+                  <td><span class="badge gray">Cash</span></td>
+                  <td class="t-right num">425</td>
+                  <td><span class="badge green"><i></i>Paid</span></td>
+                  <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td><span style="font-weight:600;color:var(--indigo);">#SF1203</span></td>
+                  <td>Karim Benali</td><td style="color:var(--muted);">Sep 16, 12:10</td>
+                  <td><div style="display:flex;align-items:center;gap:8px;"><div class="av s sm">YK</div>Youssef K.</div></td>
+                  <td><span class="badge gray">Card</span></td>
+                  <td class="t-right num">890</td>
+                  <td><span class="badge green"><i></i>Paid</span></td>
+                  <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td><span style="font-weight:600;color:var(--indigo);">#SF1202</span></td>
+                  <td>Salma Rahmouni</td><td style="color:var(--muted);">Sep 16, 10:34</td>
+                  <td><div style="display:flex;align-items:center;gap:8px;"><div class="av a sm">IR</div>Imane R.</div></td>
+                  <td><span class="badge gray">Transfer</span></td>
+                  <td class="t-right num">1,260</td>
+                  <td><span class="badge amber"><i></i>Pending</span></td>
+                  <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td><span style="font-weight:600;color:var(--indigo);">#SF1042</span></td>
+                  <td>Hicham Ouali</td><td style="color:var(--muted);">Sep 15, 17:22</td>
+                  <td><div style="display:flex;align-items:center;gap:8px;"><div class="av g sm">SB</div>Sara B.</div></td>
+                  <td><span class="badge gray">Cash</span></td>
+                  <td class="t-right num" style="color:var(--red);">−90</td>
+                  <td><span class="badge red"><i></i>Refunded</span></td>
+                  <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td><span style="font-weight:600;color:var(--indigo);">#SF1041</span></td>
+                  <td>Walk-in customer</td><td style="color:var(--muted);">Sep 15, 16:08</td>
+                  <td><div style="display:flex;align-items:center;gap:8px;"><div class="av s sm">YK</div>Youssef K.</div></td>
+                  <td><span class="badge gray">Cash</span></td>
+                  <td class="t-right num">310</td>
+                  <td><span class="badge gray"><i></i>Cancelled</span></td>
+                  <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span>Showing 1–5 of 1,284 orders</span>
+            <div class="pages"><button>‹</button><button class="on">1</button><button>2</button><button>3</button><button>…</button><button>257</button><button>›</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- PURCHASES                                                 -->
+      <!-- ========================================================= -->
+      <div class="page" id="page-purchases">
+        <div class="page-head">
+          <div><h1>Purchases</h1><div class="sub">Track supplier orders and outstanding payments.</div></div>
+          <div class="head-actions">
+            <button class="btn btn-outline">Suppliers</button>
+            <button class="btn btn-primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New purchase</button>
+          </div>
+        </div>
+
+        <div class="grid g-4">
+          <div class="kpi"><div class="top"><span class="ico indigo"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M21 3l-7 7"/><path d="M21 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5"/></svg></span></div>
+            <div class="lbl-sm">Total Purchases</div><div class="val">38,220<span class="cur">MAD</span></div><div class="foot">This month</div></div>
+          <div class="kpi"><div class="top"><span class="ico amber"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
+            <div class="lbl-sm">Pending Payments</div><div class="val">9,450<span class="cur">MAD</span></div><div class="foot">4 suppliers waiting</div></div>
+          <div class="kpi"><div class="top"><span class="ico green"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span></div>
+            <div class="lbl-sm">Paid This Month</div><div class="val">28,770<span class="cur">MAD</span></div><div class="foot">11 purchase orders</div></div>
+          <div class="kpi"><div class="top"><span class="ico sky"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span></div>
+            <div class="lbl-sm">Active Suppliers</div><div class="val">14</div><div class="foot">3 added this quarter</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Purchase History</h3><div class="sub">All supplier orders</div></div>
+            <div class="right">
+              <select class="select"><option>All suppliers</option><option>Atlas Argan Coop</option><option>MedTech Import</option></select>
+              <div class="tabs"><button class="on">All</button><button>Paid</button><button>Pending</button></div>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Purchase ID</th><th>Supplier</th><th>Date</th><th class="t-right">Items</th><th class="t-right">Total cost</th><th>Payment status</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span style="font-weight:600;color:var(--indigo);">#PO-0142</span></td>
+                  <td><div style="display:flex;align-items:center;gap:9px;"><div class="av g sm">AC</div>Atlas Argan Coop</div></td>
+                  <td style="color:var(--muted);">Sep 12, 2026</td><td class="t-right num">3</td><td class="t-right num">12,480</td>
+                  <td><span class="badge amber"><i></i>Pending · due Sep 26</span></td>
+                  <td><div class="row-actions"><button class="btn btn-outline btn-sm">Mark paid</button></div></td>
+                </tr>
+                <tr>
+                  <td><span style="font-weight:600;color:var(--indigo);">#PO-0141</span></td>
+                  <td><div style="display:flex;align-items:center;gap:9px;"><div class="av s sm">MT</div>MedTech Import</div></td>
+                  <td style="color:var(--muted);">Sep 8, 2026</td><td class="t-right num">6</td><td class="t-right num">9,140</td>
+                  <td><span class="badge green"><i></i>Paid</span></td>
+                  <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td><span style="font-weight:600;color:var(--indigo);">#PO-0140</span></td>
+                  <td><div style="display:flex;align-items:center;gap:9px;"><div class="av a sm">TX</div>Textile Souss</div></td>
+                  <td style="color:var(--muted);">Sep 3, 2026</td><td class="t-right num">12</td><td class="t-right num">7,600</td>
+                  <td><span class="badge green"><i></i>Paid</span></td>
+                  <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td><span style="font-weight:600;color:var(--indigo);">#PO-0139</span></td>
+                  <td><div style="display:flex;align-items:center;gap:9px;"><div class="av i sm">BC</div>BeautyCo Casa</div></td>
+                  <td style="color:var(--muted);">Aug 28, 2026</td><td class="t-right num">8</td><td class="t-right num">9,000</td>
+                  <td><span class="badge amber"><i></i>Partial · 4,000 left</span></td>
+                  <td><div class="row-actions"><button class="btn btn-outline btn-sm">Mark paid</button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager"><span>Showing 1–4 of 62 purchase orders</span>
+            <div class="pages"><button>‹</button><button class="on">1</button><button>2</button><button>›</button></div>
+          </div>
+        </div>
+
+        <div class="grid g-2" style="margin-top:16px;">
+          <div class="card">
+            <div class="card-head"><div><h3>Purchases vs Sales</h3><div class="sub">Last 6 months, MAD</div></div>
+              <div class="right"><div class="chart-legend"><span><i style="background:var(--indigo)"></i>Sales</span><span><i style="background:var(--indigo-100)"></i>Purchases</span></div></div>
+            </div>
+            <div class="card-body">
+              <div class="bars">
+                <div class="col" style="flex-direction:row;align-items:flex-end;gap:4px;"><div class="b" style="height:58%;flex:1;"></div><div class="b soft" style="height:38%;flex:1;"></div></div>
+                <div class="col" style="flex-direction:row;align-items:flex-end;gap:4px;"><div class="b" style="height:66%;flex:1;"></div><div class="b soft" style="height:44%;flex:1;"></div></div>
+                <div class="col" style="flex-direction:row;align-items:flex-end;gap:4px;"><div class="b" style="height:74%;flex:1;"></div><div class="b soft" style="height:41%;flex:1;"></div></div>
+                <div class="col" style="flex-direction:row;align-items:flex-end;gap:4px;"><div class="b" style="height:62%;flex:1;"></div><div class="b soft" style="height:52%;flex:1;"></div></div>
+                <div class="col" style="flex-direction:row;align-items:flex-end;gap:4px;"><div class="b" style="height:88%;flex:1;"></div><div class="b soft" style="height:49%;flex:1;"></div></div>
+                <div class="col" style="flex-direction:row;align-items:flex-end;gap:4px;"><div class="b" style="height:96%;flex:1;"></div><div class="b soft" style="height:61%;flex:1;"></div></div>
+              </div>
+              <div class="x-axis"><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Top Suppliers</h3><div class="sub">By total spend this year</div></div></div>
+            <div style="padding:8px 0 14px;">
+              <div class="hbar"><span class="nm">Atlas Argan Coop</span><span class="track"><i style="width:100%"></i></span><span class="v">48,200</span></div>
+              <div class="hbar"><span class="nm">MedTech Import</span><span class="track"><i style="width:72%"></i></span><span class="v">34,700</span></div>
+              <div class="hbar"><span class="nm">Textile Souss</span><span class="track"><i style="width:55%"></i></span><span class="v">26,400</span></div>
+              <div class="hbar"><span class="nm">BeautyCo Casa</span><span class="track"><i style="width:41%"></i></span><span class="v">19,800</span></div>
+              <div class="hbar"><span class="nm">Packaging Plus</span><span class="track"><i style="width:23%"></i></span><span class="v">11,100</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- EXPENSES                                                  -->
+      <!-- ========================================================= -->
+      <div class="page" id="page-expenses">
+        <div class="page-head">
+          <div><h1>Expenses</h1><div class="sub">Record and categorize everything your business spends.</div></div>
+          <div class="head-actions">
+            <select class="select"><option>September 2026</option><option>August 2026</option></select>
+            <button class="btn btn-outline">Export</button>
+            <button class="btn btn-primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add expense</button>
+          </div>
+        </div>
+
+        <div class="grid g-4">
+          <div class="kpi"><div class="top"><span class="ico amber"><svg viewBox="0 0 24 24"><path d="M4 2v20l2.5-1.8L9 22l2.5-1.8L14 22l2.5-1.8L19 22V2"/><path d="M8 9h8M8 13h5"/></svg></span>
+            <span class="trend down"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>18%</span></div>
+            <div class="lbl-sm">Expenses This Month</div><div class="val">3,240<span class="cur">MAD</span></div><div class="foot">6 entries</div></div>
+          <div class="kpi"><div class="top"><span class="ico indigo"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></span></div>
+            <div class="lbl-sm">Expenses This Year</div><div class="val">28,940<span class="cur">MAD</span></div><div class="foot">Across 7 categories</div></div>
+          <div class="kpi"><div class="top"><span class="ico red"><svg viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span></div>
+            <div class="lbl-sm">Largest Category</div><div class="val">Salaries</div><div class="foot">1,400 MAD · 43% of month</div></div>
+          <div class="kpi"><div class="top"><span class="ico green"><svg viewBox="0 0 24 24"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg></span></div>
+            <div class="lbl-sm">Expense Ratio</div><div class="val">5.2%</div><div class="foot">Of monthly revenue</div></div>
+        </div>
+
+        <div class="grid g-21">
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Recent Expenses</h3><div class="sub">September 2026</div></div>
+              <div class="right"><select class="select"><option>All categories</option><option>Rent</option><option>Salaries</option><option>Marketing</option></select></div>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Description</th><th>Category</th><th>Date</th><th>Payment</th><th class="t-right">Amount</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td style="font-weight:500;">Staff salaries — September</td><td><span class="badge indigo">Salaries</span></td><td style="color:var(--muted);">Sep 15</td><td><span class="badge gray">Transfer</span></td><td class="t-right num">1,400</td>
+                    <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4v16h16v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4z"/></svg></button></div></td></tr>
+                  <tr><td style="font-weight:500;">Shop rent</td><td><span class="badge sky">Rent</span></td><td style="color:var(--muted);">Sep 5</td><td><span class="badge gray">Transfer</span></td><td class="t-right num">900</td>
+                    <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4v16h16v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4z"/></svg></button></div></td></tr>
+                  <tr><td style="font-weight:500;">Instagram ad campaign</td><td><span class="badge violet">Marketing</span></td><td style="color:var(--muted);">Sep 10</td><td><span class="badge gray">Card</span></td><td class="t-right num">450</td>
+                    <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4v16h16v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4z"/></svg></button></div></td></tr>
+                  <tr><td style="font-weight:500;">Electricity bill</td><td><span class="badge amber">Electricity</span></td><td style="color:var(--muted);">Sep 8</td><td><span class="badge gray">Cash</span></td><td class="t-right num">310</td>
+                    <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4v16h16v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4z"/></svg></button></div></td></tr>
+                  <tr><td style="font-weight:500;">Delivery van fuel</td><td><span class="badge green">Transport</span></td><td style="color:var(--muted);">Sep 14</td><td><span class="badge gray">Cash</span></td><td class="t-right num">180</td>
+                    <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><path d="M11 4H4v16h16v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4z"/></svg></button></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Expense Distribution</h3><div class="sub">By category, this month</div></div></div>
+            <div class="card-body">
+              <div class="donut-row">
+                <svg viewBox="0 0 200 200" width="158" height="158">
+                  <circle cx="100" cy="100" r="74" fill="none" stroke="#F1F5F9" stroke-width="26"/>
+                  <circle cx="100" cy="100" r="74" fill="none" stroke="#4F46E5" stroke-width="26" stroke-dasharray="200 265" transform="rotate(-90 100 100)"/>
+                  <circle cx="100" cy="100" r="74" fill="none" stroke="#0284C7" stroke-width="26" stroke-dasharray="129 336" stroke-dashoffset="-200" transform="rotate(-90 100 100)"/>
+                  <circle cx="100" cy="100" r="74" fill="none" stroke="#7C3AED" stroke-width="26" stroke-dasharray="65 400" stroke-dashoffset="-329" transform="rotate(-90 100 100)"/>
+                  <circle cx="100" cy="100" r="74" fill="none" stroke="#D97706" stroke-width="26" stroke-dasharray="44 421" stroke-dashoffset="-394" transform="rotate(-90 100 100)"/>
+                  <circle cx="100" cy="100" r="74" fill="none" stroke="#059669" stroke-width="26" stroke-dasharray="27 438" stroke-dashoffset="-438" transform="rotate(-90 100 100)"/>
+                  <text x="100" y="96" text-anchor="middle" font-family="Inter" font-size="19" font-weight="700" fill="#0F172A">3,240</text>
+                  <text x="100" y="114" text-anchor="middle" font-family="Inter" font-size="10" fill="#94A3B8">MAD total</text>
+                </svg>
+                <div class="dleg">
+                  <div class="r"><i style="background:#4F46E5"></i>Salaries <b>1,400</b></div>
+                  <div class="r"><i style="background:#0284C7"></i>Rent <b>900</b></div>
+                  <div class="r"><i style="background:#7C3AED"></i>Marketing <b>450</b></div>
+                  <div class="r"><i style="background:#D97706"></i>Electricity <b>310</b></div>
+                  <div class="r"><i style="background:#059669"></i>Transport <b>180</b></div>
+                </div>
+              </div>
+            </div>
+            <div class="card-foot">
+              <span style="font-size:12.5px;color:var(--muted);">Expenses rose 18% vs August.</span>
+              <button class="link" style="margin-left:auto;" onclick="go('ai')">Ask AI why</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- EMPLOYEES                                                 -->
+      <!-- ========================================================= -->
+      <div class="page" id="page-employees">
+        <div class="page-head">
+          <div><h1>Employees</h1><div class="sub">Manage your team, roles, and what each person can access.</div></div>
+          <div class="head-actions">
+            <button class="btn btn-outline">Create role</button>
+            <button class="btn btn-primary"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Invite employee</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Team</h3><div class="sub">5 members · 4 active</div></div>
+            <div class="right"><div class="tabs"><button class="on">All</button><button>Active</button><button>Suspended</button></div></div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Employee</th><th>Role</th><th>Email</th><th>Status</th><th class="t-right">Total sales</th><th>Last active</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div class="cell-prod"><div class="av i">ST</div><div><div class="nm">Soufiane Tazi</div><div class="meta">Joined Jan 2025</div></div></div></td>
+                  <td><span class="badge indigo">Owner</span></td>
+                  <td style="color:var(--muted);">soufiane@atlascosmetics.ma</td>
+                  <td><span class="badge green"><i></i>Active</span></td>
+                  <td class="t-right num">—</td><td style="color:var(--muted);">Now</td>
+                  <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td><div class="cell-prod"><div class="av g">SB</div><div><div class="nm">Sara Bennani</div><div class="meta">Joined Mar 2025</div></div></div></td>
+                  <td><span class="badge sky">Manager</span></td>
+                  <td style="color:var(--muted);">sara@atlascosmetics.ma</td>
+                  <td><span class="badge green"><i></i>Active</span></td>
+                  <td class="t-right num">18,240</td><td style="color:var(--muted);">6 min ago</td>
+                  <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td><div class="cell-prod"><div class="av s">YK</div><div><div class="nm">Youssef Kabbaj</div><div class="meta">Joined Jun 2025</div></div></div></td>
+                  <td><span class="badge violet">Cashier</span></td>
+                  <td style="color:var(--muted);">youssef@atlascosmetics.ma</td>
+                  <td><span class="badge green"><i></i>Active</span></td>
+                  <td class="t-right num">14,110</td><td style="color:var(--muted);">4 hours ago</td>
+                  <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td><div class="cell-prod"><div class="av a">IR</div><div><div class="nm">Imane Rachidi</div><div class="meta">Joined Sep 2025</div></div></div></td>
+                  <td><span class="badge amber">Accountant</span></td>
+                  <td style="color:var(--muted);">imane@atlascosmetics.ma</td>
+                  <td><span class="badge green"><i></i>Active</span></td>
+                  <td class="t-right num">9,860</td><td style="color:var(--muted);">Yesterday</td>
+                  <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button></div></td>
+                </tr>
+                <tr>
+                  <td><div class="cell-prod"><div class="av i">HD</div><div><div class="nm">Hamza Drissi</div><div class="meta">Joined Feb 2026</div></div></div></td>
+                  <td><span class="badge gray">Marketing</span></td>
+                  <td style="color:var(--muted);">hamza@atlascosmetics.ma</td>
+                  <td><span class="badge gray"><i></i>Suspended</span></td>
+                  <td class="t-right num">6,930</td><td style="color:var(--muted);">2 weeks ago</td>
+                  <td><div class="row-actions"><button class="mini-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="card-head">
+            <div><h3>Permissions</h3><div class="sub">What the Cashier role can do</div></div>
+            <div class="right">
+              <select class="select"><option>Cashier</option><option>Manager</option><option>Accountant</option><option>Marketing</option></select>
+              <button class="btn btn-primary btn-sm">Save changes</button>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="perm-tbl">
+              <thead><tr><th>Section</th><th>View</th><th>Create</th><th>Edit</th><th>Delete</th><th>Export</th></tr></thead>
+              <tbody>
+                <tr><td>Caisse</td>
+                  <td><label class="sw"><input type="checkbox" checked><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox" checked><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td></tr>
+                <tr><td>Sales</td>
+                  <td><label class="sw"><input type="checkbox" checked><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox" checked><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td></tr>
+                <tr><td>Inventory</td>
+                  <td><label class="sw"><input type="checkbox" checked><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td></tr>
+                <tr><td>Expenses</td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td></tr>
+                <tr><td>Employees</td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td></tr>
+                <tr><td>Analytics</td>
+                  <td><label class="sw"><input type="checkbox" checked><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td>
+                  <td><label class="sw"><input type="checkbox"><span></span></label></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- ANALYTICS                                                 -->
+      <!-- ========================================================= -->
+      <div class="page" id="page-analytics">
+        <div class="page-head">
+          <div><h1>Business Analytics</h1><div class="sub">Understand your performance and make informed decisions.</div></div>
+          <div class="head-actions">
+            <select class="select"><option>This month vs last month</option><option>This week vs last week</option><option>This year vs last year</option></select>
+            <button class="btn btn-outline">Export PDF</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl-sm">Revenue</div><div class="val">62,400<span class="cur">MAD</span></div>
+            <div class="foot"><span class="trend up"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>9.1%</span> vs last month</div></div>
+          <div class="kpi"><div class="lbl-sm">Product Costs</div><div class="val">38,220<span class="cur">MAD</span></div>
+            <div class="foot"><span class="trend up"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>7.4%</span> vs last month</div></div>
+          <div class="kpi"><div class="lbl-sm">Gross Profit</div><div class="val">24,180<span class="cur">MAD</span></div>
+            <div class="foot"><span class="trend up"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>6.2%</span> vs last month</div></div>
+          <div class="kpi"><div class="lbl-sm">Expenses</div><div class="val">8,950<span class="cur">MAD</span></div>
+            <div class="foot"><span class="trend down"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>18.0%</span> vs last month</div></div>
+          <div class="kpi"><div class="lbl-sm">Est. Net Profit</div><div class="val">15,230<span class="cur">MAD</span></div>
+            <div class="foot"><span class="trend up"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>2.8%</span> vs last month</div></div>
+          <div class="kpi"><div class="lbl-sm">Profit Margin</div><div class="val">24.4%</div>
+            <div class="foot"><span class="trend down"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>1.2pt</span> vs last month</div></div>
+        </div>
+
+        <div class="grid g-2">
+          <div class="card">
+            <div class="card-head"><div><h3>Revenue Over Time</h3><div class="sub">Last 12 months</div></div></div>
+            <div class="card-body">
+              <svg viewBox="0 0 560 190" style="width:100%;height:auto;display:block;">
+                <defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#4F46E5" stop-opacity=".2"/><stop offset="100%" stop-color="#4F46E5" stop-opacity="0"/>
+                </linearGradient></defs>
+                <g stroke="#F1F5F9"><line x1="0" y1="30" x2="560" y2="30"/><line x1="0" y1="75" x2="560" y2="75"/><line x1="0" y1="120" x2="560" y2="120"/><line x1="0" y1="160" x2="560" y2="160"/></g>
+                <path fill="url(#gA)" d="M0,130 C50,124 70,110 110,112 C160,115 180,92 230,96 C280,100 300,72 350,78 C400,84 420,56 470,60 C510,63 535,42 560,46 L560,160 L0,160 Z"/>
+                <path fill="none" stroke="#4F46E5" stroke-width="2.4" d="M0,130 C50,124 70,110 110,112 C160,115 180,92 230,96 C280,100 300,72 350,78 C400,84 420,56 470,60 C510,63 535,42 560,46"/>
+                <g font-family="Inter" font-size="9.5" fill="#94A3B8" text-anchor="middle">
+                  <text x="20" y="180">Oct</text><text x="110" y="180">Dec</text><text x="230" y="180">Feb</text>
+                  <text x="350" y="180">Apr</text><text x="470" y="180">Jul</text><text x="545" y="180">Sep</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>Profit Over Time</h3><div class="sub">Last 12 months</div></div></div>
+            <div class="card-body">
+              <svg viewBox="0 0 560 190" style="width:100%;height:auto;display:block;">
+                <defs><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#059669" stop-opacity=".2"/><stop offset="100%" stop-color="#059669" stop-opacity="0"/>
+                </linearGradient></defs>
+                <g stroke="#F1F5F9"><line x1="0" y1="30" x2="560" y2="30"/><line x1="0" y1="75" x2="560" y2="75"/><line x1="0" y1="120" x2="560" y2="120"/><line x1="0" y1="160" x2="560" y2="160"/></g>
+                <path fill="url(#gB)" d="M0,142 C50,138 70,128 110,132 C160,137 180,114 230,118 C280,122 300,104 350,100 C400,96 420,86 470,90 C510,93 535,74 560,80 L560,160 L0,160 Z"/>
+                <path fill="none" stroke="#059669" stroke-width="2.4" d="M0,142 C50,138 70,128 110,132 C160,137 180,114 230,118 C280,122 300,104 350,100 C400,96 420,86 470,90 C510,93 535,74 560,80"/>
+                <g font-family="Inter" font-size="9.5" fill="#94A3B8" text-anchor="middle">
+                  <text x="20" y="180">Oct</text><text x="110" y="180">Dec</text><text x="230" y="180">Feb</text>
+                  <text x="350" y="180">Apr</text><text x="470" y="180">Jul</text><text x="545" y="180">Sep</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid g-3">
+          <div class="card">
+            <div class="card-head"><div><h3>Sales by Category</h3></div></div>
+            <div class="card-body">
+              <div class="donut-row" style="flex-direction:column;gap:16px;">
+                <svg viewBox="0 0 200 200" width="140" height="140">
+                  <circle cx="100" cy="100" r="74" fill="none" stroke="#F1F5F9" stroke-width="24"/>
+                  <circle cx="100" cy="100" r="74" fill="none" stroke="#4F46E5" stroke-width="24" stroke-dasharray="163 302" transform="rotate(-90 100 100)"/>
+                  <circle cx="100" cy="100" r="74" fill="none" stroke="#7C3AED" stroke-width="24" stroke-dasharray="107 358" stroke-dashoffset="-163" transform="rotate(-90 100 100)"/>
+                  <circle cx="100" cy="100" r="74" fill="none" stroke="#0284C7" stroke-width="24" stroke-dasharray="84 381" stroke-dashoffset="-270" transform="rotate(-90 100 100)"/>
+                  <circle cx="100" cy="100" r="74" fill="none" stroke="#059669" stroke-width="24" stroke-dasharray="56 409" stroke-dashoffset="-354" transform="rotate(-90 100 100)"/>
+                  <circle cx="100" cy="100" r="74" fill="none" stroke="#CBD5E1" stroke-width="24" stroke-dasharray="55 410" stroke-dashoffset="-410" transform="rotate(-90 100 100)"/>
+                </svg>
+                <div class="dleg" style="width:100%;">
+                  <div class="r"><i style="background:#4F46E5"></i>Skincare <b>35%</b></div>
+                  <div class="r"><i style="background:#7C3AED"></i>Makeup <b>23%</b></div>
+                  <div class="r"><i style="background:#0284C7"></i>Electronics <b>18%</b></div>
+                  <div class="r"><i style="background:#059669"></i>Clothing <b>12%</b></div>
+                  <div class="r"><i style="background:#CBD5E1"></i>Other <b>12%</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Payment Methods</h3></div></div>
+            <div class="card-body">
+              <div class="bars" style="height:150px;">
+                <div class="col"><div class="b" style="height:92%"></div></div>
+                <div class="col"><div class="b" style="height:54%"></div></div>
+                <div class="col"><div class="b" style="height:26%"></div></div>
+                <div class="col"><div class="b" style="height:11%"></div></div>
+              </div>
+              <div class="x-axis"><span>Cash</span><span>Card</span><span>Transfer</span><span>Other</span></div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft);font-size:12.5px;color:var(--muted);">
+                Cash still accounts for 54% of transactions.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Sales by Employee</h3></div></div>
+            <div style="padding:10px 0;">
+              <div class="hbar"><span class="nm">Sara B.</span><span class="track"><i style="width:100%"></i></span><span class="v">18,240</span></div>
+              <div class="hbar"><span class="nm">Youssef K.</span><span class="track"><i style="width:77%"></i></span><span class="v">14,110</span></div>
+              <div class="hbar"><span class="nm">Imane R.</span><span class="track"><i style="width:54%"></i></span><span class="v">9,860</span></div>
+              <div class="hbar"><span class="nm">Hamza D.</span><span class="track"><i style="width:38%"></i></span><span class="v">6,930</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid g-2">
+          <div class="card">
+            <div class="card-head"><div><h3>Best-Selling Products</h3><div class="sub">By revenue this month</div></div></div>
+            <div style="padding:8px 0 14px;">
+              <div class="hbar"><span class="nm">Argan Oil 100ml</span><span class="track"><i style="width:100%"></i></span><span class="v">8,600</span></div>
+              <div class="hbar"><span class="nm">Wireless Earbuds</span><span class="track"><i style="width:93%"></i></span><span class="v">7,980</span></div>
+              <div class="hbar"><span class="nm">Cotton T-Shirt</span><span class="track"><i style="width:72%"></i></span><span class="v">6,200</span></div>
+              <div class="hbar"><span class="nm">Face Serum</span><span class="track"><i style="width:61%"></i></span><span class="v">5,220</span></div>
+              <div class="hbar"><span class="nm">Premium Hoodie</span><span class="track"><i style="width:54%"></i></span><span class="v">4,650</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Slow-Moving Products</h3><div class="sub">Under 10 units in 30 days</div></div>
+              <div class="right"><button class="btn btn-outline btn-sm">Plan promotion</button></div>
+            </div>
+            <div style="padding:8px 0 14px;">
+              <div class="hbar"><span class="nm">Charcoal Face Mask</span><span class="track"><i class="red" style="width:12%"></i></span><span class="v">3 sold</span></div>
+              <div class="hbar"><span class="nm">Travel Mirror Set</span><span class="track"><i class="red" style="width:20%"></i></span><span class="v">5 sold</span></div>
+              <div class="hbar"><span class="nm">Cuticle Oil Pen</span><span class="track"><i class="amber" style="width:24%"></i></span><span class="v">6 sold</span></div>
+              <div class="hbar"><span class="nm">Nail Buffer Block</span><span class="track"><i class="amber" style="width:32%"></i></span><span class="v">8 sold</span></div>
+              <div class="hbar"><span class="nm">Hair Clip Pack</span><span class="track"><i class="amber" style="width:36%"></i></span><span class="v">9 sold</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- AI ASSISTANT                                              -->
+      <!-- ========================================================= -->
+      <div class="page" id="page-ai">
+        <div class="page-head">
+          <div>
+            <h1>AI Business Assistant</h1>
+            <div class="sub">Ask questions about your business and get insights based on your verified data.</div>
+          </div>
+          <div class="head-actions">
+            <span class="verified" style="height:36px;padding:0 13px;">
+              <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Based on verified business data
+            </span>
+            <button class="btn btn-outline">New conversation</button>
+          </div>
+        </div>
+
+        <div class="ai-shell">
+          <div class="card chat-card">
+            <div class="chat-log">
+              <div class="bubble me">Which product generated the most profit this month?</div>
+
+              <div class="bubble ai">
+                <div class="ai-head">
+                  <span class="ai-avatar"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/></svg></span>
+                  <span style="font-size:12.5px;font-weight:600;">SellerFlow Assistant</span>
+                  <span class="verified"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Verified data</span>
+                </div>
+                <b>Argan Oil</b> generated the highest profit this month.
+                <div class="insight">
+                  <div class="ttl">Profit summary · Argan Oil 100ml</div>
+                  <div class="insight-grid">
+                    <div class="c"><div class="l">Revenue</div><div class="v">8,600</div></div>
+                    <div class="c"><div class="l">Product cost</div><div class="v">4,350</div></div>
+                    <div class="c"><div class="l">Profit</div><div class="v green">4,250</div></div>
+                    <div class="c"><div class="l">Units sold</div><div class="v">86</div></div>
+                  </div>
+                </div>
+                <div class="insight">
+                  <div class="ttl">Profit compared with your other top products (MAD)</div>
+                  <div class="mini-bars">
+                    <div class="c hi"><i style="height:100%"></i><span>Argan<br/>4,250</span></div>
+                    <div class="c"><i style="height:68%"></i><span>Toner<br/>2,910</span></div>
+                    <div class="c"><i style="height:55%"></i><span>Serum<br/>2,340</span></div>
+                    <div class="c"><i style="height:42%"></i><span>Lipstick<br/>1,780</span></div>
+                    <div class="c"><i style="height:36%"></i><span>Earbuds<br/>1,520</span></div>
+                  </div>
+                </div>
+                Would you like me to compare it with your other products, or check whether stock can cover next month at this rate?
+                <div class="followups">
+                  <button class="chip">Compare all products</button>
+                  <button class="chip">Will stock last?</button>
+                  <button class="chip">Why is the margin so high?</button>
+                </div>
+              </div>
+
+              <div class="bubble me">Why did my profit decrease this month?</div>
+
+              <div class="bubble ai">
+                <div class="ai-head">
+                  <span class="ai-avatar"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/></svg></span>
+                  <span style="font-size:12.5px;font-weight:600;">SellerFlow Assistant</span>
+                  <span class="verified"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Verified data</span>
+                </div>
+                Your margin fell 1.2 points even though revenue grew. Expenses are the cause, not sales.
+                <div class="insight">
+                  <div class="ttl">This month vs last month</div>
+                  <div class="insight-grid">
+                    <div class="c"><div class="l">Revenue</div><div class="v green">+9.1%</div></div>
+                    <div class="c"><div class="l">Product costs</div><div class="v">+7.4%</div></div>
+                    <div class="c"><div class="l">Expenses</div><div class="v" style="color:var(--red)">+18.0%</div></div>
+                    <div class="c"><div class="l">Margin</div><div class="v" style="color:var(--red)">−1.2pt</div></div>
+                  </div>
+                </div>
+                The largest single change was a <b>2,100 MAD</b> restock from Atlas Argan Coop on Sep 12, plus <b>450 MAD</b> of new Instagram advertising. Both are one-off outflows — once that stock sells through, margin should return to roughly 25.6%.
+                <div class="followups">
+                  <button class="chip">Show the expense breakdown</button>
+                  <button class="chip">Was the ad campaign worth it?</button>
+                </div>
+              </div>
+
+              <div class="bubble ai" style="max-width:150px;">
+                <div class="typing"><i></i><i></i><i></i></div>
+              </div>
+            </div>
+
+            <div class="chat-in">
+              <input class="inp" type="text" placeholder="Ask about sales, stock, profit, or employees…" />
+              <button class="btn btn-primary" style="height:38px;">
+                <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Send
+              </button>
+            </div>
+          </div>
+
+          <div class="ai-side">
+            <div class="card" style="margin-bottom:16px;">
+              <div class="card-head"><div><h3>Suggested questions</h3></div></div>
+              <div class="card-body" style="padding:14px;">
+                <button class="sugg">How much did I sell this week?</button>
+                <button class="sugg">What was my most profitable product?</button>
+                <button class="sugg">Which products are not selling?</button>
+                <button class="sugg">Why did my profit decrease this month?</button>
+                <button class="sugg">What should I restock?</button>
+                <button class="sugg" style="margin-bottom:0;">Compare this month with last month.</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-body" style="padding:16px;">
+                <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px;">
+                  <span class="ico green" style="width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;">
+                    <svg viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                  </span>
+                  <div style="font-size:13px;font-weight:600;">How answers are produced</div>
+                </div>
+                <p style="font-size:12.5px;color:var(--muted);line-height:1.65;margin:0;">
+                  Every figure comes from a database calculation run by SellerFlow's backend. The assistant receives the verified result and explains it — it never estimates or invents a number.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- SETTINGS                                                  -->
+      <!-- ========================================================= -->
+      <div class="page" id="page-settings">
+        <div class="page-head">
+          <div><h1>Settings</h1><div class="sub">Manage your business profile, team, and preferences.</div></div>
+          <div class="head-actions"><button class="btn btn-primary">Save changes</button></div>
+        </div>
+
+        <div class="set-grid">
+          <div class="card" style="padding:10px;">
+            <div class="set-nav">
+              <button class="on"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>Business Profile</button>
+              <button><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></svg>Account</button>
+              <button><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Employees &amp; Permissions</button>
+              <button><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M2 12h20"/></svg>Caisse Settings</button>
+              <button><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Notifications</button>
+              <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18 15 15 0 010-18"/></svg>Language &amp; Region</button>
+              <button><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Security</button>
+              <button><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Billing</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="margin-bottom:16px;">
+              <div class="card-head"><div><h3>Business Profile</h3><div class="sub">Shown on receipts and reports</div></div></div>
+              <div class="card-body">
+                <div class="grid g-2" style="margin-bottom:0;">
+                  <div class="field"><label class="inp-lbl">Business name</label><input class="inp" value="Atlas Cosmetics" /></div>
+                  <div class="field"><label class="inp-lbl">Business type</label>
+                    <select class="select" style="width:100%;height:38px;"><option>Cosmetics</option><option>Clothing</option><option>Electronics</option></select>
+                  </div>
+                  <div class="field"><label class="inp-lbl">Phone</label><input class="inp" value="+212 5 22 44 55 66" /></div>
+                  <div class="field"><label class="inp-lbl">Currency</label>
+                    <select class="select" style="width:100%;height:38px;"><option>MAD — Moroccan Dirham</option><option>EUR — Euro</option></select>
+                  </div>
+                  <div class="field" style="grid-column:1/-1;margin-bottom:0;"><label class="inp-lbl">Address</label><input class="inp" value="14 Rue Ibn Battouta, Maârif, Casablanca" /></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:16px;">
+              <div class="card-head"><div><h3>Language &amp; Region</h3><div class="sub">Applies to the whole workspace</div></div></div>
+              <div>
+                <div class="set-row">
+                  <div><div class="t">Interface language</div><div class="d">Français, العربية, and English are supported.</div></div>
+                  <div class="ctrl"><select class="select"><option>English</option><option>Français</option><option>العربية</option></select></div>
+                </div>
+                <div class="set-row">
+                  <div><div class="t">Right-to-left layout</div><div class="d">Automatically enabled when Arabic is selected.</div></div>
+                  <div class="ctrl"><label class="sw"><input type="checkbox" checked><span></span></label></div>
+                </div>
+                <div class="set-row">
+                  <div><div class="t">Date format</div><div class="d">Used across reports and exports.</div></div>
+                  <div class="ctrl"><select class="select"><option>DD/MM/YYYY</option><option>MM/DD/YYYY</option></select></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><div><h3>Notifications</h3><div class="sub">Choose what SellerFlow alerts you about</div></div></div>
+              <div>
+                <div class="set-row">
+                  <div><div class="t">Low stock alerts</div><div class="d">When a product drops below its minimum level.</div></div>
+                  <div class="ctrl"><label class="sw"><input type="checkbox" checked><span></span></label></div>
+                </div>
+                <div class="set-row">
+                  <div><div class="t">Daily caisse summary</div><div class="d">Sent when a cash session is closed.</div></div>
+                  <div class="ctrl"><label class="sw"><input type="checkbox" checked><span></span></label></div>
+                </div>
+                <div class="set-row">
+                  <div><div class="t">Refund notifications</div><div class="d">Every time an employee processes a refund.</div></div>
+                  <div class="ctrl"><label class="sw"><input type="checkbox" checked><span></span></label></div>
+                </div>
+                <div class="set-row">
+                  <div><div class="t">Weekly AI insight digest</div><div class="d">A summary of what changed in your business.</div></div>
+                  <div class="ctrl"><label class="sw"><input type="checkbox"><span></span></label></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- HELP (empty state demo)                                   -->
+      <!-- ========================================================= -->
+      <div class="page" id="page-help">
+        <div class="page-head">
+          <div><h1>Help &amp; Support</h1><div class="sub">Guides, answers, and a direct line to our team.</div></div>
+          <div class="head-actions"><button class="btn btn-primary">Contact support</button></div>
+        </div>
+        <div class="grid g-3">
+          <div class="card"><div class="card-body">
+            <span class="ico indigo" style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+              <svg viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span>
+            <h3 style="font-size:14.5px;margin-bottom:6px;">Getting started guide</h3>
+            <p style="font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 14px;">Set up your business, add products, and record your first sale.</p>
+            <button class="link">Open guide</button>
+          </div></div>
+          <div class="card"><div class="card-body">
+            <span class="ico green" style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+              <svg viewBox="0 0 24 24" style="width:18px;height:18px;"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M2 12h20"/></svg></span>
+            <h3 style="font-size:14.5px;margin-bottom:6px;">Caisse handbook</h3>
+            <p style="font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 14px;">How sessions, refunds, and cash differences work day to day.</p>
+            <button class="link">Open guide</button>
+          </div></div>
+          <div class="card"><div class="card-body">
+            <span class="ico violet" style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+              <svg viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/></svg></span>
+            <h3 style="font-size:14.5px;margin-bottom:6px;">Using the AI assistant</h3>
+            <p style="font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 14px;">What it can answer, and where its numbers come from.</p>
+            <button class="link">Open guide</button>
+          </div></div>
+        </div>
+
+        <div class="card">
+          <div class="empty">
+            <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+            <h4>No open support tickets</h4>
+            <p>When you contact support, your conversations will appear here.</p>
+            <button class="btn btn-outline">Contact support</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Mobile nav -->
+<nav class="mobile-bar">
+  <button class="on" data-page="dashboard">
+    <svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Home</button>
+  <button data-page="caisse">
+    <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M2 12h20"/></svg>Caisse</button>
+  <button data-page="inventory">
+    <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>Stock</button>
+  <button data-page="analytics">
+    <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>Analytics</button>
+  <button data-page="settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></svg>Profile</button>
+</nav>
+<button class="fab" onclick="go('ai')" title="AI Assistant">
+  <svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M18 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+</button>
+
+<script>
+(function(){
+  var sidebar = document.getElementById('sidebar');
+  var scrim   = document.getElementById('scrim');
+  var app     = document.getElementById('app');
+  var auth    = document.getElementById('auth');
+  var onb     = document.getElementById('onb');
+
+  /* ---- navigation ---- */
+  window.go = function(page){
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    var el = document.getElementById('page-' + page);
+    if(el) el.classList.add('active');
+
+    document.querySelectorAll('.nav-link').forEach(function(n){
+      n.classList.toggle('active', n.getAttribute('data-page') === page);
+    });
+    document.querySelectorAll('.mobile-bar button').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-page') === page);
+    });
+
+    sidebar.classList.remove('open');
+    scrim.classList.remove('on');
+    window.scrollTo(0,0);
+  };
+  document.querySelectorAll('[data-page]').forEach(function(el){
+    el.addEventListener('click', function(){ go(el.getAttribute('data-page')); });
+  });
+
+  /* ---- sidebar collapse / drawer ---- */
+  document.getElementById('collapse').addEventListener('click', function(){
+    if(window.innerWidth <= 860){
+      sidebar.classList.add('open'); scrim.classList.add('on');
+    } else {
+      sidebar.classList.toggle('collapsed');
+    }
+  });
+  scrim.addEventListener('click', function(){
+    sidebar.classList.remove('open'); scrim.classList.remove('on');
+  });
+
+  /* ---- auth / onboarding ---- */
+  window.enterApp = function(){
+    auth.classList.add('hidden'); onb.classList.add('hidden');
+    app.classList.remove('hidden'); go('dashboard');
+  };
+  window.showAuth = function(){
+    app.classList.add('hidden'); onb.classList.add('hidden');
+    auth.classList.remove('hidden');
+  };
+  window.showOnboarding = function(){
+    app.classList.add('hidden'); auth.classList.add('hidden');
+    onb.classList.remove('hidden');
+  };
+
+  /* ---- generic tab / pill / card toggles ---- */
+  document.querySelectorAll('.tabs, .lang, .pay-grid, .type-grid').forEach(function(group){
+    group.querySelectorAll('button').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        group.querySelectorAll('button').forEach(function(b){ b.classList.remove('on'); });
+        btn.classList.add('on');
+      });
+    });
+  });
+  document.querySelectorAll('.set-nav').forEach(function(group){
+    group.querySelectorAll('button').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        group.querySelectorAll('button').forEach(function(b){ b.classList.remove('on'); });
+        btn.classList.add('on');
+      });
+    });
+  });
+
+  /* ---- suggested questions feed the chat input ---- */
+  document.querySelectorAll('.sugg, .chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      var input = document.querySelector('#page-ai .chat-in input');
+      if(input){ input.value = b.textContent.trim(); input.focus(); }
+    });
+  });
+
+  /* ---- cart quantity controls ---- */
+  document.querySelectorAll('.qty').forEach(function(q){
+    var out = q.querySelector('span');
+    var btns = q.querySelectorAll('button');
+    btns[0].addEventListener('click', function(){
+      var v = parseInt(out.textContent,10); if(v > 1) out.textContent = v - 1;
+    });
+    btns[1].addEventListener('click', function(){
+      out.textContent = parseInt(out.textContent,10) + 1;
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

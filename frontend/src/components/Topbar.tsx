@@ -38,6 +38,7 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
         <div className="topbar-lang-switcher">
           <button className="topbar-lang-btn active">EN</button>
           <button className="topbar-lang-btn">FR</button>
+          <button className="topbar-lang-btn">ع</button>
         </div>
 
         {/* Action Icons */}
@@ -52,7 +53,7 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
 
         {/* User Avatar */}
         <button className="topbar-user-btn" aria-label="User menu">
-          YE
+          OF
         </button>
       </div>
     </header>
