@@ -1,7 +1,9 @@
-// "use client";
+"use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useState } from "react";
+import SocialLogin from "./SocialLogin";
 
 
 
@@ -59,12 +61,12 @@ export default function LoginForm() {
                     <span> Remember me </span>
                 </label>
 
-                <link
+                <Link
                     href="/forgot-password"
                     className="forgot-password-link" 
                 >
                     Forgot password
-                </link>
+                </Link>
             </div>
             <button
                 type="submit"
@@ -73,7 +75,7 @@ export default function LoginForm() {
                 sign in
             </button>
 
-             {/* <SocialLogim /> */}
+             <SocialLogin />
             
         </form>
     )
