@@ -1,5 +1,5 @@
 
-export default function BranLogo(){
+export default function BrandLogo(){
     return (
         <div className="auth-logo">
             <div className="auth-logo-icon">

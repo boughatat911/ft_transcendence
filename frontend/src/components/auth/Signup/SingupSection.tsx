@@ -1,6 +1,6 @@
 import Link from "next/link";
 import SingupForm from "./SingupForm";
-import BranLogo from "../BrandLogo";
+import BrandLogo from "../BrandLogo";
 
 
 export default function SignupSection(){
@@ -8,7 +8,7 @@ export default function SignupSection(){
     return (
         <section className="flex min-h-screen item-center justify-center bg-white px-6 py-12">
             <div className="w-full max-w-sm">
-                <BranLogo />
+                <BrandLogo />
 
                 <h1 className="mt-8 text-2xl font-bold text-[#141827]">
                     Create a business account
