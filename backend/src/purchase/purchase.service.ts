@@ -6,6 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { Organization } from '../organization/entities/organization.entity.js';
+import { CURRENT_ORGANIZATION_ID, checkOrganization } from '../organization/current-organization.js';
 import { Product } from '../product/entities/product.entity.js';
 import {
   StockMovement,
@@ -31,17 +32,16 @@ export class PurchaseService {
   ) {}
 
   async findSuppliers(organizationId?: number) {
+    checkOrganization(organizationId);
     return this.supplierRepository.find({
-      where: organizationId !== undefined
-        ? { organization_id: organizationId }
-        : {},
+      where: { organization_id: CURRENT_ORGANIZATION_ID },
       order: { name: 'ASC' },
     });
   }
 
   async findSupplier(id: number) {
     const supplier = await this.supplierRepository.findOne({
-      where: { id },
+      where: { id, organization_id: CURRENT_ORGANIZATION_ID },
       relations: { purchases: true },
     });
     if (!supplier) throw new NotFoundException('Supplier not found');
@@ -49,10 +49,11 @@ export class PurchaseService {
   }
 
   async createSupplier(dto: CreateSupplierDto) {
-    await this.ensureOrganization(dto.organization_id);
+    checkOrganization(dto.organization_id);
+    await this.ensureOrganization();
     return this.supplierRepository.save(
       this.supplierRepository.create({
-        organization_id: dto.organization_id,
+        organization_id: CURRENT_ORGANIZATION_ID,
         name: dto.name,
         email: dto.email ?? null,
         phone: dto.phone ?? null,
@@ -62,9 +63,10 @@ export class PurchaseService {
   }
 
   async createPurchase(dto: CreatePurchaseDto) {
-    await this.ensureOrganization(dto.organization_id);
+    checkOrganization(dto.organization_id);
+    await this.ensureOrganization();
     const supplier = await this.supplierRepository.findOne({
-      where: { id: dto.supplier_id, organization_id: dto.organization_id },
+      where: { id: dto.supplier_id, organization_id: CURRENT_ORGANIZATION_ID },
     });
     if (!supplier) {
       throw new NotFoundException(
@@ -74,7 +76,7 @@ export class PurchaseService {
 
     return this.purchaseRepository.save(
       this.purchaseRepository.create({
-        organization_id: dto.organization_id,
+        organization_id: CURRENT_ORGANIZATION_ID,
         supplier_id: dto.supplier_id,
         status: dto.status ?? PurchaseStatus.PENDING,
         note: dto.note ?? null,
@@ -83,10 +85,9 @@ export class PurchaseService {
   }
 
   findPurchases(organizationId?: number) {
+    checkOrganization(organizationId);
     return this.purchaseRepository.find({
-      where: organizationId !== undefined
-        ? { organization_id: organizationId }
-        : {},
+      where: { organization_id: CURRENT_ORGANIZATION_ID },
       relations: { supplier: true, items: { product: true } },
       order: { created_at: 'DESC' },
     });
@@ -94,7 +95,7 @@ export class PurchaseService {
 
   async findPurchase(id: number) {
     const purchase = await this.purchaseRepository.findOne({
-      where: { id },
+      where: { id, organization_id: CURRENT_ORGANIZATION_ID },
       relations: { supplier: true, items: { product: true } },
     });
     if (!purchase) throw new NotFoundException('Purchase not found');
@@ -104,7 +105,7 @@ export class PurchaseService {
   async addItem(purchaseId: number, dto: CreatePurchaseItemDto) {
     return this.dataSource.transaction(async (manager) => {
       const purchase = await manager.getRepository(Purchase).findOne({
-        where: { id: purchaseId },
+        where: { id: purchaseId, organization_id: CURRENT_ORGANIZATION_ID },
       });
       if (!purchase) throw new NotFoundException('Purchase not found');
       if (purchase.status === PurchaseStatus.CANCELLED) {
@@ -114,36 +115,17 @@ export class PurchaseService {
       const product = await manager
         .getRepository(Product)
         .createQueryBuilder('product')
+        .innerJoin('product.inventory', 'inventory')
         .setLock('pessimistic_write')
         .where('product.id = :productId', { productId: dto.product_id })
+        .andWhere('inventory.organization_id = :organizationId', {
+          organizationId: CURRENT_ORGANIZATION_ID,
+        })
         .getOne();
       if (!product) throw new NotFoundException('Product not found');
 
-      const inventory = await manager.getRepository(Organization).findOne({
-        where: { id: purchase.organization_id },
-      });
-      if (!inventory) throw new NotFoundException('Organization not found');
-
-      const productOrganization = await manager
-        .createQueryBuilder()
-        .select('inventory.organization_id', 'organization_id')
-        .from('inventory', 'inventory')
-        .where('inventory.id = :inventoryId', {
-          inventoryId: product.inventory_id,
-        })
-        .getRawOne<{ organization_id: number }>();
-      if (
-        !productOrganization ||
-        Number(productOrganization.organization_id) !== purchase.organization_id
-      ) {
-        throw new ConflictException(
-          'Product does not belong to the purchase organization',
-        );
-      }
-
-      product.stock_quantity +=
-        purchase.status === PurchaseStatus.RECEIVED ? dto.quantity : 0;
       if (purchase.status === PurchaseStatus.RECEIVED) {
+        product.stock_quantity += dto.quantity;
         await manager.getRepository(Product).save(product);
       }
 
@@ -173,9 +155,9 @@ export class PurchaseService {
     });
   }
 
-  private async ensureOrganization(id: number) {
+  private async ensureOrganization() {
     const organization = await this.organizationRepository.findOne({
-      where: { id },
+      where: { id: CURRENT_ORGANIZATION_ID },
     });
     if (!organization) throw new NotFoundException('Organization not found');
   }

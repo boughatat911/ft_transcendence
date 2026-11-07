@@ -1,3 +1,4 @@
+import { CURRENT_ORGANIZATION_ID, checkOrganization } from '../organization/current-organization.js';
 import {
   ConflictException,
   Injectable,
@@ -12,7 +13,6 @@ import { Organization } from '../organization/entities/organization.entity.js';
 
 @Injectable()
 export class CategoriesService {
-  private static readonly ORGANIZATION_ID = 1;
 
   constructor(
     @InjectRepository(Category)
@@ -22,14 +22,15 @@ export class CategoriesService {
   ) {}
 
   findAll(organizationId?: number) {
+    checkOrganization(organizationId);
     return this.categoryRepository.find({
-      where: organizationId ? { organization_id: organizationId } : {},
+      where: { organization_id: CURRENT_ORGANIZATION_ID },
       order: { name: 'ASC' },
     });
   }
 
   async findOne(id: number) {
-    const category = await this.categoryRepository.findOne({ where: { id } });
+    const category = await this.categoryRepository.findOne({ where: { id, organization_id: CURRENT_ORGANIZATION_ID } });
 
     if (!category) {
       throw new NotFoundException('Category not found');
@@ -40,18 +41,18 @@ export class CategoriesService {
 
   async create(dto: CreateCategoryDto) {
     const organization = await this.organizationRepository.findOne({
-      where: { id: CategoriesService.ORGANIZATION_ID },
+      where: { id: CURRENT_ORGANIZATION_ID },
     });
 
     if (!organization) {
       throw new NotFoundException(
-        `Organization ${CategoriesService.ORGANIZATION_ID} not found`,
+        `Organization ${CURRENT_ORGANIZATION_ID} not found`,
       );
     }
 
     try {
       const category = this.categoryRepository.create({
-        organization_id: CategoriesService.ORGANIZATION_ID,
+        organization_id: CURRENT_ORGANIZATION_ID,
         name: dto.name,
       });
       return await this.categoryRepository.save(category);

@@ -21,6 +21,16 @@
   <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
   [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
 
+## Production database setup
+
+Set the PostgreSQL client connection variables (`PGHOST`, `PGPORT`, `PGUSER`, and `PGDATABASE`) for the target database. From the backend directory, apply the baseline before starting the API with `NODE_ENV=production`.
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -f scripts/migrations/001-initial-schema.sql
+```
+
+The baseline supports a fresh database or the current TypeORM-synchronized schema. It provisions organization 1 for the pre-authentication workspace and preserves existing rows. Demo products are optional and can be added with `make seed-demo-products` from the repository root.
+
 ## Description
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.

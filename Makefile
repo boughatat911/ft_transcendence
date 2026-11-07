@@ -13,13 +13,13 @@ help:
 	@echo "  make seed-demo-products Insert 20 demo products"
 
 docker-up:
-	docker compose -f backend/docker-compose.yml up -d
+	docker compose --env-file .env -f backend/docker-compose.yml up -d
 
 docker-down:
-	docker compose -f backend/docker-compose.yml down
+	docker compose --env-file .env -f backend/docker-compose.yml down
 
 docker-logs:
-	docker compose -f backend/docker-compose.yml logs -f
+	docker compose --env-file .env -f backend/docker-compose.yml logs -f
 
 backend:
 	cd backend && npm run start:dev
@@ -42,4 +42,4 @@ lint:
 	cd frontend && npm run lint
 
 seed-demo-products:
-	cd backend && PGPASSWORD="$${PGPASSWORD:-your_password}" npm run seed:demo-products
+	docker compose --env-file .env -f backend/docker-compose.yml exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' < backend/scripts/seed-demo-products.sql

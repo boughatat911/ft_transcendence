@@ -6,7 +6,9 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Res,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { CaisseService } from './caisse.service.js';
 import { OpenCaisseSessionDto } from './dto/open-caisse-session.dto.js';
 import { CloseCaisseSessionDto } from './dto/close-caisse-session.dto.js';
@@ -21,8 +23,8 @@ export class CaisseController {
   }
 
   @Get('sessions/active')
-  getActiveCaisseSession() {
-    return this.caisseService.getActiveCaisseSession();
+  async getActiveCaisseSession(@Res() response: Response) {
+    response.json(await this.caisseService.getActiveCaisseSession());
   }
 
   @Get('sessions/:id')

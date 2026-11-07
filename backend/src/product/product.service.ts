@@ -1,4 +1,6 @@
+import { CURRENT_ORGANIZATION_ID, checkOrganization } from '../organization/current-organization.js';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -30,6 +32,7 @@ export class ProductService {
     private readonly dataSource: DataSource,
   ) {}
   async findAll(query: SearchProductsDto) {
+    checkOrganization(query.organization_id);
     const sortColumns = {
       name: 'product.name',
       stock_quantity: 'product.stock_quantity',
@@ -50,11 +53,9 @@ export class ProductService {
       });
     }
 
-    if (query.organization_id !== undefined) {
-      builder.andWhere('inventory.organization_id = :organizationId', {
-        organizationId: query.organization_id,
-      });
-    }
+    builder.andWhere('inventory.organization_id = :organizationId', {
+      organizationId: CURRENT_ORGANIZATION_ID,
+    });
 
     if (query.category_id !== undefined) {
       builder.andWhere('product.category_id = :categoryId', {
@@ -98,7 +99,7 @@ export class ProductService {
   }
   async findOne(id: number) {
     const product = await this.productRepository.findOne({
-      where: { id: id },
+      where: { id, inventory: { organization_id: CURRENT_ORGANIZATION_ID } },
     });
     if (!product) {
       throw new NotFoundException('Product not found');
@@ -106,6 +107,7 @@ export class ProductService {
     return product;
   }
   async create(dto: CreateProductDto) {
+    await this.checkReferences(dto);
     const product = this.productRepository.create({
       inventory_id: dto.inventory_id,
       category_id: dto.category_id ?? null,
@@ -118,79 +120,6 @@ export class ProductService {
       minimum_stock: dto.minimum_stock ?? 0,
     });
 
-    return this.productRepository.save(product);
-  }
-
-  async update(id: number, dto: UpdateProductDto) {
-    const product = await this.findOne(id);
-    const currentInventory = await this.inventoryRepository.findOne({
-      where: { id: product.inventory_id },
-    });
-
-    if (!currentInventory) {
-      throw new NotFoundException('Product inventory not found');
-    }
-
-    if (dto.inventory_id !== undefined) {
-      const targetInventory = await this.inventoryRepository.findOne({
-        where: { id: dto.inventory_id },
-      });
-
-      if (!targetInventory) {
-        throw new NotFoundException('Target inventory not found');
-      }
-
-      if (targetInventory.organization_id !== currentInventory.organization_id) {
-        throw new ConflictException(
-          'A product cannot be moved to another organization',
-        );
-      }
-    }
-
-    if (dto.category_id !== undefined && dto.category_id !== null) {
-      const category = await this.categoryRepository.findOne({
-        where: { id: dto.category_id },
-      });
-
-      if (!category) {
-        throw new NotFoundException('Category not found');
-      }
-
-      if (category.organization_id !== currentInventory.organization_id) {
-        throw new ConflictException(
-          'A product category must belong to the same organization',
-        );
-      }
-    }
-
-    if (dto.inventory_id !== undefined) {
-      product.inventory_id = dto.inventory_id;
-    }
-    if (dto.category_id !== undefined) {
-      product.category_id = dto.category_id;
-    }
-    if (dto.name !== undefined) {
-      product.name = dto.name;
-    }
-    if (dto.sku !== undefined) {
-      product.sku = dto.sku;
-    }
-    if (dto.description !== undefined) {
-      product.description = dto.description;
-    }
-    if (dto.purchase_price !== undefined) {
-      product.purchase_price = String(dto.purchase_price);
-    }
-    if (dto.selling_price !== undefined) {
-      product.selling_price = String(dto.selling_price);
-    }
-    if (dto.stock_quantity !== undefined) {
-      product.stock_quantity = dto.stock_quantity;
-    }
-    if (dto.minimum_stock !== undefined) {
-      product.minimum_stock = dto.minimum_stock;
-    }
-
     try {
       return await this.productRepository.save(product);
     } catch (error) {
@@ -198,9 +127,38 @@ export class ProductService {
     }
   }
 
+  private async checkReferences(dto: UpdateProductDto) {
+    if (dto.inventory_id !== undefined && !await this.inventoryRepository.existsBy({
+      id: dto.inventory_id, organization_id: CURRENT_ORGANIZATION_ID,
+    })) throw new NotFoundException('Inventory not found');
+
+    if (dto.category_id != null && !await this.categoryRepository.existsBy({
+      id: dto.category_id, organization_id: CURRENT_ORGANIZATION_ID,
+    })) throw new NotFoundException('Category not found');
+  }
+
+  async update(id: number, dto: UpdateProductDto) {
+    await this.findOne(id);
+    await this.checkReferences(dto);
+    const { purchase_price, selling_price, ...fields } = dto;
+    const changes = {
+      ...fields,
+      ...(purchase_price !== undefined && { purchase_price: String(purchase_price) }),
+      ...(selling_price !== undefined && { selling_price: String(selling_price) }),
+    };
+    try {
+      if (Object.keys(changes).length) await this.productRepository.update(id, changes);
+      return await this.findOne(id);
+    } catch (error) {
+      this.handleConstraintError(error);
+    }
+  }
+
   async bulkUpdate(dto: BulkUpdateProductsDto) {
-    if (Object.keys(dto.changes).length === 0) {
-      throw new ConflictException('At least one product change is required');
+    checkOrganization(dto.organization_id);
+    const update = this.toBulkUpdateValues(dto.changes);
+    if (Object.keys(update).length === 0) {
+      throw new BadRequestException('At least one product change is required');
     }
 
     return this.dataSource.transaction(async (manager) => {
@@ -216,7 +174,7 @@ export class ProductService {
           productIds: dto.product_ids,
         })
         .andWhere('inventory.organization_id = :organizationId', {
-          organizationId: dto.organization_id,
+          organizationId: CURRENT_ORGANIZATION_ID,
         })
         .getMany();
 
@@ -233,7 +191,7 @@ export class ProductService {
         const category = await manager.getRepository(Category).findOne({
           where: {
             id: dto.changes.category_id,
-            organization_id: dto.organization_id,
+            organization_id: CURRENT_ORGANIZATION_ID,
           },
         });
 
@@ -244,7 +202,6 @@ export class ProductService {
         }
       }
 
-      const update = this.toBulkUpdateValues(dto.changes);
       await manager.getRepository(Product).update(dto.product_ids, update);
 
       return {
@@ -256,7 +213,14 @@ export class ProductService {
 
   async remove(id: number) {
     const product = await this.findOne(id);
-    await this.productRepository.remove(product);
+    try {
+      await this.productRepository.remove(product);
+    } catch (error) {
+      if (error instanceof QueryFailedError && error.driverError.code === '23503') {
+        throw new ConflictException('This product is used in sales or purchases and cannot be deleted');
+      }
+      throw error;
+    }
 
     return { deleted: true, id };
   }

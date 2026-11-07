@@ -3,6 +3,8 @@ import {
   ArrayNotEmpty,
   ArrayUnique,
   IsArray,
+  IsDefined,
+  IsObject,
   IsInt,
   IsNotEmpty,
   IsNumber,
@@ -63,6 +65,8 @@ export class BulkUpdateProductsDto {
   @Min(1, { each: true })
   product_ids: number[];
 
+  @IsDefined()
+  @IsObject()
   @ValidateNested()
   @Type(() => BulkProductChangesDto)
   changes: BulkProductChangesDto;

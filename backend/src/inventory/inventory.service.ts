@@ -1,3 +1,4 @@
+import { CURRENT_ORGANIZATION_ID, checkOrganization } from '../organization/current-organization.js';
 import {
   ConflictException,
   Injectable,
@@ -18,12 +19,12 @@ export class InventoryService {
     private readonly productRepository: Repository<Product>,
   ) {}
   findAll() {
-    return this.inventoryRepository.find();
+    return this.inventoryRepository.find({ where: { organization_id: CURRENT_ORGANIZATION_ID } });
   }
 
   async findOne(id: number) {
     const inventory = await this.inventoryRepository.findOne({
-      where: { id: id },
+      where: { id, organization_id: CURRENT_ORGANIZATION_ID },
     });
 
     if (!inventory) {
@@ -33,15 +34,8 @@ export class InventoryService {
   }
 
   async getStats(id: number, organizationId?: number) {
-    const inventory = await this.inventoryRepository.findOne({
-      where: organizationId !== undefined
-        ? { id, organization_id: organizationId }
-        : { id },
-    });
-
-    if (!inventory) {
-      throw new NotFoundException('Inventory not found');
-    }
+    checkOrganization(organizationId);
+    await this.findOne(id);
 
     const result = await this.productRepository
       .createQueryBuilder('product')
@@ -82,11 +76,12 @@ export class InventoryService {
   }
 
   async create(dto: CreateInventoryDto) {
+    checkOrganization(dto.organization_id);
     const name = dto.name.trim();
     const city = dto.city.trim();
     const existingInventory = await this.inventoryRepository.findOne({
       where: {
-        organization_id: dto.organization_id,
+        organization_id: CURRENT_ORGANIZATION_ID,
         name,
       },
     });
@@ -98,7 +93,7 @@ export class InventoryService {
     }
 
     const inventory = this.inventoryRepository.create({
-      organization_id: dto.organization_id,
+      organization_id: CURRENT_ORGANIZATION_ID,
       name,
       city,
     });

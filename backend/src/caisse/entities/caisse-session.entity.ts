@@ -6,7 +6,10 @@ import {
 } from 'typeorm';
 
 @Entity('caisse_sessions')
-@Index(['organization_id', 'is_active'])
+@Index('one_open_caisse_per_organization', ['organization_id'], {
+  unique: true,
+  where: 'is_active',
+})
 export class CaisseSession {
   @PrimaryGeneratedColumn()
   id: number;
@@ -28,6 +31,12 @@ export class CaisseSession {
 
   @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
   closing_balance: number;
+
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  expected_balance: number;
+
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  difference: number;
 
   @Column({ type: 'boolean', default: true })
   is_active: boolean;

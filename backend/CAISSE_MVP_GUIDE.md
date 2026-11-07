@@ -11,7 +11,7 @@ The first backend version should support:
 - one active caisse session per organization;
 - product search by name or SKU;
 - stock-aware checkout;
-- cash, card, transfer, and other payments;
+- cash and TPE payments;
 - optional fixed discount;
 - sale creation with sale items and payment details;
 - stock decrease and sale stock movement in the same transaction;
@@ -88,7 +88,7 @@ Important fields:
 - subtotal;
 - discount;
 - total;
-- payment method;
+- payment method (`cash` or `tpe`);
 - creation timestamp.
 
 Store the unit selling price on each sale item. Do not recalculate historical
@@ -165,12 +165,10 @@ the frontend for retry.
 | Method | MVP validation |
 |---|---|
 | Cash | Amount must be at least the total; return calculated change |
-| Card | Amount must equal the total |
-| Transfer | Amount must equal the total |
-| Other | Amount must equal the total |
+| TPE | Amount must equal the total; no cash change |
 
-Reject zero, negative, missing, or excessive payment amounts according to the
-selected method.
+Reject zero, negative, missing, or invalid payment amounts according to the
+selected method. Reject every method other than `cash` or `tpe`.
 
 ## Caisse balance calculation
 
@@ -180,7 +178,7 @@ For the MVP, use this definition:
 - current balance = expected balance while the session is open;
 - closing difference = counted closing amount - expected balance.
 
-Card, transfer, and other payments must not increase physical cash balance.
+TPE payments must not increase physical cash balance.
 Refunds can be excluded until the refund workflow is implemented, but this
 decision must be documented in the final reporting behavior.
 
@@ -213,7 +211,7 @@ Implement tests before connecting the full frontend:
 3. A sale with multiple products creates all sale items and movements.
 4. Insufficient stock rolls back the sale and leaves stock unchanged.
 5. Insufficient cash payment is rejected.
-6. Card, transfer, and other payments require the exact total.
+6. TPE payments require the exact total.
 7. A discount larger than the subtotal is rejected or capped by the chosen
    contract.
 8. A failed sale does not change the caisse balance.

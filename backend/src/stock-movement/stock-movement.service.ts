@@ -1,3 +1,4 @@
+import { CURRENT_ORGANIZATION_ID } from '../organization/current-organization.js';
 import {
   BadRequestException,
   Injectable,
@@ -37,7 +38,9 @@ export class StockMovementService {
         .getRepository(Product)
         .createQueryBuilder('product')
         .setLock('pessimistic_write')
-        .where('product.id = :productId', { productId })
+        .innerJoin('product.inventory', 'inventory')
+        .andWhere('inventory.organization_id = :organizationId', { organizationId: CURRENT_ORGANIZATION_ID })
+        .andWhere('product.id = :productId', { productId })
         .getOne();
 
       if (!product) {
@@ -71,7 +74,7 @@ export class StockMovementService {
 
   private async ensureProduct(productId: number) {
     const product = await this.productRepository.findOne({
-      where: { id: productId },
+      where: { id: productId, inventory: { organization_id: CURRENT_ORGANIZATION_ID } },
     });
 
     if (!product) {

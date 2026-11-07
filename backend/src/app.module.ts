@@ -1,16 +1,16 @@
 
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { databaseConfig } from './config/database.config.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { InventoryModule } from './inventory/inventory.module.js';
 import { createObserveModule } from '@nestjs/observe';
-import { ProductController } from './product/product.controller.js';
-import { ProductService } from './product/product.service.js';
 import { ProductModule } from './product/product.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { StockMovementModule } from './stock-movement/stock-movement.module.js';
 import { PurchaseModule } from './purchase/purchase.module.js';
 import { CaisseModule } from './caisse/caisse.module.js';
+import { SalesModule } from './sales/sales.module.js';
 export const { ObserveModule, ObserveInstrument } =
   createObserveModule();
 @Module({
@@ -21,16 +21,7 @@ export const { ObserveModule, ObserveInstrument } =
 
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        host: config.get<string>('DB_HOST', 'localhost'),
-        port: Number(config.get<string>('DB_PORT', '5632')),
-        username: config.get<string>('DB_USERNAME'),
-        password: config.get<string>('DB_PASSWORD'),
-        database: config.get<string>('DB_NAME'),
-        autoLoadEntities: true,
-        synchronize: config.get<string>('NODE_ENV') !== 'production',
-      }),
+      useFactory: databaseConfig,
     }),
 
     InventoryModule,
@@ -40,8 +31,7 @@ export const { ObserveModule, ObserveInstrument } =
     StockMovementModule,
     PurchaseModule,
     CaisseModule,
+    SalesModule,
   ],
-  controllers: [ProductController],
-//   providers: [ProductService],
 })
 export class AppModule {}
