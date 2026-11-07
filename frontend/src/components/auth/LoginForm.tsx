@@ -62,10 +62,10 @@ export default function LoginForm() {
                 </label>
 
                 <Link
-                    href="/forgot-password"
-                    className="forgot-password-link" 
+                    href="/Forgot-password"
+                    className="text-sm font-medium text-[#5048E4] hover:underline" 
                 >
-                    Forgot password
+                    Forgot password?
                 </Link>
             </div>
             <button

@@ -13,7 +13,8 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   const isAuthPage =
     pathname === '/signin' ||
     pathname === '/login' ||
-    pathname === '/signup';
+    pathname === '/signup'||
+    pathname === '/Forgot-password';
 
   if (isAuthPage) {
     return <>{children}</>;
