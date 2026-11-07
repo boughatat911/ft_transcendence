@@ -1,0 +1,24 @@
+export type Purchase = {
+  id: string;
+  supplier: string;
+  initials: string;
+  date: string;
+  items: number;
+  total: number;
+  status: string;
+};
+
+export type TopSupplier = {
+  name: string;
+  pct: number;
+  value: string;
+};
+
+export type PurchaseStat = {
+  title: string;
+  value: number;
+  currency?: string;
+  tone: "indigo" | "amber" | "green" | "sky" | "red" | "emerald";
+  icon: React.ReactNode;
+  foot: string;
+};

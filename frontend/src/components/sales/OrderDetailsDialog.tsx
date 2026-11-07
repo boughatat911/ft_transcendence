@@ -1,0 +1,93 @@
+"use client";
+
+import { Receipt, Printer } from "lucide-react";
+import EmployeeAvatar from "./EmployeeAvatar";
+import StatusBadge from "./StatusBadge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Order } from "./types";
+
+type Props = {
+  order: Order | null;
+  onClose: () => void;
+};
+
+export default function OrderDetailsDialog({ order, onClose }: Props) {
+  return (
+    <Dialog open={!!order} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-md">
+        {order && (
+          <>
+            <DialogHeader>
+              <div className="flex items-center gap-2">
+                <Receipt className="h-5 w-5 text-indigo-600" />
+                <DialogTitle>Order {order.id}</DialogTitle>
+              </div>
+              <DialogDescription>
+                Transaction recorded by {order.employee.name} on {order.date}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-3 text-[13px] py-1">
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500">Customer</span>
+                <span className="font-semibold text-slate-800">{order.customer}</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500">Date & Time</span>
+                <span className="text-slate-700">{order.date}</span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500">Cashier / Staff</span>
+                <div className="flex items-center gap-1.5">
+                  <EmployeeAvatar name={order.employee.name} color={order.employee.color} />
+                  <span className="font-medium text-slate-800">{order.employee.name}</span>
+                </div>
+              </div>
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500">Payment Method</span>
+                <StatusBadge status="neutral" label={order.payment} showDot={false} />
+              </div>
+              <div className="flex justify-between py-1 border-b border-slate-100">
+                <span className="text-slate-500">Payment Status</span>
+                <StatusBadge status={order.status} />
+              </div>
+              <div className="flex justify-between py-2 text-[15px] font-bold">
+                <span className="text-slate-900">Total Amount</span>
+                <span className={order.total < 0 ? "text-red-600" : "text-indigo-600"}>
+                  {order.total < 0
+                    ? `−${Math.abs(order.total)} MAD`
+                    : `${order.total.toLocaleString("en-US")} MAD`}
+                </span>
+              </div>
+            </div>
+
+            <DialogFooter>
+              <button
+                type="button"
+                onClick={() => typeof window !== 'undefined' && window.print?.()}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                <Printer className="h-4 w-4 text-slate-500" />
+                Print receipt
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex-1 rounded-lg bg-indigo-600 py-2 text-[13px] font-semibold text-white shadow-card hover:bg-indigo-700 cursor-pointer"
+              >
+                Done
+              </button>
+            </DialogFooter>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
