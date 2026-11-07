@@ -1,25 +1,52 @@
-.PHONY: help docker-up docker-down docker-logs backend frontend dev build lint seed-demo-products
+.DEFAULT_GOAL := help
+
+COMPOSE := docker compose --env-file .env -f docker-compose.yml
+
+.PHONY: help config up down logs ps psql \
+	docker-up docker-down docker-logs \
+	backend frontend dev build lint seed-demo-products
 
 help:
-	@echo "Available targets:"
-	@echo "  make docker-up          Start PostgreSQL"
-	@echo "  make docker-down        Stop PostgreSQL"
-	@echo "  make docker-logs        Follow PostgreSQL logs"
-	@echo "  make backend            Start the backend in watch mode"
-	@echo "  make frontend           Start the frontend development server"
-	@echo "  make dev                Start PostgreSQL, backend, and frontend"
-	@echo "  make build              Build backend and frontend"
-	@echo "  make lint               Lint backend and frontend"
-	@echo "  make seed-demo-products Insert 20 demo products"
+	@echo "make config              Validate Docker Compose configuration"
+	@echo "make up                  Build and start Docker services"
+	@echo "make down                Stop Docker services"
+	@echo "make logs                Follow Docker service logs"
+	@echo "make ps                  Show Docker service status"
+	@echo "make psql                Open PostgreSQL"
+	@echo "make docker-up           Start PostgreSQL only"
+	@echo "make docker-logs         Follow PostgreSQL logs"
+	@echo "make backend             Start backend locally in watch mode"
+	@echo "make frontend            Start frontend locally"
+	@echo "make dev                 Start PostgreSQL and both local servers"
+	@echo "make build               Build backend and frontend"
+	@echo "make lint                Lint backend and frontend"
+	@echo "make seed-demo-products  Add demo products"
+
+config:
+	$(COMPOSE) config --quiet
+
+up:
+	$(COMPOSE) up -d --build
+
+down:
+	$(COMPOSE) down
+
+logs:
+	$(COMPOSE) logs -f
+
+ps:
+	$(COMPOSE) ps
+
+psql:
+	$(COMPOSE) exec postgres sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
 
 docker-up:
-	docker compose --env-file .env -f backend/docker-compose.yml up -d
+	$(COMPOSE) up -d postgres
 
-docker-down:
-	docker compose --env-file .env -f backend/docker-compose.yml down
+docker-down: down
 
 docker-logs:
-	docker compose --env-file .env -f backend/docker-compose.yml logs -f
+	$(COMPOSE) logs -f postgres
 
 backend:
 	cd backend && npm run start:dev
@@ -28,10 +55,7 @@ frontend:
 	cd frontend && npm run dev
 
 dev: docker-up
-	@trap 'kill 0' INT TERM EXIT; \
-	(cd backend && npm run start:dev) & \
-	(cd frontend && npm run dev) & \
-	wait
+	$(MAKE) -j2 backend frontend
 
 build:
 	cd backend && npm run build
@@ -42,4 +66,4 @@ lint:
 	cd frontend && npm run lint
 
 seed-demo-products:
-	docker compose --env-file .env -f backend/docker-compose.yml exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' < backend/scripts/seed-demo-products.sql
+	$(COMPOSE) exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' < backend/scripts/seed-demo-products.sql

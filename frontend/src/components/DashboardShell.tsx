@@ -1,0 +1,33 @@
+'use client';
+
+import { useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import Sidebar from './Sidebar';
+import Topbar from './Topbar';
+
+export default function DashboardShell({ children }: { children: ReactNode }) {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const pathname = usePathname();
+
+  // On auth pages (sign in / sign up / login), do not render the dashboard sidebar and topbar
+  const isAuthPage =
+    pathname === '/signin' ||
+    pathname === '/login' ||
+    pathname === '/signup';
+
+  if (isAuthPage) {
+    return <>{children}</>;
+  }
+
+  const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
+
+  return (
+    <div className="app-layout">
+      <Sidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} />
+      <div className={`main-wrapper${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
+        <Topbar onToggleSidebar={toggleSidebar} />
+        <main className="main-content">{children}</main>
+      </div>
+    </div>
+  );
+}

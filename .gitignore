@@ -1,6 +1,7 @@
 # Dependencies
-node_modules/
 **/node_modules/
+.pnp
+.pnp.js
 
 # Build outputs
 dist/
@@ -8,35 +9,36 @@ build/
 .next/
 out/
 coverage/
+.vercel/
 
 # Environment variables and secrets
 .env
 .env.*
 !.env.example
 !.env.sample
+.env*.local
+*.pem
+*.key
+*.crt
+secrets/
 
 # Logs
 logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
+yarn-error.log*
 pnpm-debug.log*
+.pnpm-debug.log*
 
 # TypeScript
 *.tsbuildinfo
-
-# Next.js
-.next/
-.vercel/
-
-# NestJS
-**/dist/
+next-env.d.ts
 
 # Testing
 .nyc_output/
-coverage/
 
-# IDE and editor
+# IDE and editors
 .vscode/
 .idea/
 *.swp
@@ -59,15 +61,6 @@ docker-compose.override.yml
 *.db
 *.sql.bak
 *.dump
-
-# Secrets and certificates
-*.pem
-*.key
-*.crt
-secrets/
-
-# Package manager debug files
-.pnpm-debug.log*
 
 # Local planning checklists
 /caisse_checklist
