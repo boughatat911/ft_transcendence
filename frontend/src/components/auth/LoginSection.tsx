@@ -1,5 +1,5 @@
 import Link from "next/link";
-import BranLogo from "./BrandLogo";
+import BrandLogo from "./BrandLogo";
 import LoginForm from "./LoginForm";
 
 
@@ -8,7 +8,7 @@ export default function LoginSection () {
     return (
         <section className="auth-left">
             <div className="auth-card">
-                <BranLogo />
+                <BrandLogo />
 
                 <div className="auth-header">
                     <h1>welcome back</h1>
