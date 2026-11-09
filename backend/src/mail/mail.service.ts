@@ -1,5 +1,4 @@
 import { Injectable } from "@nestjs/common";
-import { User } from "../users/user.Entity.js";
 import { MailerService } from "@nestjs-modules/mailer";
 import { RequestTimeoutException } from "@nestjs/common";
 
@@ -16,14 +15,31 @@ export class MailService{
                     to: email,
                     from: `<no-reply@SellerFlow.com>`,
                     subject: 'Log in',
-                    html: `
-                     <div>
-                        <h2>Hi ${email}</h2>
-                        <p>
-                            you logged in to your account in ${today.toDateString()} at ${today.toLocaleTimeString()}
-                        </p>
-                     </div>
-                        `
+                    template: 'login',
+                    context: { email, today }
+            })
+            } catch (error) {
+                console.log(error);
+                throw new RequestTimeoutException();
+            }
+    }
+
+
+    /**
+     * send verify email templates
+     * @param email email of the registred user
+     * @param link link with id of the user and verification token
+     */
+    public async sendVerificationEmailtemplate (email: string, link: string){
+
+        try{
+            const today = new Date();
+            await this.mailerService.sendMail({
+                    to: email,
+                    from: `<no-reply@SellerFlow.com>`,
+                    subject: 'Verify your account',
+                    template: 'verify-email',
+                    context: { link }
             })
             } catch (error) {
                 console.log(error);
