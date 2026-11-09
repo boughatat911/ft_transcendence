@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { Repository } from 'typeorm';
@@ -18,7 +18,7 @@ export class UsersService {
         private readonly authProvider: AuthProvider
     ) {}
 
-    public async Register (registerdto : RegisterDto): Promise<AccessToken> {
+    public async Register (registerdto : RegisterDto){
         return this.authProvider.Register(registerdto);
     }
 
@@ -62,4 +62,27 @@ export class UsersService {
         }
         throw new ForbiddenException("access denied ,you are not allowed");
     }
+
+
+    /**
+     * 
+     * @param userId id of the user flom the link 
+     * @param verificationToken verification token from the link
+     * @returns 
+     */
+     public async VerifyEmail(userId: number, verificationToken: string){
+            const user = await this.getcurrentUser(userId);
+            if (user.verificationToken === null)
+                throw new NotFoundException("there is no verification token");
+            if (user.verificationToken !== verificationToken){
+                throw new BadRequestException("invalid link");
+            }
+
+            user.isAccountVerified = true;
+            user.verificationToken = null;
+
+            await this.usersRepository.save(user);
+            return { message: "you email has been verified, please log in in your account" }
+
+        }
 }
