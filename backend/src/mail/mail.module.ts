@@ -2,6 +2,13 @@ import { Module } from "@nestjs/common";
 import { MailerModule } from "@nestjs-modules/mailer";
 import { ConfigService } from "@nestjs/config";
 import { MailService } from "./mail.service.js";
+import { join, dirname } from "node:path";
+import { EjsAdapter } from "@nestjs-modules/mailer/adapters/ejs.adapter.js";
+import { fileURLToPath } from "node:url";
+
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
 
 @Module({
      imports: [
@@ -19,9 +26,12 @@ import { MailService } from "./mail.service.js";
                             pass: config.get<string>("SMTP_PASSWORD")
                         }
                     },
-                    logger: true,
-                    debug: true,
-
+                    template: {
+                        dir : join(__dirname, 'templates'),
+                        adapter: new EjsAdapter({
+                            inlineCssEnabled: true
+                        })
+                    }
                 }
             }
         })

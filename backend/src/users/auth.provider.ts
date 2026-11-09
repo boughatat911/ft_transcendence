@@ -8,16 +8,19 @@ import { Repository } from "typeorm";
 import * as bcrypt from 'bcrypt'
 import { JWTpayloadtypes, AccessToken } from '../utils/types.js'
 import { MailService } from "../mail/mail.service.js";
+import { randomBytes } from "node:crypto";
+import { ConfigService } from "@nestjs/config";
 
 @Injectable()
 export class AuthProvider {
     constructor(
         @InjectRepository(User) private readonly usersRepository : Repository<User>,
         private readonly jwtService : JwtService,
-        private readonly mailService: MailService
+        private readonly mailService: MailService,
+        private readonly config: ConfigService
         ) {}
 
-     public async Register (registerdto : RegisterDto): Promise<AccessToken> {
+     public async Register (registerdto : RegisterDto){
     
             const {email , password, username} = registerdto;
             const UserfromDb = await this.usersRepository.findOne({ where : {email} });
@@ -28,14 +31,17 @@ export class AuthProvider {
                 email,
                 username,
                 password: passwordHach,
+                verificationToken: randomBytes(32).toString('hex')
             });
     
             newUser = await this.usersRepository.save(newUser);
+            const link = `${this.config.get<string>("DOMAIN")}/users/verify-email/${newUser.id}/${newUser.verificationToken}`;
             
+            await this.mailService.sendVerificationEmailtemplate(email, link);
+
             const payload : JWTpayloadtypes = {id: newUser.id, usertype: newUser.role};
-            const accessToken = await this.generatJWT(payload);
-            
-            return {accessToken}
+    
+            return { message: "Verification token has been sent to your email, please verify your email address"};        
         }
     
         public async Login(loginDto : LoginDto): Promise<AccessToken> {

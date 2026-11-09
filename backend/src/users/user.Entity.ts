@@ -29,6 +29,9 @@ export class User {
 
     @Column({default : false})
     isAccountVerified : boolean;
+
+    @Column({nullable: true, default: null, type: 'varchar'})
+    verificationToken: string | null;
     
     @Column({nullable: true})
     organization_id : number;

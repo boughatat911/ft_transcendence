@@ -54,6 +54,14 @@ export class UsersController {
         return this.userservice.delete(id, payload);
     }
 
+    @Get("verify-email/:id/:verificationToken")
+    public verifyEmail(
+        @Param('id', ParseIntPipe) id: number,
+        @Param('verificationToken') verificationToken: string 
+    ) {
+        return this.userservice.VerifyEmail(id, verificationToken);
+    }
+
 }
 
 
