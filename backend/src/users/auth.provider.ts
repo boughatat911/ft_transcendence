@@ -7,12 +7,14 @@ import { LoginDto } from "./dto/login.dto.js";
 import { Repository } from "typeorm";
 import * as bcrypt from 'bcrypt'
 import { JWTpayloadtypes, AccessToken } from '../utils/types.js'
+import { MailService } from "../mail/mail.service.js";
 
 @Injectable()
 export class AuthProvider {
     constructor(
         @InjectRepository(User) private readonly usersRepository : Repository<User>,
         private readonly jwtService : JwtService,
+        private readonly mailService: MailService
         ) {}
 
      public async Register (registerdto : RegisterDto): Promise<AccessToken> {
@@ -45,6 +47,8 @@ export class AuthProvider {
     
             const accessToken = await this.generatJWT({id: user.id, usertype: user.role});
     
+            await this.mailService.sendLogInEmail(email);
+
             return {accessToken};
         }
 

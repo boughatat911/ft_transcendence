@@ -4,10 +4,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { User } from './users/user.Entity.js';
 import { APP_INTERCEPTOR } from '@nestjs/core';
+import { MailModule } from './mail/mail.module.js';
 
 @Module({
   imports: [ 
-            UsersModule, 
+            UsersModule,
+            MailModule, 
             TypeOrmModule.forRootAsync({
               inject: [ConfigService],
               useFactory : (config : ConfigService) => {
