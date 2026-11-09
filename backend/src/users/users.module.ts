@@ -6,6 +6,7 @@ import { User } from './user.Entity.js';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { AuthProvider } from './auth.provider.js';
+import { MailModule } from '../mail/mail.module.js';
 
 /**
  * UserService is the mainProvide, we can use it in externel 
@@ -18,6 +19,7 @@ import { AuthProvider } from './auth.provider.js';
   providers: [UsersService, AuthProvider],
   exports: [UsersService],
   imports : [
+    MailModule,
     TypeOrmModule.forFeature([User]),
     JwtModule.registerAsync({
       inject: [ConfigService],
