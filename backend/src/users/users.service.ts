@@ -22,7 +22,7 @@ export class UsersService {
         return this.authProvider.Register(registerdto);
     }
 
-    public async Login(loginDto : LoginDto): Promise<AccessToken> {
+    public async Login(loginDto : LoginDto) {
         return this.authProvider.Login(loginDto);
     }
 

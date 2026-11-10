@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException } from "@nestjs/common";
+import { Injectable, BadRequestException, InternalServerErrorException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "./user.Entity.js";
 import { JwtService } from "@nestjs/jwt";
@@ -35,8 +35,12 @@ export class AuthProvider {
             });
     
             newUser = await this.usersRepository.save(newUser);
-            const link = `${this.config.get<string>("DOMAIN")}/users/verify-email/${newUser.id}/${newUser.verificationToken}`;
-            
+
+            if (!newUser.verificationToken){
+                throw new InternalServerErrorException("verification token was not generated");
+            }
+            const link = this.generateLink(newUser.id, newUser.verificationToken);
+
             await this.mailService.sendVerificationEmailtemplate(email, link);
 
             const payload : JWTpayloadtypes = {id: newUser.id, usertype: newUser.role};
@@ -44,21 +48,65 @@ export class AuthProvider {
             return { message: "Verification token has been sent to your email, please verify your email address"};        
         }
     
-        public async Login(loginDto : LoginDto): Promise<AccessToken> {
+        public async Login(loginDto : LoginDto) {
             const {email, password} = loginDto;
             const user = await this.usersRepository.findOne({ where: {email}});
             if (!user) throw new BadRequestException("invalid password or email");
             const isPasswordMatch = await bcrypt.compare(password, user.password);
             if (!isPasswordMatch) throw new BadRequestException("invalid password or email");
     
+            if (!user.isAccountVerified){
+                let verificationToken = user.verificationToken;
+                
+                if (!verificationToken){
+                    user.verificationToken = randomBytes(32).toString('hex');
+                    const result = await this.usersRepository.save(user);
+                    verificationToken = result.verificationToken;
+                }
+
+                const link = this.generateLink(user.id, verificationToken!);
+                await this.mailService.sendVerificationEmailtemplate(email, link);
+
+                return { message: "Verification token has been sent to your email, please verify your email address" };
+            }
+
             const accessToken = await this.generatJWT({id: user.id, usertype: user.role});
     
-            await this.mailService.sendLogInEmail(email);
+            // await this.mailService.sendLogInEmail(email);
 
             return {accessToken};
         }
 
+        /**
+         * sending reset password to the client
+         * @param password 
+         * @returns 
+         */
+        public async sendResetPasswordLink(email: string) {
+            const user = await this.usersRepository.findOne({where: {email}});
+            if (!user) throw new BadRequestException("user with given email that not exist");
+
+            user.resetPasswordToken = randomBytes(32).toString('hex');
+            const result = await this.usersRepository.save(user);
+
+            const resetPasswordLink = `${this.config.get<string>("CLIENT_DOMAIN")}/reset-password/${user.id}/${result.resetPasswordToken}`
+            await this.mailService.sendResetPasswordtemplate(email, resetPasswordLink);
+
+            return { message: "password reset link sent to your email, please check your inbox" };
+        
+        }
+
         private async generatJWT(payload : JWTpayloadtypes) : Promise<string> {
             return this.jwtService.signAsync(payload);
+        }
+
+        /**
+         *  Generate email verification link
+         * @param userId 
+         * @param verificationToken 
+         * @returns 
+         */
+        private generateLink(userId: number, verificationToken: string){
+            return `${this.config.get<string>("DOMAIN")}/users/verify-email/${userId}/${verificationToken}`;
         }
 }
