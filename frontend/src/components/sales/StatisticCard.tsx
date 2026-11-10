@@ -64,7 +64,7 @@ export default function StatisticCard({
       ? displayValue.toLocaleString("en-US")
       : displayValue;
 
-  const toneStyle = tones[tone] || tones.indigo;
+  const toneStyle = tones[tone];//useless default color
 
   return (
     <div
