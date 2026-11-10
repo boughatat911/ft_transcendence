@@ -15,7 +15,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
         MailerModule.forRootAsync({
             inject: [ConfigService],
             useFactory: (config: ConfigService) => {
-                
+            
                 return {
                     transport: {
                         host: config.get<string>("SMTP_HOST"),
@@ -31,10 +31,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
                         adapter: new EjsAdapter({
                             inlineCssEnabled: true
                         })
-                    }
+                    },
+                    preview: false,
                 }
             }
-        })
+        }),
     ],
     providers: [MailService],
     exports: [MailService]
