@@ -26,7 +26,7 @@ export default function GuideCard({
   onOpen,
   className = "",
 }: GuideCardProps) {
-  const toneStyle = tones[tone] || tones.indigo;
+  const toneStyle = tones[tone]; // usless color
 
   return (
     <div
@@ -52,16 +52,9 @@ export default function GuideCard({
         {text}
       </p>
 
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onOpen?.();
-        }}
-        className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-indigo-600 hover:text-indigo-700 cursor-pointer"
-      >
+      <div className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-indigo-600 hover:text-indigo-700 cursor-pointer" >
         Open guide
-      </button>
+      </div>
     </div>
   );
 }
