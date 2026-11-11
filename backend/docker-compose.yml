@@ -4,14 +4,23 @@ services:
     image: postgres:17
     container_name: shop-postgres
     restart: unless-stopped
+
     environment:
       POSTGRES_USER: ${DB_USERNAME:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the root .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is missing}
       POSTGRES_DB: ${DB_NAME:-shop_db}
+
     ports:
       - "${DB_PORT:-5432}:5432"
+
     volumes:
       - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_NAME:-shop_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   postgres_data:
