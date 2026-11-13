@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useState } from "react";
 import SocialLogin from "./SocialLogin";
+import { success } from "zod";
+import { div } from "motion/react-client";
 
 
 
@@ -15,11 +17,59 @@ export default function LoginForm() {
     const [password, setPassword] = useState("");
     const [remembermMe, setrememberMe] = useState(true);
 
-    const hundlesubmit = (e: SubmitEvent<HTMLFormElement>) => {
+
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+
+    const hundlesubmit = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        // authenticate with the backend before navigating
-        router.push("/dashboard");
+        setLoading(true);
+        setError("");
+
+        try{
+
+            const response = await fetch("http://localhost:5000/users/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-type": "application/json",
+                },
+                body: JSON.stringify({
+                    email: email.trim(),
+                    password,
+                })
+            });
+
+    
+
+            const data = await response.json();
+            if (!response.ok){
+
+                if (response.status === 401 || response.status === 400){
+                    throw new Error("Invalid email or password");
+                }
+
+                throw new Error ("Login failed, please try again");
+            }
+
+            if (data.message === "Verification token has been sent to your email, please verify your email address"){
+                setError(data.message);
+                return;
+            }
+
+            if (data.accessToken){
+                router.push("/dashboard");
+                router.refresh();
+            }
+
+        }
+        catch(err){
+            setError(
+                err instanceof Error ? err.message : "Something went wrong, please try again"
+            );
+        } finally{
+            setLoading(false);
+        }
     }
     return (
         <form
@@ -68,11 +118,23 @@ export default function LoginForm() {
                     Forgot password?
                 </Link>
             </div>
+            
+            {error && (
+                <div
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                >
+                    {error}
+                </div>
+            )}
+
             <button
                 type="submit"
                 className="auth-btn-submit"
+                disabled= {loading}
             >
-                sign in
+                {loading ? "Signing in ..." : "Sign in"}
+                {/* sign in */}
             </button>
 
              <SocialLogin />
