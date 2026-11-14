@@ -1,0 +1,55 @@
+export type ExpenseCategory = {
+  id: string;
+  name: string;
+  icon: string;
+  accountCode: string;
+  defaultVatRate: number;
+  defaultBehavior: string;
+};
+
+export type ChoiceOption = {
+  value: string;
+  label: string;
+};
+
+export type CostCenter = {
+  id: string;
+  name: string;
+};
+
+export type Allocation = {
+  costCenterId: string;
+  costCenterName: string;
+  percentage: number;
+  amount: number;
+};
+
+export type SplitPercentages = Record<string, string>;
+
+export type Expense = {
+  id: string;
+  date: string;
+  receiptNumber: string;
+  supplier: string;
+  note: string;
+
+  isEquipment: boolean;
+  usefulLifeYears: number;
+  categoryName: string;
+  accountCode: string;
+
+  amountHT: number;
+  vatRate: number;
+  vatAmount: number;
+  amountTTC: number;
+  vatDeductible: boolean;
+  costAmount: number;
+
+  paymentStatus: string;
+  paymentMethod: string;
+  dueDate: string;
+  costBehavior: string;
+
+  chargeType: string;
+  allocations: Allocation[];
+};
