@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Headers, UseGuards, Req, Put, Delete, Param, ParseIntPipe } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Headers, UseGuards, Req, Put, Delete, Param, ParseIntPipe, Res } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
 import { UsersService } from './users.service.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -9,6 +9,8 @@ import { AuthRoleGuard } from './Guards/auth-role.guards.js';
 import { CurrentUser } from './Decorator/current-user.decorator.js';
 import type { JWTpayloadtypes } from '../utils/types.js';
 import { updateUserDto } from './dto/update-user.dto.js';
+import type { Response } from 'express';
+import { PassThrough } from 'node:stream';
 
 @Controller('users')
 export class UsersController {
@@ -23,8 +25,22 @@ export class UsersController {
 
     @Post("/auth/login")
     @HttpCode(HttpStatus.OK)
-    public login(@Body() body : LoginDto){
-        return this.userservice.Login(body);
+    public async login(@Body() body : LoginDto, @Res({passthrough: true}) res: Response){
+        
+        const result = await this.userservice.Login(body);
+        if (!("accessToken" in result)){
+            return result;
+        }
+
+        res.cookie("accessToken", result.accessToken, {
+            httpOnly: true,
+            // secure: process.env === "production",
+            sameSite: 'lax',
+            path: '/',
+            maxAge: 15 * 60 * 1000
+        });
+
+        return { message : "Login successful" };
     }
 
     @Get("/auth/current-user")

@@ -49,7 +49,7 @@ export class UsersService {
             user.password = await bcrypt.hash(password, 12);
         }
         if (username)
-            user.username = username ?? user.username; 
+            user.FullName = username ?? user.FullName; 
 
         return this.usersRepository.save(user);
     }
