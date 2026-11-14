@@ -12,7 +12,7 @@ export class User {
     id : number;
     
     @Column({type : "varchar", length : 150, nullable : true})
-    username : string;
+    FullName : string;
     
     @Column({type : "varchar", length : 250, unique : true})
     email : string;
@@ -38,6 +38,9 @@ export class User {
     
     @Column({nullable: true})
     organization_id : number;
+
+    @Column({nullable: true})
+    organization_name: string;
 
     @CreateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP})
     createat : Date;

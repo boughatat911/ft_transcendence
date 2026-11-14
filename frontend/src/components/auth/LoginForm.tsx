@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useState } from "react";
 import SocialLogin from "./SocialLogin";
-import { success } from "zod";
-import { div } from "motion/react-client";
 
 
 
@@ -34,6 +32,7 @@ export default function LoginForm() {
                 headers: {
                     "Content-type": "application/json",
                 },
+                credentials: "include",
                 body: JSON.stringify({
                     email: email.trim(),
                     password,
@@ -49,15 +48,23 @@ export default function LoginForm() {
                     throw new Error("Invalid email or password");
                 }
 
-                throw new Error ("Login failed, please try again");
+                // throw new Error ("Login failed, please try again");
             }
 
             if (data.message === "Verification token has been sent to your email, please verify your email address"){
                 setError(data.message);
                 return;
             }
+            // localStorage.setItem('name', 'ayoub');
+            // console.log(localStorage.getItem('name'));
+            // localStorage.removeItem('name');
 
-            if (data.accessToken){
+
+            // sessionStorage.setItem('1', 'ayoub')
+            // sessionStorage.getItem('1');
+            // sessionStorage.removeItem('1');
+
+            if (data.message === "Login successful"){
                 router.push("/dashboard");
                 router.refresh();
             }
