@@ -22,14 +22,14 @@ export class AuthProvider {
 
      public async Register (registerdto : RegisterDto){
     
-            const {email , password, username} = registerdto;
+            const {email , password, FullName} = registerdto;
             const UserfromDb = await this.usersRepository.findOne({ where : {email} });
             if (UserfromDb) throw new BadRequestException("user already exist");
     
             const passwordHach = await bcrypt.hash(password, 12);
             let newUser = this.usersRepository.create({
                 email,
-                username,
+                FullName,
                 password: passwordHach,
                 verificationToken: randomBytes(32).toString('hex')
             });

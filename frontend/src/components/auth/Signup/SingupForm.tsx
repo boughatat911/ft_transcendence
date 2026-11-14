@@ -46,7 +46,7 @@ export default function SingupForm() {
                     "content-type": "application/json",
                 },
                 body: JSON.stringify({
-                    username: fullName.trim(),
+                    FullName: fullName.trim(),
                     email: email.trim(),
                     password: password,
                 }),
@@ -90,7 +90,7 @@ export default function SingupForm() {
         <form onSubmit={handleSubmit} className="mt-7 space-y-4">
             <div>
                 <label htmlFor="fullname" className={labelStyle}>
-                    Full name
+                    FullName
                 </label>
                 <input
                     id="fullName"
