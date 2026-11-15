@@ -33,8 +33,8 @@ export class User {
     @Column({nullable: true, default: null, type: 'varchar'})
     verificationToken: string | null;
 
-    @Column({ nullable: true })
-    resetPasswordToken: string;
+    @Column({ type: "varchar", nullable: true, default: null })
+    resetPasswordToken: string | null;
     
     @Column({nullable: true})
     organization_id : number;
