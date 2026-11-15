@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
-import ComingSoon from '@/components/ComingSoon';
+import ExpenseManager from '@/components/expenses/ExpenseManager';
 
 export const metadata: Metadata = {
   title: 'Expenses — SellerFlow',
   description: 'Record and categorize everything your business spends.',
 };
+
+export const dynamic = 'force-dynamic';
 
 export default function ExpensesPage() {
   return (
@@ -15,10 +17,7 @@ export default function ExpensesPage() {
           <p>Record and categorize everything your business spends.</p>
         </div>
       </div>
-      <ComingSoon
-        title="Expenses Coming Soon"
-        description="Expense tracking, categorization, and financial reporting tools are being developed."
-      />
+      <ExpenseManager />
     </>
   );
 }
