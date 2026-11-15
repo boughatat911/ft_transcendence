@@ -10,9 +10,9 @@ export default function ForgotPasswordForm() {
     const [email, setEmail] = useState("");
     const [error, setError] = useState("");
     const [submitted, setSubmitted] = useState(false);
+    const [loading, setLoading] = useState(false);
 
-
-    function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
         setError("");
 
@@ -20,11 +20,38 @@ export default function ForgotPasswordForm() {
             setError("please enter yout emil address");
             return;
         }
+
+        try {
+            const response = await fetch("http://localhost:5000/users/forgot-password", {
+            method: "POST",
+            headers : {
+                "Content-type": "application/json",
+            },
+            body: JSON.stringify({
+                email: email.trim(),
+            })
+            });
+
+            const data = await response.json();
+            if (!response.ok){
+                const message = Array.isArray(data.message)
+                ? data.message(", ") : data.message;
+                
+                throw new Error( message || "failed to send reset email")
+            }
+
+            setSubmitted(true);
+
+        } catch(err){
+            setError(
+                err instanceof Error ? err.message : "something wend wrong, please try again"
+            )
+        } finally {
+            setLoading(true);
+        }
+
     }
 
-        // TODO: connect backend password reset api here
-        // Set sumitted to true only after the API confirm
-        // that the request was accepted
 
         if (submitted){
             return (
@@ -34,7 +61,8 @@ export default function ForgotPasswordForm() {
                     </h2>
 
                     <p className="mt-3 text-sm leading-relaxed text-slate-500">
-                        {email}
+                        If an account exists for {email}, you will receive a password
+                        reset link.
                     </p>
 
                     <Link
@@ -75,14 +103,15 @@ export default function ForgotPasswordForm() {
 
                 <button
                     type="submit"
+                    disabled={loading}
                     className="mt-5 w-full rounded-lg bg-[#5048E4] py-3 text-sm font-semibold text-white hover:bg-[#4338Ca]"
                 >
-                    send Reset Link
+                    {loading ? "Sending..." : "send Reset Link"}
                 </button>
 
                 <div>
                     <Link
-                        href="signin"
+                        href="/signin"
                         className="text-sm font-medium text-[#5048E4] hover:underline"
                     >
                         Back to Sign In

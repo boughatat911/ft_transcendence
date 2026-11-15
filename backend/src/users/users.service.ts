@@ -9,6 +9,7 @@ import { JWTpayloadtypes, AccessToken } from '../utils/types.js'
 import { updateUserDto } from './dto/update-user.dto.js';
 import { userType } from '../utils/enums.js';
 import { AuthProvider } from './auth.provider.js';
+import { ResetPasswordDto } from './dto/reset-passwod.dto.js';
 
 
 @Injectable()
@@ -85,4 +86,33 @@ export class UsersService {
             return { message: "you email has been verified, please log in in your account" }
 
         }
+
+        /**
+         * send reset password template
+         * @param email email of the user
+         * @returns a success message
+         */
+        public sendResetPassword(email: string){
+            return this.authProvider.sendResetPasswordLink(email);
+        }
+
+        /**
+         * get reset password link
+         * @param userId user id from the link
+         * @param resetPasswordtoken reset password token from the link
+         * @returns a success message
+         */
+        public getResetPassword(userId: number, resetPasswordtoken: string){
+            return this.authProvider.getResetPasswordLink(userId, resetPasswordtoken)
+        }
+
+        /**
+         * reset the password
+         * @param dto data for reset password
+         * @returns a success message
+         */
+        public resetPassword(dto: ResetPasswordDto) {
+            return this.authProvider.resetPassword(dto);
+        }
+
 }
