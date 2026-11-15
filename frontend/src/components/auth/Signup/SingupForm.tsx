@@ -49,6 +49,7 @@ export default function SingupForm() {
                     FullName: fullName.trim(),
                     email: email.trim(),
                     password: password,
+                    organization_name: businessName.trim()
                 }),
             }
         );

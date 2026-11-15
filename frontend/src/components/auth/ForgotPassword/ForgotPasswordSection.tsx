@@ -14,7 +14,7 @@ export default function ForgotPasswordSection (){
                 </h1>
 
                 <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                    Don't worry. Enter your email and we'll
+                    Enter your email and we'll
                     send you instruction teo reset your password
                 </p>
 

@@ -10,6 +10,7 @@ import { JWTpayloadtypes, AccessToken } from '../utils/types.js'
 import { MailService } from "../mail/mail.service.js";
 import { randomBytes } from "node:crypto";
 import { ConfigService } from "@nestjs/config";
+import { ResetPasswordDto } from "./dto/reset-passwod.dto.js";
 
 @Injectable()
 export class AuthProvider {
@@ -22,7 +23,7 @@ export class AuthProvider {
 
      public async Register (registerdto : RegisterDto){
     
-            const {email , password, FullName} = registerdto;
+            const {email , password, FullName, organization_name} = registerdto;
             const UserfromDb = await this.usersRepository.findOne({ where : {email} });
             if (UserfromDb) throw new BadRequestException("user already exist");
     
@@ -31,6 +32,7 @@ export class AuthProvider {
                 email,
                 FullName,
                 password: passwordHach,
+                organization_name,
                 verificationToken: randomBytes(32).toString('hex')
             });
     
@@ -95,6 +97,43 @@ export class AuthProvider {
             return { message: "password reset link sent to your email, please check your inbox" };
         
         }
+
+        /**
+         * 
+         * get reset password link
+         */
+        public async getResetPasswordLink(userId: number, resetPasswordToken: string){
+            const user = await this.usersRepository.findOne({where: { id: userId }});
+            if (!user) throw new BadRequestException("invalid link");
+
+            if (user.resetPasswordToken === null || user.resetPasswordToken !== resetPasswordToken)
+                    throw new BadRequestException("invalid link");
+            return { message: "valid link" };
+        }
+
+
+        /**
+         * 
+         *  reset password  
+         */
+        public async resetPassword(dto: ResetPasswordDto){
+            const { userId, resetPasswordToken, newPassword } = dto;
+
+            const user = await this.usersRepository.findOne({where: { id: userId }});
+            if (!user) throw new BadRequestException("invalid link");
+
+            if (user.resetPasswordToken === null || user.resetPasswordToken !== resetPasswordToken)
+                    throw new BadRequestException("invalid link");
+            
+            const hashdPassword = await bcrypt.hash(newPassword, 12);
+            user.password = hashdPassword;
+            user.resetPasswordToken = null;
+            await this.usersRepository.save(user);
+
+            return { message: "password reset successfully, please log in" };
+        }
+
+
 
         private async generatJWT(payload : JWTpayloadtypes) : Promise<string> {
             return this.jwtService.signAsync(payload);

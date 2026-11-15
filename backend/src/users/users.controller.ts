@@ -11,6 +11,8 @@ import type { JWTpayloadtypes } from '../utils/types.js';
 import { updateUserDto } from './dto/update-user.dto.js';
 import type { Response } from 'express';
 import { PassThrough } from 'node:stream';
+import { ForgoPasswordtDto } from './dto/forgot-password.dto.js';
+import { ResetPasswordDto } from './dto/reset-passwod.dto.js';
 
 @Controller('users')
 export class UsersController {
@@ -78,6 +80,26 @@ export class UsersController {
         return this.userservice.VerifyEmail(id, verificationToken);
     }
 
+    // POST: ~/users/forgot-password
+    @Post("forgot-password")
+    @HttpCode(HttpStatus.OK)
+    public forgotPassword(@Body() body: ForgoPasswordtDto){
+        return this.userservice.sendResetPassword(body.email);
+    }
+
+    // Get: ~/users/reset-password/:id/:resetPasswordToken
+    @Get("reset-password/:id/:resetPasswordToken")
+    public getReserPassword(@Param("id", ParseIntPipe) id: number,
+    @Param("resetPasswordToken") resetPasswordToken: string){
+        return this.userservice.getResetPassword(id, resetPasswordToken);
+    }
+
+
+    // POST: ~/users/reset-password
+    @Post("reset-password")
+    public resetPassword(@Body() body: ResetPasswordDto){
+        return this.userservice.resetPassword(body);
+    }
 }
 
 

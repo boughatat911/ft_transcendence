@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsOptional, IsString, Length, MaxLength, MinLength } from "class-validator";
+import { IsEmail, IsNotEmpty, IsOptional, isString, IsString, Length, MaxLength, MinLength } from "class-validator";
 
 
 export class RegisterDto{
@@ -18,5 +18,11 @@ export class RegisterDto{
     @IsString()
     @Length(2, 150)
     FullName : string
-    
+
+
+    @IsString()
+    @IsNotEmpty()
+    // @Length(5, 20)
+    organization_name: string;
+
 } 

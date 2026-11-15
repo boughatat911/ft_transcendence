@@ -56,7 +56,6 @@ export class MailService {
     public async sendResetPasswordtemplate (email: string, ResetPasswordLink: string){
 
         try{
-            const today = new Date();
             await this.mailerService.sendMail({
                     to: email,
                     from: `<no-reply@SellerFlow.com>`,
