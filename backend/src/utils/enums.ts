@@ -2,5 +2,6 @@
 export enum userType {
     ADMIN = 'admin',
     MANAGER = 'manager',
-    CACHIER = 'cachier'
+    CACHIER = 'cachier',
+    ACCOUNTANT = 'accountant'
 }

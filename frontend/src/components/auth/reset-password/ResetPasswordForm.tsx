@@ -4,30 +4,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation"
 import { useState, SubmitEvent } from "react";
 
-
-const requirements = [
-  {
-    label: "At least 8 characters",
-    test: (value: string) => value.length >= 8,
-  },
-  {
-    label: "At least one uppercase letter",
-    test: (value: string) => /[A-Z]/.test(value),
-  },
-  {
-    label: "At least one lowercase letter",
-    test: (value: string) => /[a-z]/.test(value),
-  },
-  {
-    label: "At least one number",
-    test: (value: string) => /\d/.test(value),
-  },
-  {
-    label: "At least one special character",
-    test: (value: string) => /[^A-Za-z0-9\s]/.test(value),
-  },
-];
-
 export default function ResetPasswordForm(){
     
     const searchParams = useSearchParams();
