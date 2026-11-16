@@ -9,7 +9,7 @@ export default function ResetPasswordSection(){
 
             <div className="flex flex-1 items-center justify-center">
                 <div className="w-full max-w-md">
-                    <h1 className="tex-3xl font-bold tracking-tight text-[#141827]">
+                    <h1 className="text-3xl font-bold tracking-tight text-[#141827]">
                         Create new password
                     </h1>
 

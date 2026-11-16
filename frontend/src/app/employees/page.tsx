@@ -12,13 +12,30 @@ export default function EmployeesPage() {
       <div className="page-header">
         <div className="page-header-left">
           <h1>Employees</h1>
-          <p>Manage your team and employee information.</p>
+          <p>Manage your team and employee information. and what each person can access.</p>
         </div>
       </div>
-      <ComingSoon
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      {/* <ComingSoon
         title="Employees Coming Soon"
         description="Employee management, roles, permissions, and team collaboration tools are in the works."
-      />
+      /> */}
     </>
   );
 }
