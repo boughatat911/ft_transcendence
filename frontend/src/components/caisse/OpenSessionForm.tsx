@@ -20,7 +20,7 @@ export default function OpenSessionForm({ onOpened }: OpenSessionFormProps) {
 
         const openingBalance = Number(amount);
 
-        if (amount.trim() === '' || !Number.isFinite(openingBalance) || openingBalance < 0) {
+        if (!/^\d+(\.\d{1,2})?$/.test(amount) || !Number.isFinite(openingBalance) || openingBalance < 0) {
             setError('Enter a valid opening amount.');
             return;
         }
@@ -46,13 +46,19 @@ export default function OpenSessionForm({ onOpened }: OpenSessionFormProps) {
 
             <input
                 id="opening-balance"
-                type="number"
-                min="0"
-                step="0.01"
+                type="text"
+                inputMode="decimal"
                 required
                 value={amount}
                 disabled={saving}
-                onChange={(event) => setAmount(event.target.value)}
+                onChange={(event) => {
+                    const value = event.target.value.replace(',', '.');
+
+                    if (/^\d*(\.\d{0,2})?$/.test(value)) {
+                        setAmount(value);
+                        setError(null);
+                    }
+                }}
                 placeholder="100.00"
                 className="block mt-2 mb-4 w-64 rounded-lg border border-gray-300 bg-white px-3 py-2"
             />

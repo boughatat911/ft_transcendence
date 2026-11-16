@@ -1,6 +1,7 @@
 import type { Relation } from 'typeorm';
 import {
   Column,
+  Index,
   CreateDateColumn,
   Entity,
   JoinColumn,
@@ -21,7 +22,19 @@ export enum SaleStatus {
 }
 
 @Entity('sales')
+@Index('sales_checkout_request', ['organization_id', 'request_id'], {
+  unique: true,
+})
 export class Sale {
+  @Column({ type: 'uuid', nullable: true })
+  request_id: string | null;
+
+  @Column({ type: 'varchar', nullable: true, select: false })
+  request_fingerprint: string | null;
+
+  @Column({ type: 'jsonb', nullable: true, select: false })
+  checkout_result: Record<string, unknown> | null;
+
   @PrimaryGeneratedColumn()
   id: number;
 

@@ -23,11 +23,13 @@
 
 ## Production database setup
 
-Set the PostgreSQL client connection variables (`PGHOST`, `PGPORT`, `PGUSER`, and `PGDATABASE`) for the target database. From the backend directory, apply the baseline before starting the API with `NODE_ENV=production`.
+Configure the root `.env` with the target database connection variables. From the backend directory, apply the baseline before starting the API with `NODE_ENV=production`.
 
 ```sh
-psql -X -v ON_ERROR_STOP=1 -f scripts/migrations/001-initial-schema.sql
+node --env-file=../.env scripts/migrate.mjs
 ```
+
+Docker Compose runs this migration command before starting the backend. Checkout requests from the frontend carry a persistent UUID so retries return the original sale. Expenses are saved in PostgreSQL and read by the accounting pages.
 
 The baseline supports a fresh database or the current TypeORM-synchronized schema. It provisions organization 1 for the pre-authentication workspace and preserves existing rows. Demo products are optional and can be added with `make seed-demo-products` from the repository root.
 

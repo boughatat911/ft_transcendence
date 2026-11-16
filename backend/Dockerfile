@@ -18,6 +18,8 @@ RUN npm ci --omit=dev
 
 COPY --from=build /app/dist ./dist
 
+COPY scripts ./scripts
+
 EXPOSE 3001
 
 CMD ["node", "dist/main.js"]

@@ -4,9 +4,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, EntityManager, Repository } from 'typeorm';
 import { Organization } from '../organization/entities/organization.entity.js';
-import { CURRENT_ORGANIZATION_ID, checkOrganization } from '../organization/current-organization.js';
+import {
+  CURRENT_ORGANIZATION_ID,
+  checkOrganization,
+} from '../organization/current-organization.js';
 import { Product } from '../product/entities/product.entity.js';
 import {
   StockMovement,
@@ -74,14 +77,22 @@ export class PurchaseService {
       );
     }
 
-    return this.purchaseRepository.save(
-      this.purchaseRepository.create({
-        organization_id: CURRENT_ORGANIZATION_ID,
-        supplier_id: dto.supplier_id,
-        status: dto.status ?? PurchaseStatus.PENDING,
-        note: dto.note ?? null,
-      }),
-    );
+    return this.dataSource.transaction(async (manager) => {
+      const purchase = await manager.getRepository(Purchase).save(
+        manager.getRepository(Purchase).create({
+          organization_id: CURRENT_ORGANIZATION_ID,
+          supplier_id: dto.supplier_id,
+          status: dto.status ?? PurchaseStatus.PENDING,
+          note: dto.note ?? null,
+        }),
+      );
+      for (const item of [...(dto.items ?? [])].sort(
+        (a, b) => a.product_id - b.product_id,
+      )) {
+        await this.saveItem(manager, purchase.id, item);
+      }
+      return purchase;
+    });
   }
 
   findPurchases(organizationId?: number) {
@@ -103,56 +114,64 @@ export class PurchaseService {
   }
 
   async addItem(purchaseId: number, dto: CreatePurchaseItemDto) {
-    return this.dataSource.transaction(async (manager) => {
-      const purchase = await manager.getRepository(Purchase).findOne({
-        where: { id: purchaseId, organization_id: CURRENT_ORGANIZATION_ID },
-      });
-      if (!purchase) throw new NotFoundException('Purchase not found');
-      if (purchase.status === PurchaseStatus.CANCELLED) {
-        throw new ConflictException('Cannot add items to a cancelled purchase');
-      }
+    return this.dataSource.transaction((manager) =>
+      this.saveItem(manager, purchaseId, dto),
+    );
+  }
 
-      const product = await manager
-        .getRepository(Product)
-        .createQueryBuilder('product')
-        .innerJoin('product.inventory', 'inventory')
-        .setLock('pessimistic_write')
-        .where('product.id = :productId', { productId: dto.product_id })
-        .andWhere('inventory.organization_id = :organizationId', {
-          organizationId: CURRENT_ORGANIZATION_ID,
-        })
-        .getOne();
-      if (!product) throw new NotFoundException('Product not found');
+  private async saveItem(
+    manager: EntityManager,
+    purchaseId: number,
+    dto: CreatePurchaseItemDto,
+  ) {
+    const purchase = await manager.getRepository(Purchase).findOne({
+      where: { id: purchaseId, organization_id: CURRENT_ORGANIZATION_ID },
+    });
+    if (!purchase) throw new NotFoundException('Purchase not found');
+    if (purchase.status === PurchaseStatus.CANCELLED) {
+      throw new ConflictException('Cannot add items to a cancelled purchase');
+    }
 
-      if (purchase.status === PurchaseStatus.RECEIVED) {
-        product.stock_quantity += dto.quantity;
-        await manager.getRepository(Product).save(product);
-      }
+    const product = await manager
+      .getRepository(Product)
+      .createQueryBuilder('product')
+      .innerJoin('product.inventory', 'inventory')
+      .setLock('pessimistic_write')
+      .where('product.id = :productId', { productId: dto.product_id })
+      .andWhere('inventory.organization_id = :organizationId', {
+        organizationId: CURRENT_ORGANIZATION_ID,
+      })
+      .getOne();
+    if (!product) throw new NotFoundException('Product not found');
 
-      const item = await manager.getRepository(PurchaseItem).save(
-        manager.getRepository(PurchaseItem).create({
-          purchase_id: purchaseId,
+    if (purchase.status === PurchaseStatus.RECEIVED) {
+      product.stock_quantity += dto.quantity;
+      await manager.getRepository(Product).save(product);
+    }
+
+    const item = await manager.getRepository(PurchaseItem).save(
+      manager.getRepository(PurchaseItem).create({
+        purchase_id: purchaseId,
+        product_id: dto.product_id,
+        quantity: dto.quantity,
+        unit_price: String(dto.unit_price),
+      }),
+    );
+
+    if (purchase.status === PurchaseStatus.RECEIVED) {
+      await manager.getRepository(StockMovement).save(
+        manager.getRepository(StockMovement).create({
           product_id: dto.product_id,
+          user_id: null,
+          type: StockMovementType.PURCHASE,
           quantity: dto.quantity,
-          unit_price: String(dto.unit_price),
+          reference_id: `purchase:${purchaseId}`,
+          note: purchase.note ?? 'Purchase received',
         }),
       );
+    }
 
-      if (purchase.status === PurchaseStatus.RECEIVED) {
-        await manager.getRepository(StockMovement).save(
-          manager.getRepository(StockMovement).create({
-            product_id: dto.product_id,
-            user_id: null,
-            type: StockMovementType.PURCHASE,
-            quantity: dto.quantity,
-            reference_id: `purchase:${purchaseId}`,
-            note: purchase.note ?? 'Purchase received',
-          }),
-        );
-      }
-
-      return item;
-    });
+    return item;
   }
 
   private async ensureOrganization() {
