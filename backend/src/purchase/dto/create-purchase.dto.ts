@@ -1,6 +1,11 @@
+import { CreatePurchaseItemDto } from './create-purchase-item.dto.js';
 import { Type } from 'class-transformer';
 import {
   IsEnum,
+  IsArray,
+  ArrayMinSize,
+  ArrayMaxSize,
+  ValidateNested,
   IsInt,
   IsOptional,
   IsString,
@@ -10,6 +15,14 @@ import {
 import { PurchaseStatus } from '../entities/purchase.entity.js';
 
 export class CreatePurchaseDto {
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @ValidateNested({ each: true })
+  @Type(() => CreatePurchaseItemDto)
+  items?: CreatePurchaseItemDto[];
+
   @Type(() => Number)
   @IsInt()
   @Min(1)

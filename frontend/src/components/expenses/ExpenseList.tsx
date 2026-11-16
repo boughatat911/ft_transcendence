@@ -7,13 +7,17 @@ type ExpenseListProps = {
 export default function ExpenseList({ expenses }: ExpenseListProps) {
   return (
     <div className="rounded-[14px] border border-slate-200 bg-white p-5 shadow-card">
-      <h3 className="text-[15px] font-semibold text-slate-900">Expenses entered</h3>
+      <h3 className="text-[15px] font-semibold text-slate-900">
+        Expenses entered
+      </h3>
       <p className="mb-4 text-xs text-slate-500">
-        Not saved yet: they disappear when you refresh the page.
+        Saved expenses used by the accounting reports.
       </p>
 
       {expenses.length === 0 && (
-        <p className="text-[13px] text-slate-500">No expenses yet. Fill the form to add one.</p>
+        <p className="text-[13px] text-slate-500">
+          No expenses yet. Fill the form to add one.
+        </p>
       )}
 
       <ul className="divide-y divide-slate-100">
@@ -36,7 +40,9 @@ export default function ExpenseList({ expenses }: ExpenseListProps) {
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-[13.5px] font-semibold text-slate-900">{expense.amountTTC} MAD</p>
+                <p className="text-[13.5px] font-semibold text-slate-900">
+                  {expense.amountTTC} MAD
+                </p>
                 <p
                   className={
                     expense.paymentStatus === "paid"
@@ -44,13 +50,17 @@ export default function ExpenseList({ expenses }: ExpenseListProps) {
                       : "text-xs text-amber-600"
                   }
                 >
-                  {expense.paymentStatus === "paid" ? "Paid" : `To pay before ${expense.dueDate}`}
+                  {expense.paymentStatus === "paid"
+                    ? "Paid"
+                    : `To pay before ${expense.dueDate}`}
                 </p>
               </div>
             </div>
 
             {expense.chargeType === "excluded" && (
-              <p className="text-xs text-slate-400">Not counted in activity costs</p>
+              <p className="text-xs text-slate-400">
+                Not counted in activity costs
+              </p>
             )}
             <div className="flex flex-wrap gap-1.5">
               {expense.allocations.map((allocation) => (
@@ -58,7 +68,8 @@ export default function ExpenseList({ expenses }: ExpenseListProps) {
                   key={allocation.costCenterId}
                   className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600"
                 >
-                  {allocation.costCenterName} {allocation.percentage}% · {allocation.amount} MAD
+                  {allocation.costCenterName} {allocation.percentage}% ·{" "}
+                  {allocation.amount} MAD
                 </span>
               ))}
             </div>
