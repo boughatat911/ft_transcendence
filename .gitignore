@@ -65,3 +65,4 @@ docker-compose.override.yml
 # Local planning checklists
 /caisse_checklist
 /caisse.md
+/CAISSE_GUIDE.md
