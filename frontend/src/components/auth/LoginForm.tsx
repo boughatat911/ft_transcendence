@@ -119,7 +119,7 @@ export default function LoginForm() {
                 </label>
 
                 <Link
-                    href="/Forgot-password"
+                    href="/forgot-password"
                     className="text-sm font-medium text-[#5048E4] hover:underline" 
                 >
                     Forgot password?

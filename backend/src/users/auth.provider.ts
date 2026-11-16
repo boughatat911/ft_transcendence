@@ -91,7 +91,10 @@ export class AuthProvider {
             user.resetPasswordToken = randomBytes(32).toString('hex');
             const result = await this.usersRepository.save(user);
 
-            const resetPasswordLink = `${this.config.get<string>("CLIENT_DOMAIN")}/reset-password/${user.id}/${result.resetPasswordToken}`
+            const resetPasswordLink = `${this.config.get<string>("CLIENT_DOMAIN")}/reset-password` +
+            `?id=${user.id}` + 
+            `&token=${result.resetPasswordToken}`;
+
             await this.mailService.sendResetPasswordtemplate(email, resetPasswordLink);
 
             return { message: "password reset link sent to your email, please check your inbox" };

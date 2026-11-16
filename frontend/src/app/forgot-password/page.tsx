@@ -1,4 +1,4 @@
-import ForgotPasswordSection from "@/components/auth/ForgotPassword/ForgotPasswordSection"
+import ForgotPasswordSection from "@/components/auth/forgotPassword/ForgotPasswordSection"
 import BrandingSection from "@/components/auth/BrandingSection"
 
 export default function forgotPassword() {

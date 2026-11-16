@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link";
 import { useSearchParams } from "next/navigation"
 import { useState, SubmitEvent } from "react";
@@ -59,24 +61,28 @@ export default function ResetPasswordForm(){
             return;
         }
 
+        if (password.length < 6){
+            setError("password must contain at least 6 caracters");
+        }
+
         if (password !== ConfirmPassword){
-            SetPassword("passwords don't match");
+            setError("passwords don't match");
             return;
         }
 
         setLoading(true);
 
         try{
-            const response = await fetch("http://localhost:5000/reset-password",
+            const response = await fetch("http://localhost:5000/users/reset-password",
                 {
                     method: "POST",
                     headers: {
                         "Content-type": "application/json",
                     },
                     body: JSON.stringify({
-                        id: Number(id),
+                        userId: Number(id),
                         resetPasswordToken: token,
-                        password
+                        newPassword: password
                     }),
                 }
             );
@@ -137,7 +143,7 @@ export default function ResetPasswordForm(){
 
         return (
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-                // New password
+                 {/* New password */}
                 <div>
                     <label
                     htmlFor="password"
@@ -169,9 +175,77 @@ export default function ResetPasswordForm(){
                     </div>
                 </div>
 
-                // confirm password
+                 {/* confirm password */}
                 <div>
+                    <label
+                    htmlFor="confirmPassword"
+                    className="mb-2 bloc text-sm font-meduim text-slate-700"
+                    >
+                        Confirm new password
+                    </label>
 
+                    <div className="relative">
+                        <input
+                            id="confirmPasword"
+                            type={
+                                ShowConfirmPassword ? "text" : "password"
+                            }
+                            value={ConfirmPassword}
+                            onChange={(e) => SetConfirmPassword(e.target.value)}
+                            placeholder="Re-enter your new password"
+                            autoComplete="new-password"
+                            className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 pr-16 text-sm text-[#141827] outline-none focus:border-[#5048E4] focus:ring-2 focus:ring-indigo-100"
+                            required
+                        />
+
+                        <button
+                            type="button"
+                            onClick={() => SetShowConfirmPassword(!ShowConfirmPassword)}
+                            className="absolute inset-y-0 right-3 text-xs font-medium text-slate-500 hover:text-[#5048E4]"
+                        >
+                            {ShowConfirmPassword ? "Hide" : "Show"}
+                        </button>
+                    </div>
+
+                    {ConfirmPassword.length > 0 && (
+                        <p
+                        className={`mt-2 text-xs ${
+                            password === ConfirmPassword
+                            ? "text-emerald-600" :
+                            "text-red-500"
+                        }`}
+                        >
+                            {password === ConfirmPassword
+                            ? "✓ password match"
+                            : "password don't match" }
+                        </p>
+                    )}
+                </div>
+                
+                {error && (
+                    <p
+                        role="alert"
+                        className="rounded-lg bg-red-50 p-3 text-sm text-red-600"
+                    >
+                        {error}
+                    </p>
+                )}
+
+                <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-lg bg-[#5048E4] py-3 text-sm font-semibold text-white transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                    {loading ? "updating password..." : "Reset Password"}
+                </button>
+
+                <div>
+                    <Link
+                    href="/signin"
+                    className="text-sm font-medium text-[#5048E4] hover:underline"
+                    >
+                        ← Back to Sign in
+                    </Link>
                 </div>
             </form>
         )
