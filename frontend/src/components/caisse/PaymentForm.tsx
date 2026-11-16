@@ -6,10 +6,11 @@ type PaymentFormProps = {
     sessionId: number;
     items: CartItem[];
     totalCents: number;
-    onPaid: (sale: SaleResult) => void;
+    onPaid: (sale: SaleResult) => Promise<void>;
+    onPayingChange: (isPaying: boolean) => void;
 };
 import { useState, type FormEvent } from 'react';
-export default function PaymentForm({ sessionId, items, totalCents, onPaid }: PaymentFormProps) {
+export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPayingChange }: PaymentFormProps) {
     const [method, setMethod] = useState<PaymentMethod>('cash');
     const [cashAmount, setCashAmount] = useState('');
     const [discountInput, setDiscountInput] = useState('');
@@ -17,7 +18,7 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid }: Pa
     const [error, setError] = useState<string | null>(null);
     const enteredAmount = Number(cashAmount);
 
-    const validCash = cashAmount.trim() !== '' && Number.isFinite(enteredAmount) && enteredAmount >= 0;
+    const validCash = /^\d+(\.\d{1,2})?$/.test(cashAmount) && Number.isFinite(enteredAmount) && enteredAmount >= 0;
 
     const receivedCents = validCash ? Math.round(enteredAmount * 100) : 0;
     const discountAmount = discountInput.trim() === '' ? 0 : Number(discountInput);
@@ -56,6 +57,7 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid }: Pa
         const paymentAmount = method === 'cash' ? enteredAmount : amountDueCents / 100;
 
         setSaving(true);
+        onPayingChange(true);
 
         try {
             const sale = await createSale({
@@ -69,11 +71,12 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid }: Pa
                 payment_amount: paymentAmount
             });
 
-            onPaid(sale);
+            await onPaid(sale);
         } catch (error) {
             setError(error instanceof Error ? error.message : 'Unable to confirm payment.');
         } finally {
             setSaving(false);
+            onPayingChange(false);
         }
     }
     return (
@@ -84,11 +87,17 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid }: Pa
 
                 <input
                     id="sale-discount"
-                    type="number"
-                    min="0"
-                    step="0.01"
+                    type="text"
+                    inputMode="decimal"
                     value={discountInput}
-                    onChange={(event) => setDiscountInput(event.target.value)}
+                    onChange={(event) => {
+                        const value = event.target.value.replace(',', '.');
+
+                        if (/^\d*(\.\d{0,2})?$/.test(value)) {
+                            setDiscountInput(value);
+                            setError(null);
+                        }
+                    }}
                     placeholder="0.00"
                     className="block my-2 rounded border bg-white px-3 py-2"
                 />
@@ -121,11 +130,19 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid }: Pa
 
                         <input
                             id="cash-amount"
-                            type="number"
-                            min="0"
-                            step="0.01"
+                            type="text"
+                            inputMode="decimal"
+                            // min="0"
+                            // step="0.01"
                             value={cashAmount}
-                            onChange={(event) => setCashAmount(event.target.value)}
+                            onChange={(event) => {
+                                const value = event.target.value.replace(',', '.');
+
+                                if (/^\d*(\.\d{0,2})?$/.test(value)) {
+                                    setCashAmount(value);
+                                    setError(null);
+                                }
+                            }}
                             className="block my-2 rounded border bg-white px-3 py-2"
                         />
 

@@ -1,51 +1,97 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api";
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+  }
+}
+
+async function getApiError(response: Response): Promise<Error> {
+  const fallback = `Request failed (${response.status})`;
+
+  try {
+    const body: unknown = await response.json();
+
+    if (typeof body === "object" && body !== null && "message" in body) {
+      const message = body.message;
+
+      if (typeof message === "string" && message.trim()) {
+        return new ApiError(message, response.status);
+      }
+
+      if (Array.isArray(message)) {
+        const messages = message.filter(
+          (item): item is string =>
+            typeof item === "string" && item.trim().length > 0,
+        );
+
+        if (messages.length > 0) {
+          return new ApiError(messages.join(" "), response.status);
+        }
+      }
+    }
+  } catch {
+    // Non-JSON responses still need a readable HTTP error.
+  }
+
+  return new ApiError(fallback, response.status);
+}
 
 export async function apiGet<T>(path: string): Promise<T> {
-    const response = await fetch(`${API_URL}${path}`, {
-        cache: 'no-store'
-    });
+  const response = await fetch(`${API_URL}${path}`, {
+    cache: "no-store",
+  });
 
-    if (!response.ok) {
-        throw new Error(`Request failed (${response.status})`);
-    }
+  if (!response.ok) {
+    throw await getApiError(response);
+  }
 
-    const data: T = await response.json();
+  const data: T = await response.json();
 
-    return data;
+  return data;
 }
 
 export async function apiPost<T>(path: string, body: unknown): Promise<T> {
-    const response = await fetch(`${API_URL}${path}`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(body)
-    });
+  const response = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
 
-    if (!response.ok) {
-        throw new Error(`Request failed (${response.status})`);
-    }
+  if (!response.ok) {
+    throw await getApiError(response);
+  }
 
-    const data: T = await response.json();
+  const data: T = await response.json();
 
-    return data;
+  return data;
 }
 
 export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
-    const response = await fetch(`${API_URL}${path}`, {
-        method: 'PATCH',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(body)
-    });
+  const response = await fetch(`${API_URL}${path}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
 
-    if (!response.ok) {
-        throw new Error(`Request failed (${response.status})`);
-    }
+  if (!response.ok) {
+    throw await getApiError(response);
+  }
 
-    const data: T = await response.json();
+  const data: T = await response.json();
 
-    return data;
+  return data;
+}
+
+export async function apiDelete<T>(path: string): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, { method: "DELETE" });
+  if (!response.ok) throw await getApiError(response);
+  return response.json();
 }

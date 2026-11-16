@@ -2,6 +2,7 @@ import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
   IsArray,
+  IsUUID,
   IsEnum,
   IsInt,
   IsNumber,
@@ -24,6 +25,10 @@ export class CreateSaleItemDto {
 }
 
 export class CreateSaleDto {
+  @IsOptional()
+  @IsUUID()
+  request_id?: string;
+
   @Type(() => Number)
   @IsInt()
   @Min(1)
