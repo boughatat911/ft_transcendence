@@ -1,64 +1,38 @@
 'use client';
 
-import type { PaymentMethod, CartItem, SaleResult } from './types';
+import { useRef, useState, type FormEvent } from 'react';
+import { CreditCard, Banknote } from 'lucide-react';
 import { createSale } from '@/lib/api/sales';
-type PaymentFormProps = {
+import type { PaymentMethod, CartItem, SaleResult } from './types';
+import { buttonClass, money, MoneyInput, Notice, parseCents, primaryClass } from './ui';
+
+type Props = {
     sessionId: number;
     items: CartItem[];
     totalCents: number;
     onPaid: (sale: SaleResult) => Promise<void>;
-    onPayingChange: (isPaying: boolean) => void;
+    onPayingChange: (paying: boolean) => void;
 };
-import { useState, type FormEvent } from 'react';
-export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPayingChange }: PaymentFormProps) {
+export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPayingChange }: Props) {
     const [method, setMethod] = useState<PaymentMethod>('cash');
     const [cashAmount, setCashAmount] = useState('');
-    const [discountInput, setDiscountInput] = useState('');
+    const [discount, setDiscount] = useState('');
     const [saving, setSaving] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const enteredAmount = Number(cashAmount);
+    const submitting = useRef(false);
+    const [error, setError] = useState('');
+    const discountCents = parseCents(discount || '0');
+    const validDiscount = discountCents !== null && discountCents < totalCents;
+    const due = totalCents - (discountCents ?? 0);
+    const received = parseCents(cashAmount);
+    const validPayment = validDiscount && (method === 'tpe' || (received !== null && received >= due));
 
-    const validCash = /^\d+(\.\d{1,2})?$/.test(cashAmount) && Number.isFinite(enteredAmount) && enteredAmount >= 0;
-
-    const receivedCents = validCash ? Math.round(enteredAmount * 100) : 0;
-    const discountAmount = discountInput.trim() === '' ? 0 : Number(discountInput);
-
-    const discountCents = Math.round(discountAmount * 100);
-
-    const validDiscount =
-        Number.isFinite(discountAmount) &&
-        discountAmount >= 0 &&
-        discountAmount === Number(discountAmount.toFixed(2)) &&
-        discountCents < totalCents;
-
-    const amountDueCents = totalCents - discountCents;
-    const changeCents = Math.max(receivedCents - amountDueCents, 0);
-    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    async function submit(event: FormEvent) {
         event.preventDefault();
-
-        if (saving) return;
-
-        setError(null);
-
-        if (items.length === 0) {
-            setError('Your cart is empty.');
-            return;
-        }
-        if (!validDiscount) {
-            setError('Enter a valid discount.');
-            return;
-        }
-
-        if (method === 'cash' && (!validCash || receivedCents < amountDueCents)) {
-            setError('Enter enough cash to cover the total.');
-            return;
-        }
-
-        const paymentAmount = method === 'cash' ? enteredAmount : amountDueCents / 100;
-
+        if (submitting.current || !validPayment || !items.length) return;
+        submitting.current = true;
         setSaving(true);
+        setError('');
         onPayingChange(true);
-
         try {
             const sale = await createSale({
                 caisse_session_id: sessionId,
@@ -66,105 +40,119 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPa
                     product_id: item.product.id,
                     quantity: item.quantity
                 })),
-                discount: discountAmount,
+                discount: (discountCents ?? 0) / 100,
                 payment_method: method,
-                payment_amount: paymentAmount
+                payment_amount: (method === 'cash' ? received! : due) / 100
             });
-
             await onPaid(sale);
         } catch (error) {
             setError(error instanceof Error ? error.message : 'Unable to confirm payment.');
         } finally {
+            submitting.current = false;
             setSaving(false);
             onPayingChange(false);
         }
     }
     return (
-        <form onSubmit={handleSubmit}>
-            <fieldset disabled={saving}>
-                <h2>Payment</h2>
-                <label htmlFor="sale-discount">Discount (MAD)</label>
-
-                <input
+        <form onSubmit={submit} className="mt-5 border-t border-slate-100 pt-5">
+            <fieldset disabled={saving} className="space-y-4">
+                <legend className="mb-4 text-base font-semibold">Payment</legend>
+                <div className="flex justify-between text-sm text-slate-500">
+                    <span>Subtotal</span>
+                    <span>{money(totalCents / 100)}</span>
+                </div>
+                <MoneyInput
                     id="sale-discount"
-                    type="text"
-                    inputMode="decimal"
-                    value={discountInput}
-                    onChange={(event) => {
-                        const value = event.target.value.replace(',', '.');
-
-                        if (/^\d*(\.\d{0,2})?$/.test(value)) {
-                            setDiscountInput(value);
-                            setError(null);
-                        }
+                    label="Discount (MAD)"
+                    value={discount}
+                    onChange={(value) => {
+                        setDiscount(value);
+                        setError('');
                     }}
-                    placeholder="0.00"
-                    className="block my-2 rounded border bg-white px-3 py-2"
                 />
-
-                {!validDiscount && <p>Enter a discount smaller than the subtotal, with at most two decimals.</p>}
-                <p>Subtotal: {(totalCents / 100).toFixed(2)} MAD</p>
-                {validDiscount && <p>Total to pay: {(amountDueCents / 100).toFixed(2)} MAD</p>}
-
-                <label htmlFor="payment-method">Payment method</label>
-
-                <select
-                    id="payment-method"
-                    value={method}
-                    onChange={(event) => {
-                        const value = event.target.value;
-
-                        if (value === 'cash' || value === 'tpe') {
-                            setMethod(value);
-                        }
-                    }}
-                    className="block my-2 rounded border bg-white px-3 py-2"
-                >
-                    <option value="cash">Cash</option>
-                    <option value="tpe">TPE</option>
-                </select>
-
-                {method === 'cash' ? (
-                    <div>
-                        <label htmlFor="cash-amount">Amount received (MAD)</label>
-
-                        <input
-                            id="cash-amount"
-                            type="text"
-                            inputMode="decimal"
-                            // min="0"
-                            // step="0.01"
-                            value={cashAmount}
-                            onChange={(event) => {
-                                const value = event.target.value.replace(',', '.');
-
-                                if (/^\d*(\.\d{0,2})?$/.test(value)) {
-                                    setCashAmount(value);
-                                    setError(null);
-                                }
-                            }}
-                            className="block my-2 rounded border bg-white px-3 py-2"
-                        />
-
-                        {validDiscount && validCash && receivedCents < amountDueCents && (
-                            <p>Amount received is less than the total.</p>
-                        )}
-
-                        {validDiscount && validCash && receivedCents >= amountDueCents && (
-                            <p>Change: {(changeCents / 100).toFixed(2)} MAD</p>
-                        )}
-                    </div>
-                ) : (
-                    validDiscount && <p>TPE amount: {(amountDueCents / 100).toFixed(2)} MAD</p>
+                {!validDiscount && (
+                    <p role="alert" className="text-sm text-rose-600">
+                        Discount must be smaller than the subtotal. The total must be at least 0.01 MAD.
+                    </p>
                 )}
-                {error && <p role="alert">{error}</p>}
-
+                <fieldset>
+                    <legend className="mb-2 text-sm font-medium text-slate-700">Payment method</legend>
+                    <div className="grid grid-cols-2 gap-2">
+                        {(['cash', 'tpe'] as const).map((value) => (
+                            <button
+                                key={value}
+                                type="button"
+                                aria-pressed={method === value}
+                                onClick={() => {
+                                    setMethod(value);
+                                    setError('');
+                                }}
+                                className={`${buttonClass} ${
+                                    method === value ? '!border-indigo-300 !bg-indigo-50 !text-indigo-700' : ''
+                                }`}
+                            >
+                                {value === 'cash' ? (
+                                    <Banknote size={18} aria-hidden="true" />
+                                ) : (
+                                    <CreditCard size={18} aria-hidden="true" />
+                                )}
+                                {value === 'cash' ? 'Cash' : 'TPE'}
+                            </button>
+                        ))}
+                    </div>
+                </fieldset>
+                {method === 'cash' ? (
+                    <>
+                        <MoneyInput
+                            id="cash-amount"
+                            label="Amount received (MAD)"
+                            required
+                            value={cashAmount}
+                            onChange={(value) => {
+                                setCashAmount(value);
+                                setError('');
+                            }}
+                        />
+                        <button
+                            type="button"
+                            className="min-h-11 text-sm font-medium text-indigo-600 disabled:opacity-40"
+                            disabled={!validDiscount}
+                            onClick={() => {
+                                setCashAmount((due / 100).toFixed(2));
+                                setError('');
+                            }}
+                        >
+                            Use exact amount
+                        </button>
+                        {received !== null && received < due && (
+                            <p className="text-sm text-amber-700">Amount received is less than the total.</p>
+                        )}
+                    </>
+                ) : (
+                    <p className="text-xs leading-relaxed text-slate-500">
+                        Confirm only after the payment is approved on your card terminal. This records the payment in
+                        SellerFlow.
+                    </p>
+                )}
+                <div className="rounded-xl bg-slate-50 p-4">
+                    <div className="flex justify-between gap-2 text-lg font-bold">
+                        <span>Total to pay</span>
+                        <span>{validDiscount ? money(due / 100) : '—'}</span>
+                    </div>
+                    {method === 'cash' && validPayment && (
+                        <div className="mt-2 flex justify-between text-sm text-emerald-700">
+                            <span>Change</span>
+                            <span>{money(((received ?? 0) - due) / 100)}</span>
+                        </div>
+                    )}
+                </div>
+                {error && <Notice error>{error}</Notice>}
                 <button
                     type="submit"
-                    disabled={saving || items.length === 0}
-                    className="mt-3 rounded border px-4 py-2 disabled:opacity-40"
+                    disabled={saving || !validPayment || !items.length}
+                    className={`${primaryClass} w-full`}
                 >
-                    {saving ? 'Saving...' : 'Confirm payment'}
+                    {saving ? 'Saving payment…' : 'Confirm payment'}
                 </button>
             </fieldset>
         </form>

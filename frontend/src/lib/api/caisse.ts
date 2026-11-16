@@ -16,3 +16,7 @@ export function closeSession(sessionId: number, closingBalance: number): Promise
         closing_balance: closingBalance
     });
 }
+
+export function getSession(sessionId: number): Promise<CaisseSession> {
+    return apiGet<CaisseSession>(`/caisse/sessions/${sessionId}`);
+}
