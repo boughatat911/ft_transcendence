@@ -1,0 +1,28 @@
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { CURRENT_TIMESTAMP } from "../../utils/constants.js";
+import { userType } from "../../utils/enums.js";
+
+@Entity({name : 'invitations'})
+export class invitation {
+
+    @PrimaryGeneratedColumn()
+    id : number;
+    
+    @Column({nullable: true})
+    token: string;
+    
+    @Column({type: "enum", enum: userType})
+    role : userType;
+
+    @Column({type: "varchar", nullable: true})
+    email: string;
+
+    @Column({type: "varchar"})
+    DateExperation: string;
+
+    @CreateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP})
+    createat : Date;
+    
+    @UpdateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP, onUpdate : CURRENT_TIMESTAMP})
+    updateDat : Date;
+}
