@@ -5,6 +5,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { User } from './users/user.Entity.js';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { MailModule } from './mail/mail.module.js';
+import { EmployeeModule } from './employee/employee.module';
 
 @Module({
   imports: [ 
@@ -29,7 +30,8 @@ import { MailModule } from './mail/mail.module.js';
             ConfigModule.forRoot({
               isGlobal : true,
               envFilePath : '.env'
-            }) 
+            }),
+            EmployeeModule 
           ],
   providers: [
       {
