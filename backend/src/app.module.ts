@@ -5,11 +5,13 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { User } from './users/user.Entity.js';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { MailModule } from './mail/mail.module.js';
-import { EmployeeModule } from './employee/employee.module';
+import { EmployeeModule } from './employee/employee.module.js';
+
 
 @Module({
   imports: [ 
             UsersModule,
+            EmployeeModule,
             MailModule, 
             TypeOrmModule.forRootAsync({
               inject: [ConfigService],
@@ -30,8 +32,7 @@ import { EmployeeModule } from './employee/employee.module';
             ConfigModule.forRoot({
               isGlobal : true,
               envFilePath : '.env'
-            }),
-            EmployeeModule 
+            }), 
           ],
   providers: [
       {

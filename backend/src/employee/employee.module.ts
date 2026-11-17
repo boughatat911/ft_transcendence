@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { EmployeeService } from './employee.service';
-import { EmployeeController } from './employee.controller';
+import { EmployeeService } from './employee.service.js';
+import { EmployeeController } from './employee.controller.js';
 
 @Module({
   controllers: [EmployeeController],
