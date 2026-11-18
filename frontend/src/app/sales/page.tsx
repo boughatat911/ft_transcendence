@@ -175,7 +175,7 @@ export default function SalesPage() {
   const [selectedStatus, setSelectedStatus] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
-  const [exportMessage, setExportMessage] = useState<string | null>(null);
+  // const [exportMessage, setExportMessage] = useState<string | null>(null);
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [isNewSaleOpen, setIsNewSaleOpen] = useState(false);
 
@@ -279,12 +279,12 @@ export default function SalesPage() {
         subtitle="Track every transaction, payment, and refund."
       >
         <div className="flex flex-wrap items-center gap-[9px]">
-          {exportMessage && (
+          {/* {exportMessage && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 animate-in fade-in">
               <Check className="h-3.5 w-3.5" />
               {exportMessage}
             </span>
-          )}
+          )} */}
 
           <select
             value={dateRange}
@@ -302,7 +302,7 @@ export default function SalesPage() {
           <Link href="/caisse">
             <button
               type="button"
-              onClick={() => setIsNewSaleOpen(true)}
+              // onClick={() => setIsNewSaleOpen(true)}
               className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-[13px] font-semibold text-white shadow-card hover:bg-indigo-700 transition-colors cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
