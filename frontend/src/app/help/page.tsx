@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Send, Clock, AlertCircle } from "lucide-react";
+import { Send, Clock } from "lucide-react";
 
 import PageHead from "@/components/ui/PageHead";
 import Guides from "@/components/help/Guides";
@@ -70,9 +70,6 @@ export default function HelpPage() {
                 <div className="flex items-center gap-3 shrink-0">
                   <span className="text-xs text-slate-400 flex items-center gap-1">
                     <Clock className="h-3 w-3" /> {t.date}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
-                    <AlertCircle className="h-3 w-3" />
                   </span>
                 </div>
               </div>
