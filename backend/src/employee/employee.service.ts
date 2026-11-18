@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { CreateEmployeeDto } from './dto/create-employee.dto.js';
+import { InviteEmployeeDto } from './dto/invite-employee.dto.js';
 import { UpdateEmployeeDto } from './dto/update-employee.dto.js';
 
 @Injectable()
 export class EmployeeService {
-  create(createEmployeeDto: CreateEmployeeDto) {
+  create(createEmployeeDto: InviteEmployeeDto) {
     return 'This action adds a new employee';
   }
 

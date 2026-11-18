@@ -42,7 +42,7 @@ export class UsersController {
             maxAge: 15 * 60 * 1000
         });
 
-        return { message : "Login successful" };
+        return { user: result.user, message : "Login successful" };
     }
 
     @Get("/auth/current-user")
@@ -59,14 +59,14 @@ export class UsersController {
     }
 
     @Put()
-    @Roles(userType.ADMIN, userType.CACHIER, userType.MANAGER)
+    @Roles(userType.ADMIN, userType.CACHIER, userType.MANAGER, userType.ACCOUNTANT)
     @UseGuards(AuthRoleGuard)
     public updateUser(@CurrentUser() payload: JWTpayloadtypes, @Body() body: updateUserDto){
         return this.userservice.update(payload.id, body);
     }
 
     @Delete(":id")
-    @Roles(userType.ADMIN, userType.CACHIER, userType.MANAGER)
+    @Roles(userType.ADMIN, userType.CACHIER, userType.MANAGER, userType.ACCOUNTANT)
     @UseGuards(AuthRoleGuard)
     public deleteUser(@Param("id", ParseIntPipe) id: number, @CurrentUser() payload: JWTpayloadtypes){
         return this.userservice.delete(id, payload);
