@@ -1,13 +1,11 @@
-// export class Employee {}
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { CURRENT_TIMESTAMP } from "../../utils/constants.js";
 
-@Entity({name : 'organizations'})
-export class organization {
-
+@Entity({ name: "organizations" })
+export class Organization {
     @PrimaryGeneratedColumn()
     id : number;
-    
+            
     @Column({nullable: true})
     organization_name: string;
     
@@ -21,9 +19,8 @@ export class organization {
     address: string;
     
     @CreateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP})
-    createat : Date;
+    createDat : Date;
     
     @UpdateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP, onUpdate : CURRENT_TIMESTAMP})
     updateDat : Date;
-
 }

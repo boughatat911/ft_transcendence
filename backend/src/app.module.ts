@@ -6,6 +6,8 @@ import { User } from './users/user.Entity.js';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { MailModule } from './mail/mail.module.js';
 import { EmployeeModule } from './employee/employee.module.js';
+import { OrganizationModule } from './organization/organization.module.js';
+import { Organization } from './organization/entities/organization.entity.js';
 
 
 @Module({
@@ -24,7 +26,7 @@ import { EmployeeModule } from './employee/employee.module.js';
                     port : config.get<number>("POSTGRES_PORT"),
                     host : 'localhost',
                     synchronize : true, //only in development
-                    entities : [User]
+                    entities : [User, Organization]
                 }
               }
              
@@ -32,7 +34,8 @@ import { EmployeeModule } from './employee/employee.module.js';
             ConfigModule.forRoot({
               isGlobal : true,
               envFilePath : '.env'
-            }), 
+            }),
+            OrganizationModule, 
           ],
   providers: [
       {

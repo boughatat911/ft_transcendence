@@ -43,7 +43,7 @@ export class User {
     organization_name: string;
 
     @CreateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP})
-    createat : Date;
+    createDat : Date;
     
     @UpdateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP, onUpdate : CURRENT_TIMESTAMP})
     updateDat : Date;

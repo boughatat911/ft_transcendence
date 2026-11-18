@@ -51,18 +51,16 @@ export default function LoginForm() {
                 // throw new Error ("Login failed, please try again");
             }
 
+            if (data.user.organization_id == null) {
+                router.push("/create-org")
+                return;
+            }
+
             if (data.message === "Verification token has been sent to your email, please verify your email address"){
                 setError(data.message);
                 return;
             }
-            // localStorage.setItem('name', 'ayoub');
-            // console.log(localStorage.getItem('name'));
-            // localStorage.removeItem('name');
-
-
-            // sessionStorage.setItem('1', 'ayoub')
-            // sessionStorage.getItem('1');
-            // sessionStorage.removeItem('1');
+            
 
             if (data.message === "Login successful"){
                 router.push("/dashboard");

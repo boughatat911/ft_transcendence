@@ -76,7 +76,8 @@ export class AuthProvider {
     
             // await this.mailService.sendLogInEmail(email);
 
-            return {accessToken};
+            // return {accessToken};
+            return {user, accessToken};
         }
 
         /**

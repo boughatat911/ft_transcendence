@@ -21,7 +21,7 @@ export class invitation {
     DateExperation: string;
 
     @CreateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP})
-    createat : Date;
+    createDat : Date;
     
     @UpdateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP, onUpdate : CURRENT_TIMESTAMP})
     updateDat : Date;
