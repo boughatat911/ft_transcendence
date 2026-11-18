@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { EmployeeService } from './employee.service.js';
-import { CreateEmployeeDto } from './dto/create-employee.dto.js';
+import { InviteEmployeeDto } from './dto/invite-employee.dto.js';
 import { UpdateEmployeeDto } from './dto/update-employee.dto.js';
 
 @Controller('employee')
@@ -8,8 +8,8 @@ export class EmployeeController {
   constructor(private readonly employeeService: EmployeeService) {}
 
   @Post()
-  create(@Body() createEmployeeDto: CreateEmployeeDto) {
-    return this.employeeService.create(createEmployeeDto);
+  create(@Body() inviteEmployeeDto: InviteEmployeeDto) {
+    return this.employeeService.create(inviteEmployeeDto);
   }
 
   @Get()

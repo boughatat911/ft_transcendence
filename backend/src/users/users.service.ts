@@ -82,6 +82,8 @@ export class UsersService {
             user.isAccountVerified = true;
             user.verificationToken = null;
 
+            // create organization table and assigne his is to user.organizationId;
+
             await this.usersRepository.save(user);
             return { message: "you email has been verified, please log in in your account" }
 
