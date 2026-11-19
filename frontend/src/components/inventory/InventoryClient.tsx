@@ -1,84 +1,93 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  Hexagon,
+  Plus,
+  RefreshCw,
+  Search,
+  DollarSign,
+  CircleX,
+  AlertTriangle,
+} from "lucide-react";
 import PageHead from "@/components/ui/PageHead";
-import { apiDelete, apiGet, apiPatch, apiPost } from "@/lib/api/client";
+import {
+  getCategories,
+  getInventoryProducts,
+  getInventoryStats,
+} from "@/lib/api/inventory";
+import ProductForm from "./ProductForm";
+import ProductList from "./ProductList";
+import StockPanel from "./StockPanel";
+import DeleteProductDialog from "./DeleteProductDialog";
+import ReferenceManager from "./ReferenceManager";
+import type {
+  Category,
+  Filters,
+  Product,
+  ProductPage,
+  InventoryStats,
+} from "./types";
+import {
+  buttonClass,
+  errorMessage,
+  inputClass,
+  Notice,
+  panelClass,
+  primaryClass,
+  statusNames,
+} from "./ui";
 
-type Inventory = { id: number; name: string; city: string };
-type Category = { id: number; name: string };
-type Product = {
-  id: number;
-  inventory_id: number;
-  category_id: number | null;
-  name: string;
-  sku: string;
-  purchase_price: string;
-  selling_price: string;
-  stock_quantity: number;
-  minimum_stock: number;
-};
-type ProductPage = {
-  data: Product[];
-  meta: { total_pages: number; total: number };
-};
-const inputClass = "rounded border bg-white p-2";
-const empty = {
-  name: "",
-  sku: "",
-  inventory_id: "",
+const initialFilters: Filters = {
+  search: "",
   category_id: "",
-  purchase_price: "",
-  selling_price: "",
-  stock_quantity: "0",
-  minimum_stock: "0",
+  status: "",
+  sort: "updated_at",
+  order: "desc",
 };
+type Data = {
+  page: ProductPage;
+  stats: InventoryStats;
+  categories: Category[];
+};
+type Action =
+  | { type: "create" }
+  | { type: "edit" | "delete" | "stock"; product: Product }
+  | null;
 
 export default function InventoryClient() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [inventories, setInventories] = useState<Inventory[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [form, setForm] = useState(empty);
-  const [editing, setEditing] = useState<number | null>(null);
-  const [searchInput, setSearchInput] = useState("");
+  const [data, setData] = useState<Data | null>(null);
+  const [filters, setFilters] = useState<Filters>(initialFilters);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [pages, setPages] = useState(0);
   const [reload, setReload] = useState(0);
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState<Product | null>(null);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [action, setAction] = useState<Action>(null);
 
-  const refresh = useCallback(() => setReload((value) => value + 1), []);
   useEffect(() => {
     let cancelled = false;
     async function load() {
       setLoading(true);
       setError("");
       try {
-        const query = new URLSearchParams({
-          search,
-          page: String(page),
-          limit: "20",
-        });
-        const [productRows, inventoryRows, categoryRows] = await Promise.all([
-          apiGet<ProductPage>("/product?" + query),
-          apiGet<Inventory[]>("/inventory"),
-          apiGet<Category[]>("/categories"),
+        const [result, stats, categories] = await Promise.all([
+          getInventoryProducts(filters, page),
+          getInventoryStats(),
+          getCategories(),
         ]);
         if (!cancelled) {
-          setProducts(productRows.data);
-          setPages(productRows.meta.total_pages);
-          setInventories(inventoryRows);
-          setCategories(categoryRows);
-          if (page > 1 && page > productRows.meta.total_pages)
-            setPage(Math.max(1, productRows.meta.total_pages));
+          setData({
+            page: result,
+            stats,
+            categories,
+          });
+          if (page > Math.max(1, result.meta.total_pages))
+            setPage(Math.max(1, result.meta.total_pages));
         }
       } catch (error) {
-        if (!cancelled)
-          setError(
-            error instanceof Error ? error.message : "Unable to load inventory",
-          );
+        if (!cancelled) setError(errorMessage(error));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -87,417 +96,367 @@ export default function InventoryClient() {
     return () => {
       cancelled = true;
     };
-  }, [page, search, reload]);
+  }, [filters, page, reload]);
 
-  async function saveProduct(event: FormEvent) {
-    event.preventDefault();
-    if (saving) return;
-    setSaving(true);
-    setError("");
-    const body = {
-      name: form.name.trim(),
-      sku: form.sku.trim(),
-      inventory_id: Number(form.inventory_id),
-      category_id: form.category_id ? Number(form.category_id) : null,
-      purchase_price: Number(form.purchase_price),
-      selling_price: Number(form.selling_price),
-      minimum_stock: Number(form.minimum_stock),
-      // Existing stock is adjusted through the stock-movement form.
-      ...(editing === null && { stock_quantity: Number(form.stock_quantity) }),
-    };
-    try {
-      if (editing === null) await apiPost("/product", body);
-      else await apiPatch("/product/" + editing, body);
-      setEditing(null);
-      setForm(empty);
-      refresh();
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Unable to save product",
-      );
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function createReference(
-    event: FormEvent<HTMLFormElement>,
-    path: string,
+  function changeFilter<Key extends keyof Filters>(
+    key: Key,
+    value: Filters[Key],
   ) {
+    setFilters((current) => ({ ...current, [key]: value }));
+    setPage(1);
+  }
+  function searchProducts(event: FormEvent) {
     event.preventDefault();
-    if (saving) return;
-    const element = event.currentTarget;
-    const data = new FormData(element);
-    setSaving(true);
-    setError("");
-    try {
-      const body =
-        path === "/inventory"
-          ? {
-              organization_id: 1,
-              name: data.get("name"),
-              city: data.get("city"),
-            }
-          : { name: data.get("name") };
-      await apiPost(path, body);
-      element.reset();
-      refresh();
-    } catch (error) {
-      setError(error instanceof Error ? error.message : "Unable to save");
-    } finally {
-      setSaving(false);
-    }
+    changeFilter("search", search.trim());
+    setReload((value) => value + 1);
   }
-
-  async function adjustStock(
-    event: FormEvent<HTMLFormElement>,
-    productId: number,
-  ) {
-    event.preventDefault();
-    if (saving) return;
-    const element = event.currentTarget;
-    const data = new FormData(element);
-    setSaving(true);
-    setError("");
-    try {
-      await apiPost("/product/" + productId + "/stock-movements", {
-        type: "adjustment",
-        quantity: Number(data.get("quantity")),
-        note: String(data.get("note") ?? ""),
-      });
-      element.reset();
-      refresh();
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Unable to adjust stock",
-      );
-    } finally {
-      setSaving(false);
-    }
+  function clearFilters() {
+    setFilters(initialFilters);
+    setSearch("");
+    setPage(1);
   }
-
-  async function removeProduct() {
-    if (!deleting || saving) return;
-    setSaving(true);
-    setError("");
-    try {
-      await apiDelete("/product/" + deleting.id);
-      setDeleting(null);
-      refresh();
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Unable to delete product",
-      );
-    } finally {
-      setSaving(false);
-    }
+  function changed(message: string) {
+    setSuccess(message);
+    setReload((value) => value + 1);
   }
-
-  function editProduct(product: Product) {
-    setEditing(product.id);
-    setForm({
-      name: product.name,
-      sku: product.sku,
-      inventory_id: String(product.inventory_id),
-      category_id: product.category_id ? String(product.category_id) : "",
-      purchase_price: product.purchase_price,
-      selling_price: product.selling_price,
-      stock_quantity: String(product.stock_quantity),
-      minimum_stock: String(product.minimum_stock),
-    });
+  function saved(message: string) {
+    setAction(null);
+    changed(message);
   }
+  const pages = Math.max(1, data?.page.meta.total_pages ?? 1);
+  const hasFilters = Boolean(
+    filters.search || filters.category_id || filters.status,
+  );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHead
         title="Inventory"
-        subtitle="Products, warehouses and stock movements."
+        subtitle="Keep products organized and stock counts up to date."
       >
-        <button onClick={refresh} disabled={loading || saving}>
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => setReload((value) => value + 1)}
+          className={buttonClass}
+        >
+          <RefreshCw aria-hidden="true" size={16} />
           Refresh
         </button>
+        <button
+          type="button"
+          disabled={loading || !data || Boolean(error)}
+          onClick={() => setAction({ type: "create" })}
+          className={primaryClass}
+        >
+          <Plus aria-hidden="true" size={17} />
+          Add product
+        </button>
       </PageHead>
-      {error && <p role="alert">{error}</p>}
-      <div className="grid gap-4 md:grid-cols-2">
-        <form
-          onSubmit={(event) => createReference(event, "/inventory")}
-          className="rounded-xl border bg-white p-4"
-        >
-          <fieldset disabled={saving} className="flex flex-wrap gap-2">
-            <legend className="font-semibold">Add warehouse</legend>
-            <label>
-              Name <input required name="name" className={inputClass} />
-            </label>
-            <label>
-              City <input required name="city" className={inputClass} />
-            </label>
-            <button type="submit">Save warehouse</button>
-          </fieldset>
-        </form>
-        <form
-          onSubmit={(event) => createReference(event, "/categories")}
-          className="rounded-xl border bg-white p-4"
-        >
-          <fieldset disabled={saving} className="flex flex-wrap gap-2">
-            <legend className="font-semibold">Add category</legend>
-            <label>
-              Name <input required name="name" className={inputClass} />
-            </label>
-            <button type="submit">Save category</button>
-          </fieldset>
-        </form>
-      </div>
-      <form onSubmit={saveProduct} className="rounded-xl border bg-white p-4">
-        <fieldset disabled={saving} className="grid gap-3 md:grid-cols-2">
-          <legend className="font-semibold">
-            {editing === null ? "Add product" : "Edit product"}
-          </legend>
-          <label>
-            Name{" "}
-            <input
-              required
-              maxLength={100}
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className={inputClass}
-            />
-          </label>
-          <label>
-            SKU{" "}
-            <input
-              required
-              maxLength={50}
-              value={form.sku}
-              onChange={(e) => setForm({ ...form, sku: e.target.value })}
-              className={inputClass}
-            />
-          </label>
-          <label>
-            Warehouse{" "}
-            <select
-              required
-              value={form.inventory_id}
-              onChange={(e) =>
-                setForm({ ...form, inventory_id: e.target.value })
-              }
-              className={inputClass}
-            >
-              <option value="">Choose warehouse</option>
-              {inventories.map((inventory) => (
-                <option key={inventory.id} value={inventory.id}>
-                  {inventory.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Category{" "}
-            <select
-              value={form.category_id}
-              onChange={(e) =>
-                setForm({ ...form, category_id: e.target.value })
-              }
-              className={inputClass}
-            >
-              <option value="">Uncategorized</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Purchase price (MAD){" "}
-            <input
-              required
-              type="number"
-              min="0"
-              step="0.01"
-              value={form.purchase_price}
-              onChange={(e) =>
-                setForm({ ...form, purchase_price: e.target.value })
-              }
-              className={inputClass}
-            />
-          </label>
-          <label>
-            Selling price (MAD){" "}
-            <input
-              required
-              type="number"
-              min="0"
-              step="0.01"
-              value={form.selling_price}
-              onChange={(e) =>
-                setForm({ ...form, selling_price: e.target.value })
-              }
-              className={inputClass}
-            />
-          </label>
-          {editing === null && (
-            <label>
-              Opening stock{" "}
-              <input
-                required
-                type="number"
-                min="0"
-                step="1"
-                value={form.stock_quantity}
-                onChange={(e) =>
-                  setForm({ ...form, stock_quantity: e.target.value })
-                }
-                className={inputClass}
-              />
-            </label>
-          )}
-          <label>
-            Minimum stock{" "}
-            <input
-              required
-              type="number"
-              min="0"
-              step="1"
-              value={form.minimum_stock}
-              onChange={(e) =>
-                setForm({ ...form, minimum_stock: e.target.value })
-              }
-              className={inputClass}
-            />
-          </label>
-          <button
-            type="submit"
-            className="rounded bg-indigo-600 p-2 text-white"
-          >
-            {saving ? "Saving..." : "Save product"}
-          </button>
-          {editing !== null && (
+      {success && (
+        <Notice>
+          <div className="flex items-center justify-between gap-3">
+            <p>{success}</p>
             <button
               type="button"
-              onClick={() => {
-                setEditing(null);
-                setForm(empty);
-              }}
+              className="min-h-11 shrink-0 px-2 text-xs underline"
+              onClick={() => setSuccess("")}
             >
-              Cancel edit
+              Dismiss
             </button>
-          )}
-        </fieldset>
-      </form>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          setPage(1);
-          setSearch(searchInput);
-        }}
-        className="flex gap-3"
+          </div>
+        </Notice>
+      )}
+      <section
+        aria-label="Inventory overview"
+        aria-busy={loading}
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
-        <input
-          aria-label="Search products"
-          placeholder="Name or SKU"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          className={inputClass}
-        />
-        <button>Search</button>
-      </form>
-      {loading ? (
-        <p role="status">Loading products...</p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border bg-white">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr>
-                <th className="p-3">Product</th>
-                <th>SKU</th>
-                <th>Price (MAD)</th>
-                <th>Stock</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {products.map((product) => (
-                <tr key={product.id} className="border-t">
-                  <td className="p-3">{product.name}</td>
-                  <td>{product.sku}</td>
-                  <td>{Number(product.selling_price).toFixed(2)}</td>
-                  <td>{product.stock_quantity}</td>
-                  <td className="space-x-3 p-3">
-                    <button
-                      disabled={saving}
-                      onClick={() => editProduct(product)}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      disabled={saving}
-                      onClick={() => setDeleting(product)}
-                    >
-                      Delete
-                    </button>
-                    <details>
-                      <summary>Adjust stock</summary>
-                      <form
-                        onSubmit={(event) => adjustStock(event, product.id)}
-                        className="flex flex-wrap gap-2 py-2"
-                      >
-                        <label>
-                          Change (+ / −){" "}
-                          <input
-                            required
-                            name="quantity"
-                            type="number"
-                            step="1"
-                            className={inputClass}
-                          />
-                        </label>
-                        <label>
-                          Reason{" "}
-                          <input required name="note" className={inputClass} />
-                        </label>
-                        <button disabled={saving}>Apply adjustment</button>
-                      </form>
-                    </details>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {products.length === 0 && <p className="p-4">No products found.</p>}
-        </div>
-      )}
-      {deleting && (
-        <div role="alert" className="rounded border p-4">
-          <p>Delete {deleting.name}?</p>
-          <button disabled={saving} onClick={removeProduct}>
-            Confirm deletion
-          </button>
+        {[
+          {
+            label: "Total Products",
+            value: data?.stats.total_products,
+            detail: data
+              ? `Across ${data.stats.category_count} ${data.stats.category_count === 1 ? "category" : "categories"}`
+              : "Across product categories",
+            icon: Hexagon,
+            iconClass: "bg-indigo-50 text-indigo-600",
+            unit: "",
+          },
+          {
+            label: "Total Stock Value",
+            value: data?.stats.total_stock_value,
+            detail: "At purchase price",
+            icon: DollarSign,
+            iconClass: "bg-emerald-50 text-emerald-600",
+            unit: "MAD",
+          },
+          {
+            label: "Low Stock",
+            value: data?.stats.low_stock_products,
+            detail: "At or below minimum level",
+            icon: AlertTriangle,
+            iconClass: "bg-amber-50 text-amber-600",
+            unit: "",
+          },
+          {
+            label: "Out of Stock",
+            value: data?.stats.out_of_stock_products,
+            detail: "Unavailable to sell",
+            icon: CircleX,
+            iconClass: "bg-rose-50 text-rose-600",
+            unit: "",
+          },
+        ].map(({ label, value, detail, icon: Icon, iconClass, unit }) => (
+          <div key={label} className={`${panelClass} min-w-0`}>
+            <span
+              className={`inline-flex size-10 items-center justify-center rounded-xl ${iconClass}`}
+            >
+              <Icon aria-hidden="true" size={22} strokeWidth={1.8} />
+            </span>
+            <h2 className="mt-4 text-sm font-medium text-slate-500">{label}</h2>
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 break-all text-3xl font-bold tracking-tight tabular-nums text-slate-900">
+              {loading || error || value === undefined
+                ? "—"
+                : value.toLocaleString("en-US", { maximumFractionDigits: 2 })}
+              {unit && (
+                <span className="text-base font-semibold tracking-normal text-slate-500">
+                  {unit}
+                </span>
+              )}
+            </p>
+            <p className="mt-2 text-sm text-slate-500">{detail}</p>
+          </div>
+        ))}
+      </section>
+      {error && (
+        <Notice error>
+          <p>{error}</p>
           <button
-            disabled={saving}
-            onClick={() => setDeleting(null)}
-            className="ml-4"
+            type="button"
+            className={`${buttonClass} mt-3`}
+            disabled={loading}
+            onClick={() => setReload((value) => value + 1)}
           >
-            Cancel
+            Retry inventory
           </button>
+        </Notice>
+      )}
+      {data && !error && (
+        <fieldset disabled={loading} className="min-w-0 space-y-5">
+          <legend className="sr-only">Inventory controls</legend>
+          <ReferenceManager
+            categories={data.categories}
+            onSaved={changed}
+            onDeleted={(category) => {
+              setFilters((current) =>
+                current.category_id === String(category.id)
+                  ? { ...current, category_id: "" }
+                  : current,
+              );
+              setPage(1);
+              changed("Category removed. Its products are now uncategorized.");
+            }}
+          />
+          <section
+            className={panelClass}
+            aria-labelledby="catalog-title"
+            aria-busy={loading}
+          >
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <h2 id="catalog-title" className="font-semibold">
+                Product catalog
+              </h2>
+              {hasFilters && (
+                <button
+                  type="button"
+                  className="min-h-11 text-sm font-medium text-indigo-600"
+                  onClick={clearFilters}
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+            <form onSubmit={searchProducts} className="mb-4 flex gap-2">
+              <div className="relative min-w-0 flex-1">
+                <Search
+                  aria-hidden="true"
+                  size={18}
+                  className="absolute left-3 top-3 text-slate-400"
+                />
+                <input
+                  type="search"
+                  maxLength={100}
+                  aria-label="Search products"
+                  placeholder="Search product name"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  className={`${inputClass} !mt-0 !pl-10`}
+                />
+              </div>
+              <button className={buttonClass}>Search</button>
+            </form>
+            <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <label
+                htmlFor="category-filter"
+                className="text-xs font-medium text-slate-500"
+              >
+                Category
+                <select
+                  id="category-filter"
+                  value={filters.category_id}
+                  onChange={(event) =>
+                    changeFilter("category_id", event.target.value)
+                  }
+                  className={inputClass}
+                >
+                  <option value="">All categories</option>
+                  {data.categories.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label
+                htmlFor="stock-filter"
+                className="text-xs font-medium text-slate-500"
+              >
+                Stock status
+                <select
+                  id="stock-filter"
+                  value={filters.status}
+                  onChange={(event) =>
+                    changeFilter(
+                      "status",
+                      event.target.value as Filters["status"],
+                    )
+                  }
+                  className={inputClass}
+                >
+                  <option value="">All stock</option>
+                  {Object.entries(statusNames).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label
+                htmlFor="sort-filter"
+                className="text-xs font-medium text-slate-500"
+              >
+                Sort by
+                <select
+                  id="sort-filter"
+                  value={filters.sort}
+                  onChange={(event) =>
+                    changeFilter("sort", event.target.value as Filters["sort"])
+                  }
+                  className={inputClass}
+                >
+                  <option value="updated_at">Last updated</option>
+                  <option value="name">Name</option>
+                  <option value="stock_quantity">Stock quantity</option>
+                  <option value="selling_price">Selling price</option>
+                  <option value="purchase_price">Purchase price</option>
+                </select>
+              </label>
+              <label
+                htmlFor="order-filter"
+                className="text-xs font-medium text-slate-500"
+              >
+                Order
+                <select
+                  id="order-filter"
+                  value={filters.order}
+                  onChange={(event) =>
+                    changeFilter(
+                      "order",
+                      event.target.value as Filters["order"],
+                    )
+                  }
+                  className={inputClass}
+                >
+                  <option value="desc">Descending</option>
+                  <option value="asc">Ascending</option>
+                </select>
+              </label>
+            </div>
+            {loading ? (
+              <p role="status" className="py-12 text-center text-slate-500">
+                Loading products…
+              </p>
+            ) : (
+              <ProductList
+                products={data.page.data}
+                onEdit={(product) => setAction({ type: "edit", product })}
+                onStock={(product) => setAction({ type: "stock", product })}
+                onDelete={(product) => setAction({ type: "delete", product })}
+              />
+            )}
+            <nav
+              aria-label="Product pages"
+              className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4"
+            >
+              <p className="text-xs text-slate-500">
+                {data.page.meta.total} products · Page {Math.min(page, pages)}{" "}
+                of {pages}
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={loading || page <= 1}
+                  onClick={() => setPage((value) => value - 1)}
+                  className={buttonClass}
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={loading || page >= pages}
+                  onClick={() => setPage((value) => value + 1)}
+                  className={buttonClass}
+                >
+                  Next
+                </button>
+              </div>
+            </nav>
+          </section>
+        </fieldset>
+      )}
+      {!data && loading && (
+        <div
+          className={`${panelClass} py-12 text-center text-slate-500`}
+          role="status"
+        >
+          Loading inventory…
         </div>
       )}
-      <div className="flex gap-4">
-        <button
-          disabled={loading || page <= 1}
-          onClick={() => setPage(page - 1)}
-        >
-          Previous
-        </button>
-        <span>
-          Page {page} of {Math.max(1, pages)}
-        </span>
-        <button
-          disabled={loading || page >= pages}
-          onClick={() => setPage(page + 1)}
-        >
-          Next
-        </button>
-      </div>
+      {data &&
+        action &&
+        (action.type === "create" || action.type === "edit") && (
+          <ProductForm
+            product={action.type === "edit" ? action.product : null}
+            categories={data.categories}
+            onSaved={saved}
+            onClose={() => setAction(null)}
+          />
+        )}
+      {action?.type === "stock" && (
+        <StockPanel
+          productId={action.product.id}
+          onChanged={changed}
+          onClose={() => setAction(null)}
+        />
+      )}
+      {action?.type === "delete" && (
+        <DeleteProductDialog
+          product={action.product}
+          onDeleted={saved}
+          onClose={() => setAction(null)}
+        />
+      )}
     </div>
   );
 }

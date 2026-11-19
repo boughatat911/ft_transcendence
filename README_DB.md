@@ -296,7 +296,6 @@ This is one of the most important tables in the database.
   `inventory_id`     Warehouse containing the product
   `category_id`      Product category
   `name`             Product name
-  `sku`              Unique product code
   `description`      Product description
   `purchase_price`   Price paid when buying the product
   `selling_price`    Price used when selling the product
@@ -309,7 +308,6 @@ This is one of the most important tables in the database.
 
 ``` text
 Product: iPhone 15
-SKU: IPH15-001
 
 Purchase price: 7000 MAD
 Selling price: 8500 MAD

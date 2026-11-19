@@ -21,7 +21,7 @@ HAVING MAX(id) >= (SELECT last_value FROM stock_movements_id_seq);
 WITH new_inventory AS (
   INSERT INTO inventory (organization_id, name, city)
   VALUES (1, 'Product Status Demo Warehouse', 'Casablanca')
-  ON CONFLICT (organization_id, name) DO UPDATE SET name = EXCLUDED.name
+  ON CONFLICT (organization_id) DO UPDATE SET organization_id = EXCLUDED.organization_id
   RETURNING id, organization_id
 ),
 new_category AS (
@@ -35,7 +35,6 @@ new_products AS (
     inventory_id,
     category_id,
     name,
-    sku,
     description,
     purchase_price,
     selling_price,
@@ -46,7 +45,6 @@ new_products AS (
     inventory.id,
     category.id,
     format('Demo Product %s', product_number),
-    format('DEMO-STATUS-%s', lpad(product_number::text, 3, '0')),
     'Generated demo product for testing inventory stock statuses',
     (10 + product_number * 2)::numeric(10, 2),
     (18 + product_number * 3)::numeric(10, 2),
@@ -63,8 +61,13 @@ new_products AS (
   FROM new_inventory inventory
   JOIN new_category category USING (organization_id)
   CROSS JOIN generate_series(1, 20) AS product_number
-  ON CONFLICT (inventory_id, sku) DO NOTHING
-  RETURNING id, sku, stock_quantity
+  WHERE NOT EXISTS (
+    SELECT 1 FROM products existing
+    WHERE existing.inventory_id = inventory.id
+      AND existing.name = format('Demo Product %s', product_number)
+      AND existing.description = 'Generated demo product for testing inventory stock statuses'
+  )
+  RETURNING id, stock_quantity
 )
 
 -- Add purchase history for products that have opening stock.
@@ -79,7 +82,7 @@ SELECT
   id,
   'purchase',
   stock_quantity,
-  format('DEMO-OPENING-%s', sku),
+  format('DEMO-OPENING-%s', id),
   'Opening stock for generated demo data'
 FROM new_products
 WHERE stock_quantity > 0;
@@ -89,7 +92,6 @@ COMMIT;
 SELECT
   p.id,
   p.name,
-  p.sku,
   p.stock_quantity,
   p.minimum_stock,
   CASE
@@ -99,6 +101,7 @@ SELECT
   END AS stock_status
 FROM products p
 JOIN inventory i ON i.id = p.inventory_id
-WHERE i.organization_id = 1 AND i.name = 'Product Status Demo Warehouse'
-  AND p.sku LIKE 'DEMO-STATUS-%'
+WHERE i.organization_id = 1
+  AND p.description = 'Generated demo product for testing inventory stock statuses'
+  AND p.name ~ '^Demo Product ([1-9]|1[0-9]|20)$'
 ORDER BY p.id;
