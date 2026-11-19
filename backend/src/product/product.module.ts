@@ -1,3 +1,4 @@
+import { InventoryModule } from '../inventory/inventory.module.js';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 // import { Inventory } from '../inventory/entities/inventory.entity.js';
@@ -8,7 +9,10 @@ import { Inventory } from '../inventory/entities/inventory.entity.js';
 import { Category } from '../categories/entities/category.entity.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Product, Inventory, Category])],
+  imports: [
+    InventoryModule,
+    TypeOrmModule.forFeature([Product, Inventory, Category]),
+  ],
   controllers: [ProductController],
   providers: [ProductService],
   exports: [ProductService],

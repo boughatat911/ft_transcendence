@@ -30,12 +30,6 @@ export class UpdateProductDto {
 
   @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  @MaxLength(50)
-  sku?: string;
-
-  @IsOptional()
-  @IsString()
   description?: string | null;
 
   @IsOptional()

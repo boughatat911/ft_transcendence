@@ -10,6 +10,7 @@ import {
   Purchase,
   PurchaseStatus,
 } from '../src/purchase/entities/purchase.entity.js';
+import { InventoryService } from '../src/inventory/inventory.service.js';
 import { Inventory } from '../src/inventory/entities/inventory.entity.js';
 import { Product } from '../src/product/entities/product.entity.js';
 
@@ -54,13 +55,25 @@ describe('inventory and caisse', () => {
       await db
         .getRepository(Organization)
         .save({ id: organization_id, name: String(organization_id) });
-      const inventory = await db
-        .getRepository(Inventory)
-        .save({ organization_id, name: 'Shop', city: 'Fes' });
+      const inventories =
+        organization_id === 1
+          ? await Promise.all(
+              Array.from({ length: 8 }, () =>
+                app.get(InventoryService).getCurrent(),
+              ),
+            )
+          : [
+              await db
+                .getRepository(Inventory)
+                .save({ organization_id, name: 'Shop', city: 'Fes' }),
+            ];
+      expect(new Set(inventories.map((inventory) => inventory.id)).size).toBe(
+        1,
+      );
+      const inventory = inventories[0];
       const product = await db.getRepository(Product).save({
         inventory_id: inventory.id,
         name: 'Example',
-        sku: 'sku',
         stock_quantity: 3,
         purchase_price: '40',
         selling_price: '80',
@@ -76,6 +89,90 @@ describe('inventory and caisse', () => {
       await admin.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
       await admin.destroy();
     }
+  });
+
+  it('returns one warehouse and enforces organization isolation', async () => {
+    const api = request(app.getHttpServer());
+    const db = app.get(DataSource);
+    // The fixture warehouse already has products, so preserve it while testing reads.
+    const responses = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        api.get('/inventory/current').expect(200),
+      ),
+    );
+    const id = responses[0].body.id;
+    expect(responses.every((response) => response.body.id === id)).toBe(true);
+    const list = await api.get('/inventory').expect(200);
+    expect(list.body).toHaveLength(1);
+    expect(list.body[0].id).toBe(id);
+    const foreign = await db
+      .getRepository(Inventory)
+      .findOneByOrFail({ organization_id: 2 });
+    expect(foreign.id).not.toBe(id);
+    await api.get('/inventory/' + foreign.id).expect(404);
+    await expect(
+      db
+        .getRepository(Inventory)
+        .save({ organization_id: 1, name: 'Second', city: '' }),
+    ).rejects.toThrow();
+  });
+
+  it('assigns products to the current warehouse without a client-supplied ID', async () => {
+    const api = request(app.getHttpServer());
+    const current = await api.get('/inventory/current').expect(200);
+    const created = await api
+      .post('/product')
+      .send({
+        name: 'Automatic',
+        purchase_price: 5,
+        selling_price: 10,
+      })
+      .expect(201);
+    expect(created.body.inventory_id).toBe(current.body.id);
+    const db = app.get(DataSource);
+    const foreign = await db
+      .getRepository(Inventory)
+      .findOneByOrFail({ organization_id: 2 });
+    await api
+      .post('/product')
+      .send({
+        name: 'Foreign',
+        purchase_price: 5,
+        selling_price: 10,
+        inventory_id: foreign.id,
+      })
+      .expect(404);
+    await api
+      .patch('/product/' + created.body.id)
+      .send({ inventory_id: foreign.id })
+      .expect(404);
+    await api.delete('/product/' + created.body.id).expect(200);
+  });
+
+  it('creates same-name products without codes and rejects the removed field', async () => {
+    const api = request(app.getHttpServer());
+    const body = { name: 'Same name', purchase_price: 5, selling_price: 10 };
+    const first = await api.post('/product').send(body).expect(201);
+    const second = await api.post('/product').send(body).expect(201);
+    expect(first.body.id).not.toBe(second.body.id);
+    expect(first.body).not.toHaveProperty('sku');
+    const found = await api.get('/product?search=Same%20name').expect(200);
+    expect(found.body.meta.total).toBe(2);
+    expect(
+      found.body.data.every(
+        (product: Record<string, unknown>) => !('sku' in product),
+      ),
+    ).toBe(true);
+    await api
+      .post('/product')
+      .send({ ...body, sku: 'REMOVED' })
+      .expect(400);
+    await api
+      .patch('/product/' + first.body.id)
+      .send({ sku: 'REMOVED' })
+      .expect(400);
+    await api.delete('/product/' + first.body.id).expect(200);
+    await api.delete('/product/' + second.body.id).expect(200);
   });
 
   it('lists only local products and prevents editing another inventory', async () => {
@@ -156,7 +253,7 @@ describe('inventory and caisse', () => {
       .expect(200);
   });
 
-  it('validates normalized inventory and category names', async () => {
+  it('rejects a second warehouse and validates category names', async () => {
     const api = request(app.getHttpServer());
     const inventory = {
       organization_id: 1,
@@ -171,8 +268,7 @@ describe('inventory and caisse', () => {
       .post('/inventory')
       .send({ ...inventory, city: '   ' })
       .expect(400);
-    const created = await api.post('/inventory').send(inventory).expect(201);
-    expect(created.body).toMatchObject({ name: 'Warehouse', city: 'Fes' });
+    await api.post('/inventory').send(inventory).expect(409);
     await api.post('/categories').send({ name: '   ' }).expect(400);
     const category = await api
       .post('/categories')
@@ -339,13 +435,11 @@ describe('inventory and caisse', () => {
     const saved = await api.get('/expenses').expect(200);
     expect(saved.body).toEqual([expense]);
     const db = app.get(DataSource);
-    await db
-      .getRepository('Expense')
-      .save({
-        organization_id: 2,
-        id: randomUUID(),
-        data: { ...expense, note: 'foreign' },
-      });
+    await db.getRepository('Expense').save({
+      organization_id: 2,
+      id: randomUUID(),
+      data: { ...expense, note: 'foreign' },
+    });
     const local = await api.get('/expenses').expect(200);
     expect(local.body).toEqual([expense]);
   });

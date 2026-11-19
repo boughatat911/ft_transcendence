@@ -43,7 +43,7 @@ export default function Cart({ items, onQuantity, onRemove, onClear }: Props) {
                                 <div className="min-w-0">
                                     <h3 className="break-words font-medium">{product.name}</h3>
                                     <p className="mt-1 break-all text-xs text-slate-500">
-                                        {product.sku} · {money(product.selling_price)} each
+                                        {money(product.selling_price)} each
                                     </p>
                                 </div>
                                 <span className="shrink-0 text-sm font-semibold">

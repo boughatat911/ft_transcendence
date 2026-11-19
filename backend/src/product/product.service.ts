@@ -1,4 +1,8 @@
-import { CURRENT_ORGANIZATION_ID, checkOrganization } from '../organization/current-organization.js';
+import { InventoryService } from '../inventory/inventory.service.js';
+import {
+  CURRENT_ORGANIZATION_ID,
+  checkOrganization,
+} from '../organization/current-organization.js';
 import {
   BadRequestException,
   ConflictException,
@@ -30,6 +34,7 @@ export class ProductService {
     @InjectRepository(Category)
     private readonly categoryRepository: Repository<Category>,
     private readonly dataSource: DataSource,
+    private readonly inventoryService: InventoryService,
   ) {}
   async findAll(query: SearchProductsDto) {
     checkOrganization(query.organization_id);
@@ -64,7 +69,7 @@ export class ProductService {
     }
 
     if (query.search) {
-      builder.andWhere('(product.name ILIKE :search OR product.sku ILIKE :search)', {
+      builder.andWhere('product.name ILIKE :search', {
         search: `%${query.search}%`,
       });
     }
@@ -80,7 +85,10 @@ export class ProductService {
     }
 
     builder
-      .orderBy(sortColumns[query.sort ?? 'updated_at'], query.order === 'asc' ? 'ASC' : 'DESC')
+      .orderBy(
+        sortColumns[query.sort ?? 'updated_at'],
+        query.order === 'asc' ? 'ASC' : 'DESC',
+      )
       .addOrderBy('product.id', 'DESC')
       .skip((page - 1) * limit)
       .take(limit);
@@ -107,12 +115,15 @@ export class ProductService {
     return product;
   }
   async create(dto: CreateProductDto) {
+    const inventory = await this.inventoryService.getCurrent();
+    if (dto.inventory_id !== undefined && dto.inventory_id !== inventory.id) {
+      throw new NotFoundException('Inventory not found for this organization');
+    }
     await this.checkReferences(dto);
     const product = this.productRepository.create({
-      inventory_id: dto.inventory_id,
+      inventory_id: inventory.id,
       category_id: dto.category_id ?? null,
       name: dto.name,
-      sku: dto.sku,
       description: dto.description ?? null,
       purchase_price: String(dto.purchase_price),
       selling_price: String(dto.selling_price),
@@ -120,21 +131,27 @@ export class ProductService {
       minimum_stock: dto.minimum_stock ?? 0,
     });
 
-    try {
-      return await this.productRepository.save(product);
-    } catch (error) {
-      this.handleConstraintError(error);
-    }
+    return this.productRepository.save(product);
   }
 
   private async checkReferences(dto: UpdateProductDto) {
-    if (dto.inventory_id !== undefined && !await this.inventoryRepository.existsBy({
-      id: dto.inventory_id, organization_id: CURRENT_ORGANIZATION_ID,
-    })) throw new NotFoundException('Inventory not found');
+    if (
+      dto.inventory_id !== undefined &&
+      !(await this.inventoryRepository.existsBy({
+        id: dto.inventory_id,
+        organization_id: CURRENT_ORGANIZATION_ID,
+      }))
+    )
+      throw new NotFoundException('Inventory not found');
 
-    if (dto.category_id != null && !await this.categoryRepository.existsBy({
-      id: dto.category_id, organization_id: CURRENT_ORGANIZATION_ID,
-    })) throw new NotFoundException('Category not found');
+    if (
+      dto.category_id != null &&
+      !(await this.categoryRepository.existsBy({
+        id: dto.category_id,
+        organization_id: CURRENT_ORGANIZATION_ID,
+      }))
+    )
+      throw new NotFoundException('Category not found');
   }
 
   async update(id: number, dto: UpdateProductDto) {
@@ -143,15 +160,16 @@ export class ProductService {
     const { purchase_price, selling_price, ...fields } = dto;
     const changes = {
       ...fields,
-      ...(purchase_price !== undefined && { purchase_price: String(purchase_price) }),
-      ...(selling_price !== undefined && { selling_price: String(selling_price) }),
+      ...(purchase_price !== undefined && {
+        purchase_price: String(purchase_price),
+      }),
+      ...(selling_price !== undefined && {
+        selling_price: String(selling_price),
+      }),
     };
-    try {
-      if (Object.keys(changes).length) await this.productRepository.update(id, changes);
-      return await this.findOne(id);
-    } catch (error) {
-      this.handleConstraintError(error);
-    }
+    if (Object.keys(changes).length)
+      await this.productRepository.update(id, changes);
+    return this.findOne(id);
   }
 
   async bulkUpdate(dto: BulkUpdateProductsDto) {
@@ -216,27 +234,18 @@ export class ProductService {
     try {
       await this.productRepository.remove(product);
     } catch (error) {
-      if (error instanceof QueryFailedError && error.driverError.code === '23503') {
-        throw new ConflictException('This product is used in sales or purchases and cannot be deleted');
+      if (
+        error instanceof QueryFailedError &&
+        error.driverError.code === '23503'
+      ) {
+        throw new ConflictException(
+          'This product is used in sales or purchases and cannot be deleted',
+        );
       }
       throw error;
     }
 
     return { deleted: true, id };
-  }
-
-  private handleConstraintError(error: unknown): never {
-    if (
-      error instanceof QueryFailedError &&
-      (error as QueryFailedError & { driverError?: { code?: string } })
-        .driverError?.code === '23505'
-    ) {
-      throw new ConflictException(
-        'A product with this SKU already exists in the inventory',
-      );
-    }
-
-    throw error;
   }
 
   private toBulkUpdateValues(changes: BulkProductChangesDto) {

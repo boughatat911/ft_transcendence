@@ -1,4 +1,3 @@
-
 import {
   IsString,
   IsNotEmpty,
@@ -11,20 +10,16 @@ import {
 import { Type } from 'class-transformer';
 
 export class CreateProductDto {
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  inventory_id: number;
+  inventory_id?: number;
 
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
   name: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(50)
-  sku: string;
 
   @IsOptional()
   @IsString()

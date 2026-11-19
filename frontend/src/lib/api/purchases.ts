@@ -10,7 +10,7 @@ export type PurchaseRecord = {
     id: number;
     quantity: number;
     unit_price: string;
-    product: { name: string; sku: string };
+    product: { name: string };
   }[];
 };
 export const getPurchases = () => apiGet<PurchaseRecord[]>("/purchases");

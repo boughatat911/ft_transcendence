@@ -10,12 +10,10 @@ import {
   UpdateDateColumn,
   ManyToOne,
   JoinColumn,
-  Index,
   OneToMany,
 } from 'typeorm';
 
 @Entity('products')
-@Index(['inventory_id', 'sku'], { unique: true })
 export class Product {
   @PrimaryGeneratedColumn()
   id: number;
@@ -28,9 +26,6 @@ export class Product {
 
   @Column({ type: 'varchar' })
   name: string;
-
-  @Column({ type: 'varchar' })
-  sku: string;
 
   @Column({ type: 'text', nullable: true })
   description: string | null;

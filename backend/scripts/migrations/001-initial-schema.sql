@@ -68,7 +68,6 @@ CREATE TABLE IF NOT EXISTS products (
   "inventory_id" integer NOT NULL,
   "category_id" integer,
   "name" character varying NOT NULL,
-  "sku" character varying NOT NULL,
   "description" text,
   "purchase_price" numeric(10,2) NOT NULL,
   "selling_price" numeric(10,2) NOT NULL,
@@ -187,7 +186,6 @@ CREATE TABLE IF NOT EXISTS payments (
 
 CREATE UNIQUE INDEX IF NOT EXISTS "IDX_77fc37b8508399826a948cd9fc" ON "categories" ("organization_id", "name");
 CREATE INDEX IF NOT EXISTS "IDX_0629673167b53d183512499abf" ON "stock_movements" ("product_id", "created_at");
-CREATE UNIQUE INDEX IF NOT EXISTS "IDX_52e1fe076d7a072068b3eb764b" ON "products" ("inventory_id", "sku");
 CREATE UNIQUE INDEX IF NOT EXISTS "IDX_bea1ed5c33e3475dedb3803b39" ON "inventory" ("organization_id", "name");
 CREATE UNIQUE INDEX IF NOT EXISTS "one_open_caisse_per_organization" ON "caisse_sessions" ("organization_id") WHERE is_active;
 

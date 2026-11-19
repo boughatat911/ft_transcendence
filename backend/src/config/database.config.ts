@@ -10,6 +10,7 @@ export function databaseConfig(config: ConfigService): TypeOrmModuleOptions {
     password: config.get<string>('DB_PASSWORD'),
     database: config.get<string>('DB_NAME'),
     autoLoadEntities: true,
-    synchronize: config.get<string>('NODE_ENV') !== 'production',
+    // Apply versioned migrations in every environment; schema sync cannot consolidate data.
+    synchronize: false,
   };
 }

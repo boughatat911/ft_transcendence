@@ -1,306 +1,165 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useState, useEffect, useMemo } from "react";
 import PageHead from "@/components/ui/PageHead";
-import { getAllProducts } from "@/lib/api/products";
-import {
-  createPurchase,
-  createSupplier,
-  getPurchases,
-  getSuppliers,
-  type PurchaseRecord,
-  type Supplier,
-} from "@/lib/api/purchases";
-import type { Product } from "@/components/caisse/types";
+import { CheckCircle2, Package, Clock, Users } from "lucide-react";
+import PurchasesVsSalesChart from "@/components/purchases/PurchasesVsSalesChart";
+import PurchaseStats from "@/components/purchases/PurchaseStats";
+import PurchaseTable from "@/components/purchases/PurchaseTable";
+import PurchaseDetailsDialog from "@/components/purchases/PurchaseDetailsDialog";
+import TopSuppliers from "@/components/purchases/TopSuppliers";
+import SuppliersDialog from "@/components/purchases/SuppliersDialog";
+import NewPurchaseDialog from "@/components/purchases/NewPurchaseDialog";
+import { Purchase, TopSupplier, PurchaseStat } from "@/components/purchases/types";
+
+const initialPurchases: Purchase[] = [
+  { id: "#PO-0142", supplier: "Atlas Argan Coop", initials: "AC", date: "Sep 12, 2026", items: 3, total: 12480, status: "Pending" },
+  { id: "#PO-0141", supplier: "MedTech Import", initials: "MT", date: "Sep 8, 2026", items: 6, total: 9140, status: "Paid" },
+  { id: "#PO-0140", supplier: "Textile Souss", initials: "TX", date: "Sep 3, 2026", items: 12, total: 7600, status: "Paid" },
+  { id: "#PO-0139", supplier: "BeautyCo Casa", initials: "BC", date: "Aug 28, 2026", items: 8, total: 9000, status: "Partial" },
+  { id: "#PO-0138", supplier: "ARM", initials: "AR", date: "Aug 28, 2026", items: 8, total: 9000, status: "Pending" },
+  { id: "#PO-0137", supplier: "eautyCo", initials: "eC", date: "Merch 28, 2026", items: 8, total: 9000, status: "Pending" },
+  { id: "#PO-0136", supplier: "asa", initials: "a", date: "Aug 14, 2024", items: 8, total: 9000, status: "Partial" },
+  { id: "#PO-0135", supplier: "Beauty", initials: "B", date: "Sep 28, 2021", items: 8, total: 9000, status: "Paid" },
+  { id: "#PO-0134", supplier: "Co Casa", initials: "CC", date: "Aug 28, 2022", items: 8, total: 9000, status: "Partial" },
+  { id: "#PO-0133", supplier: "B C", initials: "BC3", date: "Aug 28, 2026", items: 8, total: 9000, status: "Paid" },
+];
+
+const initialSuppliers = ["All suppliers", "Atlas Argan Coop", "MedTech Import", "Textile Souss", "BeautyCo Casa"];
+
+const stats: PurchaseStat[] = [
+  { title: "Total Purchases", value: 38220, currency: "MAD", tone: "indigo", icon: <Package className="h-4 w-4" />, foot: "This month" },
+  { title: "Pending Payments", value: 9450, currency: "MAD", tone: "amber", icon: <Clock className="h-4 w-4" />, foot: "4 suppliers waiting" },
+  { title: "Paid This Month", value: 28770, currency: "MAD", tone: "green", icon: <CheckCircle2 className="h-4 w-4" />, foot: "11 purchase orders" },
+  { title: "Active Suppliers", value: 14, tone: "sky", icon: <Users className="h-4 w-4" />, foot: "3 added this quarter" },
+];
+
+const topSuppliers: TopSupplier[] = [
+  { name: "Atlas Argan Coop", pct: 100, value: "48,200" },
+  { name: "MedTech Import", pct: 72, value: "34,700" },
+  { name: "Textile Souss", pct: 55, value: "26,400" },
+  { name: "BeautyCo Casa", pct: 41, value: "19,800" },
+  { name: "Packaging Plus", pct: 23, value: "11,100" },
+];
 
 export default function PurchasesPage() {
-  const [purchases, setPurchases] = useState<PurchaseRecord[]>([]);
-  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [supplierName, setSupplierName] = useState("");
-  const [supplierId, setSupplierId] = useState("");
-  const [lines, setLines] = useState([
-    { product_id: "", quantity: "1", unit_price: "" },
-  ]);
-  const load = useCallback(async () => {
-    try {
-      const [orders, supplierRows, productRows] = await Promise.all([
-        getPurchases(),
-        getSuppliers(),
-        getAllProducts(),
-      ]);
-      setError("");
-      setPurchases(orders);
-      setSuppliers(supplierRows);
-      setProducts(productRows);
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Unable to load purchases",
-      );
-    } finally {
-      setLoading(false);
+  const [filter, setFilter] = useState("all");
+  const [supplier, setSupplier] = useState("All suppliers");
+  const [supplierOptions, setSupplierOptions] = useState<string[]>(initialSuppliers);
+  const [toast, setToast] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [activePurchase, setActivePurchase] = useState<Purchase | null>(null);
+  const [purchases, setPurchases] = useState<Purchase[]>(initialPurchases);
+  const [isSuppliersOpen, setIsSuppliersOpen] = useState(false);
+  const [isNewPurchaseOpen, setIsNewPurchaseOpen] = useState(false);
+  const pageSize = 4;
+
+  const filtered = useMemo(() => {
+    return purchases.filter(
+      (p) =>
+        (filter === "all" || p.status.toLowerCase() === filter) &&
+        (supplier === "All suppliers" || p.supplier === supplier)
+    );
+  }, [purchases, filter, supplier]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const paginated = useMemo(() => {
+    return filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  }, [filtered, currentPage]);
+
+  const markPaid = (id: string) => {
+    setPurchases((prev) =>
+      prev.map((p) => {
+        if (p.id !== id) return p;
+        if (p.status === "Paid") return { ...p, status: "Pending" };
+        return { ...p, status: "Paid" };
+      })
+    );
+    setToast("Updated payment status");
+  };
+
+  const handleAddSupplier = (newSup: string) => {
+    if (!supplierOptions.includes(newSup)) {
+      setSupplierOptions((prev) => [...prev, newSup]);
     }
-  }, []);
+    setToast(`Added supplier "${newSup}" successfully`);
+  };
+
+  const handleAddPurchase = (newPur: Purchase) => {
+    setPurchases((prev) => [newPur, ...prev]);
+    setToast("New purchase order created successfully");
+  };
+
   useEffect(() => {
-    let cancelled = false;
-    Promise.all([getPurchases(), getSuppliers(), getAllProducts()])
-      .then(([orders, supplierRows, productRows]) => {
-        if (cancelled) return;
-        setPurchases(orders);
-        setSuppliers(supplierRows);
-        setProducts(productRows);
-      })
-      .catch((error) => {
-        if (!cancelled) setError(error.message);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  async function addSupplier(event: FormEvent) {
-    event.preventDefault();
-    if (saving || !supplierName.trim()) return;
-    setSaving(true);
-    setError("");
-    try {
-      const supplier = await createSupplier(supplierName.trim());
-      setSuppliers((current) => [...current, supplier]);
-      setSupplierId(String(supplier.id));
-      setSupplierName("");
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Unable to save supplier",
-      );
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function receive(event: FormEvent) {
-    event.preventDefault();
-    if (saving) return;
-    setSaving(true);
-    setError("");
-    try {
-      await createPurchase({
-        supplier_id: Number(supplierId),
-        items: lines.map((line) => ({
-          product_id: Number(line.product_id),
-          quantity: Number(line.quantity),
-          unit_price: Number(line.unit_price),
-        })),
-      });
-      setLines([{ product_id: "", quantity: "1", unit_price: "" }]);
-      await load();
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Unable to record purchase",
-      );
-    } finally {
-      setSaving(false);
-    }
-  }
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   return (
     <div className="space-y-6">
-      <PageHead
-        title="Purchases"
-        subtitle="Supplier orders and received stock."
-      >
-        <button disabled={loading || saving} onClick={load}>
-          Refresh
+      <PageHead title="Purchases" subtitle="Track supplier orders and outstanding payments.">
+        <button
+          className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+          onClick={() => setIsSuppliersOpen(true)}
+        >
+          Suppliers
+        </button>
+        <button
+          className="cursor-pointer rounded-lg bg-indigo-600 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-indigo-700 transition-colors"
+          onClick={() => setIsNewPurchaseOpen(true)}
+        >
+          New purchase
         </button>
       </PageHead>
-      {error && <p role="alert">{error}</p>}
-      {loading && <p role="status">Loading purchases...</p>}
-      <form onSubmit={addSupplier} className="rounded-xl border bg-white p-5">
-        <fieldset disabled={saving} className="flex flex-wrap gap-3">
-          <label>
-            Supplier name{" "}
-            <input
-              required
-              value={supplierName}
-              onChange={(e) => setSupplierName(e.target.value)}
-              className="rounded border p-2"
-            />
-          </label>
-          <button
-            type="submit"
-            className="rounded bg-indigo-600 p-2 text-white"
-          >
-            Add supplier
-          </button>
-        </fieldset>
-      </form>
-      <form onSubmit={receive} className="rounded-xl border bg-white p-5">
-        <fieldset disabled={saving || loading} className="space-y-4">
-          <h2 className="font-semibold">Receive a purchase</h2>
-          <p>Recording received goods increases product stock.</p>
-          <label>
-            Supplier{" "}
-            <select
-              required
-              value={supplierId}
-              onChange={(e) => setSupplierId(e.target.value)}
-              className="rounded border p-2"
-            >
-              <option value="">Choose supplier</option>
-              {suppliers.map((supplier) => (
-                <option key={supplier.id} value={supplier.id}>
-                  {supplier.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          {lines.map((line, index) => (
-            <div key={index} className="flex flex-wrap gap-3">
-              <label>
-                Product{" "}
-                <select
-                  required
-                  value={line.product_id}
-                  onChange={(e) =>
-                    setLines((current) =>
-                      current.map((row, i) =>
-                        i === index
-                          ? { ...row, product_id: e.target.value }
-                          : row,
-                      ),
-                    )
-                  }
-                  className="rounded border p-2"
-                >
-                  <option value="">Choose product</option>
-                  {products.map((product) => (
-                    <option key={product.id} value={product.id}>
-                      {product.name} ({product.sku})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Quantity{" "}
-                <input
-                  required
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={line.quantity}
-                  onChange={(e) =>
-                    setLines((current) =>
-                      current.map((row, i) =>
-                        i === index
-                          ? { ...row, quantity: e.target.value }
-                          : row,
-                      ),
-                    )
-                  }
-                  className="w-24 rounded border p-2"
-                />
-              </label>
-              <label>
-                Unit cost (MAD){" "}
-                <input
-                  required
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={line.unit_price}
-                  onChange={(e) =>
-                    setLines((current) =>
-                      current.map((row, i) =>
-                        i === index
-                          ? { ...row, unit_price: e.target.value }
-                          : row,
-                      ),
-                    )
-                  }
-                  className="w-28 rounded border p-2"
-                />
-              </label>
-              {lines.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setLines((current) => current.filter((_, i) => i !== index))
-                  }
-                >
-                  Remove
-                </button>
-              )}
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={() =>
-              setLines((current) => [
-                ...current,
-                { product_id: "", quantity: "1", unit_price: "" },
-              ])
-            }
-          >
-            Add line
-          </button>
-          <button
-            type="submit"
-            className="ml-4 rounded bg-indigo-600 p-2 text-white"
-          >
-            {saving ? "Saving..." : "Record received purchase"}
-          </button>
-        </fieldset>
-      </form>
-      <div className="overflow-x-auto rounded-xl border bg-white">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr>
-              <th className="p-3">Purchase</th>
-              <th>Supplier</th>
-              <th>Date</th>
-              <th>Status</th>
-              <th>Total (MAD)</th>
-              <th>Items</th>
-            </tr>
-          </thead>
-          <tbody>
-            {purchases.map((purchase) => (
-              <tr key={purchase.id} className="border-t">
-                <td className="p-3">#{purchase.id}</td>
-                <td>{purchase.supplier.name}</td>
-                <td>{new Date(purchase.created_at).toLocaleDateString()}</td>
-                <td>{purchase.status}</td>
-                <td>
-                  {purchase.items.reduce(
-                    (total, item) =>
-                      total +
-                      Math.round(Number(item.unit_price) * 100) * item.quantity,
-                    0,
-                  ) / 100}
-                </td>
-                <td>
-                  <details>
-                    <summary>{purchase.items.length} lines</summary>
-                    {purchase.items.map((item) => (
-                      <p key={item.id}>
-                        {item.product.name} × {item.quantity} —{" "}
-                        {item.unit_price} MAD each
-                      </p>
-                    ))}
-                  </details>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!loading && purchases.length === 0 && (
-          <p className="p-4">No purchases recorded.</p>
-        )}
+
+      {toast && (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-700 flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
+          <CheckCircle2 className="h-4 w-4" /> {toast}
+        </div>
+      )}
+
+      <PurchaseStats stats={stats} />
+
+      <PurchaseTable
+        purchases={paginated}
+        filter={filter}
+        onFilterChange={setFilter}
+        supplier={supplier}
+        onSupplierChange={setSupplier}
+        suppliers={supplierOptions}
+        currentPage={currentPage}
+        onPageChange={setCurrentPage}
+        totalPages={totalPages}
+        pageSize={pageSize}
+        onMarkPaid={markPaid}
+        onViewDetails={setActivePurchase}
+      />
+
+      <PurchaseDetailsDialog
+        purchase={activePurchase}
+        onClose={() => setActivePurchase(null)}
+      />
+
+      <SuppliersDialog
+        open={isSuppliersOpen}
+        onClose={() => setIsSuppliersOpen(false)}
+        suppliers={supplierOptions}
+        onAddSupplier={handleAddSupplier}
+      />
+
+      <NewPurchaseDialog
+        open={isNewPurchaseOpen}
+        onClose={() => setIsNewPurchaseOpen(false)}
+        onAddPurchase={handleAddPurchase}
+        suppliers={supplierOptions}
+      />
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="rounded-[14px] border border-slate-200 bg-white shadow-card p-5">
+          <PurchasesVsSalesChart />
+        </div>
+        <TopSuppliers suppliers={topSuppliers} />
       </div>
     </div>
   );

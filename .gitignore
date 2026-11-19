@@ -66,3 +66,6 @@ docker-compose.override.yml
 /caisse_checklist
 /caisse.md
 /CAISSE_GUIDE.md
+/CAISSE_INVENTORY_TECHNOLOGIES.md
+/CAISSE_GUIDE_DARIJA.md
+/INVENTORY_GUIDE.md

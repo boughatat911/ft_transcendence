@@ -1,4 +1,7 @@
-import { CURRENT_ORGANIZATION_ID, checkOrganization } from '../organization/current-organization.js';
+import {
+  CURRENT_ORGANIZATION_ID,
+  checkOrganization,
+} from '../organization/current-organization.js';
 import {
   ConflictException,
   Injectable,
@@ -8,6 +11,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
 import { Inventory } from './entities/inventory.entity.js';
 import { CreateInventoryDto } from './dto/create-inventory.dto.js';
+import { Organization } from '../organization/entities/organization.entity.js';
 import { Product } from '../product/entities/product.entity.js';
 
 @Injectable()
@@ -15,11 +19,41 @@ export class InventoryService {
   constructor(
     @InjectRepository(Inventory)
     private readonly inventoryRepository: Repository<Inventory>,
+    @InjectRepository(Organization)
+    private readonly organizationRepository: Repository<Organization>,
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
   ) {}
-  findAll() {
-    return this.inventoryRepository.find({ where: { organization_id: CURRENT_ORGANIZATION_ID } });
+  async getCurrent() {
+    const existing = await this.inventoryRepository.findOneBy({
+      organization_id: CURRENT_ORGANIZATION_ID,
+    });
+    if (existing) return existing;
+
+    const organization = await this.organizationRepository.findOneBy({
+      id: CURRENT_ORGANIZATION_ID,
+    });
+    if (!organization) throw new NotFoundException('Organization not found');
+
+    // The database unique index serializes concurrent first-use requests.
+    await this.inventoryRepository
+      .createQueryBuilder()
+      .insert()
+      .values({
+        organization_id: CURRENT_ORGANIZATION_ID,
+        name: 'Main warehouse',
+        city: organization.city ?? '',
+      })
+      .orIgnore()
+      .execute();
+    return this.inventoryRepository.findOneByOrFail({
+      organization_id: CURRENT_ORGANIZATION_ID,
+    });
+  }
+
+  async findAll() {
+    // Preserve the legacy array response while returning exactly one warehouse.
+    return [await this.getCurrent()];
   }
 
   async findOne(id: number) {
@@ -52,10 +86,7 @@ export class InventoryService {
         'COALESCE(SUM(CASE WHEN product.stock_quantity = 0 THEN 1 ELSE 0 END), 0)',
         'out_of_stock_products',
       )
-      .addSelect(
-        'COUNT(DISTINCT product.category_id)',
-        'category_count',
-      )
+      .addSelect('COUNT(DISTINCT product.category_id)', 'category_count')
       .where('product.inventory_id = :inventoryId', { inventoryId: id })
       .getRawOne<{
         total_products: string;
@@ -82,14 +113,11 @@ export class InventoryService {
     const existingInventory = await this.inventoryRepository.findOne({
       where: {
         organization_id: CURRENT_ORGANIZATION_ID,
-        name,
       },
     });
 
     if (existingInventory) {
-      throw new ConflictException(
-        `An inventory named "${name}" already exists in this organization`,
-      );
+      throw new ConflictException('This organization already has a warehouse');
     }
 
     const inventory = this.inventoryRepository.create({
@@ -107,7 +135,7 @@ export class InventoryService {
           .driverError?.code === '23505'
       ) {
         throw new ConflictException(
-          `An inventory named "${name}" already exists in this organization`,
+          'This organization already has a warehouse',
         );
       }
 

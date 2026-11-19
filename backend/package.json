@@ -20,7 +20,11 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "migrate": "node --env-file=../.env scripts/migrate.mjs",
+    "prestart": "npm run migrate",
+    "prestart:dev": "npm run migrate",
+    "prestart:debug": "npm run migrate"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
