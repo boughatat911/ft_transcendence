@@ -12,6 +12,7 @@ import type { Relation } from 'typeorm';
 
 @Entity('inventory')
 @Index(['organization_id', 'name'], { unique: true })
+@Index('one_inventory_per_organization', ['organization_id'], { unique: true })
 export class Inventory {
   @PrimaryGeneratedColumn()
   id: number;

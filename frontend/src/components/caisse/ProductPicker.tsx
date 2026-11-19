@@ -53,7 +53,7 @@ export default function ProductPicker({ onAdd, cart }: { onAdd: (product: Produc
                     <h2 id="products-title" className="text-base font-semibold">
                         Products
                     </h2>
-                    <p className="mt-1 text-sm text-slate-500">Search by name or SKU, then add to the sale.</p>
+                    <p className="mt-1 text-sm text-slate-500">Search by name, then add to the sale.</p>
                 </div>
                 <button
                     type="button"
@@ -71,7 +71,7 @@ export default function ProductPicker({ onAdd, cart }: { onAdd: (product: Produc
                     <input
                         type="search"
                         aria-label="Search products"
-                        placeholder="Product name or SKU"
+                        placeholder="Product name"
                         value={searchInput}
                         onChange={(event) => setSearchInput(event.target.value)}
                         className={`${inputClass} !mt-0 !pl-10`}
@@ -99,7 +99,7 @@ export default function ProductPicker({ onAdd, cart }: { onAdd: (product: Produc
                     <Package aria-hidden="true" className="mx-auto mb-3 text-slate-300" size={36} />
                     <p className="font-medium">No products found</p>
                     <p className="mt-1 text-sm text-slate-500">
-                        Try a different name or SKU, or add products in Inventory.
+                        Try a different name, or add products in Inventory.
                     </p>
                 </div>
             ) : (
@@ -133,7 +133,6 @@ export default function ProductPicker({ onAdd, cart }: { onAdd: (product: Produc
                                     </span>
                                 </div>
                                 <h3 className="break-words font-semibold">{product.name}</h3>
-                                <p className="mt-1 break-all text-xs text-slate-500">{product.sku}</p>
                                 <p className="mb-4 mt-3 text-lg font-bold">{money(product.selling_price)}</p>
                                 <button
                                     type="button"

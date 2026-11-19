@@ -9,7 +9,6 @@ export type CaisseSession = {
 export type Product = {
     id: number;
     name: string;
-    sku: string;
     selling_price: string | number;
     stock_quantity: number;
 };

@@ -49,7 +49,7 @@ const navSections: NavSection[] = [
     items: [
       { name: 'Caisse', href: '/caisse', icon: Wallet },
       { name: 'Sales & Orders', href: '/sales', icon: ShoppingCart },
-      { name: 'Inventory', href: '/inventory', icon: Box, badge: '12' },
+      { name: 'Inventory', href: '/inventory', icon: Box}, // reah msaht part li kant fhad line badge no need
       { name: 'Purchases', href: '/purchases', icon: Truck },
       { name: 'Expenses', href: '/expenses', icon: Receipt },
       { name: 'Employees', href: '/employees', icon: Users },
@@ -106,9 +106,9 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                       <Icon />
                     </span>
                     <span className="sidebar-nav-item-text">{item.name}</span>
-                    {item.badge && (
+                    {/* {item.badge && (
                       <span className="sidebar-nav-item-badge">{item.badge}</span>
-                    )}
+                    )} */}
                     {item.dot && <span className="sidebar-nav-item-dot" />}
                   </Link>
                 );

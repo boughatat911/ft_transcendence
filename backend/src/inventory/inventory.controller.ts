@@ -20,6 +20,11 @@ export class InventoryController {
     return this.inventoryService.findAll();
   }
 
+  @Get('current')
+  getCurrent() {
+    return this.inventoryService.getCurrent();
+  }
+
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.inventoryService.findOne(id);

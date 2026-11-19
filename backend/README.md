@@ -21,17 +21,29 @@
   <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
   [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
 
-## Production database setup
+## Database setup (development and production)
 
-Configure the root `.env` with the target database connection variables. From the backend directory, apply the baseline before starting the API with `NODE_ENV=production`.
+Configure the root `.env` with the target database connection variables. From the backend directory, apply the migrations before starting the API. TypeORM schema synchronization is disabled in every environment so data migrations run before schema constraints are enforced.
 
 ```sh
 node --env-file=../.env scripts/migrate.mjs
 ```
 
-Docker Compose runs this migration command before starting the backend. Checkout requests from the frontend carry a persistent UUID so retries return the original sale. Expenses are saved in PostgreSQL and read by the accounting pages.
+Docker Compose runs this migration command before starting the backend. The `npm start`, `npm run start:dev`, and `npm run start:debug` commands also run migrations through their prestart hooks. Direct `node dist/main.js` / `npm run start:prod` starts require migrations to have been applied first. Checkout requests from the frontend carry a persistent UUID so retries return the original sale. Expenses are saved in PostgreSQL and read by the accounting pages.
 
 The baseline supports a fresh database or the current TypeORM-synchronized schema. It provisions organization 1 for the pre-authentication workspace and preserves existing rows. Demo products are optional and can be added with `make seed-demo-products` from the repository root.
+
+## One warehouse per organization
+
+The database enforces `one_inventory_per_organization`. `GET /inventory/current` returns the current organization's warehouse and creates it on first use if necessary. `GET /inventory` keeps its legacy array shape, containing one warehouse. A second `POST /inventory` returns 409 regardless of its name. Product creation resolves the warehouse on the server: clients can omit `inventory_id`; a supplied ID must belong to the current organization. Product updates cannot move products to another organization's warehouse.
+
+Migration `003-single-warehouse.sql` keeps the oldest warehouse ID per organization, moves its other products into that warehouse, archives retired warehouse metadata and original product assignments in `warehouse_consolidation_archive`, and removes the now-empty retired warehouses. Product IDs, quantities, sale/purchase links, and stock movement history are preserved. Missing warehouses are provisioned for existing organizations. Future organizations receive a warehouse on first use.
+
+Migration `004-remove-product-sku.sql` removes the obsolete product-code column and its constraints. Products are identified by their database IDs; names need not be unique. The baseline and warehouse migration are compatible with repeated runs after column removal. Legacy code conflicts no longer block warehouse consolidation; all products and their history remain separate.
+
+The demo seed now matches its existing rows by warehouse, generated demo name, and demo description under a table lock. Rerunning it does not duplicate unchanged demo rows or reset their stock. Opening movement references use product IDs. If you rename a demo product or change its identifying demo description, rerunning the seed can create the missing original demo entry again.
+
+Back up an existing database before deployment. Test migrations on a copy if other branches added warehouse relationships; this migration covers the current schema. The existing authentication placeholder still selects organization 1; when authentication lands, replace the shared organization context, not a warehouse ID sent by the browser.
 
 ## Description
 
