@@ -10,7 +10,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Purchase } from "./types";
+import type { Purchase } from "./types";
 
 type Props = {
   open: boolean;
@@ -31,13 +31,13 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
     e.preventDefault();
     const newErrors: Record<string, string> = {};
 
-    const numItems = parseInt(items, 10);
-    if (!items || isNaN(numItems) || numItems <= 0) {
-      newErrors.items = "Items count must be at least 1.";
+    const numItems = Number(items);
+    if (!Number.isInteger(numItems) || numItems <= 0) {
+      newErrors.items = "Items count must be a positive whole number.";
     }
 
-    const numTotal = parseFloat(total);
-    if (!total || isNaN(numTotal) || numTotal <= 0) {
+    const numTotal = Number(total);
+    if (!Number.isFinite(numTotal) || numTotal <= 0) {
       newErrors.total = "Total amount must be greater than 0.";
     }
 
