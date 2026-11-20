@@ -10,7 +10,7 @@ import PurchaseDetailsDialog from "@/components/purchases/PurchaseDetailsDialog"
 import TopSuppliers from "@/components/purchases/TopSuppliers";
 import SuppliersDialog from "@/components/purchases/SuppliersDialog";
 import NewPurchaseDialog from "@/components/purchases/NewPurchaseDialog";
-import { Purchase, TopSupplier, PurchaseStat } from "@/components/purchases/types";
+import type { Purchase, TopSupplier, PurchaseStat } from "@/components/purchases/types";
 
 const initialPurchases: Purchase[] = [
   { id: "#PO-0142", supplier: "Atlas Argan Coop", initials: "AC", date: "Sep 12, 2026", items: 3, total: 12480, status: "Pending" },
@@ -18,14 +18,14 @@ const initialPurchases: Purchase[] = [
   { id: "#PO-0140", supplier: "Textile Souss", initials: "TX", date: "Sep 3, 2026", items: 12, total: 7600, status: "Paid" },
   { id: "#PO-0139", supplier: "BeautyCo Casa", initials: "BC", date: "Aug 28, 2026", items: 8, total: 9000, status: "Partial" },
   { id: "#PO-0138", supplier: "ARM", initials: "AR", date: "Aug 28, 2026", items: 8, total: 9000, status: "Pending" },
-  { id: "#PO-0137", supplier: "eautyCo", initials: "eC", date: "Merch 28, 2026", items: 8, total: 9000, status: "Pending" },
-  { id: "#PO-0136", supplier: "asa", initials: "a", date: "Aug 14, 2024", items: 8, total: 9000, status: "Partial" },
-  { id: "#PO-0135", supplier: "Beauty", initials: "B", date: "Sep 28, 2021", items: 8, total: 9000, status: "Paid" },
-  { id: "#PO-0134", supplier: "Co Casa", initials: "CC", date: "Aug 28, 2022", items: 8, total: 9000, status: "Partial" },
-  { id: "#PO-0133", supplier: "B C", initials: "BC3", date: "Aug 28, 2026", items: 8, total: 9000, status: "Paid" },
+  { id: "#PO-0137", supplier: "Leo Messi", initials: "M10", date: "Merch 28, 2026", items: 1, total: 100, status: "Pending" },
+  { id: "#PO-0136", supplier: "Cristiano Ronaldo", initials: "CR7", date: "Aug 14, 2024", items: 8, total: 1200, status: "Partial" },
+  { id: "#PO-0135", supplier: "Beauty", initials: "B", date: "Sep 28, 2021", items: 6, total: 4250, status: "Paid" },
+  { id: "#PO-0134", supplier: "RONALDO", initials: "R9", date: "Aug 28, 2022", items: 5, total: 5000, status: "Partial" },
+  { id: "#PO-0133", supplier: "B C", initials: "BC3", date: "Aug 28, 2026", items: 2, total: 3000, status: "Paid" },
 ];
 
-const initialSuppliers = ["All suppliers", "Atlas Argan Coop", "MedTech Import", "Textile Souss", "BeautyCo Casa"];
+const initialSuppliers = ["All suppliers", ...new Set(initialPurchases.map((p) => p.supplier))];
 
 const stats: PurchaseStat[] = [
   { title: "Total Purchases", value: 38220, currency: "MAD", tone: "indigo", icon: <Package className="h-4 w-4" />, foot: "This month" },
@@ -67,15 +67,16 @@ export default function PurchasesPage() {
     return filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   }, [filtered, currentPage]);
 
-  const markPaid = (id: string) => {
+  const updatePurchaseStatus = (id: string, status: Purchase["status"]) => {
     setPurchases((prev) =>
-      prev.map((p) => {
-        if (p.id !== id) return p;
-        if (p.status === "Paid") return { ...p, status: "Pending" };
-        return { ...p, status: "Paid" };
-      })
+      prev.map((purchase) =>
+        purchase.id === id
+          ? { ...purchase, status }
+          : purchase
+      )
     );
-    setToast("Updated payment status");
+    setCurrentPage(1);
+    setToast(`Purchase marked as ${status}`);
   };
 
   const handleAddSupplier = (newSup: string) => {
@@ -123,16 +124,23 @@ export default function PurchasesPage() {
 
       <PurchaseTable
         purchases={paginated}
+        totalPurchases={filtered.length}
         filter={filter}
-        onFilterChange={setFilter}
+        onFilterChange={(value) => {
+          setFilter(value);
+          setCurrentPage(1);
+        }}
         supplier={supplier}
-        onSupplierChange={setSupplier}
+        onSupplierChange={(value) => {
+          setSupplier(value);
+          setCurrentPage(1);
+        }}
         suppliers={supplierOptions}
         currentPage={currentPage}
         onPageChange={setCurrentPage}
         totalPages={totalPages}
         pageSize={pageSize}
-        onMarkPaid={markPaid}
+        onUpdateStatus={updatePurchaseStatus}
         onViewDetails={setActivePurchase}
       />
 
