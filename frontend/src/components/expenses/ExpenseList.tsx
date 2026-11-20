@@ -1,0 +1,70 @@
+import type { Expense } from "@/types/expense";
+
+type ExpenseListProps = {
+  expenses: Expense[];
+};
+
+export default function ExpenseList({ expenses }: ExpenseListProps) {
+  return (
+    <div className="rounded-[14px] border border-slate-200 bg-white p-5 shadow-card">
+      <h3 className="text-[15px] font-semibold text-slate-900">Expenses entered</h3>
+      <p className="mb-4 text-xs text-slate-500">
+        Not saved yet: they disappear when you refresh the page.
+      </p>
+
+      {expenses.length === 0 && (
+        <p className="text-[13px] text-slate-500">No expenses yet. Fill the form to add one.</p>
+      )}
+
+      <ul className="divide-y divide-slate-100">
+        {expenses.map((expense) => (
+          <li key={expense.id} className="space-y-1.5 py-3">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[13.5px] font-medium text-slate-900">
+                  {expense.categoryName}
+                  {expense.isEquipment && (
+                    <span className="ml-2 rounded bg-sky-50 px-1.5 py-0.5 text-[11px] text-sky-700">
+                      Equipment · {expense.usefulLifeYears} years
+                    </span>
+                  )}
+                </p>
+                <p className="text-xs text-slate-500">
+                  {expense.date}
+                  {expense.receiptNumber && ` · n° ${expense.receiptNumber}`}
+                  {expense.note && ` · ${expense.note}`}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-[13.5px] font-semibold text-slate-900">{expense.amountTTC} MAD</p>
+                <p
+                  className={
+                    expense.paymentStatus === "paid"
+                      ? "text-xs text-emerald-600"
+                      : "text-xs text-amber-600"
+                  }
+                >
+                  {expense.paymentStatus === "paid" ? "Paid" : `To pay before ${expense.dueDate}`}
+                </p>
+              </div>
+            </div>
+
+            {expense.chargeType === "excluded" && (
+              <p className="text-xs text-slate-400">Not counted in activity costs</p>
+            )}
+            <div className="flex flex-wrap gap-1.5">
+              {expense.allocations.map((allocation) => (
+                <span
+                  key={allocation.costCenterId}
+                  className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600"
+                >
+                  {allocation.costCenterName} {allocation.percentage}% · {allocation.amount} MAD
+                </span>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
