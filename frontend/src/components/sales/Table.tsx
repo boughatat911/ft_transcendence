@@ -9,7 +9,7 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-import { Order } from "./types";
+import type { Order } from "./types";
 
 export type TableProps = {
   orders: Order[];
@@ -26,8 +26,8 @@ export default function Table({
   orders,
   totalOrders = orders.length,
   currentPage = 1,
-  totalPages = Math.max(1, Math.ceil(totalOrders / 5)),
   pageSize = 5,
+  totalPages = Math.max(1, Math.ceil(totalOrders / pageSize)),
   onPageChange,
   onViewOrder,
   className = "",
@@ -54,17 +54,9 @@ export default function Table({
     return pages;
   };
 
-  const handleView = (order: Order) => {
-    if (onViewOrder) {
-      onViewOrder(order);
-    } else {
-      console.log("View order details:", order.id);
-    }
-  };
+  const handleView = (order: Order) => onViewOrder?.(order);
+  const handlePageChange = (page: number) => onPageChange?.(page);
 
-  const handlePageChange = (page: number) => {
-    onPageChange?.(page);
-  };
 
   return (
     <div className={`w-full ${className}`}>
@@ -119,18 +111,25 @@ export default function Table({
                   className="hover:bg-slate-50/80 transition-colors border-b border-slate-100 last:border-b-0"
                 >
                   <TableCell className="py-3 pl-[18px] pr-3.5 whitespace-nowrap">
-                    <span
+                    <button
+                      type="button"
                       onClick={() => handleView(order)}
                       className="font-semibold text-indigo-600 hover:text-indigo-700 cursor-pointer"
                     >
                       {order.id}
-                    </span>
+                    </button>
                   </TableCell>
                   <TableCell className="py-3 px-3.5 whitespace-nowrap font-medium text-slate-800">
                     {order.customer}
                   </TableCell>
                   <TableCell className="py-3 px-3.5 whitespace-nowrap text-slate-500">
-                    {order.date}
+                    {new Date(order.date).toLocaleString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </TableCell>
                   <TableCell className="py-3 px-3.5 whitespace-nowrap">
                     <div className="flex items-center gap-2">
@@ -239,6 +238,3 @@ export default function Table({
     </div>
   );
 }
-
-// Backwards compatibility export
-export type DataTableFeatures = Record<string, unknown>;
