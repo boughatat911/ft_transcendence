@@ -8,7 +8,7 @@ export class invitation {
     @PrimaryGeneratedColumn()
     id : number;
     
-    @Column({nullable: true})
+    @Column({type: "varchar"})
     token: string;
     
     @Column({type: "enum", enum: userType})
@@ -17,8 +17,14 @@ export class invitation {
     @Column({type: "varchar", nullable: true})
     email: string;
 
-    @Column({type: "varchar"})
-    DateExperation: string;
+    @Column({ type: "int" })
+    organization_id: number;
+
+    @Column({type: "timestamp"})
+    DateExperation: Date;
+
+    @Column({ type: "timestamp", nullable: true })
+    acceptedAt: Date | null;
 
     @CreateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP})
     createDat : Date;

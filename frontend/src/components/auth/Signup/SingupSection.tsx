@@ -6,7 +6,7 @@ import BrandLogo from "../BrandLogo";
 export default function SignupSection(){
 
     return (
-        <section className="flex min-h-screen item-center justify-center bg-white px-6 py-12">
+        <section className="flex min-h-screen items-center justify-center bg-white px-6 py-12">
             <div className="w-full max-w-sm">
                 <BrandLogo />
 
@@ -24,9 +24,9 @@ export default function SignupSection(){
                     Already have an account?{" "}
                     <Link
                         href="/signin"
-                        className="font-semibold text-[#5048E4] hover:underlne"
+                        className="font-semibold text-[#5048E4] hover:underline"
                     >
-                        Sing in
+                        Sign in
                     </Link>
                 </p>
             </div>

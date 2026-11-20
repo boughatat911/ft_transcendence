@@ -20,9 +20,9 @@ export class RegisterDto{
     FullName : string
 
 
-    @IsString()
-    @IsNotEmpty()
-    // @Length(5, 20)
-    organization_name: string;
+    // @IsString()
+    // @IsNotEmpty()
+    // // @Length(5, 20)
+    // organization_name: string;
 
 } 

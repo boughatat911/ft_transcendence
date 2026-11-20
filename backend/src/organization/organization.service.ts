@@ -4,13 +4,16 @@ import { UpdateOrganizationDto } from './dto/update-organization.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Organization } from './entities/organization.entity.js';
 import { Repository } from 'typeorm';
+import { User } from '../users/user.Entity.js';
+import { NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class OrganizationService {
-  @InjectRepository(Organization) private readonly organizationRepository: Repository<Organization> 
+  @InjectRepository(Organization) private readonly organizationRepository: Repository<Organization>;
+  @InjectRepository(User) private readonly userRepository: Repository<User>;
+  
 
-
-  async create(createOrganizationDto: CreateOrganizationDto) {
+  async create(createOrganizationDto: CreateOrganizationDto, id: number) {
     const { organization_name, city, phoneNumber, address } = createOrganizationDto;
     const Org = await this.organizationRepository.findOne({where: { organization_name }})
     
@@ -18,17 +21,25 @@ export class OrganizationService {
       throw new BadRequestException("organization name already exist");
     }
 
-      let NewOrganization = this.organizationRepository.create({
-        organization_name,
-        city,
-        phoneNumber,
-        address
-      })
-
-    NewOrganization = await this.organizationRepository.save(NewOrganization);
+    let NewOrganization = this.organizationRepository.create({
+      organization_name,
+      city,
+      phoneNumber,
+      address,
+      ownerUserId: id
+    })
     
-    return { NewOrganizationId: NewOrganization.id , message: 'new organization created successfully'};
+    NewOrganization = await this.organizationRepository.save(NewOrganization);
 
+    const user = await this.userRepository.findOne({ where: { id } });
+    if (!user){
+      throw new NotFoundException();
+    }
+
+    user.organization_id = NewOrganization.id;
+    this.userRepository.save(user);
+
+    return { NewOrganizationId: NewOrganization.id , message: 'new organization created successfully'};
   }
 
   findAll() {
