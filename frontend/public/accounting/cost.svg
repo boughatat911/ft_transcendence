@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-label="Cost split between activities">
+  <rect width="640" height="320" fill="#ECFEFF"/>
+
+  <g transform="rotate(-90 200 160)" fill="none" stroke-width="34">
+    <circle cx="200" cy="160" r="80" stroke="#4F46E5" stroke-dasharray="251.3 502.65"/>
+    <circle cx="200" cy="160" r="80" stroke="#0EA5E9" stroke-dasharray="150.8 502.65" stroke-dashoffset="-251.3"/>
+    <circle cx="200" cy="160" r="80" stroke="#10B981" stroke-dasharray="100.5 502.65" stroke-dashoffset="-402.1"/>
+  </g>
+  <circle cx="200" cy="160" r="62" fill="#FFFFFF"/>
+  <text x="200" y="156" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#64748B">Total cost</text>
+  <text x="200" y="178" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#0F172A">100%</text>
+
+  <rect x="340" y="64" width="250" height="192" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="14">
+    <rect x="360" y="88" width="12" height="12" rx="3" fill="#4F46E5"/>
+    <text x="380" y="99" fill="#334155">Store</text>
+    <text x="570" y="99" text-anchor="end" font-weight="700" fill="#0F172A">50%</text>
+    <rect x="360" y="110" width="210" height="8" rx="4" fill="#E2E8F0"/>
+    <rect x="360" y="110" width="105" height="8" rx="4" fill="#4F46E5"/>
+    <rect x="360" y="144" width="12" height="12" rx="3" fill="#0EA5E9"/>
+    <text x="380" y="155" fill="#334155">Online sales</text>
+    <text x="570" y="155" text-anchor="end" font-weight="700" fill="#0F172A">30%</text>
+    <rect x="360" y="166" width="210" height="8" rx="4" fill="#E2E8F0"/>
+    <rect x="360" y="166" width="63" height="8" rx="4" fill="#0EA5E9"/>
+    <rect x="360" y="200" width="12" height="12" rx="3" fill="#10B981"/>
+    <text x="380" y="211" fill="#334155">Delivery</text>
+    <text x="570" y="211" text-anchor="end" font-weight="700" fill="#0F172A">20%</text>
+    <rect x="360" y="222" width="210" height="8" rx="4" fill="#E2E8F0"/>
+    <rect x="360" y="222" width="42" height="8" rx="4" fill="#10B981"/>
+  </g>
+</svg>
