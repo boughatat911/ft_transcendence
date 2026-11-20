@@ -15,7 +15,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <AuthProvider>
-          <DashboardShell>{children}</DashboardShell>
+          {/* <h1 className='font-xl bg-blue-500'>RootLayout</h1> */}
+          {children}
         </AuthProvider>
       </body>
     </html>

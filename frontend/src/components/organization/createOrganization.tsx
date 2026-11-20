@@ -1,6 +1,7 @@
 
+import { AuthContext } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation"
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useContext, useState } from "react";
 
 
 export default function CreateOrganizationPage() {
@@ -13,6 +14,7 @@ export default function CreateOrganizationPage() {
     };
     
     const route = useRouter();
+    const { authUser, setAuthUser } = useContext(AuthContext)
 
     const [form, setForm] = useState<OrganizationForm>({
         organization_name: "",
@@ -82,8 +84,9 @@ export default function CreateOrganizationPage() {
             )
         }
 
-        route.push("/dashboard");
-        route.refresh();
+        setAuthUser({ ...authUser, organization_id: data.NewOrganizationId })
+        // route.push("/dashboard");
+        // route.refresh();
 
         } catch (err) {
             setError(
