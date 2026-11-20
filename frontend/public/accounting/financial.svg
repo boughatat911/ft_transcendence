@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-label="Cash flow and payment due dates">
+  <rect width="640" height="320" fill="#FFFBEB"/>
+
+  <rect x="48" y="44" width="372" height="232" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="70" y="76" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#0F172A">Cash flow</text>
+  <g stroke="#F1F5F9">
+    <line x1="70" y1="110" x2="398" y2="110"/><line x1="70" y1="150" x2="398" y2="150"/>
+    <line x1="70" y1="190" x2="398" y2="190"/><line x1="70" y1="230" x2="398" y2="230"/>
+  </g>
+  <path d="M70 220 L120 200 L170 208 L220 170 L270 178 L320 136 L370 120 L398 104 L398 250 L70 250 Z" fill="#FEF3C7"/>
+  <polyline points="70,220 120,200 170,208 220,170 270,178 320,136 370,120 398,104" fill="none" stroke="#D97706" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="398" cy="104" r="6" fill="#D97706"/>
+  <line x1="70" y1="250" x2="398" y2="250" stroke="#CBD5E1"/>
+
+  <rect x="452" y="44" width="140" height="124" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <path d="M466 44h112a14 14 0 0 1 14 14v18H452V58a14 14 0 0 1 14-14z" fill="#DC2626"/>
+  <text x="522" y="67" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">DUE DATE</text>
+  <text x="522" y="130" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" fill="#0F172A">30</text>
+  <text x="522" y="154" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#64748B">Pay supplier</text>
+  <rect x="482" y="36" width="8" height="18" rx="4" fill="#475569"/>
+  <rect x="554" y="36" width="8" height="18" rx="4" fill="#475569"/>
+
+  <g fill="#F59E0B" stroke="#B45309" stroke-width="2">
+    <ellipse cx="522" cy="262" rx="44" ry="12"/>
+    <rect x="478" y="250" width="88" height="12" stroke="none"/>
+    <ellipse cx="522" cy="250" rx="44" ry="12"/>
+    <rect x="478" y="236" width="88" height="14" stroke="none"/>
+    <ellipse cx="522" cy="236" rx="44" ry="12"/>
+    <rect x="478" y="222" width="88" height="14" stroke="none"/>
+    <ellipse cx="522" cy="222" rx="44" ry="12" fill="#FCD34D"/>
+  </g>
+  <text x="522" y="227" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#92400E">MAD</text>
+</svg>
