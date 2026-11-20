@@ -2,9 +2,6 @@
 
 import type { Metadata } from 'next';
 import ComingSoon from '@/components/ComingSoon';
-import { useContext, useEffect } from 'react';
-import { AuthContext } from '@/contexts/AuthContext';
-import { useRouter } from 'next/navigation';
 
 
 // export const metadata: Metadata = {
@@ -12,32 +9,7 @@ import { useRouter } from 'next/navigation';
 //   description: 'Overview of your business performance and key metrics.',
 // };
 
-
-
 export default function DashboardPage() {
-  
-  const { isLoggedIn, isAuthLoaded } = useContext(AuthContext);
-  const router = useRouter()
-
-
-  useEffect(() => {
-    if (!isAuthLoaded){
-      return ;
-    }
-    if (!isLoggedIn){
-      router.push("/signin");
-    }
-
-  }, [isLoggedIn, isAuthLoaded])
-
-  if (!isAuthLoaded) {
-    return null
-  }
-
-  if (!isLoggedIn) {
-    return null
-  }
-  
   return (
     <>
       <div className="page-header">
