@@ -23,7 +23,7 @@ export class AuthProvider {
 
      public async Register (registerdto : RegisterDto){
     
-            const {email , password, FullName, organization_name} = registerdto;
+            const {email , password, FullName} = registerdto;
             const UserfromDb = await this.usersRepository.findOne({ where : {email} });
             if (UserfromDb) throw new BadRequestException("user already exist");
     
@@ -32,7 +32,6 @@ export class AuthProvider {
                 email,
                 FullName,
                 password: passwordHach,
-                organization_name,
                 verificationToken: randomBytes(32).toString('hex')
             });
     

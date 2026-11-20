@@ -22,14 +22,14 @@ import { MailModule } from '../mail/mail.module.js';
     MailModule,
     TypeOrmModule.forFeature([User]),
     JwtModule.registerAsync({
+      global: true,
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => {
-        return {
-          global: true,
-          secret: config.get<string>("JWT_SECRET"),
-          signOptions: {expiresIn: config.get<number>("JWT_EXPIRE_IN") }
-        }
-      }
+      useFactory: (config: ConfigService) => ({
+        secret: config.getOrThrow<string>('JWT_SECRET'),
+        signOptions: {
+          expiresIn: config.get<number>('JWT_EXPIRE_IN'),
+        },
+      }),
     })
   ]
 })

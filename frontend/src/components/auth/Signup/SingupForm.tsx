@@ -11,7 +11,7 @@ export default function SingupForm() {
     const router = useRouter();
 
     const [fullName, setFullName] = useState("");
-    const [businessName, setBusinessName] = useState("");
+    // const [businessName, setBusinessName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPasswword] = useState("");
@@ -49,7 +49,7 @@ export default function SingupForm() {
                     FullName: fullName.trim(),
                     email: email.trim(),
                     password: password,
-                    organization_name: businessName.trim()
+                    // organization_name: businessName.trim()
                 }),
             }
         );
@@ -105,7 +105,7 @@ export default function SingupForm() {
                 />
             </div>
 
-            <div>
+            {/* <div>
                 <label htmlFor="busineessName" className={labelStyle}>
                     business name
                 </label>
@@ -120,7 +120,7 @@ export default function SingupForm() {
                     className={inputStyle}
                     // required
                 />
-            </div>
+            </div> */}
 
             <div>
                 <label htmlFor="email" className={labelStyle}>
