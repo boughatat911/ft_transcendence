@@ -1,13 +1,9 @@
-export type AvatarColor = "g" | "green" | "s" | "sky" | "a" | "amber" | "i" | "indigo";
+export type AvatarColor = "green" | "sky" | "amber" | "indigo";
 
-const avatarGradients: Record<string, string> = {
-  g: "bg-gradient-to-br from-[#059669] to-[#0891B2]",
+const avatarGradients: Record<AvatarColor, string> = {
   green: "bg-gradient-to-br from-[#059669] to-[#0891B2]",
-  s: "bg-gradient-to-br from-[#0284C7] to-[#4F46E5]",
   sky: "bg-gradient-to-br from-[#0284C7] to-[#4F46E5]",
-  a: "bg-gradient-to-br from-[#D97706] to-[#DC2626]",
   amber: "bg-gradient-to-br from-[#D97706] to-[#DC2626]",
-  i: "bg-gradient-to-br from-[#4F46E5] to-[#7C3AED]",
   indigo: "bg-gradient-to-br from-[#4F46E5] to-[#7C3AED]",
 };
 

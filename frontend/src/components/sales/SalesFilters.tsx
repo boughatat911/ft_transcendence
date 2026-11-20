@@ -19,7 +19,7 @@ type Props = {
   paymentMethodOptions: Option[];
   selectedStatus: string;
   onStatusChange: (val: string) => void;
-  statusTabItems: { value: string; label: string; count: number }[];
+  statusTabItems: { value: string; label: string }[];
   onResetFilters: () => void;
   hasResults: boolean;
 };
