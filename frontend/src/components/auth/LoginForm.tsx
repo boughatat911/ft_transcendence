@@ -4,12 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useState } from "react";
 import SocialLogin from "./SocialLogin";
+import { useContext } from "react";
+import { AuthContext } from "@/contexts/AuthContext";
 
 
 
 export default function LoginForm() {
 
     const router = useRouter();
+    const { isLoggedIn, setIsLoggedIn, authUser, setAuthUser } = useContext(AuthContext)
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -51,18 +54,20 @@ export default function LoginForm() {
                 // throw new Error ("Login failed, please try again");
             }
 
-            if (data.user.organization_id == null) {
-                router.push("/create-org")
-                return;
-            }
+            // if (data.user.organization_id == null) {
+            //     router.push("/create-org")
+            //     return;
+            // }
 
-            if (data.message === "Verification token has been sent to your email, please verify your email address"){
-                setError(data.message);
-                return;
-            }
-            
+            // if (data.message === "Verification token has been sent to your email, please verify your email address"){
+            //     setError(data.message);
+            //     return;
+            // }
 
-            if (data.message === "Login successful"){
+            if (data.message === "Login successful") {
+                setIsLoggedIn(true)
+                setAuthUser(data.user)
+
                 router.push("/dashboard");
                 router.refresh();
             }

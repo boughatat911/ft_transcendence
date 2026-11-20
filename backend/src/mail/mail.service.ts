@@ -68,4 +68,21 @@ export class MailService {
                 throw new RequestTimeoutException();
             }
     }
+
+
+     public async sendInvitationtemplate (email: string, InvitationLink: string){
+
+        try{
+            await this.mailerService.sendMail({
+                    to: email,
+                    from: `<no-reply@SellerFlow.com>`,
+                    subject: 'Reset password',
+                    template: 'sendInvitation',
+                    context: { InvitationLink }
+            })
+            } catch (error) {
+                console.log(error);
+                throw new RequestTimeoutException();
+            }
+    }
 }

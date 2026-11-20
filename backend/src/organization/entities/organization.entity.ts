@@ -1,12 +1,16 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { CURRENT_TIMESTAMP } from "../../utils/constants.js";
+import { User } from "../../users/user.Entity.js";
+import { ManyToOne, JoinColumn } from "typeorm";
+import type { Relation } from "typeorm";
+
 
 @Entity({ name: "organizations" })
 export class Organization {
     @PrimaryGeneratedColumn()
     id : number;
             
-    @Column({nullable: true})
+    @Column({ nullable: true, unique: true })
     organization_name: string;
     
     @Column({type: "varchar", nullable: true})
@@ -17,7 +21,14 @@ export class Organization {
 
     @Column({type: "varchar", length: 300, nullable: true})
     address: string;
-    
+
+    @Column({ type: "int" })
+    ownerUserId: number;
+
+    @ManyToOne(() => User)
+    @JoinColumn({ name: "ownerUserId" })
+    owner: Relation<User>;
+
     @CreateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP})
     createDat : Date;
     

@@ -17,10 +17,11 @@ export default function InviteEmployeeModal({
     const [email, setEmail] = useState("");
     const [role, setRole] = useState("");
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
     if (!isOpen) return null;
 
-    function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
         setError("");
 
@@ -33,10 +34,42 @@ export default function InviteEmployeeModal({
             return;
         }
 
-        // here connect to backend
-        setEmail("");
-        setRole("");
-        onClose();
+        setLoading(true);
+
+        try {
+
+            const response = await fetch("http://localhost:5000/employee/invite", {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-type": "application/json",
+                },
+                body: JSON.stringify({
+                    email: email.trim(),
+                    role,
+                }),
+            }
+            );
+
+            const data = await response.json();
+            if (!response.ok){
+                const message = Array.isArray(data.message)
+                ? data.message.join(", ") : data.message;
+
+                throw new Error(message || "Failed to send invitation");
+            }
+
+            setEmail("");
+            setRole("");
+            onClose();
+
+        } catch(err){
+            setError(err instanceof Error ?
+                err.message : "Something went wrong"
+            );
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
@@ -58,7 +91,7 @@ export default function InviteEmployeeModal({
                 <div className="flex items-start justify-between gap-4">
                     <div>
                         <h2
-                            id="invite-employee title"
+                            id="invite-employee-title"
                             className="text-xl font-bold text-[#141827]"
                         >
                             Invite employee
@@ -144,9 +177,10 @@ export default function InviteEmployeeModal({
 
                         <button
                             type="submit"
+                            disabled={loading}
                             className="rounded-lg bg-[#5048E4] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4338CA]"
                         >
-                            Send invitation
+                            {loading ? "Sending..." : "Send invitation"}
                         </button>
                     </div>
                 </form>
