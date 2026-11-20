@@ -16,6 +16,8 @@ import {
   HelpCircle,
   type LucideIcon,
 } from 'lucide-react';
+import { useContext } from 'react';
+import { AuthContext } from '@/contexts/AuthContext';
 
 interface NavItem {
   name: string;
@@ -66,6 +68,8 @@ const navSections: NavSection[] = [
 
 export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const pathname = usePathname();
+
+  const { authUser } = useContext(AuthContext)
 
   return (
     <>
@@ -122,8 +126,8 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
           <div className="sidebar-user">
             <div className="sidebar-user-avatar">OF</div>
             <div className="sidebar-user-info">
-              <div className="sidebar-user-name">Oussama Fieska</div>
-              <div className="sidebar-user-role">Owner · 1337 CM</div>
+              <div className="sidebar-user-name">{authUser.FullName}</div>
+              <div className="sidebar-user-role">{authUser.role} · {authUser.organization_id}</div>
             </div>
           </div>
         </div>
