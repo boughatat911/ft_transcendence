@@ -40,7 +40,7 @@ const navSections: NavSection[] = [
     label: 'OVERVIEW',
     items: [
       { name: 'Dashboard', href: '/dashboard', icon: LayoutGrid },
-      { name: 'Analytics', href: '/analytics', icon: TrendingUp },
+      { name: 'Accounting', href: '/accounting', icon: TrendingUp },
       { name: 'AI Assistant', href: '/ai-assistant', icon: Sparkles, dot: true },
     ],
   },
