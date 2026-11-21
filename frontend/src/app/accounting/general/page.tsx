@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { generalSection } from "@/data/accountingSections";
-import { getSavedExpenses } from "@/lib/api/server-expenses";
+import { sampleExpenses } from "@/data/sampleExpenses";
 import { getToday } from "@/lib/expenseHelpers";
 import {
   buildFixedAssets,
@@ -18,11 +18,10 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function GeneralAccountingPage() {
-  const expenses = await getSavedExpenses();
+export default function GeneralAccountingPage() {
   const today = getToday();
-  const entries = buildJournalEntries(expenses, today);
-  const fixedAssets = buildFixedAssets(expenses, today);
+  const entries = buildJournalEntries(sampleExpenses, today);
+  const fixedAssets = buildFixedAssets(sampleExpenses, today);
   const periodOptions = getPeriodOptions(entries.map((entry) => entry.date));
 
   return (
