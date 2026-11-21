@@ -27,7 +27,7 @@ export function AuthProvider({ children } : { children: React.ReactNode }) {
     }
 
     useEffect(() => {
-        console.log("== useEffect getFromLocalStorage in AuthContext ==")
+        // console.log("== useEffect getFromLocalStorage in AuthContext ==")
         const localStorageAuth = localStorage.getItem("authContext")
         if (!localStorageAuth) {
             setIsAuthLoaded(true)
@@ -39,12 +39,12 @@ export function AuthProvider({ children } : { children: React.ReactNode }) {
         setIsLoggedIn(authCtx.isLoggedIn)
         setAuthUser(authCtx.authUser)
 
-        console.log("authCtx.authUser.organization_id", authCtx.authUser.organization_id)
+        // console.log("authCtx.authUser.organization_id", authCtx.authUser.organization_id)
         if (authCtx.authUser.organization_id === null) {
-            console.log("setting has org to false")
+            // console.log("setting has org to false")
             setHasOrg(false)
         } else {
-            console.log("setting has org to true")
+            // console.log("setting has org to true")
             setHasOrg(true)
         }
 
@@ -52,7 +52,7 @@ export function AuthProvider({ children } : { children: React.ReactNode }) {
     }, [])
 
     useEffect(() => {
-        console.log("== useEffect setHasOrg in AuthContext ==")
+        // console.log("== useEffect setHasOrg in AuthContext ==")
         if (!isAuthLoaded)
             return ;
         

@@ -8,6 +8,7 @@ import { MailModule } from './mail/mail.module.js';
 import { EmployeeModule } from './employee/employee.module.js';
 import { OrganizationModule } from './organization/organization.module.js';
 import { Organization } from './organization/entities/organization.entity.js';
+import { invitation } from './employee/entities/invitation.entity.js';
 
 
 @Module({
@@ -26,7 +27,7 @@ import { Organization } from './organization/entities/organization.entity.js';
                     port : config.get<number>("POSTGRES_PORT"),
                     host : 'localhost',
                     synchronize : true, //only in development
-                    entities : [User, Organization]
+                    entities : [User, Organization, invitation]
                 }
               }
              
