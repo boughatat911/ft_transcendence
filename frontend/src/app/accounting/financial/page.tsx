@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { financialSection } from "@/data/accountingSections";
-import { getSavedExpenses } from "@/lib/api/server-expenses";
+import { sampleExpenses } from "@/data/sampleExpenses";
 import { getToday } from "@/lib/expenseHelpers";
 import { getDefaultPeriod, getPeriodOptions } from "@/lib/generalAccounting";
 import { buildCostLines } from "@/lib/costAccounting";
@@ -20,17 +20,13 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function FinancialManagementPage() {
-  const expenses = await getSavedExpenses();
+export default function FinancialManagementPage() {
   const today = getToday();
-  const debts = buildDebts(expenses, today);
-  const payments = buildPayments(expenses);
-  const costLines = buildCostLines(expenses, today);
+  const debts = buildDebts(sampleExpenses, today);
+  const payments = buildPayments(sampleExpenses);
+  const costLines = buildCostLines(sampleExpenses, today);
 
-  const dates = [
-    ...payments.map((payment) => payment.date),
-    ...costLines.map((line) => line.date),
-  ];
+  const dates = [...payments.map((payment) => payment.date), ...costLines.map((line) => line.date)];
   const periodOptions = getPeriodOptions(dates);
 
   return (
@@ -40,7 +36,7 @@ export default async function FinancialManagementPage() {
         debts={debts}
         supplierDebts={getSupplierDebts(debts)}
         payments={payments}
-        monthlyCashOut={buildMonthlyCashOut(expenses)}
+        monthlyCashOut={buildMonthlyCashOut(sampleExpenses)}
         costLines={costLines}
         periodOptions={periodOptions}
         defaultPeriod={getDefaultPeriod(periodOptions, today)}
