@@ -21,6 +21,7 @@ export default function CaisseClient() {
     const [error, setError] = useState('');
     const [cart, setCart] = useState<CartItem[]>([]);
     const [lastSale, setLastSale] = useState<SaleResult | null>(null);
+    const [showSaleSummary, setShowSaleSummary] = useState(false);
     const [busy, setBusy] = useState(false);
     const [refreshError, setRefreshError] = useState('');
     const [paymentPending, setPaymentPending] = useState(false);
@@ -29,6 +30,12 @@ export default function CaisseClient() {
         (sum, item) => sum + Math.round(Number(item.product.selling_price) * 100) * item.quantity,
         0
     );
+
+    useEffect(() => {
+        if (!lastSale) return;
+        const timeout = window.setTimeout(() => setShowSaleSummary(false), 10_000);
+        return () => window.clearTimeout(timeout);
+    }, [lastSale]);
 
     function updatePending() {
         try {
@@ -75,6 +82,7 @@ export default function CaisseClient() {
 
     async function paymentSucceeded(sale: SaleResult) {
         setLastSale(sale);
+        setShowSaleSummary(true);
         setCart([]);
         setPaymentPending(false);
         setRefreshError('');
@@ -103,6 +111,7 @@ export default function CaisseClient() {
 
     function addProduct(product: Product) {
         if (busy || paymentPending || product.stock_quantity <= 0) return;
+        setShowSaleSummary(false);
         setCart((current) => {
             const existing = current.find((item) => item.product.id === product.id);
             if (!existing) return [...current, { product, quantity: 1 }];
@@ -197,7 +206,9 @@ export default function CaisseClient() {
                             )}
                         </Notice>
                     )}
-                    {lastSale && <SaleSummary sale={lastSale} />}
+                    {lastSale && showSaleSummary && (
+                        <SaleSummary sale={lastSale} onDismiss={() => setShowSaleSummary(false)} />
+                    )}
                     {!session ? (
                         !paymentPending && <OpenSessionForm onOpened={opened} />
                     ) : !session.is_active ? (
