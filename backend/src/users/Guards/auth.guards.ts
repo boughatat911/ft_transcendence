@@ -23,6 +23,10 @@ export class AuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
 
+
+    console.log("Cookies received:", request.cookies);
+    console.log("Access token exists:", !!request.cookies?.accessToken);
+
     // Extract JWT from cookies
     const token = request.cookies?.accessToken;
 
