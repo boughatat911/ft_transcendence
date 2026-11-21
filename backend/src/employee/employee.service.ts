@@ -3,12 +3,13 @@ import { InviteEmployeeDto } from './dto/invite-employee.dto.js';
 import { AcceptInvitationDto } from './dto/accept-invitation.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { invitation } from './entities/invitation.entity.js';
-import { Repository } from 'typeorm';
+import { Repository, DataSource } from 'typeorm';
 import { User } from '../users/user.Entity.js';
 import { userType } from '../utils/enums.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { MailService } from '../mail/mail.service.js';
+import * as bcrypt from 'bcrypt'
 
 @Injectable()
 export class EmployeeService {
@@ -18,10 +19,9 @@ export class EmployeeService {
 
     @InjectRepository(User) private readonly userRepository: Repository<User>,
     private readonly config : ConfigService,
-    private readonly mailService: MailService
+    private readonly mailService: MailService,
+    private readonly dataSource: DataSource
   ) {}
-  
-  
   
   async inviteEmployee(dto: InviteEmployeeDto, ownerId: number) {
     
@@ -75,8 +75,41 @@ export class EmployeeService {
     return { message: "Employee invitations sent successfully" };
   }
 
-  accepteInvitation(dto: AcceptInvitationDto){
-    
+  async accepteInvitation(dto: AcceptInvitationDto){
+      
+    const tokenHach = createHash("sh256").update(dto.token).digest("hex");
+
+    const fullName = dto.fullName.trim();
+    if (!fullName){
+      throw new BadRequestException("Full name is required");
+    }
+
+    const hachPassword = await bcrypt.hash(dto.password, 12);
+
+    return this.dataSource.transaction(async (manager) => {
+      const invitationRepo = manager.getRepository(invitation);
+      const userRepo = manager.getRepository(User);
+      
+      const employeeInvitation = await invitationRepo.
+      createQueryBuilder("inv").setLock("pessimistic_write").where("invi.token = :token", {
+        token: tokenHach,
+      })
+      .getOne();
+
+      if (!employeeInvitation){
+        throw new BadRequestException("invalid invitation link");
+      }
+
+      if (employeeInvitation.acceptedAt !== null){
+        throw new BadRequestException("this invitation has already accepted");
+      }
+
+      if (employeeInvitation.DateExperation.getTime() <= Date.now()){
+        throw new BadRequestException("this invitation has expired");
+      }
+
+    })
+
   }
 
   findAll() {

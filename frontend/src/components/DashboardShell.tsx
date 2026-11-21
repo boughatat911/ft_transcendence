@@ -33,8 +33,8 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       <div className={`main-wrapper${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
         <Topbar onToggleSidebar={toggleSidebar} />
         <main className="main-content">
-          {/* <h1>{isLoggedIn ? "User is logged in" : "User is not logged"}</h1>
-          <h1>{authUser ? `Authenticated username is ${authUser.FullName}!` : "There's not authenticated user to show!"}</h1> */}
+          <h1>{isLoggedIn ? "User is logged in" : "User is not logged"}</h1>
+          <h1>{authUser ? `Authenticated username is ${authUser.FullName}!` : "There's not authenticated user to show!"}</h1>
           {children}
         </main>
       </div>

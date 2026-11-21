@@ -150,10 +150,10 @@ export default function InviteEmployeeModal({
                             required
                         >
                             <option value="">Select a role </option>
-                            <option value="MANAGER">Manager</option>
-                            <option value="CASHIER">Cashier</option>
-                            <option value="ACCOUNTANT">Accountant</option>
-                            <option value="SELLER">Seller</option>
+                            <option value="manager">manager</option>
+                            <option value="cachier">cachier</option>
+                            <option value="accountant">accountant</option>
+                            {/* <option value="SELLER">admin</option> */}
                         </select>
                     </div>
 

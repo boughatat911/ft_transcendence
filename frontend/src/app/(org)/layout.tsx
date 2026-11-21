@@ -41,7 +41,7 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
 
   return (
     <>
-        {/* <h1 className='font-xl bg-red-500'>ProtectedPageLayout</h1> */}
+        <h1 className='font-xl bg-red-500'>ProtectedPageLayout</h1>
         {children}
     </>
   );
