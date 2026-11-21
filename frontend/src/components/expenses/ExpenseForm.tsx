@@ -2,12 +2,7 @@
 
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import type {
-  CostCenter,
-  Expense,
-  ExpenseCategory,
-  SplitPercentages,
-} from "@/types/expense";
+import type { CostCenter, Expense, ExpenseCategory, SplitPercentages } from "@/types/expense";
 import {
   costBehaviorOptions,
   defaultCategories,
@@ -33,7 +28,7 @@ import EquipmentFields from "@/components/expenses/EquipmentFields";
 import CostAllocationFields from "@/components/expenses/CostAllocationFields";
 
 type ExpenseFormProps = {
-  onSave: (expense: Expense) => Promise<void>;
+  onSave: (expense: Expense) => void;
 };
 
 const inputClass =
@@ -41,11 +36,8 @@ const inputClass =
   "focus:border-indigo-400 focus:outline-none";
 
 export default function ExpenseForm({ onSave }: ExpenseFormProps) {
-  const [saving, setSaving] = useState(false);
-  const [requestId, setRequestId] = useState("");
   const [categories, setCategories] = useState(defaultCategories);
-  const [costCenters, setCostCenters] =
-    useState<CostCenter[]>(defaultCostCenters);
+  const [costCenters, setCostCenters] = useState<CostCenter[]>(defaultCostCenters);
 
   const [purchaseKind, setPurchaseKind] = useState("expense");
   const [categoryId, setCategoryId] = useState("");
@@ -204,14 +196,11 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
     setErrorMessage("");
   }
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (saving) return;
 
     const category = categories.find((item) => item.id === categoryId);
-    const equipmentOption = equipmentTypeOptions.find(
-      (item) => item.value === equipmentType,
-    );
+    const equipmentOption = equipmentTypeOptions.find((item) => item.value === equipmentType);
     const amount = Number(amountHT);
     const years = Number(usefulLife);
     const splitTotal = getSplitTotal(percentages, costCenters);
@@ -258,7 +247,7 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
     const costAmount = isVatDeductible ? amount : amountTTC;
 
     const newExpense: Expense = {
-      id: requestId || crypto.randomUUID(),
+      id: `exp-${Date.now()}`,
       date: date,
       receiptNumber: receiptNumber,
       supplier: supplier,
@@ -278,219 +267,167 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
       dueDate: paymentStatus === "unpaid" ? dueDate : date,
       costBehavior: isEquipment ? "fixed" : costBehavior,
       chargeType: chargeType,
-      allocations: buildAllocations(
-        chargeType,
-        directCenterId,
-        percentages,
-        costCenters,
-        costAmount,
-      ),
+      allocations: buildAllocations(chargeType, directCenterId, percentages, costCenters, costAmount),
     };
 
-    setRequestId(newExpense.id);
-    setSaving(true);
-    try {
-      await onSave(newExpense);
-      resetForm();
-      setRequestId("");
-      setSuccessMessage(
-        `Saved: ${newExpense.categoryName} — ${newExpense.amountTTC} MAD`,
-      );
-    } catch (error) {
-      showError(
-        error instanceof Error ? error.message : "Unable to save expense",
-      );
-    } finally {
-      setSaving(false);
-    }
+    onSave(newExpense);
+    resetForm();
+    setSuccessMessage(`Saved: ${newExpense.categoryName} — ${newExpense.amountTTC} MAD`);
   }
 
   return (
     <form
       onSubmit={handleSubmit}
-      onChange={() => setRequestId("")}
       className="space-y-6 rounded-[14px] border border-slate-200 bg-white p-5 shadow-card"
     >
-      <fieldset disabled={saving} className="space-y-6">
-        <h3 className="text-[15px] font-semibold text-slate-900">
-          Add an expense
-        </h3>
+      <h3 className="text-[15px] font-semibold text-slate-900">Add an expense</h3>
 
-        <FormSection title="What did you pay for?">
-          <ChoiceGroup
-            options={purchaseKindOptions}
-            selectedValue={purchaseKind}
-            onSelect={handlePurchaseKindSelect}
+      <FormSection title="What did you pay for?">
+        <ChoiceGroup
+          options={purchaseKindOptions}
+          selectedValue={purchaseKind}
+          onSelect={handlePurchaseKindSelect}
+        />
+        {isEquipment ? (
+          <EquipmentFields
+            equipmentType={equipmentType}
+            onEquipmentTypeSelect={handleEquipmentTypeSelect}
+            usefulLife={usefulLife}
+            onUsefulLifeChange={handleUsefulLifeChange}
+            yearlyDepreciation={yearlyDepreciation}
           />
-          {isEquipment ? (
-            <EquipmentFields
-              equipmentType={equipmentType}
-              onEquipmentTypeSelect={handleEquipmentTypeSelect}
-              usefulLife={usefulLife}
-              onUsefulLifeChange={handleUsefulLifeChange}
-              yearlyDepreciation={yearlyDepreciation}
-            />
-          ) : (
-            <CategoryPicker
-              categories={categories}
-              selectedId={categoryId}
-              onSelect={handleCategorySelect}
-              onAdd={handleAddCategory}
-            />
-          )}
-        </FormSection>
-
-        <FormSection
-          title="How much?"
-          hint="Amount without VAT (HT), then the VAT rate."
-        >
-          <div className="flex items-center gap-2">
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={amountHT}
-              onChange={handleAmountChange}
-              placeholder="0.00"
-              className={inputClass}
-            />
-            <span className="text-[13px] text-slate-500">MAD</span>
-          </div>
-          <ChoiceGroup
-            options={vatRateOptions}
-            selectedValue={vatRate}
-            onSelect={handleVatRateSelect}
+        ) : (
+          <CategoryPicker
+            categories={categories}
+            selectedId={categoryId}
+            onSelect={handleCategorySelect}
+            onAdd={handleAddCategory}
           />
-          <p className="text-[13px] text-slate-600">
-            VAT: {previewVat} MAD ·{" "}
-            <span className="font-semibold">Total TTC: {previewTTC} MAD</span>
-          </p>
-        </FormSection>
+        )}
+      </FormSection>
 
-        <FormSection title="When?">
+      <FormSection title="How much?" hint="Amount without VAT (HT), then the VAT rate.">
+        <div className="flex items-center gap-2">
           <input
-            type="date"
-            value={date}
-            onChange={handleDateChange}
+            type="number"
+            min="0"
+            step="0.01"
+            value={amountHT}
+            onChange={handleAmountChange}
+            placeholder="0.00"
             className={inputClass}
           />
-        </FormSection>
+          <span className="text-[13px] text-slate-500">MAD</span>
+        </div>
+        <ChoiceGroup options={vatRateOptions} selectedValue={vatRate} onSelect={handleVatRateSelect} />
+        <p className="text-[13px] text-slate-600">
+          VAT: {previewVat} MAD · <span className="font-semibold">Total TTC: {previewTTC} MAD</span>
+        </p>
+      </FormSection>
 
-        <FormSection title="Is it paid?">
+      <FormSection title="When?">
+        <input type="date" value={date} onChange={handleDateChange} className={inputClass} />
+      </FormSection>
+
+      <FormSection title="Is it paid?">
+        <ChoiceGroup
+          options={paymentStatusOptions}
+          selectedValue={paymentStatus}
+          onSelect={handlePaymentStatusSelect}
+        />
+        <p className="pt-1 text-xs text-slate-500">How?</p>
+        <ChoiceGroup
+          options={paymentMethodOptions}
+          selectedValue={paymentMethod}
+          onSelect={handlePaymentMethodSelect}
+        />
+        {paymentStatus === "unpaid" && (
+          <div className="space-y-1 pt-1">
+            <p className="text-xs text-slate-500">Pay before:</p>
+            <input type="date" value={dueDate} onChange={handleDueDateChange} className={inputClass} />
+          </div>
+        )}
+      </FormSection>
+
+      {!isEquipment && (
+        <FormSection title="What kind of cost is it?">
           <ChoiceGroup
-            options={paymentStatusOptions}
-            selectedValue={paymentStatus}
-            onSelect={handlePaymentStatusSelect}
+            options={costBehaviorOptions}
+            selectedValue={costBehavior}
+            onSelect={handleCostBehaviorSelect}
           />
-          <p className="pt-1 text-xs text-slate-500">How?</p>
-          <ChoiceGroup
-            options={paymentMethodOptions}
-            selectedValue={paymentMethod}
-            onSelect={handlePaymentMethodSelect}
-          />
-          {paymentStatus === "unpaid" && (
-            <div className="space-y-1 pt-1">
-              <p className="text-xs text-slate-500">Pay before:</p>
+        </FormSection>
+      )}
+
+      <FormSection title="Who is this cost for?" hint="Which activity of your shop uses it.">
+        <CostAllocationFields
+          costCenters={costCenters}
+          chargeType={chargeType}
+          onChargeTypeSelect={handleChargeTypeSelect}
+          directCenterId={directCenterId}
+          onDirectCenterSelect={handleDirectCenterSelect}
+          percentages={percentages}
+          onPercentChange={handlePercentChange}
+          onAddCenter={handleAddCenter}
+          costAmount={previewCost}
+        />
+      </FormSection>
+
+      <div className="space-y-3">
+        <button
+          type="button"
+          onClick={handleToggleDetails}
+          className="text-[13px] font-medium text-slate-600 hover:text-slate-900"
+        >
+          {showDetails ? "▾ Hide details" : "▸ More details (optional)"}
+        </button>
+        {showDetails && (
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-3">
               <input
-                type="date"
-                value={dueDate}
-                onChange={handleDueDateChange}
+                type="text"
+                value={receiptNumber}
+                onChange={handleReceiptNumberChange}
+                placeholder="Receipt / invoice n°"
+                className={inputClass}
+              />
+              <input
+                type="text"
+                value={supplier}
+                onChange={handleSupplierChange}
+                placeholder="Supplier (e.g. Lydec)"
+                className={inputClass}
+              />
+              <input
+                type="text"
+                value={note}
+                onChange={handleNoteChange}
+                placeholder="Note (e.g. Rent November)"
                 className={inputClass}
               />
             </div>
-          )}
-        </FormSection>
-
-        {!isEquipment && (
-          <FormSection title="What kind of cost is it?">
-            <ChoiceGroup
-              options={costBehaviorOptions}
-              selectedValue={costBehavior}
-              onSelect={handleCostBehaviorSelect}
-            />
-          </FormSection>
-        )}
-
-        <FormSection
-          title="Who is this cost for?"
-          hint="Which activity of your shop uses it."
-        >
-          <CostAllocationFields
-            costCenters={costCenters}
-            chargeType={chargeType}
-            onChargeTypeSelect={handleChargeTypeSelect}
-            directCenterId={directCenterId}
-            onDirectCenterSelect={handleDirectCenterSelect}
-            percentages={percentages}
-            onPercentChange={handlePercentChange}
-            onAddCenter={handleAddCenter}
-            costAmount={previewCost}
-          />
-        </FormSection>
-
-        <div className="space-y-3">
-          <button
-            type="button"
-            onClick={handleToggleDetails}
-            className="text-[13px] font-medium text-slate-600 hover:text-slate-900"
-          >
-            {showDetails ? "▾ Hide details" : "▸ More details (optional)"}
-          </button>
-          {showDetails && (
-            <div className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-3">
-                <input
-                  type="text"
-                  value={receiptNumber}
-                  onChange={handleReceiptNumberChange}
-                  placeholder="Receipt / invoice n°"
-                  className={inputClass}
-                />
-                <input
-                  type="text"
-                  value={supplier}
-                  onChange={handleSupplierChange}
-                  placeholder="Supplier (e.g. Lydec)"
-                  className={inputClass}
-                />
-                <input
-                  type="text"
-                  value={note}
-                  onChange={handleNoteChange}
-                  placeholder="Note (e.g. Rent November)"
-                  className={inputClass}
-                />
-              </div>
-              <div className="space-y-2">
-                <p className="text-xs text-slate-500">
-                  Can you recover this VAT? (deductible)
-                </p>
-                <ChoiceGroup
-                  options={yesNoOptions}
-                  selectedValue={vatDeductible}
-                  onSelect={handleVatDeductibleSelect}
-                />
-              </div>
+            <div className="space-y-2">
+              <p className="text-xs text-slate-500">Can you recover this VAT? (deductible)</p>
+              <ChoiceGroup
+                options={yesNoOptions}
+                selectedValue={vatDeductible}
+                onSelect={handleVatDeductibleSelect}
+              />
             </div>
-          )}
-        </div>
+          </div>
+        )}
+      </div>
 
-        {errorMessage && (
-          <p className="text-[13px] font-medium text-red-600">{errorMessage}</p>
-        )}
-        {successMessage && (
-          <p className="text-[13px] font-medium text-emerald-600">
-            ✓ {successMessage}
-          </p>
-        )}
-        <button
-          type="submit"
-          className="h-10 w-full rounded-lg bg-indigo-600 text-[13.5px] font-semibold text-white hover:bg-indigo-700"
-        >
-          Save expense
-        </button>
-        {saving && <p role="status">Saving expense...</p>}
-      </fieldset>
+      {errorMessage && <p className="text-[13px] font-medium text-red-600">{errorMessage}</p>}
+      {successMessage && (
+        <p className="text-[13px] font-medium text-emerald-600">✓ {successMessage}</p>
+      )}
+      <button
+        type="submit"
+        className="h-10 w-full rounded-lg bg-indigo-600 text-[13.5px] font-semibold text-white hover:bg-indigo-700"
+      >
+        Save expense
+      </button>
     </form>
   );
 }

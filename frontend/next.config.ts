@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
   async rewrites() {
     return [
       {
@@ -13,7 +12,6 @@ const nextConfig: NextConfig = {
   },
   reactCompiler: true,
   turbopack: {
-    root: process.cwd(),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
