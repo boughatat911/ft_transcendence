@@ -42,3 +42,6 @@ Thumbs.db
 
 # Temp / logs
 *.log
+
+/SQL_practice
+/TODO
