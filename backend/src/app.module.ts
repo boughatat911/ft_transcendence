@@ -1,37 +1,53 @@
-import { ExpensesModule } from './expenses/expenses.module.js';
-import { Module } from '@nestjs/common';
+import { ClassSerializerInterceptor, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { databaseConfig } from './config/database.config.js';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { InventoryModule } from './inventory/inventory.module.js';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { createObserveModule } from '@nestjs/observe';
-import { ProductModule } from './product/product.module.js';
-import { CategoriesModule } from './categories/categories.module.js';
-import { StockMovementModule } from './stock-movement/stock-movement.module.js';
-import { PurchaseModule } from './purchase/purchase.module.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
 import { CaisseModule } from './caisse/caisse.module.js';
+import { CategoriesModule } from './categories/categories.module.js';
+import { databaseConfig } from './config/database.config.js';
+import { EmployeeModule } from './employee/employee.module.js';
+import { ExpensesModule } from './expenses/expenses.module.js';
+import { InventoryModule } from './inventory/inventory.module.js';
+import { MailModule } from './mail/mail.module.js';
+import { OrganizationModule } from './organization/organization.module.js';
+import { ProductModule } from './product/product.module.js';
+import { PurchaseModule } from './purchase/purchase.module.js';
 import { SalesModule } from './sales/sales.module.js';
+import { StockMovementModule } from './stock-movement/stock-movement.module.js';
+import { UsersModule } from './users/users.module.js';
+
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
+
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath: '.env',
     }),
-
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: databaseConfig,
     }),
-
+    UsersModule,
+    EmployeeModule,
+    MailModule,
+    OrganizationModule,
     ExpensesModule,
     InventoryModule,
-
     ProductModule,
     CategoriesModule,
     StockMovementModule,
     PurchaseModule,
     CaisseModule,
     SalesModule,
+  ],
+  providers: [
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: ClassSerializerInterceptor,
+    },
   ],
 })
 export class AppModule {}

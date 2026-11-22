@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
 import DashboardShell from '@/components/DashboardShell';
+import { AuthContext, AuthProvider } from '@/contexts/AuthContext';
 
 export const metadata: Metadata = {
   title: 'SellerFlow — Business Management Dashboard',
@@ -13,7 +14,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <DashboardShell>{children}</DashboardShell>
+        <AuthProvider>
+          {/* <h1 className='font-xl bg-blue-500'>RootLayout</h1> */}
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );
