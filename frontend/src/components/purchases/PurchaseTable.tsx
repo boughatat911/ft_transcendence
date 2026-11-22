@@ -1,12 +1,13 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Receipt } from "lucide-react";
+import { ChevronLeft, ChevronRight, Receipt, CreditCardCheck } from "lucide-react";
 import FilterTabs from "@/components/sales/FilterTabs";
 import StatusBadge from "@/components/sales/StatusBadge";
-import { Purchase } from "./types";
+import type { Purchase } from "./types";
 
 type Props = {
   purchases: Purchase[];
+  totalPurchases: number;
   filter: string;
   onFilterChange: (filter: string) => void;
   supplier: string;
@@ -16,12 +17,13 @@ type Props = {
   onPageChange: (page: number) => void;
   totalPages: number;
   pageSize: number;
-  onMarkPaid: (id: string) => void;
+  onUpdateStatus: (id: string, status: Purchase["status"]) => void;
   onViewDetails: (purchase: Purchase) => void;
 };
 
 export default function PurchaseTable({
   purchases,
+  totalPurchases,
   filter,
   onFilterChange,
   supplier,
@@ -31,12 +33,12 @@ export default function PurchaseTable({
   onPageChange,
   totalPages,
   pageSize,
-  onMarkPaid,
+  onUpdateStatus,
   onViewDetails,
 }: Props) {
   const tabs = ["all", "paid", "pending"];
-  const startIndex = (currentPage - 1) * pageSize + 1;
-  const endIndex = Math.min(currentPage * pageSize, purchases.length);
+  const startIndex = totalPurchases > 0 ? (currentPage - 1) * pageSize + 1 : 0;
+  const endIndex = Math.min(currentPage * pageSize, totalPurchases);
 
   return (
     <div className="rounded-[14px] border border-slate-200 bg-white shadow-card">
@@ -76,7 +78,7 @@ export default function PurchaseTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {purchases.map((p) => (
+          {purchases.length > 0 ? (purchases.map((p) => (
               <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
                 <td className="px-4 py-3 font-semibold text-indigo-600">{p.id}</td>
                 <td className="px-4 py-3">
@@ -91,23 +93,12 @@ export default function PurchaseTable({
                 <td className="px-4 py-3"><StatusBadge status={p.status} /></td>
                 <td className="px-4 py-3">
                   <div className="flex gap-2">
-                    {p.status === "Paid" ? (
-                      <button
-                        type="button"
-                        onClick={() => onMarkPaid(p.id)}
-                        className="cursor-pointer rounded-md bg-amber-50 px-2 py-1 text-[11.5px] font-semibold text-amber-600"
-                      >
-                        Mark unpaid
-                      </button>
-                    ) : p.status === "Pending" || p.status === "Partial" ? (
-                      <button
-                        type="button"
-                        onClick={() => onMarkPaid(p.id)}
-                        className="cursor-pointer rounded-md bg-indigo-50 px-2 py-1 text-[11.5px] font-semibold text-indigo-600"
-                      >
-                        Mark paid
-                      </button>
-                    ) : null}
+                  {p.status !== "Paid" && (
+                    <button type="button" className="flex items-center gap-2 justify-center rounded-full bg-green-100 p-2 text-green-700 hover:bg-green-200" onClick={() => onUpdateStatus(p.id, "Paid")}>
+                        <CreditCardCheck className="h-4 w-4"/>
+                        <span className="font-bold">Mark Paid</span>
+                    </button>
+                  )}
                     <button
                       type="button"
                       onClick={() => onViewDetails(p)}
@@ -119,7 +110,17 @@ export default function PurchaseTable({
                   </div>
                 </td>
               </tr>
-            ))}
+            ))) : (
+              <tr>
+                <td colSpan={7} className="px-4 py-12 text-center">
+                  <div className="flex flex-col items-center gap-2">
+                    <Receipt className="h-8 w-8 text-slate-300" />
+                    <p className="text-sm font-semibold text-slate-700"> No purchases found </p>
+                    <p className="text-xs text-slate-500"> Try changing your filters to see more results. </p>
+                  </div>
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
@@ -128,7 +129,7 @@ export default function PurchaseTable({
         <span>
           {purchases.length > 0 ? (
             <>
-              Showing {startIndex.toLocaleString()}–{endIndex.toLocaleString()} of {purchases.length.toLocaleString()} purchase orders
+            Showing {startIndex.toLocaleString()}–{endIndex.toLocaleString()} of {totalPurchases.toLocaleString()} purchase orders
             </>
           ) : (
             "Showing 0 purchase orders"
