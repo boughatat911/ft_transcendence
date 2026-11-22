@@ -28,7 +28,7 @@ export default function LoginForm() {
         setLoading(true);
         setError("");
 
-        try{
+        try {
 
             const response = await fetch("http://localhost:5000/users/auth/login", {
                 method: "POST",
@@ -42,12 +42,12 @@ export default function LoginForm() {
                 })
             });
 
-    
+
 
             const data = await response.json();
-            if (!response.ok){
+            if (!response.ok) {
 
-                if (response.status === 401 || response.status === 400){
+                if (response.status === 401 || response.status === 400) {
                     throw new Error("Invalid email or password");
                 }
 
@@ -60,11 +60,11 @@ export default function LoginForm() {
             }
 
         }
-        catch(err){
+        catch (err) {
             setError(
                 err instanceof Error ? err.message : "Something went wrong, please try again"
             );
-        } finally{
+        } finally {
             setLoading(false);
         }
     }
@@ -104,22 +104,22 @@ export default function LoginForm() {
                         checked={remembermMe}
                         onChange={(e) => setrememberMe(e.target.checked)}
                     />
-                    <span className="custum-checkbox"/>
+                    <span className="custum-checkbox" />
                     <span> Remember me </span>
                 </label>
 
                 <Link
                     href="/forgot-password"
-                    className="text-sm font-medium text-[#5048E4] hover:underline" 
+                    className="text-sm font-medium text-[#5048E4] hover:underline"
                 >
                     Forgot password?
                 </Link>
             </div>
-            
+
             {error && (
                 <div
-                role="alert"
-                className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                    role="alert"
+                    className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
                 >
                     {error}
                 </div>
@@ -128,14 +128,14 @@ export default function LoginForm() {
             <button
                 type="submit"
                 className="auth-btn-submit"
-                disabled= {loading}
+                disabled={loading}
             >
                 {loading ? "Signing in ..." : "Sign in"}
                 {/* sign in */}
             </button>
 
-             <SocialLogin />
-            
+            <SocialLogin />
+
         </form>
     )
 }

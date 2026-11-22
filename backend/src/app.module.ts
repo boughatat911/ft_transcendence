@@ -8,40 +8,41 @@ import { MailModule } from './mail/mail.module.js';
 import { EmployeeModule } from './employee/employee.module.js';
 import { OrganizationModule } from './organization/organization.module.js';
 import { Organization } from './organization/entities/organization.entity.js';
+import { AiModule } from './ai/ai.module.js';
 
 
 @Module({
-  imports: [ 
-            UsersModule,
-            EmployeeModule,
-            MailModule, 
-            TypeOrmModule.forRootAsync({
-              inject: [ConfigService],
-              useFactory : (config : ConfigService) => {
-                return {
-                    type : 'postgres',
-                    database : config.get<string>("POSTGRES_DB"),
-                    username : config.get<string>("POSTGRES_USER"),
-                    password : config.get<string>("POSTGRES_PASSWORD"),
-                    port : config.get<number>("POSTGRES_PORT"),
-                    host : 'localhost',
-                    synchronize : true, //only in development
-                    entities : [User, Organization]
-                }
-              }
-             
-            }),
-            ConfigModule.forRoot({
-              isGlobal : true,
-              envFilePath : '.env'
-            }),
-            OrganizationModule, 
-          ],
-  providers: [
-      {
-        provide: APP_INTERCEPTOR,
-        useClass: ClassSerializerInterceptor
+  imports: [
+    UsersModule,
+    EmployeeModule,
+    MailModule,
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        return {
+          type: 'postgres',
+          database: config.get<string>("POSTGRES_DB"),
+          username: config.get<string>("POSTGRES_USER"),
+          password: config.get<string>("POSTGRES_PASSWORD"),
+          port: 5432,
+          host: 'postgres',
+          synchronize: true, //only in development
+          entities: [User, Organization]
+        }
       }
+
+    }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    OrganizationModule,
+    AiModule,
+  ],
+  providers: [
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: ClassSerializerInterceptor
+    }
   ],
 })
-export class AppModule {}
+export class AppModule { }

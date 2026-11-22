@@ -5,10 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
 
-export default function AccepteInvitationPage(){
+export default function AccepteInvitationPage() {
 
     const route = useRouter();
-    
+
     const searchParam = useSearchParams();
 
     const token = searchParam.get("token");
@@ -28,22 +28,22 @@ export default function AccepteInvitationPage(){
         setError("");
         setSuccess("");
 
-        if (!token){
+        if (!token) {
             setError("invalid invitation link, Token is missing");
             return;
         }
 
-        if (!fullName.trim()){
+        if (!fullName.trim()) {
             setError("please enter you full name");
             return;
         }
 
-        if (password.length < 8){
+        if (password.length < 8) {
             setError("password must contain at least 8 chracters.");
             return;
         }
 
-        if (password !== confirmPassword){
+        if (password !== confirmPassword) {
             setError("password do not match");
             return;
         }
@@ -62,22 +62,22 @@ export default function AccepteInvitationPage(){
                     password,
                 })
             }
-        );
+            );
 
-        const data = await response.json();
-        if (!response.ok){
-            const message = Array.isArray(data.message)
-            ? data.message.join(", ") : data.message;
+            const data = await response.json();
+            if (!response.ok) {
+                const message = Array.isArray(data.message)
+                    ? data.message.join(", ") : data.message;
 
-            throw new Error( message || "failled to accepe invitation");
-        }
+                throw new Error(message || "failled to accepe invitation");
+            }
 
-        setSuccess("your account has been created successfylly, Redirecting to sign in ...");
+            setSuccess("your account has been created successfylly, Redirecting to sign in ...");
 
-        setPassword("");
-        setConfirmPassword("");
+            setPassword("");
+            setConfirmPassword("");
 
-        } catch (err){
+        } catch (err) {
             setError(err instanceof Error ? err.message :
                 "Something went wrong, please try again."
             );
@@ -92,7 +92,7 @@ export default function AccepteInvitationPage(){
 
         <main className="flex min-h-screen items-center justify-center bg-[#F8F9FC] px-4 py-10">
             <div className="w-full max-w-md">
-                
+
 
                 <div className="mb-8 flex items-center justify-center gap-3">
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#5048E4] text-xl font-bold text-white">
@@ -115,99 +115,99 @@ export default function AccepteInvitationPage(){
 
                     {!token ? (
                         <div
-                        className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-600"
-                        role="alert"
+                            className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-600"
+                            role="alert"
                         >
                             Invalid invitation link, please ask your organization
                             owner to send a new invitation.
-                        </div> 
+                        </div>
                     ) : success ? (
                         <div className="mt-6 space-y-4">
                             <p
-                            role="status"
-                            className="rounded-lg bg-green-50 p-4 text-sm text-green-700"
+                                role="status"
+                                className="rounded-lg bg-green-50 p-4 text-sm text-green-700"
                             >
                                 {success}
                             </p>
 
                             <Link
-                            href="/signin"
-                            className="block rounded-lg bg-[#5048E4] px-4 py-3 text-center text-sm font-semibold text-white hover:bg-[#4338CA]"
+                                href="/signin"
+                                className="block rounded-lg bg-[#5048E4] px-4 py-3 text-center text-sm font-semibold text-white hover:bg-[#4338CA]"
                             >
                                 Go to sign in
                             </Link>
-                        </div>                        
+                        </div>
                     ) : (
                         <form
-                        onSubmit={handleSubmit}
-                        className="mt-7 space-y-5"
+                            onSubmit={handleSubmit}
+                            className="mt-7 space-y-5"
                         >
                             <div>
                                 <label
-                                htmlFor="FullName"
-                                className="mb-2 block text-sm font-medium text-slate-700"
+                                    htmlFor="FullName"
+                                    className="mb-2 block text-sm font-medium text-slate-700"
                                 >
                                     Full Name
                                 </label>
 
                                 <input
-                                id="FullName"
-                                type="text"
-                                value={fullName}
-                                onChange={(e) => setFullName(e.target.value)}
-                                placeholder="Enter your full name"
-                                autoComplete="name"
-                                className={inputStyle}
-                                required
+                                    id="FullName"
+                                    type="text"
+                                    value={fullName}
+                                    onChange={(e) => setFullName(e.target.value)}
+                                    placeholder="Enter your full name"
+                                    autoComplete="name"
+                                    className={inputStyle}
+                                    required
                                 />
                             </div>
 
                             <div>
                                 <label
-                                htmlFor="password"
-                                className="mb-2 block text-sm font-medium text-slate-700"
+                                    htmlFor="password"
+                                    className="mb-2 block text-sm font-medium text-slate-700"
                                 >
                                     password
                                 </label>
 
                                 <input
-                                id="password"
-                                type="password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                placeholder="at least 8 characters"
-                                autoComplete="new-password"
-                                minLength={8}
-                                className={inputStyle}
-                                required
+                                    id="password"
+                                    type="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    placeholder="at least 8 characters"
+                                    autoComplete="new-password"
+                                    minLength={8}
+                                    className={inputStyle}
+                                    required
                                 />
                             </div>
 
                             <div>
                                 <label
-                                htmlFor="confirmPassword"
-                                className="mb-2 block text-sm font-medium text-slate-700"
+                                    htmlFor="confirmPassword"
+                                    className="mb-2 block text-sm font-medium text-slate-700"
                                 >
                                     Confirm password
                                 </label>
 
                                 <input
-                                id="confirmPassword"
-                                type="password"
-                                value={confirmPassword}
-                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                placeholder="confirm your password"
-                                autoComplete="new-password"
-                                minLength={8}
-                                className={inputStyle}
-                                required
+                                    id="confirmPassword"
+                                    type="password"
+                                    value={confirmPassword}
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    placeholder="confirm your password"
+                                    autoComplete="new-password"
+                                    minLength={8}
+                                    className={inputStyle}
+                                    required
                                 />
                             </div>
 
                             {error && (
                                 <p
-                                role="alert"
-                                className="rounded-lg bg-red-50 p-3 text-sm text-red-600"
+                                    role="alert"
+                                    className="rounded-lg bg-red-50 p-3 text-sm text-red-600"
                                 >
                                     {error}
                                 </p>
@@ -215,12 +215,12 @@ export default function AccepteInvitationPage(){
 
 
                             <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-full rounded-lg bg-[#5048E4] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-60"
+                                type="submit"
+                                disabled={loading}
+                                className="w-full rounded-lg bg-[#5048E4] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                {loading ? "accepting invitaion ..." : 
-                                "Accept invitation"}
+                                {loading ? "accepting invitaion ..." :
+                                    "Accept invitation"}
                             </button>
                         </form>
                     )}
@@ -229,8 +229,8 @@ export default function AccepteInvitationPage(){
                         <p className="mt-6 text-center text-sm text-slate-500">
                             Aleready have an account? {" "}
                             <Link
-                            href="/signin"
-                            className="font-semibold text-[#5048E4] hover:underline"
+                                href="/signin"
+                                className="font-semibold text-[#5048E4] hover:underline"
                             >
                                 sign in
                             </Link>
