@@ -1,91 +1,118 @@
 import { Inter } from "next/font/google";
 
-const inter = Inter({
-    subsets:["latin"],
-});
+const inter = Inter({ subsets: ["latin"] });
 
-function step(str : string, n : number, title : string) {
-    return (
-        <div className="bg-[#181e34] flex flex-col min-h-40 h-fit w-full md:w-90 p-4 pl-5 justify-around rounded-md">
-            <div className="rounded-full bg-[#5048e4] w-8 h-8 flex items-center justify-center">
-                <div className="text-white text-sm font-bold">
-                    {n}
-                </div>
-            </div>
-            <div className="">
-                <span className="text-white font-bold">
-                    {title}
-                </span>
-            </div>
-            <div className="text-white text-sm ">
-                {str}
-            </div>
-        </div>
-    )
+const color =
+  "text-[#bec8d5] opacity-86 " +
+  "text-[clamp(0.75rem,0.9vw,1.1rem)] " +
+  inter.className;
+
+function step(str: string, n: number, title: string) {
+  return (
+    <div className="flex min-h-[clamp(17rem,20vw,26rem)] flex-col justify-between gap-8 rounded-xl bg-[#181e34] p-[clamp(1.5rem,2.5vw,3rem)]">
+      <div className="flex h-[clamp(2.5rem,4vw,4.5rem)] w-[clamp(2.5rem,4vw,4.5rem)] items-center justify-center rounded-full bg-[#5048e4]">
+        <span className="text-[clamp(0.9rem,1.2vw,1.5rem)] font-bold text-white">
+          {n}
+        </span>
+      </div>
+
+      <h3 className="text-[clamp(1.1rem,1.5vw,2rem)] font-bold text-white">
+        {title}
+      </h3>
+
+      <p className="text-[clamp(0.9rem,1.05vw,1.3rem)] leading-relaxed text-white/80">
+        {str}
+      </p>
+    </div>
+  );
 }
 
-const color = "text-[#bec8d5] font-normal text-xs opacity-86 " + inter.className;
-
-
 function HowItWorks() {
-    return (
-        <section id="howItworks" className={"min-h-screen flex justify-center bg-[#131725] " + inter.style}>
-            <div className="mt-10 flex flex-col gap-4 w-full items-center p-6 gap-20">
-                <div className="flex flex-col items-center gap-3">
-                    <div>
-                        <span className="text-[#793deb] font-bold text-xs">
-                            HOW IT WORKS
-                        </span>
-                    </div>
-                    <div className="max-w-130 text-center">
-                        <span className="font-bold text-white text-4xl">
-                            From signup to first sale in an afternoon.
-                        </span>
-                    </div>
-                </div>
-                <div className="flex flex-col w-full md:w-2/3 justify-around md:flex-row items-center gap-10">
-                    {step("Pick your business type and we set up sensible categories and caisse defaults.", 1, "Create your business")}
-                    {step("Import your product list and invite employees with the right roles.", 2, "Add products & team")}
-                    {step("Open the caisse. Stock, cash, and profit update in real time from the first sale.", 3, "Start selling")}
-                </div>
-                <div className="w-full md:w-2/3 bg-gradient-to-r from-[#5546e5] to-[#763eeb] rounded-md flex flex-col items-center md:p-15 p-8 gap-7">
-                    <div className="flex justify-center">
-                        <span className="md:text-2xl text-lg text-white font-bold">
-                            Every dirham accounted for.
-                        </span>
-                    </div>
-                    <div className="text-center flex justify-center">
-                        <span className="text-[#fff]/80 text-sm md:text-md opacity/80 max-w-140">
-                            Join shop owners who stopped guessing and started running their business from real numbers.
-                        </span>
-                    </div>
-                    <div className="flex flex-row md:gap-10 gap-5">
-                        <button className="text-[#5546e5] md:font-bold text-sm bg-white rounded-md font-medium md:p-6 md:pt-2 md:pb-2 p-4 pt-1 pb-1 hover:cursor-pointer hover:scale-[1.1] transition ease-out duration-450"> 
-                            start free
-                        </button>
-                        <button className="text-[#fff]/95 text-sm md:font-bold md:p-6 md:pt-2 md:pb-2 p-4 pt-1 pb-1 border border-[#fff]/80 rounded-md hover:cursor-pointer hover:scale-[1.1] transition ease-out duration-450"> 
-                            talk to us
-                        </button>
-                    </div>
-                </div>
-                <div className="w-full md:w-2/3  flex justify-between items-center">
-                    <div className="font-medium text-sm  md:font-bold text-white opacity-80">
-                        <span>
-                            SellerFlow
-                        </span>
-                    </div>
-                    <div className="opacity-0 md:opacity-100 flex md:w-1/4 justify-around ">
-                        <a href="#Features" className={color}>Features</a>
-                        <a href="#businessAi" className={color}>AI Assistant</a>
-                        <a href="#howItworks" className={color}>How it works</a>
-                    </div>
-                    <div className="font-medium text-sm  md:font-bold text-white opacity-80">
-                        ©2026 SellerFlow
-                    </div>
-                </div>
-            </div>
-        </section>
-    )
+  return (
+    <section
+      id="howItworks"
+      className={`${inter.className} w-full scroll-mt-24 bg-[#131725]`}
+    >
+      <div className="mx-auto flex w-full max-w-[2200px] flex-col items-center gap-[clamp(2rem,4vw,4rem)] px-5 py-[clamp(3rem,6vw,6rem)] sm:px-8 lg:px-16 2xl:px-24">
+
+        {/* Title */}
+        <div className="flex w-full flex-col items-center gap-5 text-center">
+          <span className="text-[clamp(0.75rem,0.9vw,1rem)] font-bold text-[#793deb]">
+            HOW IT WORKS
+          </span>
+
+          <h2 className="max-w-[1400px] text-[clamp(2rem,3.4vw,5rem)] font-bold leading-tight text-white">
+            From signup to first sale in an afternoon.
+          </h2>
+        </div>
+
+        {/* Steps */}
+        <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:gap-8">
+          {step(
+            "Pick your business type and we set up sensible categories and caisse defaults.",
+            1,
+            "Create your business"
+          )}
+
+          {step(
+            "Import your product list and invite employees with the right roles.",
+            2,
+            "Add products & team"
+          )}
+
+          {step(
+            "Open the caisse. Stock, cash, and profit update in real time from the first sale.",
+            3,
+            "Start selling"
+          )}
+        </div>
+
+        {/* CTA */}
+        <div className="flex w-full flex-col items-center gap-5 rounded-xl bg-gradient-to-r from-[#5546e5] to-[#763eeb] px-[clamp(1.5rem,4vw,5rem)] py-[clamp(2rem,3.5vw,4rem)]">
+          <h3 className="text-center text-[clamp(1.5rem,2.3vw,3rem)] font-bold text-white">
+            Every dirham accounted for.
+          </h3>
+
+          <p className="max-w-[1200px] text-center text-[clamp(0.9rem,1.1vw,1.4rem)] leading-relaxed text-white/80">
+            Join shop owners who stopped guessing and started running their business from real numbers.
+          </p>
+
+          <div className="mt-3 flex flex-col gap-4 sm:flex-row">
+            <button className="rounded-lg bg-white px-[clamp(1.5rem,2vw,2.5rem)] py-[clamp(0.8rem,1vw,1.2rem)] text-[clamp(0.85rem,1vw,1.2rem)] font-bold text-[#5546e5] transition-transform duration-300 hover:scale-105">
+              Start free
+            </button>
+
+            <button className="rounded-lg border border-white/80 px-[clamp(1.5rem,2vw,2.5rem)] py-[clamp(0.8rem,1vw,1.2rem)] text-[clamp(0.85rem,1vw,1.2rem)] font-bold text-white/95 transition-transform duration-300 hover:scale-105">
+              Talk to us
+            </button>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <footer className="flex w-full flex-col items-center justify-between gap-5 border-t border-white/10 pt-6 sm:flex-row">
+          <span className="text-[clamp(0.85rem,1vw,1.2rem)] font-bold text-white/80">
+            SellerFlow
+          </span>
+
+          <div className="flex flex-wrap justify-center gap-5 sm:gap-8">
+            <a href="#Features" className={color}>
+              Features
+            </a>
+            <a href="#businessAi" className={color}>
+              AI Assistant
+            </a>
+            <a href="#howItworks" className={color}>
+              How it works
+            </a>
+          </div>
+
+          <span className="text-[clamp(0.85rem,1vw,1.2rem)] font-bold text-white/80">
+            ©2026 SellerFlow
+          </span>
+        </footer>
+      </div>
+    </section>
+  );
 }
 
 export default HowItWorks;

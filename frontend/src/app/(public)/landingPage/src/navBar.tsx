@@ -1,39 +1,56 @@
 import { Inter } from "next/font/google";
-import Link from "next/link"
+import Link from "next/link";
 
-const inter = Inter({
-    subsets: ["latin"],
-});
-
-const color = "text-[#bec8d5] font-normal text-sm opacity-86 " + inter.className;
+const inter = Inter({ subsets: ["latin"] });
 
 export default function NavBar() {
+  return (
+    <header className="fixed top-0 z-50 h-[clamp(3.75rem,5vw,5.5rem)] w-full">
+      <nav className="flex h-full w-full items-center justify-between gap-4 border-b border-[#d2bce6]/15 bg-[#131725]/80 px-[clamp(1rem,3vw,4rem)] backdrop-blur-md">
 
-    return (
-        <div className="h-14 w-full fixed top-0 z-10">
-            <nav className="flex h-full w-full items-center justify-between gap-3 bg-[#131725]/80 px-4 md:gap-6 lg:px-8 backdrop-blur-sm border-b border-b-[#d2bce6]/15">
-                <div className="flex min-w-0 items-center gap-4 lg:gap-8 ">
-                    <div className="flex shrink-0 items-center justify-center gap-2 font-bold text-white">
-                        <div className="logo"></div>
-                        SellerFlow
-                    </div>
-                    <div className="hidden items-center justify-center gap-4 lg:flex xl:gap-10">
-                        <a href="#Features" className={color}>Features</a>
-                        <a href="#businessAi" className={color}>AI Assistant</a>
-                        <a href="#howItworks" className={color}>How it works</a>
-                    </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        {/* Logo */}
+        <Link
+          href="/"
+          className={`${inter.className} flex shrink-0 items-center gap-2 text-[clamp(0.95rem,1.15vw,1.5rem)] font-bold text-white`}
+        >
+          <div className="logo" />
+          SellerFlow
+        </Link>
 
-                    <Link href={"./../../signin"} className="h-10 rounded-lg border border-indigo-500 bg-[#131825] px-3 text-sm md:font-bold text-white hover:cursor-pointer hover:bg-[#181e34] hover:text-[#4c45d7] md:px-4 font-semibold">
-                        Log In
-                    </Link>
-                    <Link href="./../../signup" className="h-10 rounded-lg bg-[#5048e4] px-3 text-sm md:font-bold text-white shadow-lg shadow-[#5048e4]/50 hover:cursor-pointer md:px-4 font-semibold">
-                        Start Free
-                    </Link>
-                </div>
-            </nav>
+        {/* Navigation */}
+        <div className="hidden items-center gap-[clamp(1.5rem,3vw,3.5rem)] md:flex">
+          {[
+            ["Features", "#Features"],
+            ["AI Assistant", "#businessAi"],
+            ["How it works", "#howItworks"],
+          ].map(([name, href]) => (
+            <a
+              key={name}
+              href={href}
+              className={`${inter.className} text-[clamp(0.8rem,0.95vw,1.15rem)] font-normal text-[#bec8d5]/85 transition-colors hover:text-white`}
+            >
+              {name}
+            </a>
+          ))}
         </div>
-    );
 
+        {/* Buttons */}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <Link
+            href="/signin"
+            className="flex h-[clamp(2.25rem,3vw,3.5rem)] items-center justify-center rounded-lg border border-indigo-500 bg-[#131825] px-[clamp(0.8rem,1.3vw,1.5rem)] text-[clamp(0.8rem,0.95vw,1.15rem)] font-semibold text-white transition-colors hover:bg-[#181e34] hover:text-[#4c45d7"
+          >
+            Log In
+          </Link>
+
+          <Link
+            href="/signup"
+            className="flex h-[clamp(2.25rem,3vw,3.5rem)] items-center justify-center rounded-lg bg-[#5048e4] px-[clamp(0.8rem,1.3vw,1.5rem)] text-[clamp(0.8rem,0.95vw,1.15rem)] font-semibold text-white shadow-lg shadow-[#5048e4]/30 transition-all hover:bg-[#6860ff]"
+          >
+            Start Free
+          </Link>
+        </div>
+      </nav>
+    </header>
+  );
 }
