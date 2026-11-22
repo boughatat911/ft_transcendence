@@ -6,102 +6,102 @@ import { type FormEvent, useContext, useState } from "react";
 
 export default function CreateOrganizationPage() {
 
-    type OrganizationForm = {
-        organization_name: string;
-        phoneNumber: string;
-        city: string;
-        address: string;
-    };
-    
-    const route = useRouter();
-    const { authUser, setAuthUser } = useContext(AuthContext)
+  type OrganizationForm = {
+    organization_name: string;
+    phoneNumber: string;
+    city: string;
+    address: string;
+  };
 
-    const [form, setForm] = useState<OrganizationForm>({
-        organization_name: "",
-        phoneNumber: "",
-        city: "",
-        address: "",
-    })
+  const route = useRouter();
+  const { authUser, setAuthUser } = useContext(AuthContext)
 
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+  const [form, setForm] = useState<OrganizationForm>({
+    organization_name: "",
+    phoneNumber: "",
+    city: "",
+    address: "",
+  })
 
-    function handleChange (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> ) {
-        const {name, value} = e.target;
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-        setForm((prev) => ({
-            ...prev,
-            [name] : value,
-        }))
+  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }))
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setError("");
+
+    const organizationName = form.organization_name.trim();
+    const phoneNumber = form.phoneNumber.trim();
+    const city = form.city.trim();
+    const address = form.address.trim();
+
+    if (organizationName.length < 6 || organizationName.length > 50) {
+      setError("Organization name must be between 6 and 50 characters.")
+      return;
     }
 
-    async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-        e.preventDefault()
-        setError("");
-
-        const organizationName = form.organization_name.trim();
-        const phoneNumber = form.phoneNumber.trim();
-        const city = form.city.trim();
-        const address = form.address.trim();
-
-        if (organizationName.length < 6 || organizationName.length > 50){
-            setError("Organization name must be between 6 and 50 characters.")
-            return;
-        }
-
-        if (!phoneNumber || !city || !address){
-            setError("please fill in all required fields.");
-            return;
-        }
-
-        setLoading(true);
-
-        try {
-            const response = await fetch("http://localhost:5000/organization/create",
-            {
-                method: "POST",
-                credentials: "include",
-                headers: {
-                    "content-type" : "application/json",
-                },
-                body: JSON.stringify({
-                    organization_name: organizationName,
-                    phoneNumber,
-                    city,
-                    address, 
-                }),
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok){
-            const message = Array.isArray(data.message)
-            ? data.message.join(", ") : data.message;
-
-            throw new Error (
-                message || "Failed to create organization."
-            )
-        }
-
-        setAuthUser({ ...authUser, organization_id: data.NewOrganizationId })
-        // route.push("/dashboard");
-        // route.refresh();
-
-        } catch (err) {
-            setError(
-                err instanceof Error
-                ? err.message : "Something went rong, please try again"
-            );
-        } finally {
-            setLoading(false);
-        }
+    if (!phoneNumber || !city || !address) {
+      setError("please fill in all required fields.");
+      return;
     }
 
-    return (
+    setLoading(true);
 
-        <main className="min-h-screen bg-[#F8F9FC] px-4 py-10">
-             <div className="mx-auto w-full max-w-xl">
+    try {
+      const response = await fetch("http://localhost:5000/organization/create",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            organization_name: organizationName,
+            phoneNumber,
+            city,
+            address,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        const message = Array.isArray(data.message)
+          ? data.message.join(", ") : data.message;
+
+        throw new Error(
+          message || "Failed to create organization."
+        )
+      }
+
+      setAuthUser({ ...authUser, organization_id: data.NewOrganizationId })
+      // route.push("/dashboard");
+      // route.refresh();
+
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message : "Something went rong, please try again"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+
+    <main className="min-h-screen bg-[#F8F9FC] px-4 py-10">
+      <div className="mx-auto w-full max-w-xl">
         {/* Header */}
         <div className="mb-8 text-center">
           <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#5048E4] text-2xl font-bold text-white">
