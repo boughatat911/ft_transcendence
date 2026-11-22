@@ -1,43 +1,37 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { CURRENT_TIMESTAMP } from "../../utils/constants.js";
+import { User } from "../../users/user.Entity.js";
+import { ManyToOne, JoinColumn } from "typeorm";
+import type { Relation } from "typeorm";
 
-@Entity('organizations')
+
+@Entity({ name: "organizations" })
 export class Organization {
-  @PrimaryGeneratedColumn()
-  id: number;
+    @PrimaryGeneratedColumn()
+    id : number;
+            
+    @Column({ nullable: true, unique: true })
+    organization_name: string;
+    
+    @Column({type: "varchar", nullable: true})
+    phoneNumber : string;
 
-  @Column({ type: 'varchar' })
-  name: string;
+    @Column({type: "varchar", nullable: true})
+    city: string;
 
-  @Column({ type: 'varchar', nullable: true })
-  business_type: string | null;
+    @Column({type: "varchar", length: 300, nullable: true})
+    address: string;
 
-  @Column({ type: 'varchar', nullable: true })
-  phone: string | null;
+    @Column({ type: "int" })
+    ownerUserId: number;
 
-  @Column({ type: 'varchar', nullable: true })
-  city: string | null;
+    @ManyToOne(() => User)
+    @JoinColumn({ name: "ownerUserId" })
+    owner: Relation<User>;
 
-  @Column({ type: 'varchar', nullable: true })
-  address: string | null;
-
-  @Column({ type: 'varchar', default: 'MAD' })
-  currency: string;
-
-  @Column({ type: 'varchar', default: 'en' })
-  language: string;
-
-  @Column({ type: 'varchar', default: 'DD/MM/YYYY' })
-  date_format: string;
-
-  @CreateDateColumn({ type: 'timestamp' })
-  created_at: Date;
-
-  @UpdateDateColumn({ type: 'timestamp', nullable: true })
-  updated_at: Date | null;
+    @CreateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP})
+    createDat : Date;
+    
+    @UpdateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP, onUpdate : CURRENT_TIMESTAMP})
+    updateDat : Date;
 }
