@@ -51,14 +51,14 @@ export default function AccepteInvitationPage(){
         setLoading(true);
 
         try {
-            const response = await fetch("http://localhost:5000/employee/accepte-invitation", {
+            const response = await fetch("http://localhost:5000/employee/accept-invitation", {
                 method: "POST",
                 headers: {
                     "Content-type": "application/json",
                 },
                 body: JSON.stringify({
                     token,
-                    FullName: fullName.trim(),
+                    fullName: fullName.trim(),
                     password,
                 })
             }
@@ -144,7 +144,7 @@ export default function AccepteInvitationPage(){
                         >
                             <div>
                                 <label
-                                htmlFor="FullName"
+                                htmlFor="fullName"
                                 className="mb-2 block text-sm font-medium text-slate-700"
                                 >
                                     Full Name
