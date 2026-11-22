@@ -1,5 +1,5 @@
 import StatisticCard from "./StatisticCard";
-import { SalesStat } from "./types";
+import type { SalesStat } from "./types";
 
 type Props = {
   stats: SalesStat[];
