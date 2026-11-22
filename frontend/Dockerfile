@@ -2,8 +2,7 @@ FROM node:22-alpine AS base
 
 WORKDIR /app
 
-COPY package.json .
-COPY package-lock.json* .
+COPY package.json package-lock.json ./
 
 RUN npm install
 
@@ -13,6 +12,7 @@ RUN npm run build
 
 # Production image – use a smaller runtime
 FROM node:22-alpine AS runner
+
 WORKDIR /app
 
 COPY --from=base /app/.next ./.next

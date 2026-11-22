@@ -1,4 +1,4 @@
-import { TopSupplier } from "./types";
+import type { TopSupplier } from "./types";
 
 type Props = {
   suppliers: TopSupplier[];

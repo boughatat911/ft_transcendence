@@ -19,25 +19,30 @@ import {
   type SettingsErrors,
 } from "@/components/settings/settings";
 import { Check, RotateCcw } from "lucide-react";
+import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 
 export default function SettingsPage() {
   const [active, setActive] = useState<SectionId>("business");
-  const [settings, setSettings] = useState<SettingsData>(() => {
-    if (typeof window === "undefined") return defaultSettings;
+  const [errors, setErrors] = useState<SettingsErrors>({});
+  const [toast, setToast] = useState<string | null>(null);
+  const [isDirty, setIsDirty] = useState(false);
+  const [settings, setSettings] = useState<SettingsData>(defaultSettings);
+
+  const [isSettingsLoaded, setIsSettingsLoaded] = useState(false);
+  useEffect(() => {
     try {
       const saved = localStorage.getItem("sellerflow_settings");
       if (saved) {
         const parsed = JSON.parse(saved);
-        return { ...defaultSettings, ...parsed };
+        setSettings({ ...defaultSettings, ...parsed });
       }
-    } catch {}
-    return defaultSettings;
-  });
-  const [errors, setErrors] = useState<SettingsErrors>({});
-  const [toast, setToast] = useState<string | null>(null);
-  const [isDirty, setIsDirty] = useState(false);
+    } catch (error) {
+      console.error("Failed to load settings:", error);
+    } finally {
+      setIsSettingsLoaded(true);
+    }
+  }, []);
 
-  // Auto-dismiss save feedback
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 3000);
@@ -45,13 +50,7 @@ export default function SettingsPage() {
   }, [toast]);
 
   const update = (changes: Partial<SettingsData>) => {
-    setSettings((prev) => {
-      const next = { ...prev, ...changes };
-      try {
-        localStorage.setItem("sellerflow_settings", JSON.stringify(next));
-      } catch {}
-      return next;
-    });
+    setSettings((prev) => ({...prev, ...changes,}))
     setIsDirty(true);
   };
 
@@ -61,25 +60,38 @@ export default function SettingsPage() {
     setIsDirty(false);
     try {
       localStorage.removeItem("sellerflow_settings");
-    } catch {}
+    } catch (error) {
+      console.error("Failed to reset settings:", error);
+    }
   };
 
   const handleSave = () => {
-    const found = validateSettings(settings);
-    setErrors(found);
+    const validationErrors = validateSettings(settings);
+    setErrors(validationErrors);
 
-    if (Object.keys(found).length > 0) {
-      setActive("business"); // redirect to section that has errors
+    if (Object.keys(validationErrors).length > 0) {
+      setActive("business");
       return;
     }
 
     try {
       localStorage.setItem("sellerflow_settings", JSON.stringify(settings));
-    } catch {}
+    } catch (error) {
+      console.error("Failed to save settings:", error);
+      return;
+    }
 
     setIsDirty(false);
     setToast("Changes saved successfully");
   };
+
+  if (!isSettingsLoaded) {
+    return (
+      <div className="flex min-h-[200px] items-center justify-center">
+        <BouncingDots className="w-16 text-indigo-600" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

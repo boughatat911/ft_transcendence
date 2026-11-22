@@ -1,5 +1,3 @@
-"use client";
-
 type PurchasesVsSalesChartProps = {
   months?: string[];
   sales?: number[];
@@ -37,7 +35,6 @@ export default function PurchasesVsSalesChart({
             <div
               key={month}
               className="flex flex-1 h-full items-end gap-2 group"
-              style={{ flexDirection: "row" }}
             >
               <div className="b flex-1 bg-indigo-600 rounded-t opacity-100 group-hover:opacity-80 transition-all duration-200" style={{ height: `${sales[i] ?? 0}%` }} />
               <div className="b soft flex-1 bg-indigo-100 rounded-t opacity-100 group-hover:opacity-80 transition-all duration-200" style={{ height: `${purchases[i] ?? 0}%` }} />

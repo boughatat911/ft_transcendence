@@ -1,7 +1,6 @@
 import { ClassSerializerInterceptor, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_INTERCEPTOR } from '@nestjs/core';
-import { createObserveModule } from '@nestjs/observe';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { CaisseModule } from './caisse/caisse.module.js';
@@ -16,9 +15,9 @@ import { ProductModule } from './product/product.module.js';
 import { PurchaseModule } from './purchase/purchase.module.js';
 import { SalesModule } from './sales/sales.module.js';
 import { StockMovementModule } from './stock-movement/stock-movement.module.js';
+import { AiModule } from './ai/ai.module.js';
 import { UsersModule } from './users/users.module.js';
 
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
@@ -42,6 +41,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PurchaseModule,
     CaisseModule,
     SalesModule,
+    AiModule,
   ],
   providers: [
     {
