@@ -17,7 +17,7 @@ export type Ticket = {
   priority: "normal" | "high";
   message: string;
   date: string;
-  status: "Open" | "In progress" | "Resolved";
+  // No need for status and fix with dynamic exact time and randomUUID  
 };
 
 type Props = {
@@ -36,17 +36,25 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const next: Partial<Record<"subject" | "message", string>> = {};
-    if (!subject.trim() || subject.length < 3) next.subject = "Subject must be at least 3 characters.";
-    if (!message.trim() || message.length < 10) next.message = "Message must be at least 10 characters.";
+    if (subject.trim().length < 3) next.subject = "Subject must be at least 3 characters.";
+    if (message.trim().length < 10) next.message = "Message must be at least 10 characters.";
     setErrors(next);
     if (Object.keys(next).length === 0) {
+      const dateFormat = new Intl.DateTimeFormat("en-US", {
+        year: "numeric",
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        hour: "numeric",
+        minute: "numeric",
+        hour12: false,
+      }).format(new Date());
       const newTicket: Ticket = {
-        id: `#TK-${Math.floor(1000 + Math.random() * 9000)}`,
+        id: `#TK-${crypto.randomUUID()}`,
         subject: subject.trim(),
         priority,
         message: message.trim(),
-        date: "Just now",
-        status: "Open",
+        date: dateFormat,
       };
       onAddTicket(newTicket);
       setSubmitted(true);

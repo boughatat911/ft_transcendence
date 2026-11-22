@@ -25,8 +25,6 @@ export default function FilterTabs({
   className = "",
   animated = true,
 }: FilterTabsProps) {
-  // Check if any tab has a count badge
-  // Check if any tab has a count badge
 
   // If animated, reuse RubberSegment from Externaltools
   if (animated) {
@@ -68,7 +66,6 @@ export default function FilterTabs({
       {tabs.map((tab) => {
         const value = typeof tab === "string" ? tab : tab.value;
         const label = typeof tab === "string" ? tab : tab.label;
-        const count = typeof tab === "object" ? tab.count : undefined;
         const isActive = activeTab.toLowerCase() === value.toLowerCase();
 
         return (
@@ -85,17 +82,6 @@ export default function FilterTabs({
             }`}
           >
             {label}
-            {typeof count === "number" && (
-              <span
-                className={`ml-1.5 rounded-full px-1.5 py-0.2 text-[10.5px] ${
-                  isActive
-                    ? "bg-indigo-50 text-indigo-600"
-                    : "bg-slate-200 text-slate-600"
-                }`}
-              >
-                {count}
-              </span>
-            )}
           </button>
         );
       })}

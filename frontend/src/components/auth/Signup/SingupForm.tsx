@@ -20,26 +20,26 @@ export default function SingupForm() {
     const [success, setSuccess] = useState("");
 
 
-    const inputStyle = 
-    "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[#5048E4] focus:ring-2 focus:ring-indigo-100";
+    const inputStyle =
+        "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[#5048E4] focus:ring-2 focus:ring-indigo-100";
 
-    const labelStyle = 
-    "mb-1.5 clock text-sm ftont-medium text-slate-700";
+    const labelStyle =
+        "mb-1.5 clock text-sm ftont-medium text-slate-700";
 
     const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         setError("");
         setSuccess("");
-        
-        if (password !== confirmPassword){
+
+        if (password !== confirmPassword) {
             setError("Password do not match");
             return;
         }
-        
+
         setLoanding(true);
 
-        try{
+        try {
             const response = await fetch("http://localhost:5000/users/auth/register", {
                 method: "POST",
                 headers: {
@@ -52,37 +52,37 @@ export default function SingupForm() {
                     // organization_name: businessName.trim()
                 }),
             }
-        );
+            );
 
 
-        console.log("Signup status:", response.status);
-        console.log("Signup OK:", response.ok);
-            
-        const responseBody = await response.text();
-        console.log("Signup response:", responseBody);
+            console.log("Signup status:", response.status);
+            console.log("Signup OK:", response.ok);
 
-        if (!response.ok){
-            if (response.status === 409){
-                throw new Error("an account with this email already exist ");
+            const responseBody = await response.text();
+            console.log("Signup response:", responseBody);
+
+            if (!response.ok) {
+                if (response.status === 409) {
+                    throw new Error("an account with this email already exist ");
+                }
+                if (response.status === 400) {
+                    throw new Error("invalid registration details, user already in use")
+                }
+                throw new Error("Registration failed, please try again");
             }
-            if (response.status === 400){
-                throw new Error("invalid registration details, user already in use")
-            }
-            throw new Error("Registration failed, please try again");
+
+            setSuccess("account created successfully, please check your email to verify your account");
+
+
+            // router.push("/signin");
+
+        } catch (err) {
+            setError(
+                err instanceof Error ? err.message : "something went wrong, please try again"
+            );
+        } finally {
+            setLoanding(false);
         }
-
-        setSuccess("account created successfully, please check your email to verify your account");
-
-
-        // router.push("/signin");
-        
-    } catch(err){
-        setError(
-            err instanceof Error ? err.message : "something went wrong, please try again"
-        );
-    } finally {
-        setLoanding(false);
-    } 
 
     }
 
@@ -142,7 +142,7 @@ export default function SingupForm() {
                 <label htmlFor="password" className={labelStyle}>
                     Password
                 </label>
-                
+
                 <input
                     id="password"
                     type="password"
@@ -178,10 +178,10 @@ export default function SingupForm() {
                 </p>
             )}
 
-            { success && (
+            {success && (
                 <div
-                role="status"
-                className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+                    role="status"
+                    className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
                 >
                     {success}
                 </div>

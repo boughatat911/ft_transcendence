@@ -4,7 +4,7 @@ COMPOSE := docker compose --env-file .env -f docker-compose.yml
 
 .PHONY: help config up down logs ps psql \
 	docker-up docker-down docker-logs \
-	backend frontend dev build lint seed-demo-products
+	backend frontend dev build lint seed-demo-products reset re build-local
 
 help:
 	@echo "make config              Validate Docker Compose configuration"
@@ -18,7 +18,7 @@ help:
 	@echo "make backend             Start backend locally in watch mode"
 	@echo "make frontend            Start frontend locally"
 	@echo "make dev                 Start PostgreSQL and both local servers"
-	@echo "make build               Build backend and frontend"
+	@echo "make build               Build Docker images"
 	@echo "make lint                Lint backend and frontend"
 	@echo "make seed-demo-products  Add demo products"
 
@@ -58,6 +58,9 @@ dev: docker-up
 	$(MAKE) -j2 backend frontend
 
 build:
+	$(COMPOSE) build
+
+build-local:
 	cd backend && npm run build
 	cd frontend && npm run build
 
@@ -67,3 +70,11 @@ lint:
 
 seed-demo-products:
 	$(COMPOSE) exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' < backend/scripts/seed-demo-products.sql
+# Explicitly destructive: removes database volumes only when requested.
+reset:
+	$(COMPOSE) down -v
+
+re:
+	$(MAKE) down
+	$(MAKE) build
+	$(MAKE) up
