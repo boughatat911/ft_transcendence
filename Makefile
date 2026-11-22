@@ -3,6 +3,9 @@
 up:
 	docker compose up -d
 
+build:
+	docker compose build
+
 down:
 	docker compose down
 
@@ -20,3 +23,5 @@ tools:
 
 reset:
 	docker compose down -v
+
+re : down build up
