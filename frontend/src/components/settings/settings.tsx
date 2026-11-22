@@ -43,7 +43,8 @@ export const defaultSettings: SettingsData = {
 function validatePhone(phoneNumber: string) {
   const regionPhone = phoneNumber.slice(0, 4)
   const numbers = phoneNumber.slice(4, phoneNumber.length);
-if (regionPhone === "+212" && /^\d{9}$/.test(numbers)) return true;
+  if (regionPhone === "+212" && /^\d{9}$/.test(numbers))
+    return true;
   return false
 }
 

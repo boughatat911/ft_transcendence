@@ -18,6 +18,7 @@ type Props = {
   onClose: () => void;
 };
 
+
 export default function OrderDetailsDialog({ order, onClose }: Props) {
   return (
     <Dialog open={!!order} onOpenChange={(open) => !open && onClose()}>
@@ -30,7 +31,7 @@ export default function OrderDetailsDialog({ order, onClose }: Props) {
                 <DialogTitle>Order {order.id}</DialogTitle>
               </div>
               <DialogDescription>
-                Transaction recorded by {order.employee.name} on {order.date}
+                Transaction recorded by {order.employee.name} on {new Date(order.date).toLocaleString("en-GB")}
               </DialogDescription>
             </DialogHeader>
 
@@ -41,7 +42,7 @@ export default function OrderDetailsDialog({ order, onClose }: Props) {
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">Date & Time</span>
-                <span className="text-slate-700">{order.date}</span>
+                <span className="text-slate-700">{new Date(order.date).toLocaleString("en-GB")}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">Cashier / Staff</span>
@@ -62,8 +63,8 @@ export default function OrderDetailsDialog({ order, onClose }: Props) {
                 <span className="text-slate-900">Total Amount</span>
                 <span className={order.total < 0 ? "text-red-600" : "text-indigo-600"}>
                   {order.total < 0
-                    ? `−${Math.abs(order.total)} MAD`
-                    : `${order.total.toLocaleString("en-US")} MAD`}
+                    ? `−${Math.abs(order.total)} ${order.currency ?? "MAD"}`
+                    : `${order.total.toLocaleString("en-US")} ${order.currency ?? "MAD"}`}
                 </span>
               </div>
             </div>

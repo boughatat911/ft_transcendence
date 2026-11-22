@@ -15,41 +15,31 @@ const tones: Record<Tone, { bg: string; text: string }> = {
 
 export type StatisticCardProps = {
   title: string;
-  text?: string;
-  subtitle?: string;
   foot?: string;
   tone?: Tone;
   icon: ReactNode;
-  number?: number | string;
   value?: number | string;
-  cion?: string;
   currency?: string;
   stats?: string;
-  trend?: string;
   trendDirection?: "up" | "down" | "flat";
   className?: string;
 };
 
 export default function StatisticCard({
   title,
-  text,
-  subtitle,
   foot,
   tone = "indigo",
   icon,
-  number,
   value,
-  cion,
   currency,
   stats,
-  trend,
   trendDirection,
   className = "",
 }: StatisticCardProps) {
-  const displayValue = value ?? number;
-  const displayCurrency = currency ?? cion;
-  const displayFoot = foot ?? subtitle ?? text;
-  const trendText = trend ?? stats;
+  const trendText = stats;
+  const displayValue = value;
+  const displayCurrency = currency;
+  const displayFoot = foot;
 
   const resolvedDirection: "up" | "down" | "flat" =
     trendDirection ??
@@ -64,7 +54,7 @@ export default function StatisticCard({
       ? displayValue.toLocaleString("en-US")
       : displayValue;
 
-  const toneStyle = tones[tone] || tones.indigo;
+  const toneStyle = tones[tone];
 
   return (
     <div
