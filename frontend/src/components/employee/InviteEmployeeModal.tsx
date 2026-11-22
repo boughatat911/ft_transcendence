@@ -4,7 +4,7 @@ import { useState, SubmitEvent } from "react"
 
 
 type InviteemployeeProps = {
-    isOpen : boolean;
+    isOpen: boolean;
     onClose: () => void;
 };
 
@@ -25,11 +25,11 @@ export default function InviteEmployeeModal({
         e.preventDefault();
         setError("");
 
-        if (!email.trim()){
+        if (!email.trim()) {
             setError("please enter the employee email");
             return;
         }
-        if (!role){
+        if (!role) {
             setError("please select a role");
             return;
         }
@@ -52,9 +52,9 @@ export default function InviteEmployeeModal({
             );
 
             const data = await response.json();
-            if (!response.ok){
+            if (!response.ok) {
                 const message = Array.isArray(data.message)
-                ? data.message.join(", ") : data.message;
+                    ? data.message.join(", ") : data.message;
 
                 throw new Error(message || "Failed to send invitation");
             }
@@ -63,7 +63,7 @@ export default function InviteEmployeeModal({
             setRole("");
             onClose();
 
-        } catch(err){
+        } catch (err) {
             setError(err instanceof Error ?
                 err.message : "Something went wrong"
             );
@@ -76,7 +76,7 @@ export default function InviteEmployeeModal({
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
             onMouseDown={(e) => {
-                if (e.target === e.currentTarget){
+                if (e.target === e.currentTarget) {
                     onClose();
                 }
             }}
@@ -170,7 +170,7 @@ export default function InviteEmployeeModal({
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"      
+                            className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                         >
                             Cancel
                         </button>
