@@ -77,21 +77,21 @@ export class EmployeeService {
 
   async accepteInvitation(dto: AcceptInvitationDto){
       
-    const tokenHach = createHash("sh256").update(dto.token).digest("hex");
+    const tokenHach = createHash("sha256").update(dto.token).digest("hex");
 
     const fullName = dto.fullName.trim();
     if (!fullName){
       throw new BadRequestException("Full name is required");
     }
 
-    const hachPassword = await bcrypt.hash(dto.password, 12);
+    const hashPassword = await bcrypt.hash(dto.password, 12);
 
     return this.dataSource.transaction(async (manager) => {
       const invitationRepo = manager.getRepository(invitation);
       const userRepo = manager.getRepository(User);
       
       const employeeInvitation = await invitationRepo.
-      createQueryBuilder("inv").setLock("pessimistic_write").where("invi.token = :token", {
+      createQueryBuilder("inv").setLock("pessimistic_write").where("inv.token = :token", {
         token: tokenHach,
       })
       .getOne();
@@ -108,8 +108,33 @@ export class EmployeeService {
         throw new BadRequestException("this invitation has expired");
       }
 
-    })
+      const existUser = await userRepo.findOne({where: {email: employeeInvitation.email}});
+      
+      if (existUser){
+        throw new BadRequestException("an account with this user already exist");
+      }
 
+      const employee = userRepo.create({
+        FullName: fullName,
+        email: employeeInvitation.email,
+        password: hashPassword,
+
+        role: employeeInvitation.role,
+        organization_id: employeeInvitation.organization_id,
+
+
+        isAccountVerified: true,
+        verificationToken: null,
+      });
+
+      await userRepo.save(employee);
+
+      employeeInvitation.acceptedAt = new Date();
+
+      await invitationRepo.save(employeeInvitation);
+
+      return { message: "invitation accepted successfully, please sign in" };
+    });
   }
 
   findAll() {
