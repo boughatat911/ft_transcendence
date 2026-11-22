@@ -13,6 +13,11 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
   const router = useRouter()
 
   useEffect(() => {
+    console.log("useEffect in ProtectedPageLayout")
+    console.log("isAuthLoaded", isAuthLoaded)
+    console.log("isLoggedIn", isLoggedIn)
+    console.log("hasOrg", hasOrg)
+
     if (!isAuthLoaded){
       return ;
     }
@@ -23,8 +28,10 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
     }
 
     if (!hasOrg) {
-      console.log("found out hasOrg in dashboard is false, pushing /create-org")
       router.push("/create-org")
+      return ;
+    } else if (hasOrg) {
+      router.push("/dashboard")
       return ;
     }
 
@@ -38,14 +45,10 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
     return null
   }
 
-  if (!hasOrg) {
-    return null
-  }
-
   return (
-    <DashboardShell>
-        <h1 className='font-xl bg-red-500'>ProtectedPageLayout</h1>
-        {children}
-    </DashboardShell>
+    <>
+      <h1 className='font-xl bg-red-500'>ProtectedPageLayout</h1>
+      {children}
+    </>
   );
 }

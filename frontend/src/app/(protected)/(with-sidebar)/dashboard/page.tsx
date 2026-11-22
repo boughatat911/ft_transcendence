@@ -2,6 +2,8 @@
 
 import type { Metadata } from 'next';
 import ComingSoon from '@/components/ComingSoon';
+import { AuthContext } from '@/contexts/AuthContext';
+import { useContext } from 'react';
 
 
 // export const metadata: Metadata = {
