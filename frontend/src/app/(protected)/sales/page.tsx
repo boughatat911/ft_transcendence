@@ -8,21 +8,19 @@ import {
   Clock,
   RotateCcw,
   Plus,
-  Download,
 } from "lucide-react";
 import PageHead from "@/components/ui/PageHead";
 import Table from "@/components/sales/Table";
 import SalesStats from "@/components/sales/SalesStats";
 import SalesFilters from "@/components/sales/SalesFilters";
 import OrderDetailsDialog from "@/components/sales/OrderDetailsDialog";
-import { Order, SalesStat } from "@/components/sales/types";
+import type { Order, SalesStat } from "@/components/sales/types";
 
-// Sample orders data matching sellerflow.html
 const initialOrders: Order[] = [
   {
     id: "#SF1204",
     customer: "Nadia Lamrani",
-    date: "Sep 16, 13:55",
+    date: "2026-11-20T13:55:00",
     employee: { name: "Sara B.", initials: "SB", color: "green" },
     payment: "Cash",
     total: 425,
@@ -31,7 +29,7 @@ const initialOrders: Order[] = [
   {
     id: "#SF1203",
     customer: "Karim Benali",
-    date: "Sep 16, 12:10",
+    date: "2026-11-20T13:55:00",
     employee: { name: "Youssef K.", initials: "YK", color: "sky" },
     payment: "Card",
     total: 890,
@@ -40,7 +38,7 @@ const initialOrders: Order[] = [
   {
     id: "#SF1202",
     customer: "Salma Rahmouni",
-    date: "Sep 16, 10:34",
+    date: "2026-10-10T17:22:00",
     employee: { name: "Imane R.", initials: "IR", color: "amber" },
     payment: "Transfer",
     total: 1260,
@@ -49,7 +47,7 @@ const initialOrders: Order[] = [
   {
     id: "#SF1042",
     customer: "Hicham Ouali",
-    date: "Sep 15, 17:22",
+    date: "2026-09-16T18:30:00",
     employee: { name: "Sara B.", initials: "SB", color: "green" },
     payment: "Cash",
     total: -90,
@@ -58,7 +56,7 @@ const initialOrders: Order[] = [
   {
     id: "#SF1041",
     customer: "Walk-in customer",
-    date: "Sep 15, 16:08",
+    date: "2025-10-22T19:30:00",
     employee: { name: "Youssef K.", initials: "YK", color: "sky" },
     payment: "Cash",
     total: 310,
@@ -67,54 +65,16 @@ const initialOrders: Order[] = [
   {
     id: "#SF1040",
     customer: "Omar Tazi",
-    date: "Sep 15, 14:45",
+    date: "2026-11-18T00:40:00",
     employee: { name: "Sara B.", initials: "SB", color: "green" },
     payment: "Card",
     total: 650,
     status: "paid",
   },
-  {
-    id: "#SF1039",
-    customer: "Fatima Zahra",
-    date: "Sep 15, 11:20",
-    employee: { name: "Imane R.", initials: "IR", color: "amber" },
-    payment: "Transfer",
-    total: 2150,
-    status: "paid",
-  },
-  {
-    id: "#SF1038",
-    customer: "Reda Chraibi",
-    date: "Sep 14, 18:30",
-    employee: { name: "Youssef K.", initials: "YK", color: "sky" },
-    payment: "Cash",
-    total: 180,
-    status: "pending",
-  },
-  {
-    id: "#SF1037",
-    customer: "Amina El Amrani",
-    date: "Sep 14, 16:15",
-    employee: { name: "Sara B.", initials: "SB", color: "green" },
-    payment: "Card",
-    total: -140,
-    status: "refunded",
-  },
-  {
-    id: "#SF1036",
-    customer: "Mehdi Mansouri",
-    date: "Sep 14, 12:05",
-    employee: { name: "Imane R.", initials: "IR", color: "amber" },
-    payment: "Transfer",
-    total: 540,
-    status: "cancelled",
-  },
 ];
 
-import NewSaleDialog from "@/components/sales/NewSaleDialog";
-
 const dateRangeOptions = [
-  { value: "last30days", label: "Last 30 days" },
+  { value: "all", label: "All time" },
   { value: "today", label: "Today" },
   { value: "thismonth", label: "This month" },
 ];
@@ -167,59 +127,55 @@ const stats: SalesStat[] = [
   },
 ];
 
+const isWithinDateRange = (date: string, range: string) => {
+  const orderDate = new Date(date);
+  const now = new Date();
+
+  if (range === "today") {
+    return orderDate.toDateString() === now.toDateString();
+  }
+
+  if (range === "thismonth") {
+    return (
+      orderDate.getMonth() === now.getMonth() &&
+      orderDate.getFullYear() === now.getFullYear()
+    );
+  }
+
+  return true;
+};
+
 export default function SalesPage() {
-  const [dateRange, setDateRange] = useState("last30days");
+  const [dateRange, setDateRange] = useState("all");//
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedEmployee, setSelectedEmployee] = useState("all");
   const [selectedPayment, setSelectedPayment] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
-  const [exportMessage, setExportMessage] = useState<string | null>(null);
-  const [orders, setOrders] = useState<Order[]>(initialOrders);
-  const [isNewSaleOpen, setIsNewSaleOpen] = useState(false);
+  const orders = initialOrders;
 
   const pageSize = 5;
 
-  // Filter counts calculation
-  const statusCounts = useMemo(() => {
-    const counts: Record<string, number> = {
-      All: orders.length,
-      Paid: 0,
-      Pending: 0,
-      Refunded: 0,
-      Cancelled: 0,
-    };
+  const statusTabItems = [
+    { value: "All", label: "All" },
+    { value: "Paid", label: "Paid" },
+    { value: "Pending", label: "Pending" },
+    { value: "Refunded", label: "Refunded" },
+    { value: "Cancelled", label: "Cancelled" },
+  ];
 
-    orders.forEach((o) => {
-      const s = o.status.toLowerCase();
-      if (s === "paid") counts.Paid += 1;
-      else if (s === "pending") counts.Pending += 1;
-      else if (s === "refunded") counts.Refunded += 1;
-      else if (s === "cancelled") counts.Cancelled += 1;
-    });
-
-    return counts;
-  }, [orders]);
-
-  const statusTabItems = useMemo(() => {
-    return [
-      { value: "All", label: "All", count: statusCounts.All },
-      { value: "Paid", label: "Paid", count: statusCounts.Paid },
-      { value: "Pending", label: "Pending", count: statusCounts.Pending },
-      { value: "Refunded", label: "Refunded", count: statusCounts.Refunded },
-      { value: "Cancelled", label: "Cancelled", count: statusCounts.Cancelled },
-    ];
-  }, [statusCounts]);
-
-  // Filter orders according to user selection
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase().trim();
+      if (!isWithinDateRange(order.date, dateRange)) {
+        return false;
+      }
+      const query = searchQuery.trim().toLowerCase();
+      if (query) {
         const matchesId = order.id.toLowerCase().includes(query);
         const matchesCustomer = order.customer.toLowerCase().includes(query);
-        if (!matchesId && !matchesCustomer) return false;
+        if (!matchesId && !matchesCustomer)
+          return false;
       }
 
       if (selectedEmployee !== "all" && order.employee.name !== selectedEmployee) {
@@ -242,9 +198,8 @@ export default function SalesPage() {
 
       return true;
     });
-  }, [orders, searchQuery, selectedEmployee, selectedPayment, selectedStatus]);
+  }, [orders, dateRange, searchQuery, selectedEmployee, selectedPayment, selectedStatus]);
 
-  // Paginated slice
   const paginatedOrders = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     return filteredOrders.slice(startIndex, startIndex + pageSize);
@@ -259,36 +214,26 @@ export default function SalesPage() {
 
   const handleResetFilters = () => {
     setSearchQuery("");
+    setDateRange("all");
     setSelectedEmployee("all");
     setSelectedPayment("all");
     setSelectedStatus("All");
     setCurrentPage(1);
   };
 
-  // const handleAddOrder = (newOrder: Order) => {
-  //   setOrders((prev) => [newOrder, ...prev]);
-  //   setExportMessage("New sale recorded successfully!");
-  //   setTimeout(() => setExportMessage(null), 3000);
-  // };
-
   return (
     <div className="space-y-[18px]">
-      {/* Page Header */}
       <PageHead
         title="Sales & Orders"
         subtitle="Track every transaction, payment, and refund."
       >
         <div className="flex flex-wrap items-center gap-[9px]">
-          {exportMessage && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 animate-in fade-in">
-              <Check className="h-3.5 w-3.5" />
-              {exportMessage}
-            </span>
-          )}
-
           <select
             value={dateRange}
-            onChange={(e) => setDateRange(e.target.value)}
+            onChange={(e) => {
+              setDateRange(e.target.value);
+              setCurrentPage(1);
+            }}
             className="h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 shadow-card outline-none hover:border-slate-300 focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50 transition-all"
             aria-label="Select date range"
           >
@@ -299,25 +244,13 @@ export default function SalesPage() {
             ))}
           </select>
 
-          <Link href="/caisse">
-            <button
-              type="button"
-              onClick={() => setIsNewSaleOpen(true)}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-[13px] font-semibold text-white shadow-card hover:bg-indigo-700 transition-colors cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              New sale
-            </button>
-          </Link>
-
-          {/* <button
-            type="button"
-            onClick={() => setIsNewSaleOpen(true)}
+          <Link
+            href="/caisse"
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-[13px] font-semibold text-white shadow-card hover:bg-indigo-700 transition-colors cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             New sale
-          </button> */}
+          </Link>
         </div>
       </PageHead>
 
@@ -371,15 +304,6 @@ export default function SalesPage() {
         order={activeOrder}
         onClose={() => setActiveOrder(null)}
       />
-
-      {/* New Sale Dialog */}
-      {/* <NewSaleDialog
-        open={isNewSaleOpen}
-        onClose={() => setIsNewSaleOpen(false)}
-        onAddOrder={handleAddOrder}
-        employees={employeeOptions.filter((o) => o.value !== "all").map((o) => o.label)}
-        paymentMethods={paymentMethodOptions.filter((o) => o.value !== "all").map((o) => o.label)}
-      /> */}
     </div>
   );
 }
