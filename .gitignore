@@ -1,47 +1,85 @@
 # Dependencies
-node_modules/
-frontend/node_modules/
+**/node_modules/
 .pnp
 .pnp.js
 
-# Next.js build output
-.next/
-frontend/.next/
-out/
-frontend/out/
-
-# Production build
-build/
+# Build outputs
 dist/
+build/
+.next/
+out/
+coverage/
+.vercel/
 
-# Debug logs
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+.env*.local
+*.pem
+*.key
+*.crt
+secrets/
+
+# Logs
+logs/
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 .pnpm-debug.log*
-
-# Local env files
-.env*.local
-.env
-!.env.example
-
-# Vercel
-.vercel
 
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
 
-# OS & Editor files
-.DS_Store
-Thumbs.db
+# Testing
+.nyc_output/
+
+# IDE and editors
 .vscode/
 .idea/
 *.swp
 *.swo
 
-# Temp / logs
-*.log
+# Operating system
+.DS_Store
+Thumbs.db
 
+# Temporary files
+tmp/
+temp/
+
+# Docker local overrides
+docker-compose.override.yml
+
+# Local databases and backups
+*.sqlite
+*.sqlite3
+*.db
+*.sql.bak
+*.dump
+
+# Local planning checklists
+/caisse_checklist
+/caisse.md
+/CAISSE_GUIDE.md
+/CAISSE_INVENTORY_TECHNOLOGIES.md
+/CAISSE_GUIDE_DARIJA.md
+INVENTORY_GUIDE.md
 /SQL_practice
 /TODO
+
+# Local backend evaluation guides
+/BACKEND_ROADMAP.md
+/INVENTORY_AND_CAISSE_GUIDE.md
+/DATABASE_GUIDE.md
+
+# Local frontend evaluation guides
+/FRONTEND_ROADMAP.md
+/FRONTEND_INVENTORY_AND_CAISSE_GUIDE.md
+/FRONTEND_STATE_AND_API_GUIDE.md
+/LOCAL_MAIN_MERGE_REPORT.md
+

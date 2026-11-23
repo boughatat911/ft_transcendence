@@ -1,26 +1,25 @@
-FROM node:24-alpine AS builder
+FROM node:24-alpine AS build
 
 WORKDIR /app
 
-COPY package*.json ./
-
+COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-
 RUN npm run build
 
-FROM node:24-alpine AS production
+FROM node:24-alpine AS runtime
 
 WORKDIR /app
+ENV NODE_ENV=production
 
-COPY package*.json ./
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
 
-RUN npm ci --omit=dev \
-	&& npm cache clean --force
+COPY --from=build /app/dist ./dist
 
-COPY --from=builder /app/dist ./dist
+COPY scripts ./scripts
 
-EXPOSE 3002
+EXPOSE 5000
 
 CMD ["node", "dist/main.js"]
