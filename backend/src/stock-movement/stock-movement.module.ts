@@ -1,0 +1,14 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Product } from '../product/entities/product.entity.js';
+import { StockMovement } from './entities/stock-movement.entity.js';
+import { StockMovementController } from './stock-movement.controller.js';
+import { StockMovementService } from './stock-movement.service.js';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([StockMovement, Product])],
+  controllers: [StockMovementController],
+  providers: [StockMovementService],
+  exports: [StockMovementService],
+})
+export class StockMovementModule {}
