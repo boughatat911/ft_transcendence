@@ -1,48 +1,53 @@
 import { ClassSerializerInterceptor, Module } from '@nestjs/common';
-import { UsersModule } from './users/users.module.js';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { User } from './users/user.Entity.js';
 import { APP_INTERCEPTOR } from '@nestjs/core';
-import { MailModule } from './mail/mail.module.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+import { CaisseModule } from './caisse/caisse.module.js';
+import { CategoriesModule } from './categories/categories.module.js';
+import { databaseConfig } from './config/database.config.js';
 import { EmployeeModule } from './employee/employee.module.js';
+import { ExpensesModule } from './expenses/expenses.module.js';
+import { InventoryModule } from './inventory/inventory.module.js';
+import { MailModule } from './mail/mail.module.js';
 import { OrganizationModule } from './organization/organization.module.js';
-import { Organization } from './organization/entities/organization.entity.js';
+import { ProductModule } from './product/product.module.js';
+import { PurchaseModule } from './purchase/purchase.module.js';
+import { SalesModule } from './sales/sales.module.js';
+import { StockMovementModule } from './stock-movement/stock-movement.module.js';
 import { AiModule } from './ai/ai.module.js';
+import { UsersModule } from './users/users.module.js';
 
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: process.env.ENV_FILE ?? '../.env',
+    }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: databaseConfig,
+    }),
     UsersModule,
     EmployeeModule,
     MailModule,
-    TypeOrmModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => {
-        return {
-          type: 'postgres',
-          database: config.get<string>("POSTGRES_DB"),
-          username: config.get<string>("POSTGRES_USER"),
-          password: config.get<string>("POSTGRES_PASSWORD"),
-          port: 5432,
-          host: 'postgres',
-          synchronize: true, //only in development
-          entities: [User, Organization]
-        }
-      }
-
-    }),
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
     OrganizationModule,
+    ExpensesModule,
+    InventoryModule,
+    ProductModule,
+    CategoriesModule,
+    StockMovementModule,
+    PurchaseModule,
+    CaisseModule,
+    SalesModule,
     AiModule,
   ],
   providers: [
     {
       provide: APP_INTERCEPTOR,
-      useClass: ClassSerializerInterceptor
-    }
+      useClass: ClassSerializerInterceptor,
+    },
   ],
 })
-export class AppModule { }
+export class AppModule {}

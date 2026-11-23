@@ -1,7 +1,8 @@
-name: Notify Discord
+name: Notify Discord - Pull Request
 
 on:
-  push:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
     branches:
       - main
 
@@ -13,30 +14,59 @@ jobs:
       - name: Send Discord notification
         env:
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          ACTION: ${{ github.event.action }}
         run: |
-          curl -H "Content-Type: application/json" \
-          -d "{
-            \"content\": \"<@&1527265121926254683>\",
-            \"embeds\": [{
-              \"title\": \"🚀 New Push to main\",
-              \"color\": 5763719,
-              \"fields\": [
-                {
-                  \"name\": \"Author\",
-                  \"value\": \"${{ github.actor }}\",
-                  \"inline\": true
-                },
-                {
-                  \"name\": \"Repository\",
-                  \"value\": \"${{ github.repository }}\",
-                  \"inline\": true
-                },
-                {
-                  \"name\": \"Commit\",
-                  \"value\": \"${{ github.event.head_commit.message }}\"
-                }
-              ],
-              \"url\": \"https://github.com/${{ github.repository }}/commit/${{ github.sha }}\"
-            }]
-          }" \
-          "$WEBHOOK"
+          python3 - <<'PY' > payload.json
+          import json
+          import os
+
+          payload = {
+              "content": "<@&1527265121926254683>",
+              "allowed_mentions": {
+                  "roles": ["1527265121926254683"]
+              },
+              "embeds": [{
+                  "title": "🔔 Pull Request - Approval Needed",
+                  "description": "A pull request targeting **main** needs review.",
+                  "color": 16753920,
+                  "fields": [
+                      {
+                          "name": "👤 Author",
+                          "value": os.environ["PR_AUTHOR"],
+                          "inline": True
+                      },
+                      {
+                          "name": "📦 Repository",
+                          "value": os.environ["REPO"],
+                          "inline": True
+                      },
+                      {
+                          "name": "🔢 PR Number",
+                          "value": "#" + os.environ["PR_NUMBER"],
+                          "inline": True
+                      },
+                      {
+                          "name": "📝 Title",
+                          "value": os.environ["PR_TITLE"]
+                      },
+                      {
+                          "name": "📌 Status",
+                          "value": "⏳ Waiting for approval"
+                      }
+                  ],
+                  "url": os.environ["PR_URL"]
+              }]
+          }
+
+          print(json.dumps(payload))
+          PY
+
+          curl --fail-with-body -X POST \
+            -H "Content-Type: application/json" \
+            --data @payload.json \
+            "$WEBHOOK"
