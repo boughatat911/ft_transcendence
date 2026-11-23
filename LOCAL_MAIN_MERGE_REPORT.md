@@ -67,3 +67,15 @@ Inventory/Caisse component files, their page implementation and their API helper
 ## What to do next
 
 Review this local merge first. Then coordinate auth-schema migrations and organization scoping with the authentication owner, fix the listed tests/lint issues, and run isolated integration/browser checks. No push is needed to inspect or test the local result.
+
+## Follow-up: environment/startup repair (23 November 2026)
+
+The team settings from `.env_new` were merged into the project's `.env`; the project's original DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD and DB_NAME were preserved. POSTGRES_* aliases point to the same project database. Auth, SMTP and AI settings were added without printing credentials. Startup defaults now select `.env` again; `.env_new` remains ignored and is not the active configuration.
+
+The failing container had PostgreSQL 16 attached to an existing PostgreSQL 17 data directory. It was recreated with 17, retaining the same volume. No reset/down -v was run. A private backup was taken before migration in `/private/tmp/project-env-before-team-merge-20261123/`.
+
+Added migration `005-auth-schema-compatibility.sql` for users/invitations and compatible organization fields. It preserves old organization IDs and columns. Legacy organizations have no invented owner: ownerUserId remains null until explicitly assigned. The migration was tested on isolated PostgreSQL, including replay, before it was applied to the project database. The earlier missing auth-table/schema issue above is addressed for this legacy baseline; authenticated organization selection in Inventory/Caisse remains a separate unfinished integration.
+
+The frontend Docker build now sets BACKEND_URL before Next.js compiles its rewrite manifest, so `/api` reaches the backend container rather than localhost inside the frontend container.
+
+`make up` completed successfully. Frontend, backend and PostgreSQL are running. HTTP 200 checks passed for `/`, `/signin`, `/inventory`, `/caisse`, direct/proxied products, current warehouse, inventory statistics and active caisse session. Database counts before/after remain 21 products, 9 sales and 5 sessions. These are startup/read-path checks; no checkout, signup, external email, or AI request was made. The earlier unrelated lint/unit-test failures were not changed by this repair. No push performed.

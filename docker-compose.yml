@@ -1,74 +1,137 @@
-services:
-  postgres:
-    image: postgres:17-alpine
-    container_name: shop-postgres
-    environment:
-      POSTGRES_USER: ${DB_USERNAME:-${POSTGRES_USER:-postgres}}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-${POSTGRES_PASSWORD:?Set DB_PASSWORD or POSTGRES_PASSWORD}}
-      POSTGRES_DB: ${DB_NAME:-${POSTGRES_DB:-shop_db}}
-    ports:
-      - "${DB_PORT:-5432}:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-${POSTGRES_USER:-postgres}} -d ${DB_NAME:-${POSTGRES_DB:-shop_db}}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-    restart: unless-stopped
+# services:
+#   postgres:
+#     image: postgres:17-alpine
+#     container_name: shop-postgres
+#     environment:
+#       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+#       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+#       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+#     ports:
+#       - "${DB_PORT:-5432}:5432"
+#     volumes:
+#       - postgres_data:/var/lib/postgresql/data
+#     healthcheck:
+#       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:?Set POSTGRES_USER in .env} -d ${POSTGRES_DB:?Set POSTGRES_DB in .env}"]
+#       interval: 10s
+#       timeout: 5s
+#       retries: 5
+#       start_period: 10s
+#     restart: unless-stopped
 
-  migrate:
+#   # migrate:
+#   #   build:
+#   #     context: ./backend
+#   #   command: ["node", "scripts/migrate.mjs"]
+#   #   environment:
+#   #     DB_HOST: postgres
+#   #     DB_PORT: 5432
+#   #     POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+#   #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+#   #     POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+#   #   depends_on:
+#   #     postgres:
+#   #       condition: service_healthy
+#   #   restart: "no"
+
+#   backend:
+#     build:
+#       context: ./backend
+#       dockerfile: Dockerfile
+#     container_name: shop-backend
+#     env_file:
+#       - ${ENV_FILE:-.env}
+#     environment:
+#       NODE_ENV: production
+#       PORT: 5000
+#       DB_HOST: postgres
+#       DB_PORT: 5432
+#       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+#       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+#       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+#     ports:
+#       - "5000:5000"
+#     # depends_on:
+#     #   migrate:
+#     #     condition: service_completed_successfully
+#     restart: unless-stopped
+
+#   frontend:
+#     build:
+#       context: ./frontend
+#       dockerfile: Dockerfile
+#     container_name: shop-frontend
+#     ports:
+#       - "3000:3000"
+#     environment:
+#       NODE_ENV: production
+#       BACKEND_URL: http://backend:5000
+#     depends_on:
+#       - backend
+#     restart: unless-stopped
+
+# volumes:
+#   postgres_data:
+
+
+services:
+  frontend:
     build:
-      context: ./backend
-    command: ["node", "scripts/migrate.mjs"]
-    environment:
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_USERNAME: ${DB_USERNAME:-${POSTGRES_USER:-postgres}}
-      DB_PASSWORD: ${DB_PASSWORD:-${POSTGRES_PASSWORD:?Set DB_PASSWORD or POSTGRES_PASSWORD}}
-      DB_NAME: ${DB_NAME:-${POSTGRES_DB:-shop_db}}
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: ft-transcendence:latest
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    networks:
+      - sellerflow_net
     depends_on:
-      postgres:
-        condition: service_healthy
-    restart: "no"
+      - backend
 
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: shop-backend
+    container_name: backend
     env_file:
       - .env
     environment:
-      NODE_ENV: production
       PORT: 5000
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_USERNAME: ${DB_USERNAME:-${POSTGRES_USER:-postgres}}
-      DB_PASSWORD: ${DB_PASSWORD:-${POSTGRES_PASSWORD:?Set DB_PASSWORD or POSTGRES_PASSWORD}}
-      DB_NAME: ${DB_NAME:-${POSTGRES_DB:-shop_db}}
     ports:
       - "5000:5000"
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
     restart: unless-stopped
+    networks:
+      - sellerflow_net
+    depends_on:
+      postgres:
+        condition: service_healthy
 
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: shop-frontend
-    ports:
-      - "3000:3000"
-    environment:
-      NODE_ENV: production
-      BACKEND_URL: http://backend:5000
-    depends_on:
-      - backend
+  postgres:
+    image: postgres:16-alpine
+    container_name: sellerflow_db
     restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - sellerflow_net
+
+networks:
+  sellerflow_net:
+    name: sellerflow_net
+    driver: bridge
 
 volumes:
   postgres_data:
-
