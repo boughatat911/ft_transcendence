@@ -71,3 +71,16 @@ docker-compose.override.yml
 INVENTORY_GUIDE.md
 /SQL_practice
 /TODO
+
+# Local backend evaluation guides
+/BACKEND_ROADMAP.md
+/INVENTORY_AND_CAISSE_GUIDE.md
+/DATABASE_GUIDE.md
+
+# Local frontend evaluation guides
+/FRONTEND_ROADMAP.md
+/FRONTEND_INVENTORY_AND_CAISSE_GUIDE.md
+/FRONTEND_STATE_AND_API_GUIDE.md
+
+# Local environment configuration
+/.env_new
