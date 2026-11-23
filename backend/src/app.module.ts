@@ -17,6 +17,7 @@ import { SalesModule } from './sales/sales.module.js';
 import { StockMovementModule } from './stock-movement/stock-movement.module.js';
 import { AiModule } from './ai/ai.module.js';
 import { UsersModule } from './users/users.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
 
 
 @Module({
@@ -42,6 +43,7 @@ import { UsersModule } from './users/users.module.js';
     CaisseModule,
     SalesModule,
     AiModule,
+    DashboardModule,
   ],
   providers: [
     {
@@ -50,4 +52,4 @@ import { UsersModule } from './users/users.module.js';
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }

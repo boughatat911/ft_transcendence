@@ -1,0 +1,15 @@
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { DashboardService } from './dashboard.service.js';
+import { DashboardQueryDto } from './dto/create-dashboard.dto.js';
+import { UpdateDashboardDto } from './dto/update-dashboard.dto.js';
+import { match } from 'assert';
+
+@Controller('dashboard')
+export class DashboardController {
+  constructor(private readonly dashboardService: DashboardService) { }
+
+  @Get('stats')
+  getStats(@Query() value: DashboardQueryDto) {
+    return (this.dashboardService.handlePeriods(value.period));
+  }
+}
