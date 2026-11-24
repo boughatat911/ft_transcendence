@@ -39,7 +39,7 @@ export class UsersController {
             // secure: process.env === "production",
             sameSite: 'lax',
             path: '/',
-            maxAge: 1000 * 60 * 24
+            maxAge: 1000 * 60 * 60 * 24
         });
 
         return { user: result.user, message : "Login successful" };

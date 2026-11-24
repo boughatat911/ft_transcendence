@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InviteEmployeeDto } from './dto/invite-employee.dto.js';
 import { AcceptInvitationDto } from './dto/accept-invitation.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -137,8 +137,32 @@ export class EmployeeService {
     });
   }
 
-  findAll() {
-    return `This action returns all employee`;
+  async getEmployees(ownerId: number) {
+    const owner = await this.userRepository.findOne({where: {id: ownerId}});
+    if (!owner){
+      throw new UnauthorizedException("User not found");
+    }
+
+    if (!owner.organization_id){
+      throw new ForbiddenException("you must belong to an organization");
+    }
+
+    // console.log("Organization ID:", owner.organization_id);
+
+    const employee = await this.userRepository.find({where: { organization_id: owner.organization_id },
+    select: {
+      id: true,
+      FullName: true,
+      email: true,
+      role: true,
+      createDat: true,
+    },
+    order: {
+      createDat: "ASC"
+    }
+  });
+  
+    return employee;
   }
 
   findOne(id: number) {
@@ -149,7 +173,46 @@ export class EmployeeService {
     return `This action updates a #${id} employee`;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} employee`;
+  async removeEmployee(ownerId: number, employeeId: number) {
+    
+    const owner = await this.userRepository.findOne({
+      where: {id: ownerId}
+    })
+
+    if (!owner){
+      throw new UnauthorizedException("user not found");
+    }
+
+    if (owner.role !== userType.ADMIN){
+      throw new ForbiddenException("Only owner can remove am employee");
+    }
+
+    if (!owner.organization_id){
+      throw new ForbiddenException("organization not found");
+    }
+
+    if (ownerId === employeeId){
+      throw new BadRequestException("you cannot remove your own account");      
+    }
+    
+    const employee = await this.userRepository.findOne({where: {
+      id: employeeId,
+      organization_id: owner.organization_id
+    }})
+
+    if (!employee){
+      throw new NotFoundException("employee not found");
+    }
+
+    if (employee.role === userType.ADMIN){
+      throw new ForbiddenException("you cannot remove an owner account");
+    }
+
+    await this.userRepository.remove(employee);
+
+    
+    return { message: "employee remove successfully",
+             employeeId: employeeId,
+     };
   }
 }
