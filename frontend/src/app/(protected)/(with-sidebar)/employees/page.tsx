@@ -1,9 +1,9 @@
 "use client";
 
 import type { Metadata } from 'next';
-// import ComingSoon from '@/components/ComingSoon';
 import { useState } from 'react';
 import InviteEmployeeModal from '@/components/employee/InviteEmployeeModal';
+import EmployeeTable from '@/components/employee/EmployeeTable';
 
 // export const metadata: Metadata = {
 //   title: 'Employees — SellerFlow',
@@ -15,7 +15,7 @@ export default function EmployeesPage() {
   const [IsInvitationOpen, setIsInvitationOpen] = useState(false);
 
   return (
-    <>
+    <div className="w-full min-w-0 space-y-6">
       <div className="page-header">
         <div className="page-header-left">
           <h1>Employees</h1>
@@ -32,31 +32,15 @@ export default function EmployeesPage() {
           invite employee
         </button>        
         </div>
+    </div>
+
+        <EmployeeTable />
 
         <InviteEmployeeModal
           isOpen={IsInvitationOpen}
           onClose={() => setIsInvitationOpen(false)}
         />
+
       </div>
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      {/* <ComingSoon
-        title="Employees Coming Soon"
-        description="Employee management, roles, permissions, and team collaboration tools are in the works."
-      /> */}
-    </>
   );
 }

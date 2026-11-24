@@ -62,6 +62,11 @@ export function AuthProvider({ children } : { children: React.ReactNode }) {
             setHasOrg(false)
         }
 
+        if (!isLoggedIn) {
+            localStorage.removeItem("authContext");
+            return ;
+        }
+
         localStorage.setItem("authContext", JSON.stringify({ isLoggedIn, authUser }))
     }, [isLoggedIn, authUser])
 

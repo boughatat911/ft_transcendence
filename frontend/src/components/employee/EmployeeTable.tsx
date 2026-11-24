@@ -1,0 +1,135 @@
+"use client";
+
+import { useApiCall } from "@/lib/APICall";
+import { useEffect, useMemo, useState } from "react"
+
+
+type EmployeeRole =
+  | "Owner"
+  | "Manager"
+  | "Cashier"
+  | "Accountant"
+  | "Marketing";
+
+type Employee = {
+  id: number;
+  FullName: string;
+  email: string;
+  role: EmployeeRole;
+  createdat: string;
+};
+
+type Filter = "All" | "Active" | "Suspended";
+
+export default function EmployeeTable() {
+
+    const [employees, setEmployees] = useState<Employee[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    const apiCall = useApiCall();
+
+    useEffect(() => {
+      async function fetchEmployees() {
+        try {
+          // const response = await fetch("http://localhost:5000/employee", {
+          //   method: "GET",
+          //   credentials: "include"
+          // });
+
+          const response = await apiCall("http://localhost:5000/employee", {
+            method: "GET",
+            credentials: "include"
+          });
+
+          if (!response.ok){
+            throw new Error("failed to fetch employee");
+          }
+
+          const data: Employee[] = await response.json();
+          setEmployees(data);
+
+        } catch (err) {
+          setError(err instanceof Error ? err.message : "Something went wrong");
+        } finally {
+          setLoading(false);
+        }
+      }
+      fetchEmployees();
+    }, []);
+
+    if (loading) {
+      return <p>Loading employees...</p>
+    }
+
+    if (error){
+      return <p className="text-red-500">{error}</p>;
+    }
+
+    return (
+        
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-5">
+                    <h2 className="text-sm font-semibold text-slate-900">
+                        Team
+                    </h2>
+
+                    <p className="mt-1 text-xs text-slate-500">
+                        {employees.length} members
+                    </p>
+            </div>
+
+               
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-slate-50 text-slate-500">
+                  <tr>
+                    <th className="px-5 py-3">Employee</th>
+                    <th className="px-5 py-3">Role</th>
+                    <th className="px-5 py-3">Email</th>
+                  </tr>
+                </thead>
+
+          <tbody className="divide-y divide-slate-100">
+            {employees.map((employee) => (
+              <tr key={employee.id}>
+                {/* Employee */}
+                <td className="px-5 py-4 font-meduim">
+                  {employee.FullName}
+                </td>
+
+
+                {/* Role */}
+                <td className="px-5 py-4">
+                  <span
+                    className="ounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600"
+                  >
+                    {employee.role}
+                  </span>
+                </td>
+
+
+                {/* Email */}
+                <td className="px-5 py-4 text-xs text-slate-500">
+                  {employee.email}
+                </td>
+
+                {/* Status */}
+                <td className="px-5 py-4 text-slate-500">
+                  {employee.email}
+                </td>  
+                </tr>
+            ))}
+            </tbody>
+          </table>
+          
+          {employees.length === 0 && (
+            <p className="p-8 text-center text-slate-500">
+              No employee found.
+            </p>
+          )}
+          </div>
+        </section>
+    )
+}

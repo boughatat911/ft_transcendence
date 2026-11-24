@@ -31,7 +31,7 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
       router.push("/create-org")
       return ;
     } else if (hasOrg) {
-      router.push("/dashboard")
+      router.refresh()
       return ;
     }
 
