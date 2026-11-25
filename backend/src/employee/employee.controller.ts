@@ -56,6 +56,7 @@ export class EmployeeController {
   }
 
   @Delete(':id')
+  @UseGuards(AuthGuard)
   removeEmployee(
     @Req() req: AuthenticatedRequest,
     @Param("id", ParseIntPipe) EmployeeId: number) {

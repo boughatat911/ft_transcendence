@@ -1,11 +1,13 @@
 "use client";
 
 import { useApiCall } from "@/lib/APICall";
+import { Trash, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react"
+import { number } from "zod";
 
 
 type EmployeeRole =
-  | "Owner"
+  | "ADMIN"
   | "Manager"
   | "Cashier"
   | "Accountant"
@@ -26,17 +28,14 @@ export default function EmployeeTable() {
     const [employees, setEmployees] = useState<Employee[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [deletingId, setDeletingId] = useState<number | null>(null);
+    const [deleteError, setDeleteError] = useState("");
 
     const apiCall = useApiCall();
 
     useEffect(() => {
       async function fetchEmployees() {
         try {
-          // const response = await fetch("http://localhost:5000/employee", {
-          //   method: "GET",
-          //   credentials: "include"
-          // });
-
           const response = await apiCall("http://localhost:5000/employee", {
             method: "GET",
             credentials: "include"
@@ -66,6 +65,36 @@ export default function EmployeeTable() {
       return <p className="text-red-500">{error}</p>;
     }
 
+    async function removeEmployee(employeeId: number){
+        const confirm = window.confirm("are your you want to remove this employee ?");
+        if (!confirm) return;
+
+        setDeletingId(employeeId);
+        setDeleteError("");
+
+        try {
+          const response = await apiCall(`http://localhost:5000/employee/${employeeId}`, {
+            method: "DELETE",
+            credentials: "include"
+          });
+
+          if (!response.ok){
+            const data = await response.json().catch(() => null);
+
+            throw new Error(data.message || "failed to remove an employee");
+          }
+
+          setEmployees((prevEmployees) =>
+            prevEmployees.filter((employee) => employee.id !== employeeId)
+          );
+
+        } catch(err){
+          setDeleteError(err instanceof Error ? err.message : "Something went wrong");
+        } finally {
+          setDeletingId(null);
+        }
+    }
+
     return (
         
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -79,7 +108,12 @@ export default function EmployeeTable() {
                     </p>
             </div>
 
-               
+            {deleteError && (
+              <div className="mx-5 my-3 rounded-lg border
+                border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                {deleteError}
+              </div>
+            )}
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
@@ -88,6 +122,8 @@ export default function EmployeeTable() {
                     <th className="px-5 py-3">Employee</th>
                     <th className="px-5 py-3">Role</th>
                     <th className="px-5 py-3">Email</th>
+                    <th className="px-5 py-3">status</th>
+                    <th className="px-5 py-3 text-right">actions</th>
                   </tr>
                 </thead>
 
@@ -119,6 +155,31 @@ export default function EmployeeTable() {
                 <td className="px-5 py-4 text-slate-500">
                   {employee.email}
                 </td>  
+
+                <td className="px-5 py-3 text-right">
+                  {employee.role !== "ADMIN" && (
+                    <button
+                    type="button"
+                    title="Remove employee"
+                    aria-label={`Remove ${employee.FullName}`}
+                    disabled={deletingId !== null}
+                    onClick={() => removeEmployee(employee.id)}
+                    className="inline-flex items-center gap-2
+                      rounded-lg px-3 py-2 text-sm font-medium
+                      text-red-600 transition
+                      hover:bg-red-50
+                      disabled:cursor-not-allowed
+                      disabled:opacity-50"
+                    >
+
+                      <Trash2 size={16}/>
+
+                      {deletingId === employee.id
+                      ? "Removing ..." : "Remove"}
+                    </button>
+                  )} 
+                </td>
+
                 </tr>
             ))}
             </tbody>
