@@ -17,7 +17,7 @@ import { SalesModule } from './sales/sales.module.js';
 import { StockMovementModule } from './stock-movement/stock-movement.module.js';
 import { AiModule } from './ai/ai.module.js';
 import { UsersModule } from './users/users.module.js';
-
+import { HelpModule } from './help/help.module.js';
 
 @Module({
   imports: [
@@ -42,6 +42,7 @@ import { UsersModule } from './users/users.module.js';
     CaisseModule,
     SalesModule,
     AiModule,
+    HelpModule,
   ],
   providers: [
     {
