@@ -9,6 +9,7 @@ import { EmployeeModule } from './employee/employee.module.js';
 import { OrganizationModule } from './organization/organization.module.js';
 import { Organization } from './organization/entities/organization.entity.js';
 import { invitation } from './employee/entities/invitation.entity.js';
+import { PermissionsModule } from './permissions/permissions.module';
 
 
 @Module({
@@ -36,7 +37,8 @@ import { invitation } from './employee/entities/invitation.entity.js';
               isGlobal : true,
               envFilePath : '.env'
             }),
-            OrganizationModule, 
+            OrganizationModule,
+            PermissionsModule, 
           ],
   providers: [
       {
