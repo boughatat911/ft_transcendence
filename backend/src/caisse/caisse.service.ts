@@ -37,10 +37,10 @@ export class CaisseService {
     }
   }
 
-  async getActiveCaisseSession() {
+  async getActiveCaisseSession(organizationId : number) {
     return this.caisseSessionRepository.findOne({
       where: {
-        organization_id: CURRENT_ORGANIZATION_ID,
+        organization_id: organizationId,
         is_active: true,
       },
       order: { id: 'DESC' },

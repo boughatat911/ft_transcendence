@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException, } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { Repository } from 'typeorm';
@@ -18,6 +18,25 @@ export class UsersService {
         @InjectRepository(User) private readonly usersRepository : Repository<User>,
         private readonly authProvider: AuthProvider
     ) {}
+	async getOrganizationId(userId: number): Promise<number> {
+		const user = await this.usersRepository.findOne({
+		  where: { id: userId },
+		  select: {
+			id: true,
+			organization_id: true,
+		  },
+		});
+	  
+		if (!user) {
+		  throw new UnauthorizedException('User not found');
+		}
+	  
+		if (user.organization_id === null) {
+		  throw new ForbiddenException('No organization assigned');
+		}
+	  
+		return user.organization_id;
+	  }	
 
     public async Register (registerdto : RegisterDto){
         return this.authProvider.Register(registerdto);
