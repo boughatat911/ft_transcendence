@@ -45,6 +45,14 @@ export class EmployeeController {
     return this.employeeService.getEmployees(user.id);
   }
 
+  @Post("heartbeat")
+  @UseGuards(AuthGuard)
+  heartbeat() {
+    return {
+      message: "Heartbeat received"
+    };
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.employeeService.findOne(+id);
