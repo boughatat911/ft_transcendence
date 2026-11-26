@@ -155,14 +155,24 @@ export class EmployeeService {
       FullName: true,
       email: true,
       role: true,
+      lastseen: true,
       createDat: true,
     },
     order: {
       createDat: "ASC"
     }
   });
-  
-    return employee;
+
+    const now = Date.now();
+    const onlineTreshold = 2 * 60 * 1000;
+    return employee.map((employee) => ({
+      ...employee,
+
+      isOnline:
+        employee.lastseen !== null && now - employee.lastseen.getTime() < onlineTreshold,
+    }))
+
+    // return employee;
   }
 
   findOne(id: number) {

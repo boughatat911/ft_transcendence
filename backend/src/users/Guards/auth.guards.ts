@@ -4,6 +4,9 @@ import { JwtService } from "@nestjs/jwt";
 import { JWTpayloadtypes } from "../../utils/types.js";
 import { Request } from "express";
 import { CURRENT_USER_KEY } from "../../utils/constants.js";
+import { IsNull, LessThan, Repository } from "typeorm";
+import { InjectRepository } from "@nestjs/typeorm";
+import { User } from "../user.Entity.js";
 // import {
 //   CanActivate,
 //   ExecutionContext,
@@ -18,6 +21,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    @InjectRepository(User) private readonly userRepository: Repository<User>
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -43,6 +47,28 @@ export class AuthGuard implements CanActivate {
         });
 
       request[CURRENT_USER_KEY] = payload;
+
+      const now = new Date();
+      const thirtysecondeAgo = new Date(now.getTime() - 30 * 1000);
+
+      await this.userRepository.update(
+        [
+          {
+            id: payload.id,
+            lastseen: LessThan(thirtysecondeAgo),
+          },
+          {
+            id: payload.id,
+            lastseen: IsNull(),
+          },
+        ],
+        {
+          lastseen: now,
+        }
+      )
+
+      console.log("User ID:", payload.id);
+      console.log("Last seen updated:", now);
 
       return true;
     } catch (error) {
