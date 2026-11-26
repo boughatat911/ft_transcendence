@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { useState } from 'react';
 import InviteEmployeeModal from '@/components/employee/InviteEmployeeModal';
 import EmployeeTable from '@/components/employee/EmployeeTable';
+import PermissionTable from '@/components/employee/PermissionTable';
 
 // export const metadata: Metadata = {
 //   title: 'Employees — SellerFlow',
@@ -35,6 +36,8 @@ export default function EmployeesPage() {
     </div>
 
         <EmployeeTable />
+
+        <PermissionTable />
 
         <InviteEmployeeModal
           isOpen={IsInvitationOpen}
