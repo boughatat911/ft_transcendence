@@ -9,9 +9,8 @@ import { number } from "zod";
 type EmployeeRole =
   | "ADMIN"
   | "Manager"
-  | "Cashier"
-  | "Accountant"
-  | "Marketing";
+  | "Cachier"
+  | "Accountant";
 
 type Employee = {
   id: number;
@@ -19,6 +18,8 @@ type Employee = {
   email: string;
   role: EmployeeRole;
   createdat: string;
+  lastseen: string | null;
+  isOnline: boolean;
 };
 
 type Filter = "All" | "Active" | "Suspended";
@@ -55,6 +56,12 @@ export default function EmployeeTable() {
         }
       }
       fetchEmployees();
+      
+      const interval = setInterval(() => {
+      fetchEmployees();
+      }, 30000);
+
+      return () => clearInterval(interval);
     }, []);
 
     if (loading) {
@@ -153,7 +160,23 @@ export default function EmployeeTable() {
 
                 {/* Status */}
                 <td className="px-5 py-4 text-slate-500">
-                  {employee.email}
+                  <span
+                  className={`inline-flex items-center gap-2
+                          rounded-full px-3 py-1 text-xs font-medium
+                          ${
+                           employee.isOnline ? "bg-green-50 text-green-700"
+                                              : "bg-slate-100 text-slate-500" 
+                          }`}
+                  >
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                      employee.isOnline
+                      ? "bg-green-500"
+                      : "bg-slate-400"
+                    }`}
+                    />
+                    {employee.isOnline ? "Online" : "Offline"}
+                  </span>
                 </td>  
 
                 <td className="px-5 py-3 text-right">

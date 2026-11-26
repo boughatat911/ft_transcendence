@@ -35,6 +35,35 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
       return ;
     }
 
+    async function sendHeartbeat() {
+    if (document.visibilityState !== "visible") {
+      return;
+    }
+
+    try {
+      await fetch(
+        "http://localhost:5000/employee/heartbeat",
+        {
+          method: "POST",
+          credentials: "include",
+        }
+      );
+      } catch (error) {
+      console.error("Heartbeat failed", error);
+    }
+  }
+
+    sendHeartbeat();
+
+    const interval = setInterval(
+    sendHeartbeat,
+    30000
+  );
+
+  return () => clearInterval(interval);
+
+
+
   }, [isLoggedIn, isAuthLoaded, hasOrg, router])
 
   if (!isAuthLoaded) {
