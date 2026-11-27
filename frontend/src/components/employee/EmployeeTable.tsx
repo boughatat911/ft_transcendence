@@ -1,8 +1,9 @@
 "use client";
 
+import { AuthContext } from "@/contexts/AuthContext";
 import { useApiCall } from "@/lib/APICall";
 import { Trash, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react"
+import { useContext, useEffect, useMemo, useState } from "react"
 import { number } from "zod";
 
 
@@ -21,6 +22,9 @@ type Employee = {
   lastseen: string | null;
   isOnline: boolean;
 };
+
+// const { user } = useContext(AuthContext);
+// const isAdmin = user.role === "admin";
 
 type Filter = "All" | "Active" | "Suspended";
 

@@ -6,6 +6,7 @@ import { CURRENT_USER_KEY } from '../utils/constants.js';
 import { AuthGuard } from '../users/Guards/auth.guards.js';
 import { type JWTpayloadtypes } from '../utils/types.js';
 import { Request } from 'express';
+import { PermissionsGuard } from '../permissions/Guards/permissions.guard.js';
 
 
 interface AuthenticatedRequest extends Request {
@@ -34,7 +35,7 @@ export class EmployeeController {
   }
 
   @Get()
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, PermissionsGuard('employees', 'view'))
   getEmployees(@Req() req: AuthenticatedRequest) {
     const user = req.user;
 
