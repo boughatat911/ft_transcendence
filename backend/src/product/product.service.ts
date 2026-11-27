@@ -1,9 +1,5 @@
 import { InventoryService } from '../inventory/inventory.service.js';
 import {
-  CURRENT_ORGANIZATION_ID,
-  checkOrganization,
-} from '../organization/current-organization.js';
-import {
   BadRequestException,
   ConflictException,
   Injectable,
@@ -36,8 +32,7 @@ export class ProductService {
     private readonly dataSource: DataSource,
     private readonly inventoryService: InventoryService,
   ) {}
-  async findAll(query: SearchProductsDto) {
-    checkOrganization(query.organization_id);
+  async findAll(query: SearchProductsDto, organizationId: number) {
     const sortColumns = {
       name: 'product.name',
       stock_quantity: 'product.stock_quantity',
@@ -59,7 +54,7 @@ export class ProductService {
     }
 
     builder.andWhere('inventory.organization_id = :organizationId', {
-      organizationId: CURRENT_ORGANIZATION_ID,
+      organizationId: organizationId,
     });
 
     if (query.category_id !== undefined) {
@@ -105,21 +100,21 @@ export class ProductService {
       },
     };
   }
-  async findOne(id: number) {
+  async findOne(id: number, organizationId: number) {
     const product = await this.productRepository.findOne({
-      where: { id, inventory: { organization_id: CURRENT_ORGANIZATION_ID } },
+      where: { id, inventory: { organization_id: organizationId } },
     });
     if (!product) {
       throw new NotFoundException('Product not found');
     }
     return product;
   }
-  async create(dto: CreateProductDto) {
-    const inventory = await this.inventoryService.getCurrent();
+  async create(dto: CreateProductDto, organizationId: number) {
+    const inventory = await this.inventoryService.getCurrent(organizationId);
     if (dto.inventory_id !== undefined && dto.inventory_id !== inventory.id) {
       throw new NotFoundException('Inventory not found for this organization');
     }
-    await this.checkReferences(dto);
+    await this.checkReferences(dto, organizationId);
     const product = this.productRepository.create({
       inventory_id: inventory.id,
       category_id: dto.category_id ?? null,
@@ -134,12 +129,12 @@ export class ProductService {
     return this.productRepository.save(product);
   }
 
-  private async checkReferences(dto: UpdateProductDto) {
+  private async checkReferences(dto: UpdateProductDto, organizationId: number) {
     if (
       dto.inventory_id !== undefined &&
       !(await this.inventoryRepository.existsBy({
         id: dto.inventory_id,
-        organization_id: CURRENT_ORGANIZATION_ID,
+        organization_id: organizationId,
       }))
     )
       throw new NotFoundException('Inventory not found');
@@ -148,15 +143,15 @@ export class ProductService {
       dto.category_id != null &&
       !(await this.categoryRepository.existsBy({
         id: dto.category_id,
-        organization_id: CURRENT_ORGANIZATION_ID,
+        organization_id: organizationId,
       }))
     )
       throw new NotFoundException('Category not found');
   }
 
-  async update(id: number, dto: UpdateProductDto) {
-    await this.findOne(id);
-    await this.checkReferences(dto);
+  async update(id: number, dto: UpdateProductDto, organizationId: number) {
+    await this.findOne(id, organizationId);
+    await this.checkReferences(dto, organizationId);
     const { purchase_price, selling_price, ...fields } = dto;
     const changes = {
       ...fields,
@@ -169,11 +164,10 @@ export class ProductService {
     };
     if (Object.keys(changes).length)
       await this.productRepository.update(id, changes);
-    return this.findOne(id);
+    return this.findOne(id, organizationId);
   }
 
-  async bulkUpdate(dto: BulkUpdateProductsDto) {
-    checkOrganization(dto.organization_id);
+  async bulkUpdate(dto: BulkUpdateProductsDto, organizationId: number) {
     const update = this.toBulkUpdateValues(dto.changes);
     if (Object.keys(update).length === 0) {
       throw new BadRequestException('At least one product change is required');
@@ -192,7 +186,7 @@ export class ProductService {
           productIds: dto.product_ids,
         })
         .andWhere('inventory.organization_id = :organizationId', {
-          organizationId: CURRENT_ORGANIZATION_ID,
+          organizationId: organizationId,
         })
         .getMany();
 
@@ -209,7 +203,7 @@ export class ProductService {
         const category = await manager.getRepository(Category).findOne({
           where: {
             id: dto.changes.category_id,
-            organization_id: CURRENT_ORGANIZATION_ID,
+            organization_id: organizationId,
           },
         });
 
@@ -229,8 +223,8 @@ export class ProductService {
     });
   }
 
-  async remove(id: number) {
-    const product = await this.findOne(id);
+  async remove(id: number, organizationId: number) {
+    const product = await this.findOne(id, organizationId);
     try {
       await this.productRepository.remove(product);
     } catch (error) {

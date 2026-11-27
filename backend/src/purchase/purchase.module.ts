@@ -1,3 +1,4 @@
+import { UsersModule } from '../users/users.module.js';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Organization } from '../organization/entities/organization.entity.js';
@@ -11,6 +12,7 @@ import { Supplier } from './entities/supplier.entity.js';
 
 @Module({
   imports: [
+    UsersModule,
     TypeOrmModule.forFeature([
       Organization,
       Product,
