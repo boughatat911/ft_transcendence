@@ -1,3 +1,4 @@
+import { UsersModule } from '../users/users.module.js';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CaisseSession } from '../caisse/entities/caisse-session.entity.js';
@@ -11,6 +12,7 @@ import { SalesService } from './sales.service.js';
 
 @Module({
   imports: [
+    UsersModule,
     TypeOrmModule.forFeature([
       Sale,
       SaleItem,
