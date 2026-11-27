@@ -1,8 +1,8 @@
 import { ArrayNotEmpty, ArrayUnique, IsArray, IsBoolean, IsEnum, ValidateNested } from "class-validator";
 
 
-import { Section } from "../enums/section.enum";
-import { userType } from "../../utils/enums";
+import { Section } from "../enums/section.enum.js";
+import { userType } from "../../utils/enums.js";
 import { Type } from "class-transformer";
 
 export class PermissionDto {
