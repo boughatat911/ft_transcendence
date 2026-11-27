@@ -17,7 +17,58 @@ export class PermissionsService {
         private readonly userRepository: Repository<User>
     ) {}
 
-    async getPermission(ownerId: number, role: userType) {
+    async hasPermission(userId: number, section: string, perm: string) {
+        const userPermissions = await this.getPermissionsByUserId(userId)
+        
+        const sectionPerm = userPermissions.find((perm) => perm.section === section)
+        if (!sectionPerm) {
+            return false
+        }
+
+        if (perm === "create" && sectionPerm.create == true) return true
+        if (perm === "view" && sectionPerm.view == true) return true
+        if (perm === "edit" && sectionPerm.edit == true) return true
+        if (perm === "delete" && sectionPerm.delete == true) return true
+
+        return false
+    }
+
+    async isAdmin(userId: number) {
+        const user = await this.userRepository.findOne({
+            where: {
+                id: userId
+            }
+        })
+
+        if (!user) {
+            throw new UnauthorizedException("User not found")
+        }
+
+        return user.role == 'admin'
+    }
+
+    private async getPermissionsByUserId(userId: number) {
+        const user = await this.userRepository.findOne({
+            where: {
+                id: userId
+            }
+        })
+
+        if (!user) {
+            throw new UnauthorizedException("User not found")
+        }
+
+        const permissions = await this.permissionRepository.find({
+            where: {
+                organization_id: user.organization_id!,
+                role: user.role,
+            }
+        });
+
+        return permissions
+    }
+
+    async getPermissions(ownerId: number, role: userType) {
         
         const owner = await this.verifyOwner(ownerId);
 
@@ -77,7 +128,7 @@ export class PermissionsService {
         }
 
         if (owner.role !== userType.ADMIN){
-            throw new ForbiddenException("olmy the owner cam manage permission");
+            throw new ForbiddenException("only the owner can manage permission");
         }
 
         if (!owner.organization_id){

@@ -3,7 +3,7 @@ import { useApiCall } from "@/lib/APICall";
 import { useEffect, useState } from "react";
 
 
-    type Role = "cashier" | "manager" | "accountant" | "seller";
+    type Role = "cachier" | "manager" | "accountant" | "seller";
 
     type Action = "view" | "create" | "edit" | "delete";
 
@@ -17,7 +17,7 @@ import { useEffect, useState } from "react";
     };
 
     const role : Role[] = [
-        "cashier",
+        "cachier",
         "manager",
         "accountant",
         "seller",
@@ -50,9 +50,9 @@ import { useEffect, useState } from "react";
     }
 
     export default function PermissionTable() {
-        const [selectedRole, setSelectRole] = useState<Role>("cashier");
+        const [selectedRole, setSelectRole] = useState<Role>("cachier");
         const [permission, setPermission] = useState<Record<Role, Permission[]>>({
-            cashier: CreateDefaultPermission(),
+            cachier: CreateDefaultPermission(),
             manager: CreateDefaultPermission(),
             accountant: CreateDefaultPermission(),
             seller: CreateDefaultPermission(),
@@ -83,7 +83,7 @@ import { useEffect, useState } from "react";
 
                     const data = await response.json();
                     if (!response.ok){
-                        throw new Error (data.message || "Failed to fetch pirmission");
+                        throw new Error (data.message || "Failed to fetch permission");
                     }
 
                     if (controller.signal.aborted) return;
@@ -136,10 +136,12 @@ import { useEffect, useState } from "react";
                     permission: currentPermission,
                 };
 
+                console.log("Data to save:", data);
+
                 const response = await apiCall("http://localhost:5000/permissions", {
                     method: "PUT",
                     headers: {
-                        "Content-Type" : "appication/json", 
+                        "Content-Type" : "application/json", 
                     },
                     credentials: "include",
                     body: JSON.stringify(data),

@@ -1,19 +1,27 @@
 "use client";
 
 import type { Metadata } from 'next';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import InviteEmployeeModal from '@/components/employee/InviteEmployeeModal';
 import EmployeeTable from '@/components/employee/EmployeeTable';
 import PermissionTable from '@/components/employee/PermissionTable';
+import { AuthContext } from '@/contexts/AuthContext';
 
 // export const metadata: Metadata = {
 //   title: 'Employees — SellerFlow',
 //   description: 'Manage your team and employee information.',
 // };
 
+
 export default function EmployeesPage() {
   
+  const { authUser } = useContext(AuthContext);
+  const isAdmin = authUser?.role === "admin";
   const [IsInvitationOpen, setIsInvitationOpen] = useState(false);
+
+  console.log("Current user:", authUser);
+  console.log("Current role:", authUser?.role);
+  console.log("Is admin:", isAdmin);
 
   return (
     <div className="w-full min-w-0 space-y-6">
@@ -24,6 +32,7 @@ export default function EmployeesPage() {
         </div>
          
          <div className="flex items-center gap-3">
+        {isAdmin && (
         <button
           type="button"
           onClick={() => setIsInvitationOpen(true)}
@@ -32,12 +41,15 @@ export default function EmployeesPage() {
           <span>+</span>
           invite employee
         </button>        
+      )}
         </div>
+
+    
     </div>
 
         <EmployeeTable />
 
-        <PermissionTable />
+        {isAdmin && <PermissionTable />}
 
         <InviteEmployeeModal
           isOpen={IsInvitationOpen}
