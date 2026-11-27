@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useApiCall } from "@/lib/APICall";
+import { useEffect, useState } from "react";
 
 
     type Role = "cashier" | "manager" | "accountant" | "seller";
@@ -56,8 +57,54 @@ import { useState } from "react";
             accountant: CreateDefaultPermission(),
             seller: CreateDefaultPermission(),
         });
+        const [loading, setLoading] = useState(true);
+        const [saving, setSaving] = useState(false);
+        const [error, setError] = useState("");
+        const [success, setsuccess] = useState("");
+
 
         const currentPermission = permission[selectedRole];
+
+        const apiCall = useApiCall();
+        
+        useEffect(() => {
+            const controller = new AbortController();
+            async function fetchPermissions() {
+                setLoading(true);
+                setError("");
+                setsuccess("");
+
+                try {
+                    const response = await apiCall(`http://localhost:5000/permissions/${selectedRole}`, {
+                        method: "GET",
+                        credentials: "include",
+                        signal: controller.signal,
+                    })
+
+                    const data = await response.json();
+                    if (!response.ok){
+                        throw new Error (data.message || "Failed to fetch pirmission");
+                    }
+
+                    if (controller.signal.aborted) return;
+
+                    setPermission((previous) => ({
+                        ...previous,
+                        [selectedRole]: data,
+                    }));
+
+                } catch(err){
+                    if (controller.signal.aborted) return;
+                    setError(err instanceof Error ? err.message : "something went wrong");
+                }
+                finally {
+                    if (!controller.signal.aborted)
+                        setLoading(false);
+                }
+            }
+            fetchPermissions();
+            return () => controller.abort();
+        }, [selectedRole]);
 
         function togglePermission(
             section: string,
@@ -75,13 +122,44 @@ import { useState } from "react";
             }))
         }
 
-        function handleSave() {
-            const data = {
-                role: selectedRole,
-                permission: currentPermission,
-            };
+        async function handleSave() {
+            if (loading || saving || error) return;
 
-            console.log("permission to save:", data);
+            setSaving(true);
+            setError("");
+            setsuccess("");
+            
+            try {
+                
+                const data = {
+                    role: selectedRole,
+                    permission: currentPermission,
+                };
+
+                const response = await apiCall("http://localhost:5000/permissions", {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type" : "appication/json", 
+                    },
+                    credentials: "include",
+                    body: JSON.stringify(data),
+                })
+
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.message || "Failed to save permission");
+                }
+                setsuccess("permission updated successfully");
+
+            } catch (err) {
+                setError(
+                    err instanceof Error ? err.message : "Something went wrong"
+                );
+            } finally {
+                setSaving(false);
+            }
+
+            // console.log("permission to save:", data);
         }
 
         return (
@@ -106,6 +184,7 @@ import { useState } from "react";
 
                     <select
                         value={selectedRole}
+                        disabled={saving}
                         onChange={(event) => setSelectRole(event.target.value as Role)}
                         className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none focus:border-indigo-500"
                     >
@@ -119,12 +198,35 @@ import { useState } from "react";
                     <button
                         type="button"
                         onClick={handleSave}
+                        disabled={saving || loading || !!error }
                         className="rounded-lg bg-[#5048E4] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4338CA]"
                     >
-                        save changes
+                        {saving ? "Saving..." : "Save changes"}
                     </button>
                 </div>
                 </div>
+
+                {error && (
+                    <div className="mx-5 mt-4 rounded-lg border
+                            border-red-200 bg-red-50 p-3
+                            text-sm text-red-600">
+                                {error}
+                    </div>
+                )}
+
+                {success && (
+                    <div className="mx-5 mt-4 rounded-lg border
+                            border-green-200 bg-green-50 p-3
+                            text-sm text-green-700">
+                                {success}
+                    </div>
+                )}
+
+                {loading && (
+                    <div className="px-5 py-4 text-sm text-slate-500">
+                        loading permissions...
+                    </div>
+                )}
 
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[650px] text-sm">
@@ -153,7 +255,7 @@ import { useState } from "react";
                                     className="transition hover:bg-slate-50"
                                 >
 
-                                    <td className="px-5 py-4 font-semibold text-slate-700">
+                                    <td className="px-5 py-4 font-semibold text-slate-700 capitalize">
                                         {permission.section}
                                     </td>
 
@@ -166,6 +268,7 @@ import { useState } from "react";
                                             <button
                                                 type="button"
                                                 role="switch"
+                                                disabled={loading || saving || !!error}
                                                 aria-checked={permission[action]}
                                                 aria-label={`${permission.section} ${action}`}
                                                 onClick={() => togglePermission(
