@@ -1,4 +1,3 @@
-import { CURRENT_ORGANIZATION_ID } from '../organization/current-organization.js';
 import {
   BadRequestException,
   Injectable,
@@ -23,8 +22,8 @@ export class StockMovementService {
     private readonly productRepository: Repository<Product>,
   ) {}
 
-  async findByProduct(productId: number) {
-    await this.ensureProduct(productId);
+  async findByProduct(productId: number, organizationId: number) {
+    await this.ensureProduct(productId, organizationId);
 
     return this.movementRepository.find({
       where: { product_id: productId },
@@ -32,14 +31,21 @@ export class StockMovementService {
     });
   }
 
-  async create(productId: number, dto: CreateStockMovementDto) {
+  async create(
+    productId: number,
+    dto: CreateStockMovementDto,
+    organizationId: number,
+    userId: number,
+  ) {
     return this.dataSource.transaction(async (manager) => {
       const product = await manager
         .getRepository(Product)
         .createQueryBuilder('product')
         .setLock('pessimistic_write')
         .innerJoin('product.inventory', 'inventory')
-        .andWhere('inventory.organization_id = :organizationId', { organizationId: CURRENT_ORGANIZATION_ID })
+        .andWhere('inventory.organization_id = :organizationId', {
+          organizationId: organizationId,
+        })
         .andWhere('product.id = :productId', { productId })
         .getOne();
 
@@ -61,7 +67,7 @@ export class StockMovementService {
 
       const movement = manager.getRepository(StockMovement).create({
         product_id: productId,
-        user_id: dto.user_id ?? null,
+        user_id: userId,
         type: dto.type,
         quantity: dto.quantity,
         reference_id: dto.reference_id ?? null,
@@ -72,9 +78,9 @@ export class StockMovementService {
     });
   }
 
-  private async ensureProduct(productId: number) {
+  private async ensureProduct(productId: number, organizationId: number) {
     const product = await this.productRepository.findOne({
-      where: { id: productId, inventory: { organization_id: CURRENT_ORGANIZATION_ID } },
+      where: { id: productId, inventory: { organization_id: organizationId } },
     });
 
     if (!product) {
@@ -93,8 +99,6 @@ export class StockMovementService {
       );
     }
 
-    return dto.type === StockMovementType.SALE
-      ? -dto.quantity
-      : dto.quantity;
+    return dto.type === StockMovementType.SALE ? -dto.quantity : dto.quantity;
   }
 }

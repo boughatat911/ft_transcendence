@@ -38,7 +38,7 @@ export class Sale {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: 'integer', default: 1 })
+  @Column({ type: 'integer' })
   organization_id: number;
 
   @Column({ type: 'integer', nullable: true })
