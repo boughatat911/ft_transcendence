@@ -1,3 +1,7 @@
+import cookieParser from 'cookie-parser';
+import { JwtService } from '@nestjs/jwt';
+import { User } from '../src/users/user.Entity.js';
+import { userType } from '../src/utils/enums.js';
 import { randomUUID } from 'node:crypto';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -28,6 +32,11 @@ describe('inventory and caisse', () => {
   let app: INestApplication;
   let productId: number;
   let foreignProductId: number;
+  const cookies = new Map<number, string>();
+  const authenticated = (organizationId = 1) =>
+    request
+      .agent(app.getHttpServer())
+      .set('Cookie', cookies.get(organizationId)!);
 
   beforeAll(async () => {
     await admin.initialize();
@@ -42,6 +51,7 @@ describe('inventory and caisse', () => {
       })
       .compile();
     app = module.createNestApplication();
+    app.use(cookieParser());
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -52,14 +62,27 @@ describe('inventory and caisse', () => {
     await app.init();
     const db = app.get(DataSource);
     for (const organization_id of [1, 2]) {
-      await db
-        .getRepository(Organization)
-        .save({ id: organization_id, name: String(organization_id) });
+      const user = await db.getRepository(User).save({
+        email: `test-${organization_id}@example.invalid`,
+        password: 'fixture-only-not-used-for-login',
+        role: userType.ADMIN,
+        isAccountVerified: true,
+      });
+      await db.getRepository(Organization).save({
+        id: organization_id,
+        organization_name: `Organization ${organization_id}`,
+        ownerUserId: user.id,
+      });
+      await db.getRepository(User).update(user.id, { organization_id });
+      const token = await app
+        .get(JwtService)
+        .signAsync({ id: user.id, usertype: user.role });
+      cookies.set(organization_id, `accessToken=${token}`);
       const inventories =
         organization_id === 1
           ? await Promise.all(
               Array.from({ length: 8 }, () =>
-                app.get(InventoryService).getCurrent(),
+                app.get(InventoryService).getCurrent(organization_id),
               ),
             )
           : [
@@ -91,8 +114,30 @@ describe('inventory and caisse', () => {
     }
   });
 
+  it('requires login and isolates a second authenticated organization', async () => {
+    for (const path of [
+      '/inventory',
+      '/product',
+      '/categories',
+      '/suppliers',
+      '/purchases',
+      '/sales',
+      '/expenses',
+    ]) {
+      await request(app.getHttpServer()).get(path).expect(401);
+    }
+    const second = authenticated(2);
+    const list = await second.get('/product').expect(200);
+    expect(list.body.data.map((product: Product) => product.id)).toEqual([
+      foreignProductId,
+    ]);
+    await second.get('/product/' + productId).expect(404);
+    const warehouse = await second.get('/inventory/current').expect(200);
+    expect(warehouse.body.organization_id).toBe(2);
+  });
+
   it('returns one warehouse and enforces organization isolation', async () => {
-    const api = request(app.getHttpServer());
+    const api = authenticated();
     const db = app.get(DataSource);
     // The fixture warehouse already has products, so preserve it while testing reads.
     const responses = await Promise.all(
@@ -118,7 +163,7 @@ describe('inventory and caisse', () => {
   });
 
   it('assigns products to the current warehouse without a client-supplied ID', async () => {
-    const api = request(app.getHttpServer());
+    const api = authenticated();
     const current = await api.get('/inventory/current').expect(200);
     const created = await api
       .post('/product')
@@ -150,7 +195,7 @@ describe('inventory and caisse', () => {
   });
 
   it('creates same-name products without codes and rejects the removed field', async () => {
-    const api = request(app.getHttpServer());
+    const api = authenticated();
     const body = { name: 'Same name', purchase_price: 5, selling_price: 10 };
     const first = await api.post('/product').send(body).expect(201);
     const second = await api.post('/product').send(body).expect(201);
@@ -176,18 +221,19 @@ describe('inventory and caisse', () => {
   });
 
   it('lists only local products and prevents editing another inventory', async () => {
-    const api = request(app.getHttpServer());
+    const api = authenticated();
     const list = await api.get('/product').expect(200);
     expect(list.body.data.map((p: Product) => p.id)).toEqual([productId]);
     await api
       .patch('/product/' + foreignProductId)
       .send({ name: 'changed' })
       .expect(404);
-    await api.get('/product?organization_id=2').expect(400);
+    const forged = await api.get('/product?organization_id=2').expect(200);
+    expect(forged.body.data.map((p: Product) => p.id)).toEqual([productId]);
   });
 
   it('opens once, rejects foreign stock, gives change and reconciles the drawer', async () => {
-    const api = request(app.getHttpServer());
+    const api = authenticated();
     const active = await api.get('/caisse/sessions/active').expect(200);
     expect(active.text).toBe('null');
     const opens = await Promise.all(
@@ -239,7 +285,7 @@ describe('inventory and caisse', () => {
   });
 
   it('rejects missing, empty and invalid bulk changes', async () => {
-    const api = request(app.getHttpServer());
+    const api = authenticated();
     const body = { organization_id: 1, product_ids: [productId] };
     for (const changes of [undefined, null, [], {}]) {
       await api
@@ -254,9 +300,8 @@ describe('inventory and caisse', () => {
   });
 
   it('rejects a second warehouse and validates category names', async () => {
-    const api = request(app.getHttpServer());
+    const api = authenticated();
     const inventory = {
-      organization_id: 1,
       name: ' Warehouse ',
       city: ' Fes ',
     };
@@ -282,7 +327,7 @@ describe('inventory and caisse', () => {
   });
 
   it('isolates supplier, purchase and receipt operations by organization', async () => {
-    const api = request(app.getHttpServer());
+    const api = authenticated();
     const db = app.get(DataSource);
     const supplier = await db
       .getRepository(Supplier)
@@ -298,17 +343,21 @@ describe('inventory and caisse', () => {
     ] as const) {
       const list = await api.get('/' + route).expect(200);
       expect(list.body).toEqual([]);
-      await api.get('/' + route + '?organization_id=2').expect(400);
+      const forged = await api
+        .get('/' + route + '?organization_id=2')
+        .expect(200);
+      expect(forged.body).toEqual([]);
       await api.get('/' + route + '/' + id).expect(404);
     }
-    await api
+    const forgedSupplier = await api
       .post('/suppliers')
       .send({ organization_id: 2, name: 'Other' })
-      .expect(400);
+      .expect(201);
+    expect(forgedSupplier.body.organization_id).toBe(1);
     await api
       .post('/purchases')
       .send({ organization_id: 2, supplier_id: supplier.id })
-      .expect(400);
+      .expect(404);
     const item = { product_id: foreignProductId, quantity: 2, unit_price: 5 };
     await api
       .post('/purchases/' + purchase.id + '/items')
@@ -346,7 +395,7 @@ describe('inventory and caisse', () => {
   });
 
   it('replays concurrent checkout requests once, including after closing the session', async () => {
-    const api = request(app.getHttpServer());
+    const api = authenticated();
     const db = app.get(DataSource);
     const before = await db
       .getRepository(Product)
@@ -390,7 +439,7 @@ describe('inventory and caisse', () => {
   });
 
   it('persists expenses once and validates the accounting amounts', async () => {
-    const api = request(app.getHttpServer());
+    const api = authenticated();
     const expense = {
       id: randomUUID(),
       date: '2026-11-16',
@@ -445,7 +494,7 @@ describe('inventory and caisse', () => {
   });
 
   it('rolls back a received purchase if any item belongs to another organization', async () => {
-    const api = request(app.getHttpServer());
+    const api = authenticated();
     const db = app.get(DataSource);
     const supplier = await db
       .getRepository(Supplier)

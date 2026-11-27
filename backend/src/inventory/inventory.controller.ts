@@ -5,47 +5,72 @@ import {
   ParseIntPipe,
   Post,
   Body,
-  Query,
+  UseGuards,
 } from '@nestjs/common';
+import { AuthGuard } from '../users/Guards/auth.guards.js';
+import { CurrentUser } from '../users/Decorator/current-user.decorator.js';
+import type { JWTpayloadtypes } from '../utils/types.js';
+import { UsersService } from '../users/users.service.js';
 
 import { InventoryService } from './inventory.service.js';
 import { CreateInventoryDto } from './dto/create-inventory.dto.js';
 
+@UseGuards(AuthGuard)
 @Controller('inventory')
 export class InventoryController {
-  constructor(private readonly inventoryService: InventoryService) {}
+  constructor(
+    private readonly inventoryService: InventoryService,
+    private readonly usersService: UsersService,
+  ) {}
 
   @Get()
-  findAll() {
-    return this.inventoryService.findAll();
+  async findAll(@CurrentUser() payload: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(
+      payload.id,
+    );
+    return this.inventoryService.findAll(organizationId);
   }
 
   @Get('current')
-  getCurrent() {
-    return this.inventoryService.getCurrent();
+  async getCurrent(@CurrentUser() payload: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(
+      payload.id,
+    );
+    return this.inventoryService.getCurrent(organizationId);
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.inventoryService.findOne(id);
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() payload: JWTpayloadtypes,
+  ) {
+    const organizationId = await this.usersService.getOrganizationId(
+      payload.id,
+    );
+
+    return this.inventoryService.findOne(id, organizationId);
   }
 
   @Get(':id/stats')
-  getStats(
+  async getStats(
     @Param('id', ParseIntPipe) id: number,
-    @Query('organization_id', new ParseIntPipe({ optional: true }))
-    organizationId?: number,
+    @CurrentUser() payload: JWTpayloadtypes,
   ) {
+    const organizationId = await this.usersService.getOrganizationId(
+      payload.id,
+    );
+
     return this.inventoryService.getStats(id, organizationId);
   }
 
   @Post()
-  createInventory(@Body() dto: CreateInventoryDto) {
-    return this.inventoryService.create(dto);
+  async createInventory(
+    @Body() dto: CreateInventoryDto,
+    @CurrentUser() payload: JWTpayloadtypes,
+  ) {
+    const organizationId = await this.usersService.getOrganizationId(
+      payload.id,
+    );
+    return this.inventoryService.create(dto, organizationId);
   }
-
-  // @Get()
-  // @Post()
-  // @Patch(':id')
-  // @Delete(':id')
 }
