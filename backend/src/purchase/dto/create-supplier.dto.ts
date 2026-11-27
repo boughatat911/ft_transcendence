@@ -10,10 +10,12 @@ import {
 } from 'class-validator';
 
 export class CreateSupplierDto {
+  // Legacy client hint; organization is resolved from the authenticated user.
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  organization_id: number;
+  organization_id?: number;
 
   @IsString()
   @IsNotEmpty()

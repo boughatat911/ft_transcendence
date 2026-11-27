@@ -1,0 +1,5 @@
+-- BEGIN;
+-- -- Existing rows are unchanged; future inserts must supply their organization.
+-- ALTER TABLE caisse_sessions ALTER COLUMN organization_id DROP DEFAULT;
+-- ALTER TABLE sales ALTER COLUMN organization_id DROP DEFAULT;
+-- COMMIT;

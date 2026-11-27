@@ -1,3 +1,4 @@
+import { UsersModule } from '../users/users.module.js';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CategoriesController } from './categories.controller.js';
@@ -6,7 +7,7 @@ import { Category } from './entities/category.entity.js';
 import { Organization } from '../organization/entities/organization.entity.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Category, Organization])],
+  imports: [UsersModule, TypeOrmModule.forFeature([Category, Organization])],
   controllers: [CategoriesController],
   providers: [CategoriesService],
   exports: [CategoriesService],
