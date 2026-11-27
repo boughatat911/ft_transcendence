@@ -43,7 +43,7 @@ export class PermissionsController {
         // console.log("Authenticated user:", user);
         // console.log("User ID:", user.id);
         // console.log("user type:", user.usertype);
-        return this.permissionService.getPermission(user.id, role);
+        return this.permissionService.getPermissions(user.id, role);
     }
 
     @Put()
