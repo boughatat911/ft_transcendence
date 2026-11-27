@@ -1,27 +1,186 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { DashboardQueryDto } from './dto/create-dashboard.dto.js';
 import { UpdateDashboardDto } from './dto/update-dashboard.dto.js';
+import { Product } from '../product/entities/product.entity.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { DataSource, Repository } from 'typeorm';
+import { User } from '../users/user.Entity.js';
+import { Sale } from '../sales/entities/sale.entity.js';
+import { Expense } from '../expenses/expense.entity.js';
+import { StockMovement } from '../stock-movement/entities/stock-movement.entity.js';
+import { statSync } from 'fs';
+
+export type stockT = {
+  id: number;
+  product_id: number;
+  user_id: number | null;
+  type: StockMovementType;
+  quantity: number;
+  reference_id: string | null;
+  note: string | null;
+  created_at: Date;
+};
+
+export type StockMovementType =
+  | 'purchase'
+  | 'sale'
+  | 'adjustment'
+  | 'return';
+
 
 @Injectable()
 export class DashboardService {
-  handlePeriods(value: string) {
-    switch (value) {
-      case "week":
-        return ({
-          period: "week"
-        });
-      case "month":
-        return ({
-          period: "month"
-        });
-      case "3-months":
-        return ({
-          period: "3-months"
-        });
-      case "year":
-        return ({
-          period: "year"
-        });
-    }
+  // @InjectRepository(Product) private readonly ProductRepo: Repository<Product>;
+  // @InjectRepository(User) private readonly userRepo: Repository<User>;
+  @InjectRepository(Sale) private readonly salesRepo: Repository<Sale>;
+  // @InjectRepository(Expense) private readonly expenseRepo: Repository<Expense>;
+  @InjectRepository(Product) private readonly productRepo: Repository<Product>;
+  @InjectRepository(StockMovement) private readonly stockRepo: Repository<StockMovement>;
+  constructor(
+    private readonly dataSource: DataSource,
+  ) { }
+
+
+
+  async handlePeriods(value: string, id: string, orgId: string) {
+    const sales = await this.getSalesStats(value, id);
+    // const orders = await this.getOrdersStats(value);
+    // const expenses = await this.getExpensesStats(value);
+    const productsStock = await this.getLowStock(id);
+    const totalProfit = await this.getProfit(Number(orgId));
+    const chartData7d = await this.getProfitChart7d(Number(orgId), value);
+    // console.log(totalProfit, chartData7d);
+    // console.log("here");
+    return {
+      "value": value,
+      "sales": sales,
+      "lowStock": productsStock,
+      "totalProfit": totalProfit,
+      "profitchart": chartData7d,
+    };
   }
+
+  private async getSalesStats(params: string, id: string) {
+    const result = await this.salesRepo
+      .createQueryBuilder('sales')
+      .select('COALESCE(SUM(sales.total), 0)', 'totalSales')
+      .where('sales.user_id = :idfound', { idfound: id })
+      .getRawOne();
+    return result;
+  }
+
+
+
+  private async getLowStock(organizationId: string) {
+
+    const result = await this.productRepo
+      .createQueryBuilder('product')
+      .innerJoin('product.inventory', 'inventory')
+      .where('inventory.organization_id = :organizationId', {
+        organizationId: Number(organizationId),
+      })
+      .andWhere('product.stock_quantity <= product.minimum_stock')
+      .getMany();
+
+    // console.log(result);
+
+    return {
+      total: result.length,
+      array: result,
+    };
+  }
+
+  private async getProfitChart7d(organizationId: number, stats: string) {
+    const periods: Record<string, number> = {
+      week: 7,
+      month: 30,
+      "3-months": 90,
+      year: 365,
+    };
+
+    const days = periods[stats] ?? 7;
+
+    return this.dataSource.query(
+      `
+    WITH dates AS (
+      SELECT generate_series(
+        CURRENT_DATE - ($2::int - 1),
+        CURRENT_DATE,
+        INTERVAL '1 day'
+      )::date AS date
+    ),
+
+    daily_stats AS (
+      SELECT
+        s.created_at::date AS date,
+        SUM(s.total) AS revenue,
+        SUM(s.total - costs.cogs) AS profit
+      FROM sales s
+      INNER JOIN (
+        SELECT
+          si.sale_id,
+          SUM(p.purchase_price * si.quantity) AS cogs
+        FROM sale_items si
+        INNER JOIN products p ON p.id = si.product_id
+        GROUP BY si.sale_id
+      ) costs ON costs.sale_id = s.id
+      WHERE s.organization_id = $1
+        AND s.status = 'paid'
+        AND s.created_at >= CURRENT_DATE - ($2::int - 1)
+        AND s.created_at < CURRENT_DATE + INTERVAL '1 day'
+      GROUP BY s.created_at::date
+    )
+
+    SELECT
+      TO_CHAR(d.date, 'YYYY-MM-DD') AS date,
+      COALESCE(ds.revenue, 0) AS revenue,
+      COALESCE(ds.profit, 0) AS profit
+    FROM dates d
+    LEFT JOIN daily_stats ds ON ds.date = d.date
+    ORDER BY d.date;
+    `,
+      [organizationId, days],
+    );
+  }
+
+  private async getProfit(organizationId: number) {
+    const result = await this.dataSource.query(
+      `
+    SELECT
+      COALESCE(
+        SUM(s.total - costs.cogs),
+        0
+      ) AS "grossProfit"
+
+    FROM sales s
+
+    INNER JOIN (
+      SELECT
+        si.sale_id,
+        SUM(p.purchase_price * si.quantity) AS cogs
+      FROM sale_items si
+      INNER JOIN products p
+        ON p.id = si.product_id
+      GROUP BY si.sale_id
+    ) costs
+      ON costs.sale_id = s.id
+
+    WHERE s.organization_id = $1
+      AND s.status = 'paid'
+    `,
+      [organizationId],
+    );
+
+    return {
+      profit: Number(result[0].grossProfit),
+    };
+  }
+
+  // private async getOrdersStats(params:string) {
+
+  // }
+
+  // private async getExpensesStats(params: string, id : string) {
+  //   const resault = await this.expenseRepo.createQueryBuilder('expenses').select('')
+  // }
 }
