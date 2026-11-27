@@ -51,8 +51,8 @@ const navSections: NavSection[] = [
     items: [
       { name: 'Caisse', href: '/caisse', icon: Wallet },
       { name: 'Sales & Orders', href: '/sales', icon: ShoppingCart },
-    //   { name: 'Inventory', href: '/inventory', icon: Box, badge: '12' },
-      { name: 'Inventory', href: '/inventory', icon: Box},
+      //   { name: 'Inventory', href: '/inventory', icon: Box, badge: '12' },
+      { name: 'Inventory', href: '/inventory', icon: Box },
       { name: 'Purchases', href: '/purchases', icon: Truck },
       { name: 'Expenses', href: '/expenses', icon: Receipt },
       { name: 'Employees', href: '/employees', icon: Users },
@@ -72,6 +72,8 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
   const { authUser } = useContext(AuthContext)
 
+  const arr = authUser.FullName.toUpperCase().split(' ')
+  const useName = arr[0][0] + arr[1][0];
   return (
     <>
       <aside className={`sidebar${collapsed ? ' collapsed' : ''}`}>
@@ -92,7 +94,6 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
           <span className="sidebar-logo-text">SellerFlow</span>
         </div>
 
-        {/* Navigation */}
         <nav className="sidebar-nav">
           {navSections.map((section) => (
             <div key={section.label} className="sidebar-section">
@@ -112,7 +113,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                     </span>
                     <span className="sidebar-nav-item-text">{item.name}</span>
                     {item.badge && (
-                    //   <span className="sidebar-nav-item-badge">{item.badge}</span>
+                      //   <span className="sidebar-nav-item-badge">{item.badge}</span>
                       <span className="sidebar-nav-item-badge"></span>
                     )}
                     {item.dot && <span className="sidebar-nav-item-dot" />}
@@ -125,16 +126,15 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
         {/* User Footer */}
         <div className="sidebar-footer">
-          <div className="sidebar-user">
-            <div className="sidebar-user-avatar">OF</div>
+          <Link className='sidebar-user' href="/profile" >
+            <div className="sidebar-user-avatar">{useName}</div>
             <div className="sidebar-user-info">
               <div className="sidebar-user-name">{authUser.FullName}</div>
               <div className="sidebar-user-role">{authUser.role} · {authUser.organization_id}</div>
             </div>
-          </div>
+          </Link>
         </div>
       </aside>
-
       {/* Mobile Overlay */}
       <div
         className={`sidebar-overlay${!collapsed ? '' : ''}`}

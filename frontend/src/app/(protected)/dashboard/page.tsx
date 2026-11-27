@@ -1,7 +1,7 @@
 "use client";
 
 import { Inter } from "next/font/google";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 
 import StatisticCard from "@/components/sales/StatisticCard";
 import FilterTabs, { FilterTabsProps } from "@/components/sales/FilterTabs";
@@ -26,6 +26,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { AuthContext } from "@/contexts/AuthContext";
 
 // --- Chart Data Sets ---
 const chartData7d = [
@@ -82,7 +83,7 @@ const itr = Inter({
 
 const stats: SalesStat[] = [
   {
-    title: "Today's Sales",
+    title: "Total sales",
     value: "12,450",
     currency: "MAD",
     foot: "vs 11,067 yesterday",
@@ -140,14 +141,7 @@ const stats: SalesStat[] = [
   },
 ];
 
-const LowStock = [
-  { content: "Product A", stock: 5, maxStock: 10 },
-  { content: "Product B", stock: 3, maxStock: 5 },
-  { content: "Product C", stock: 2, maxStock: 8 },
-  { content: "Product D", stock: 1, maxStock: 7 },
-]
-
-const Name = "soufiane ";
+// const Name = "soufiane ";
 
 const buttons = [
   { value: "revenue", label: "revenue", count: 0 },
@@ -156,10 +150,10 @@ const buttons = [
 ];
 
 const buttons2 = [
-  { value: "7D", label: "7D", count: 0 },
-  { value: "30D", label: "30D", count: 0 },
-  { value: "3M", label: "3M", count: 0 },
-  { value: "1Y", label: "1Y", count: 0 },
+  { value: "week", label: "7D", count: 0 },
+  { value: "month", label: "30D", count: 0 },
+  { value: "3-months", label: "90D", count: 0 },
+  { value: "year", label: "365D", count: 0 },
 ];
 
 function Range({ stock, maxStock }: { stock: number; maxStock: number }) {
@@ -168,19 +162,47 @@ function Range({ stock, maxStock }: { stock: number; maxStock: number }) {
     : 0;
 
   const color =
-    percentage <= 70 ? "bg-[#FFD749]" :
-      percentage <= 30 ? "bg-[#E00000]" :
-        "bg-[#499A13]";
+    percentage <= 30 ? "bg-red-500" :
+      percentage <= 70 ? "bg-amber-400" :
+        "bg-green-500";
 
   return (
     <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
       <div
-        className={`h-full rounded-full ${color}`}
+        className={`h-full rounded-full transition-all duration-300 ${color}`}
         style={{ width: `${percentage}%` }}
       />
     </div>
   );
 }
+
+export type LowStockProduct = {
+  id: number;
+  name: string;
+  stock_quantity: number;
+  minimum_stock: number;
+};
+
+type ProfitChartItem = {
+  date: string;
+  revenue: number;
+  profit: number;
+};
+
+type Data = {
+  value: string;
+  sales: {
+    totalSales: string;
+  };
+  lowStock: {
+    total: number;
+    array: LowStockProduct[];
+  };
+  totalProfit: {
+    profit: string;
+  };
+  profitchart: ProfitChartItem[];
+};
 
 function Fi({
   tabs,
@@ -222,40 +244,69 @@ function Fi({
 
 export default function DashboardPage() {
   const [st, setst] = useState("revenue");
-  const [d, setD] = useState("7D");
-  // const [Products, setProducts] = useState("");
+  const [d, setD] = useState("week");
+  const d1: Data = {
+    value: "week",
+    sales: {
+      totalSales: "2050.00",
+    },
+    lowStock: {
+      total: 15,
+      array: [],
+    },
+    totalProfit: {
+      profit: "1",
+    },
+    profitchart: [
+      { date: "2025-10-01", revenue: 1, profit: 1, },
+    ],
+  };
 
-  // useEffect(() => {
-  //   async function getProducts() {
-  //     const response = await fetch(
-  //       "http://localhost:3002/"
-  //     );
+  const [data, setData] = useState(d1);
 
-  //     const data = await response.json();
+  const cont = useContext(AuthContext);
+  const user = cont?.authUser;
+  useEffect(() => {
+    async function getData() {
+      try {
+        const response = await fetch(
+          `http://localhost:5000/dashboard/stats?stats=${d}&id=1&orgId=${user.organization_id}`
+        );
 
-  //     console.log(response);
-  //   }
+        if (!response.ok) {
+          throw new Error("Failed to fetch dashboard statistics");
+        }
 
-  //   getProducts();
-  // }, []);
-
+        const extracted: Data = await response.json();
+        setData(extracted);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    console.log("fetched");
+    getData();
+  }, [d]);
+  console.log(data, user);
+  const firstname: string = (user.FullName.split(' '))[0];
+  const realDAta = firstname.at(0)?.toUpperCase() + firstname.slice(1);
+  // const chartData: chartData[] = data.profitchart
   return (
     <>
       <div className={"page-header " + itr}>
         <div className="page-header-left flex flex-col sm:flex-row sm:justify-between w-full sm:items-center gap-3">
           <div>
-            <h1>Good evening {Name}</h1>
+            <h1>Good evening {realDAta}</h1>
             <p>Here's what's happening with your business today.</p>
           </div>
           <div className="flex sm:justify-between gap-4 items-center justify-end">
-            <select
+            {/* <select
               className="sm:text-md bg-white shadow-sm border border-slate-200 rounded h-9 sm:h-8 p-0 sm:pl-2 sm:pr-1 flex items-center justify-center hover:bg-[#eee] hover:cursor-pointer transition ease-out duration-200"
             >
               <option value="today">Today</option>
               <option value="7days">Last 7 Days</option>
               <option value="30days">Last 30 Days</option>
               <option value="12months">Last 12 months</option>
-            </select>
+            </select> */}
 
             <button
               className="w-20 rounded-sm h-9 sm:w-23 sm:h-8 text-sm sm:text-md bg-white shadow-sm border border-slate-200 transition ease-out duration-500 hover:bg-[#eee] flex items-center justify-center gap-1 sm:gap-2"
@@ -266,15 +317,22 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
-      <div className=" flex flex-col gap-2">
+      <div className=" flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
           {stats.map((s) => (
             <StatisticCard
               key={s.title}
               title={s.title}
-              value={s.value}
+              value={
+                s.title === "Total sales"
+                  ? data.sales?.totalSales
+                  : s.title === "Low Stock"
+                    ? data.lowStock?.total
+                    : s.title === "Estimated Profit" ?
+                      data.totalProfit.profit
+                      : ""
+              }
               currency={s.currency}
-              foot={s.foot}
               tone={s.tone}
               icon={s.icon}
               stats={s.stats}
@@ -312,12 +370,7 @@ export default function DashboardPage() {
             </div>
             <div className="mt-4">
               <ChartContainer config={chartConfig} className="h-[250px] w-full">
-                <AreaChart data={
-                  d === "7D" ? chartData7d :
-                    d === "30D" ? chartData30d :
-                      d === "3M" ? chartData3m :
-                        chartData1y
-                } margin={{ left: 0, right: 0, top: 15 }}>
+                <AreaChart data={data.profitchart} margin={{ left: -20, right: 20, top: 15 }}>
                   <CartesianGrid vertical={true} strokeDasharray="3 3" />
                   <XAxis
                     dataKey="date"
@@ -334,13 +387,22 @@ export default function DashboardPage() {
                   <YAxis
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(value) => `${value / 1000}k`}
+                    tickFormatter={(value) => {
+                      const maxValue = Math.max(
+                        ...data.profitchart.map((item) => item.revenue)
+                      );
+
+                      if (maxValue >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+                      if (maxValue >= 1_000) return `${(value / 1_000).toFixed(1)}k`;
+
+                      return value.toString();
+                    }}
                   />
                   <ChartTooltip
                     cursor={{ strokeDasharray: "3 3" }}
                     content={<ChartTooltipContent indicator="dot" />}
                   />
-                  {(st === "revenue" || st === "orders") && (<Area
+                  {(st === "revenue") && (<Area
                     dataKey="revenue"
                     type="natural"
                     fill="url(#fillRevenue)"
@@ -348,7 +410,7 @@ export default function DashboardPage() {
                     stroke="var(--color-revenue)"
                     strokeWidth={2}
                   />)}
-                  {(st === "profit" || st === "orders") && (
+                  {(st === "profit") && (
                     <Area
                       dataKey="profit"
                       type="natural"
@@ -377,7 +439,7 @@ export default function DashboardPage() {
               <div className="">
                 <h4 className="text-lg font-semibold">Low Stock</h4>
                 <p className="text-xs text-muted-foreground">
-                  {LowStock.length.toString() + " "} products below minimum
+                  {data.lowStock.array.length.toString() + " "} products below minimum
                 </p>
               </div>
               <div className="text-xs  font-semibold">
@@ -386,16 +448,20 @@ export default function DashboardPage() {
             </div>
             <div className="mt-4">
               <ul className="divide-y divide-slate-200">
-                {LowStock.map((item, index) => (
-                  <li key={index} className="py-2 flex flex-col items-stretch">
-                    <div className=" w-full flex justify-between items-center px-2 py-1 rounded-md">
-                      <span className="text-sm">{item.content}</span>
+                {data.lowStock.array.map((item) => (
+                  <li key={item.id} className="py-2 flex flex-col items-stretch">
+                    <div className="w-full flex justify-between items-center px-2 py-1 rounded-md">
+                      <span className="text-sm">{item.name}</span>
                       <span className="text-sm text-muted-foreground">
-                        {item.stock}/{item.maxStock}
+                        {item.stock_quantity}/{item.minimum_stock}
                       </span>
                     </div>
+
                     <div className="w-full">
-                      <Range stock={item.stock} maxStock={item.maxStock} />
+                      <Range
+                        stock={item.stock_quantity}
+                        maxStock={item.minimum_stock}
+                      />
                     </div>
                   </li>
                 ))}
