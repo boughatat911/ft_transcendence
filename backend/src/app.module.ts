@@ -18,6 +18,7 @@ import { StockMovementModule } from './stock-movement/stock-movement.module.js';
 import { AiModule } from './ai/ai.module.js';
 import { UsersModule } from './users/users.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
+import { RecentActivitiesModule } from './recent-activities/recent-activities.module.js';
 
 
 @Module({
@@ -44,6 +45,7 @@ import { DashboardModule } from './dashboard/dashboard.module.js';
     SalesModule,
     AiModule,
     DashboardModule,
+    RecentActivitiesModule,
   ],
   providers: [
     {
