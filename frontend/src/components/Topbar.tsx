@@ -90,13 +90,13 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
                 Profile
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem >
+            <DropdownMenuItem   >
               <Link href="./settings" className="flex items-center gap-2">
                 <Settings size={16} />
                 Settings
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem >
+            <DropdownMenuItem   >
               <SquareArrowLeftExit />
               Logout
             </DropdownMenuItem>
