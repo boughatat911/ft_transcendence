@@ -1,11 +1,11 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException, } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { Repository } from 'typeorm';
 import { User } from './user.Entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt'
-import { JWTpayloadtypes, AccessToken } from '../utils/types.js'
+import { JWTpayloadtypes } from '../utils/types.js'
 import { updateUserDto } from './dto/update-user.dto.js';
 import { userType } from '../utils/enums.js';
 import { AuthProvider } from './auth.provider.js';
@@ -18,6 +18,28 @@ export class UsersService {
         @InjectRepository(User) private readonly usersRepository : Repository<User>,
         private readonly authProvider: AuthProvider
     ) {}
+	async getOrganizationId(userId: number): Promise<number> {
+        if (!Number.isSafeInteger(userId) || userId < 1) {
+            throw new UnauthorizedException('Invalid user identity');
+        }
+		const user = await this.usersRepository.findOne({
+		  where: { id: userId },
+		  select: {
+			id: true,
+			organization_id: true,
+		  },
+		});
+	  
+		if (!user) {
+		  throw new UnauthorizedException('User not found');
+		}
+	  
+		if (user.organization_id === null || !Number.isSafeInteger(user.organization_id) || user.organization_id < 1) {
+		  throw new ForbiddenException('No organization assigned');
+		}
+	  
+		return user.organization_id;
+	  }	
 
     public async Register (registerdto : RegisterDto){
         return this.authProvider.Register(registerdto);

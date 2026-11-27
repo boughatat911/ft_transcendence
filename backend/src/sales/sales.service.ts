@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { CURRENT_ORGANIZATION_ID } from '../organization/current-organization.js';
 import {
   BadRequestException,
   ConflictException,
@@ -28,7 +27,7 @@ export class SalesService {
     private readonly saleRepository: Repository<Sale>,
   ) {}
 
-  async create(dto: CreateSaleDto) {
+  async create(dto: CreateSaleDto, organizationId: number, userId: number) {
     const requestedItems = new Map<number, number>();
     for (const item of dto.items) {
       requestedItems.set(
@@ -55,14 +54,14 @@ export class SalesService {
         // Serialize retries before checking stock or the session state.
         await manager.query(
           'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
-          [CURRENT_ORGANIZATION_ID + ':' + dto.request_id],
+          [organizationId + ':' + dto.request_id],
         );
         const previous = await manager
           .getRepository(Sale)
           .createQueryBuilder('sale')
           .addSelect(['sale.request_fingerprint', 'sale.checkout_result'])
           .where('sale.organization_id = :organization', {
-            organization: CURRENT_ORGANIZATION_ID,
+            organization: organizationId,
           })
           .andWhere('sale.request_id = :id', { id: dto.request_id })
           .getOne();
@@ -81,7 +80,7 @@ export class SalesService {
         .setLock('pessimistic_write')
         .where('session.id = :id', { id: dto.caisse_session_id })
         .andWhere('session.organization_id = :organizationId', {
-          organizationId: CURRENT_ORGANIZATION_ID,
+          organizationId: organizationId,
         })
         .getOne();
 
@@ -99,7 +98,7 @@ export class SalesService {
         .setLock('pessimistic_write')
         .innerJoin('product.inventory', 'inventory')
         .andWhere('inventory.organization_id = :organizationId', {
-          organizationId: CURRENT_ORGANIZATION_ID,
+          organizationId: organizationId,
         })
         .andWhere('product.id IN (:...productIds)', { productIds })
         .getMany();
@@ -141,10 +140,10 @@ export class SalesService {
 
       const sale = await manager.getRepository(Sale).save(
         manager.getRepository(Sale).create({
-          organization_id: CURRENT_ORGANIZATION_ID,
+          organization_id: organizationId,
           request_id: dto.request_id ?? null,
           request_fingerprint: fingerprint,
-          user_id: session.user_id,
+          user_id: userId,
           caisse_session_id: session.id,
           customer_id: dto.customer_id ?? null,
           status: SaleStatus.PAID,
@@ -174,7 +173,7 @@ export class SalesService {
         movements.push(
           manager.getRepository(StockMovement).create({
             product_id: product.id,
-            user_id: session.user_id,
+            user_id: userId,
             type: StockMovementType.SALE,
             quantity,
             reference_id: String(sale.id),
@@ -218,10 +217,10 @@ export class SalesService {
     });
   }
 
-  async findAll(page = 1, sessionId?: number) {
+  async findAll(organizationId: number, page = 1, sessionId?: number) {
     const [data, total] = await this.saleRepository.findAndCount({
       where: {
-        organization_id: CURRENT_ORGANIZATION_ID,
+        organization_id: organizationId,
         ...(sessionId && { caisse_session_id: sessionId }),
       },
       order: { id: 'DESC' },
@@ -238,9 +237,9 @@ export class SalesService {
     };
   }
 
-  async findOne(id: number) {
+  async findOne(id: number, organizationId: number) {
     const sale = await this.saleRepository.findOne({
-      where: { id, organization_id: CURRENT_ORGANIZATION_ID },
+      where: { id, organization_id: organizationId },
       relations: { items: true, payments: true },
     });
 
