@@ -1,8 +1,41 @@
-      - name: Send Discord notification
+name: Discord PR notifications
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, ready_for_review, closed]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  notify:
+    if: >-
+      (github.event.action == 'closed' && github.event.pull_request.merged) ||
+      (github.event.action != 'closed' && !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get PR reviews after merge
+        if: github.event.action == 'closed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate --slurp \
+            "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews?per_page=100" \
+            > reviews.json
+
+      - name: Send Discord card
         env:
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           ROLE_ID: '1527265121926254683'
         run: |
+          if [[ -z "$WEBHOOK" ]]; then
+            echo "::error::DISCORD_WEBHOOK is missing or unavailable for this event."
+            exit 1
+          fi
+
           python3 - <<'PY' > payload.json
           import json
           import os
@@ -19,7 +52,7 @@
               {"name": "📝 Title", "value": pr["title"]},
           ]
 
-          if pr["merged"]:
+          if event["action"] == "closed":
               title = "✅ Pull Request - Merged"
               description = "This pull request was merged into **main**."
               color = 0x2ECC71
