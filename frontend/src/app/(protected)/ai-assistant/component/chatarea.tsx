@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PulsatingDots } from "@/components/ui/pulsating-dots";
 import { Paperclip, X } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 
 type Message = {
     id: number;
@@ -18,6 +19,23 @@ type PassedData = {
 };
 
 
+type AiMessage = {
+    line: string[],
+}
+
+
+function handleAiMessage(passedVal: string[]) {
+    const h = passedVal[0] === "###" ? "h1" :
+        "p";
+
+    const content = passedVal
+        .slice(h === "h1" ? 1 : 0)
+        .join(" ");
+
+    const Element = h;
+
+    return <Element className={h === 'h1' ? "font-bold" : ""} >{content}</Element>;
+}
 
 
 export default function ChatArea() {
@@ -140,48 +158,73 @@ export default function ChatArea() {
             setIsTyping(false);
         }
     }
-
+    let headerr;
 
     return (
         <div className="flex h-full min-h-[400px] max-h-[75 0px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <div className="shrink-0 border-b border-slate-200 p-5">
-                <h2 className="text-lg font-semibold text-slate-800">
-                    AI Assistant
-                </h2>
-                <p className="text-sm text-slate-500">
-                    Ask anything about your business
-                </p>
-            </div>
-
             <div
                 ref={scrollRef}
-                className="min-h-0 flex-1 space-y-2 overflow-y-auto p-5 max-h-140"
+                className="min-h-0 flex-[1] space-y-2 max-h-160 overflow-y-auto p-5 "
             >
                 {messages.map((message) => {
                     const isUser = message.role === "user";
-
+                    const array: AiMessage[] = !isUser
+                        ? message.content.split('\n').map((e): AiMessage => ({
+                            line: e.split(' '),
+                        }))
+                        : [];
                     return (
                         <div
                             key={message.id}
                             className={`flex ${isUser ? "justify-end" : "justify-start"
                                 }`}
                         >
-                            {message.image && (
-                                <div className="relative w-fit ">
-                                    <img
-                                        src={imagePreview}
-                                        alt="Selected image"
-                                        className="w-24 h-24 object-cover rounded-lg"
-                                    />
-                                </div>
-                            )}
                             <div
-                                className={`max-w-[75%] break-all max-w-100 rounded-2xl px-3 py-2 text-sm leading-6 ${isUser
+                                className={`max-w-[75%] flex items-center break-all  rounded-2xl px-3 py-2 text-sm leading-6 ${isUser
                                     ? "rounded-br-sm bg-indigo-600 text-white"
                                     : "rounded-bl-sm bg-slate-100 text-slate-700"
                                     }`}
                             >
-                                {message.content}
+                                {/* {isUser ? message.content :
+                                    array.map((e) => {
+                                        return (handleAiMessage(e.line));
+                                    })
+                                } */}
+                                <ReactMarkdown
+                                    components={{
+                                        h1: ({ children }) => (
+                                            <h1 className="text-xl font-bold ">{children}</h1>
+                                        ),
+                                        h2: ({ children }) => (
+                                            <h2 className="text-lg font-bold ">{children}</h2>
+                                        ),
+                                        h3: ({ children }) => (
+                                            <h3 className="text-base font-semibold ">{children}</h3>
+                                        ),
+                                        p: ({ children }) => (
+                                            <p className=" leading-7">{children}</p>
+                                        ),
+                                        strong: ({ children }) => (
+                                            <strong className="font-semibold">{children}</strong>
+                                        ),
+                                        ul: ({ children }) => (
+                                            <ul className="list-disc pl-5  space-y-1">{children}</ul>
+                                        ),
+                                        ol: ({ children }) => (
+                                            <ol className="list-decimal pl-5  space-y-1">{children}</ol>
+                                        ),
+                                        li: ({ children }) => (
+                                            <li>{children}</li>
+                                        ),
+                                        code: ({ children }) => (
+                                            <code className="font-semibold px-1.5 py-0.5 rounded text-sm">
+                                                {children}
+                                            </code>
+                                        ),
+                                    }}
+                                >
+                                    {message.content}
+                                </ReactMarkdown>
                             </div>
                         </div>
                     );
@@ -192,14 +235,15 @@ export default function ChatArea() {
                         <PulsatingDots className="w-5 text-[#2563eb]" />
                     </div>
                 )}
+
             </div>
 
             <form
                 onSubmit={handleSendMessage}
-                className="h-fit border-slate-200  border-t pt-3"
+                className="h-fit  border-slate-200  border-t pt-3 "
             >
                 {imagePreview && (
-                    <div className="relative w-fit ">
+                    <div className="relative w-fit">
                         <img
                             src={imagePreview}
                             alt="Selected image"
@@ -213,7 +257,7 @@ export default function ChatArea() {
                                 setImagePreview(null);
                                 setSelectedImage(null);
                             }}
-                            className="absolute -top-2 -right-2 rounded-full bg-red-500 text-white p-1"
+                            className="absolute top-2 right-2 rounded-full text-white bg-red-500 p-1"
                         >
                             <X size={14} />
                         </button>
@@ -228,7 +272,7 @@ export default function ChatArea() {
                     <input
                         type="file"
                         id="FileAttachement"
-                        accept="image/*"
+                        accept="image/*,.pdf"
                         className="hidden"
                         onChange={(e) => {
                             const file = e.target.files?.[0];
