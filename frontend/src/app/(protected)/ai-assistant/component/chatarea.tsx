@@ -61,7 +61,7 @@ export default function ChatArea() {
             id: Date.now(),
             role: "user",
             content: input.trim(),
-            image: imagePreview,
+            image: selectedImage ? imagePreview : null,
         };
 
         setMessages((previousMessages) => [
@@ -166,9 +166,15 @@ export default function ChatArea() {
                             className={`flex ${isUser ? "justify-end" : "justify-start"
                                 }`}
                         >
-                            <div className={message.image !== null ? "" : "hidden"}>
-                                <img src={message.image !== null ? message.image : ""} alt="" className="w-100 h-100" />
-                            </div>
+                            {message.image && (
+                                <div className="relative w-fit ">
+                                    <img
+                                        src={imagePreview}
+                                        alt="Selected image"
+                                        className="w-24 h-24 object-cover rounded-lg"
+                                    />
+                                </div>
+                            )}
                             <div
                                 className={`max-w-[75%] break-all max-w-100 rounded-2xl px-3 py-2 text-sm leading-6 ${isUser
                                     ? "rounded-br-sm bg-indigo-600 text-white"

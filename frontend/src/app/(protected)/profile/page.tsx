@@ -54,6 +54,7 @@ export default function Profile() {
     //     const res = await data.json();
     //     setOrganization(res);
     // }
+    console.log(user);
 
     useEffect(() => {
         let ignore = false;
@@ -89,23 +90,23 @@ export default function Profile() {
         },
         {
             id: "3",
+            key: "Role",
+            value: user.role,
+        },
+        {
+            id: "4",
             key: "Email address",
             value: user.email,
         },
         {
-            id: "4",
+            id: "5",
             key: "Phone",
             value: user.phoneNumber,
         },
         {
-            id: "5",
+            id: "6",
             key: "Language",
             value: "English",
-        },
-        {
-            id: "6",
-            key: "Time zone",
-            value: "Africa/Casablanca (GMT+1)",
         },
     ];
     const fullname = user?.FullName ?? "";
@@ -205,19 +206,7 @@ export default function Profile() {
                         </div>
                     </section>
 
-                    {/* Business summary */}
-                    {/* <section className="grid grid-cols-3 divide-x divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
-                        {[
-                            ["62,400", "MAD this month"],
-                            ["1,284", "Orders"],
-                            ["5", "Team members"],
-                        ].map(([value, label]) => (
-                            <div key={label} className="px-2 py-4 text-center">
-                                <p className="text-base font-bold text-slate-900">{value}</p>
-                                <p className="mt-1 text-[10px] text-slate-500">{label}</p>
-                            </div>
-                        ))}
-                    </section> */}
+
                 </div>
 
                 <div className="space-y-4">

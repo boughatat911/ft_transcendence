@@ -14,6 +14,7 @@ import {
   FileSpreadsheet,
   TriangleExclamationPoint,
   TrendingUp,
+  Package,
 } from "lucide-react";
 
 import { SalesStat } from "@/components/sales/types";
@@ -83,10 +84,10 @@ const itr = Inter({
 
 const stats: SalesStat[] = [
   {
-    title: "Total sales",
+    title: "Revenue",
     value: "12,450",
     currency: "MAD",
-    foot: "vs 11,067 yesterday",
+    foot: "vs previous period",
     tone: "indigo",
     stats: "12.5%",
     trendDirection: "up",
@@ -94,37 +95,28 @@ const stats: SalesStat[] = [
   },
   {
     title: "Cash Balance",
-    value: "28, 650",
+    value: "28,650",
     currency: "MAD",
-    foot: "Caisse open since 08: 42",
+    foot: "Caisse currently open",
     tone: "emerald",
     stats: "Open",
     icon: <Wallet className="h-4 w-4 stroke-[1.9]" />,
   },
   {
-    title: "Orders",
+    title: "Sales Transactions",
     value: "148",
-    foot: "vs 137 yesterday",
+    foot: "vs previous period",
     stats: "8.2%",
     tone: "amber",
     trendDirection: "up",
     icon: <Briefcase className="h-4 w-4 stroke-[1.9]" />,
   },
   {
-    title: "Expenses",
-    value: "3,240",
-    currency: "MAD",
-    foot: "6 entries recorded",
-    tone: "amber",
-    stats: "This month",
-    icon: <FileSpreadsheet className="h-4 w-4 stroke-[1.9]" />,
-  },
-  {
-    title: "Estimated Profit",
+    title: "Gross Profit",
     value: "9,210",
     currency: "MAD",
-    foot: "vs last month",
-    tone: "amber",
+    foot: "vs previous period",
+    tone: "emerald",
     stats: "15.4%",
     trendDirection: "up",
     icon: <TrendingUp className="h-4 w-4 stroke-[1.9]" />,
@@ -138,6 +130,15 @@ const stats: SalesStat[] = [
     stats: "Action",
     trendDirection: "down",
     icon: <TriangleExclamationPoint className="h-4 w-4 stroke-[1.9]" />,
+  },
+  {
+    title: "Inventory Purchases",
+    value: "6,240",
+    currency: "MAD",
+    foot: "This month",
+    tone: "amber",
+    stats: "Monthly",
+    icon: <Package className="h-4 w-4 stroke-[1.9]" />,
   },
 ];
 
@@ -270,7 +271,7 @@ export default function DashboardPage() {
     async function getData() {
       try {
         const response = await fetch(
-          `http://localhost:5000/dashboard/stats?stats=${d}&id=1&orgId=${user.organization_id}`
+          `http://localhost:5000/dashboard/stats?stats=${d}&id=${user.id}&orgId=${user.organization_id}`
         );
 
         if (!response.ok) {
@@ -299,15 +300,6 @@ export default function DashboardPage() {
             <p>Here's what's happening with your business today.</p>
           </div>
           <div className="flex sm:justify-between gap-4 items-center justify-end">
-            {/* <select
-              className="sm:text-md bg-white shadow-sm border border-slate-200 rounded h-9 sm:h-8 p-0 sm:pl-2 sm:pr-1 flex items-center justify-center hover:bg-[#eee] hover:cursor-pointer transition ease-out duration-200"
-            >
-              <option value="today">Today</option>
-              <option value="7days">Last 7 Days</option>
-              <option value="30days">Last 30 Days</option>
-              <option value="12months">Last 12 months</option>
-            </select> */}
-
             <button
               className="w-20 rounded-sm h-9 sm:w-23 sm:h-8 text-sm sm:text-md bg-white shadow-sm border border-slate-200 transition ease-out duration-500 hover:bg-[#eee] flex items-center justify-center gap-1 sm:gap-2"
             >
@@ -324,7 +316,7 @@ export default function DashboardPage() {
               key={s.title}
               title={s.title}
               value={
-                s.title === "Total sales"
+                s.title === "Revenue"
                   ? data.sales?.totalSales
                   : s.title === "Low Stock"
                     ? data.lowStock?.total
