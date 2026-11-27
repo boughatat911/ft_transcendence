@@ -1,8 +1,4 @@
 import {
-  CURRENT_ORGANIZATION_ID,
-  checkOrganization,
-} from '../organization/current-organization.js';
-import {
   ConflictException,
   Injectable,
   NotFoundException,
@@ -24,14 +20,14 @@ export class InventoryService {
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
   ) {}
-  async getCurrent() {
+  async getCurrent(organizationId: number) {
     const existing = await this.inventoryRepository.findOneBy({
-      organization_id: CURRENT_ORGANIZATION_ID,
+      organization_id: organizationId,
     });
     if (existing) return existing;
 
     const organization = await this.organizationRepository.findOneBy({
-      id: CURRENT_ORGANIZATION_ID,
+      id: organizationId,
     });
     if (!organization) throw new NotFoundException('Organization not found');
 
@@ -40,25 +36,25 @@ export class InventoryService {
       .createQueryBuilder()
       .insert()
       .values({
-        organization_id: CURRENT_ORGANIZATION_ID,
+        organization_id: organizationId,
         name: 'Main warehouse',
         city: organization.city ?? '',
       })
       .orIgnore()
       .execute();
     return this.inventoryRepository.findOneByOrFail({
-      organization_id: CURRENT_ORGANIZATION_ID,
+      organization_id: organizationId,
     });
   }
 
-  async findAll() {
+  async findAll(organizationId: number) {
     // Preserve the legacy array response while returning exactly one warehouse.
-    return [await this.getCurrent()];
+    return [await this.getCurrent(organizationId)];
   }
 
-  async findOne(id: number) {
+  async findOne(id: number, organizationId: number) {
     const inventory = await this.inventoryRepository.findOne({
-      where: { id, organization_id: CURRENT_ORGANIZATION_ID },
+      where: { id, organization_id: organizationId },
     });
 
     if (!inventory) {
@@ -67,9 +63,8 @@ export class InventoryService {
     return inventory;
   }
 
-  async getStats(id: number, organizationId?: number) {
-    checkOrganization(organizationId);
-    await this.findOne(id);
+  async getStats(id: number, organizationId: number) {
+    await this.findOne(id, organizationId);
 
     const result = await this.productRepository
       .createQueryBuilder('product')
@@ -106,13 +101,15 @@ export class InventoryService {
     };
   }
 
-  async create(dto: CreateInventoryDto) {
-    checkOrganization(dto.organization_id);
+  async create(dto: CreateInventoryDto, organizationId: number) {
+    if (!(await this.organizationRepository.existsBy({ id: organizationId }))) {
+      throw new NotFoundException('Organization not found');
+    }
     const name = dto.name.trim();
     const city = dto.city.trim();
     const existingInventory = await this.inventoryRepository.findOne({
       where: {
-        organization_id: CURRENT_ORGANIZATION_ID,
+        organization_id: organizationId,
       },
     });
 
@@ -121,7 +118,7 @@ export class InventoryService {
     }
 
     const inventory = this.inventoryRepository.create({
-      organization_id: CURRENT_ORGANIZATION_ID,
+      organization_id: organizationId,
       name,
       city,
     });
