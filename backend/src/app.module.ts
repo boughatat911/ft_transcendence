@@ -9,7 +9,8 @@ import { EmployeeModule } from './employee/employee.module.js';
 import { OrganizationModule } from './organization/organization.module.js';
 import { Organization } from './organization/entities/organization.entity.js';
 import { invitation } from './employee/entities/invitation.entity.js';
-import { PermissionsModule } from './permissions/permissions.module';
+import { PermissionsModule } from './permissions/permissions.module.js';
+import { Permission } from './permissions/entities/permission.entity.js';
 
 
 @Module({
@@ -28,7 +29,7 @@ import { PermissionsModule } from './permissions/permissions.module';
                     port : config.get<number>("POSTGRES_PORT"),
                     host : 'localhost',
                     synchronize : true, //only in development
-                    entities : [User, Organization, invitation]
+                    entities : [User, Organization, invitation, Permission]
                 }
               }
              
