@@ -52,10 +52,11 @@ export class BulkProductChangesDto {
 }
 
 export class BulkUpdateProductsDto {
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  organization_id: number;
+  organization_id?: number;
 
   @IsArray()
   @ArrayNotEmpty()
