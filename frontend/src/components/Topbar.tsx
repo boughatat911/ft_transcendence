@@ -1,17 +1,35 @@
 'use client';
 
+import { AuthContext } from '@/contexts/AuthContext';
 import {
   Menu,
   Search,
   Zap,
   Bell,
+  User,
+  Settings,
+  SquareArrowLeftExit,
 } from 'lucide-react';
+import { useContext } from 'react';
+import { autoPalette } from 'recharts';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import Link from 'next/link';
 
 interface TopbarProps {
   onToggleSidebar: () => void;
 }
 
 export default function Topbar({ onToggleSidebar }: TopbarProps) {
+
+  const { authUser } = useContext(AuthContext)
+
+  const arr = authUser.FullName.toUpperCase().split(' ')
+  const useName = arr[0][0] + arr[1][0];
   return (
     <header className="topbar">
       <div className="topbar-left">
@@ -52,9 +70,38 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
         </button>
 
         {/* User Avatar */}
-        <button className="topbar-user-btn" aria-label="User menu">
-          OF
-        </button>
+
+
+        <DropdownMenu>
+          <DropdownMenuTrigger className="topbar-user-btn" aria-label="User menu">
+            {useName}
+          </DropdownMenuTrigger>
+
+          <DropdownMenuContent
+            side="bottom"
+            align="end"
+            className={"p-2 gap-1"}
+            sideOffset={16}
+            alignOffset={0}
+          >
+            <DropdownMenuItem>
+              <Link href={"./profile/"} className='flex items-center gap-2'>
+                <User />
+                Profile
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem >
+              <Link href="./settings" className="flex items-center gap-2">
+                <Settings size={16} />
+                Settings
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem >
+              <SquareArrowLeftExit />
+              Logout
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   );
