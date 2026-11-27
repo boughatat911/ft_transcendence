@@ -243,7 +243,7 @@ export default function CaisseClient() {
                                 <div className={panelClass}>
                                     <div className="flex items-center gap-2 text-sm text-slate-500">
                                         <Wallet size={17} aria-hidden="true" />
-                                        Session #{session.id}
+                                        Caisse session
                                         <span className="ml-auto rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">
                                             Open
                                         </span>
