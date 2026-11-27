@@ -36,6 +36,17 @@ export class AiController {
       throw new BadRequestException('Image is required');
     }
 
+    const allowedTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'application/pdf',
+    ];
+
+    if (!allowedTypes.includes(file.mimetype)) {
+      throw new BadRequestException('Unsupported file type');
+    }
+
     return this.aiService.analyzeImage(file, prompt);
   }
   @Post()
