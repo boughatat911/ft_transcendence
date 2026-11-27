@@ -1,4 +1,3 @@
-import { CURRENT_ORGANIZATION_ID, checkOrganization } from '../organization/current-organization.js';
 import {
   ConflictException,
   Injectable,
@@ -13,7 +12,6 @@ import { Organization } from '../organization/entities/organization.entity.js';
 
 @Injectable()
 export class CategoriesService {
-
   constructor(
     @InjectRepository(Category)
     private readonly categoryRepository: Repository<Category>,
@@ -21,16 +19,17 @@ export class CategoriesService {
     private readonly organizationRepository: Repository<Organization>,
   ) {}
 
-  findAll(organizationId?: number) {
-    checkOrganization(organizationId);
+  findAll(organizationId: number) {
     return this.categoryRepository.find({
-      where: { organization_id: CURRENT_ORGANIZATION_ID },
+      where: { organization_id: organizationId },
       order: { name: 'ASC' },
     });
   }
 
-  async findOne(id: number) {
-    const category = await this.categoryRepository.findOne({ where: { id, organization_id: CURRENT_ORGANIZATION_ID } });
+  async findOne(id: number, organizationId: number) {
+    const category = await this.categoryRepository.findOne({
+      where: { id, organization_id: organizationId },
+    });
 
     if (!category) {
       throw new NotFoundException('Category not found');
@@ -39,20 +38,18 @@ export class CategoriesService {
     return category;
   }
 
-  async create(dto: CreateCategoryDto) {
+  async create(dto: CreateCategoryDto, organizationId: number) {
     const organization = await this.organizationRepository.findOne({
-      where: { id: CURRENT_ORGANIZATION_ID },
+      where: { id: organizationId },
     });
 
     if (!organization) {
-      throw new NotFoundException(
-        `Organization ${CURRENT_ORGANIZATION_ID} not found`,
-      );
+      throw new NotFoundException(`Organization ${organizationId} not found`);
     }
 
     try {
       const category = this.categoryRepository.create({
-        organization_id: CURRENT_ORGANIZATION_ID,
+        organization_id: organizationId,
         name: dto.name,
       });
       return await this.categoryRepository.save(category);
@@ -61,8 +58,8 @@ export class CategoriesService {
     }
   }
 
-  async update(id: number, dto: UpdateCategoryDto) {
-    const category = await this.findOne(id);
+  async update(id: number, dto: UpdateCategoryDto, organizationId: number) {
+    const category = await this.findOne(id, organizationId);
     Object.assign(category, dto);
 
     try {
@@ -72,8 +69,8 @@ export class CategoriesService {
     }
   }
 
-  async remove(id: number) {
-    const category = await this.findOne(id);
+  async remove(id: number, organizationId: number) {
+    const category = await this.findOne(id, organizationId);
     await this.categoryRepository.remove(category);
     return { deleted: true, id };
   }
