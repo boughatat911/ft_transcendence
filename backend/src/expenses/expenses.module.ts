@@ -1,3 +1,9 @@
+import { UseGuards } from '@nestjs/common';
+import { AuthGuard } from '../users/Guards/auth.guards.js';
+import { CurrentUser } from '../users/Decorator/current-user.decorator.js';
+import { UsersService } from '../users/users.service.js';
+import type { JWTpayloadtypes } from '../utils/types.js';
+import { UsersModule } from '../users/users.module.js';
 import {
   BadRequestException,
   Body,
@@ -10,7 +16,6 @@ import {
 } from '@nestjs/common';
 import { InjectRepository, TypeOrmModule } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { CURRENT_ORGANIZATION_ID } from '../organization/current-organization.js';
 import { Expense } from './expense.entity.js';
 import { CreateExpenseDto } from './create-expense.dto.js';
 
@@ -20,15 +25,15 @@ export class ExpensesService {
     @InjectRepository(Expense) private readonly expenses: Repository<Expense>,
   ) {}
 
-  async findAll() {
+  async findAll(organizationId: number) {
     const rows = await this.expenses.find({
-      where: { organization_id: CURRENT_ORGANIZATION_ID },
+      where: { organization_id: organizationId },
       order: { created_at: 'DESC', id: 'DESC' },
     });
     return rows.map((row) => row.data);
   }
 
-  async create(dto: CreateExpenseDto) {
+  async create(dto: CreateExpenseDto, organizationId: number) {
     const cents = (amount: number) => Math.round(amount * 100);
     const amountHT = cents(dto.amountHT);
     const vat = Math.round((amountHT * dto.vatRate) / 100);
@@ -77,7 +82,7 @@ export class ExpensesService {
       .createQueryBuilder()
       .insert()
       .values({
-        organization_id: CURRENT_ORGANIZATION_ID,
+        organization_id: organizationId,
         id: dto.id,
         data: () => 'CAST(:data AS jsonb)',
       })
@@ -85,13 +90,13 @@ export class ExpensesService {
       .orIgnore()
       .execute();
     const saved = await this.expenses.findOneByOrFail({
-      organization_id: CURRENT_ORGANIZATION_ID,
+      organization_id: organizationId,
       id: dto.id,
     });
     const same = await this.expenses
       .createQueryBuilder('expense')
       .where('expense.organization_id = :org AND expense.id = :id', {
-        org: CURRENT_ORGANIZATION_ID,
+        org: organizationId,
         id: dto.id,
       })
       .andWhere('expense.data = CAST(:data AS jsonb)', {
@@ -106,19 +111,34 @@ export class ExpensesService {
   }
 }
 
+@UseGuards(AuthGuard)
 @Controller('expenses')
-class ExpensesController {
-  constructor(private readonly service: ExpensesService) {}
-  @Get() findAll() {
-    return this.service.findAll();
+export class ExpensesController {
+  constructor(
+    private readonly service: ExpensesService,
+    private readonly usersService: UsersService,
+  ) {}
+  @Get()
+  async findAll(@CurrentUser() payload: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(
+      payload.id,
+    );
+    return this.service.findAll(organizationId);
   }
-  @Post() create(@Body() dto: CreateExpenseDto) {
-    return this.service.create(dto);
+  @Post()
+  async create(
+    @Body() dto: CreateExpenseDto,
+    @CurrentUser() payload: JWTpayloadtypes,
+  ) {
+    const organizationId = await this.usersService.getOrganizationId(
+      payload.id,
+    );
+    return this.service.create(dto, organizationId);
   }
 }
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Expense])],
+  imports: [UsersModule, TypeOrmModule.forFeature([Expense])],
   controllers: [ExpensesController],
   providers: [ExpensesService],
 })
