@@ -13,11 +13,11 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
   const router = useRouter()
 
   useEffect(() => {
-    console.log("useEffect in ProtectedPageLayout")
-    console.log("isAuthLoaded", isAuthLoaded)
-    console.log("isLoggedIn", isLoggedIn)
-    console.log("hasOrg", hasOrg)
-    console.log("autUser", authUser)
+    // console.log("useEffect in ProtectedPageLayout")
+    // console.log("isAuthLoaded", isAuthLoaded)
+    // console.log("isLoggedIn", isLoggedIn)
+    // console.log("hasOrg", hasOrg)
+    // console.log("autUser", authUser)
 
     if (!isAuthLoaded){
       return ;
@@ -68,11 +68,11 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
 
   }, [isLoggedIn, isAuthLoaded, hasOrg, router])
 
-  console.log("==== protected page render ====")
-  console.log("is auth loaded", isAuthLoaded)
-  console.log("is logged in", isLoggedIn)
-  console.log("has org", hasOrg)
-  console.log("auth user", authUser)
+  // console.log("==== protected page render ====")
+  // console.log("is auth loaded", isAuthLoaded)
+  // console.log("is logged in", isLoggedIn)
+  // console.log("has org", hasOrg)
+  // console.log("auth user", authUser)
 
   if (!isAuthLoaded) {
     return null
