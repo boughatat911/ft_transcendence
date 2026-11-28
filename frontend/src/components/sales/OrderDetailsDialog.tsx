@@ -1,6 +1,6 @@
 "use client";
 
-import { Receipt, Printer } from "lucide-react";
+import { Receipt, Printer, RotateCcw } from "lucide-react";
 import EmployeeAvatar from "./EmployeeAvatar";
 import StatusBadge from "./StatusBadge";
 import {
@@ -16,10 +16,11 @@ import { Order } from "./types";
 type Props = {
   order: Order | null;
   onClose: () => void;
+  onRefund?: (orderId: string) => void;
 };
 
 
-export default function OrderDetailsDialog({ order, onClose }: Props) {
+export default function OrderDetailsDialog({ order, onClose, onRefund }: Props) {
   return (
     <Dialog open={!!order} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-md">
@@ -69,7 +70,17 @@ export default function OrderDetailsDialog({ order, onClose }: Props) {
               </div>
             </div>
 
-            <DialogFooter>
+            <DialogFooter className="gap-2 sm:gap-2">
+              {order.status !== "refunded" && order.status !== "cancelled" && onRefund && (
+                <button
+                  type="button"
+                  onClick={() => onRefund(order.id)}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-red-50 py-2 text-[13px] font-semibold text-red-700 hover:bg-red-100 cursor-pointer"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  Refund
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => typeof window !== 'undefined' && window.print?.()}

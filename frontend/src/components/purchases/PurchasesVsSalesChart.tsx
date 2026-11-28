@@ -11,6 +11,11 @@ export default function PurchasesVsSalesChart({
   purchases = [38, 44, 41, 52, 49, 61],
   className,
 }: PurchasesVsSalesChartProps) {
+  const allValues = [...sales, ...purchases];
+  const maxValue = Math.max(...allValues, 1);
+  const normalizedSales = sales.map(v => (v / maxValue) * 100);
+  const normalizedPurchases = purchases.map(v => (v / maxValue) * 100);
+
   return (
     <div className={className}>
       <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
@@ -34,16 +39,16 @@ export default function PurchasesVsSalesChart({
           {months.map((month, i) => (
             <div
               key={month}
-              className="flex flex-1 h-full items-end gap-2 group"
+              className="flex flex-1 h-full items-end gap-2 group min-w-0"
             >
-              <div className="b flex-1 bg-indigo-600 rounded-t opacity-100 group-hover:opacity-80 transition-all duration-200" style={{ height: `${sales[i] ?? 0}%` }} />
-              <div className="b soft flex-1 bg-indigo-100 rounded-t opacity-100 group-hover:opacity-80 transition-all duration-200" style={{ height: `${purchases[i] ?? 0}%` }} />
+              <div className="b flex-1 bg-indigo-600 rounded-t opacity-100 group-hover:opacity-80 transition-all duration-200" style={{ height: `${normalizedSales[i] ?? 0}%` }} />
+              <div className="b soft flex-1 bg-indigo-100 rounded-t opacity-100 group-hover:opacity-80 transition-all duration-200" style={{ height: `${normalizedPurchases[i] ?? 0}%` }} />
             </div>
           ))}
         </div>
-        <div className="mt-2 flex justify-between text-[11px] text-slate-400">
+        <div className="mt-2 flex justify-between text-[11px] text-slate-400 overflow-hidden">
           {months.map((m) => (
-            <span key={m}>{m}</span>
+            <span key={m} className="truncate max-w-full">{m}</span>
           ))}
         </div>
       </div>
