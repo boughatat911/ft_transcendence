@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 
 
 export default function ProtectedPageLayout({ children }: { children: ReactNode }) {
-  const { isLoggedIn, isAuthLoaded, hasOrg } = useContext(AuthContext);
+  const { isLoggedIn, isAuthLoaded, hasOrg, authUser } = useContext(AuthContext);
   const router = useRouter()
 
   useEffect(() => {
@@ -17,6 +17,7 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
     console.log("isAuthLoaded", isAuthLoaded)
     console.log("isLoggedIn", isLoggedIn)
     console.log("hasOrg", hasOrg)
+    console.log("autUser", authUser)
 
     if (!isAuthLoaded){
       return ;
@@ -27,44 +28,51 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
       return ;
     }
 
-    if (!hasOrg) {
+    if (hasOrg === false) {
       router.push("/create-org")
       return ;
-    } else if (hasOrg) {
-      router.refresh()
-      return ;
     }
+    // else if (hasOrg === true) {
+    //   router.refresh()
+    //   return ;
+    // }
 
     async function sendHeartbeat() {
-    if (document.visibilityState !== "visible") {
-      return;
-    }
+      if (document.visibilityState !== "visible") {
+        return;
+      }
 
-    try {
-      await fetch(
-        "http://localhost:5000/employee/heartbeat",
-        {
-          method: "POST",
-          credentials: "include",
-        }
-      );
-      } catch (error) {
-      console.error("Heartbeat failed", error);
+      try {
+        await fetch(
+          "http://localhost:5000/employee/heartbeat",
+          {
+            method: "POST",
+            credentials: "include",
+          }
+        );
+        } catch (error) {
+        console.error("Heartbeat failed", error);
+      }
     }
-  }
 
     sendHeartbeat();
 
     const interval = setInterval(
-    sendHeartbeat,
-    30000
-  );
+      sendHeartbeat,
+      30000
+    );
 
   return () => clearInterval(interval);
 
 
 
   }, [isLoggedIn, isAuthLoaded, hasOrg, router])
+
+  console.log("==== protected page render ====")
+  console.log("is auth loaded", isAuthLoaded)
+  console.log("is logged in", isLoggedIn)
+  console.log("has org", hasOrg)
+  console.log("auth user", authUser)
 
   if (!isAuthLoaded) {
     return null
