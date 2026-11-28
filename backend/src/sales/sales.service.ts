@@ -8,7 +8,6 @@ import { Refund } from "./entities/refund.entity.js";
 import { User } from "../users/user.Entity.js";
 import { Customer } from "../inventory/entities/customer.entity.js";
 import { Product } from "../product/entities/product.entity.js";
-import { StockMovement } from "../stock-movement/entities/stock-movement.entity.js";
 import { QuerySalesDto } from "./dto/query-sales.dto.js";
 import { CreateSaleDto, RefundSaleDto } from "./dto/create-sale.dto.js";
 import { SaleStatus, PaymentMethod } from "../utils/enums.js";
