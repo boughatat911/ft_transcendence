@@ -11,9 +11,8 @@ import { Product } from "../product/entities/product.entity.js";
 import { StockMovement } from "../stock-movement/entities/stock-movement.entity.js";
 import { QuerySalesDto } from "./dto/query-sales.dto.js";
 import { CreateSaleDto, RefundSaleDto } from "./dto/create-sale.dto.js";
-import { SaleStatus, PaymentMethod, StockMovementType } from "../utils/enums.js";
+import { SaleStatus, PaymentMethod } from "../utils/enums.js";
 import { Organization } from "../organization/entities/organization.entity.js";
-import { CURRENT_ORGANIZATION_ID, checkOrganization } from "../organization/current-organization.js";
 
 const AVATAR_COLORS = ["green", "sky", "amber", "indigo"] as const;
 
