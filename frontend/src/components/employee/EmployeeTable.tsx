@@ -46,6 +46,8 @@ export default function EmployeeTable() {
             credentials: "include"
           });
 
+          console.log("Employee response status:", response.status);
+
           if (!response.ok){
             throw new Error("failed to fetch employee");
           }

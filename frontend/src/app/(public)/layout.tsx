@@ -14,7 +14,7 @@ export default function PublicPageLayout({ children }: { children: ReactNode }) 
 
   useEffect(() => {
     if (isAuthLoaded && isLoggedIn) {
-      router.replace("/dashboard");
+      router.push("/dashboard");
     }
   }, [isAuthLoaded, isLoggedIn, router]);
 
