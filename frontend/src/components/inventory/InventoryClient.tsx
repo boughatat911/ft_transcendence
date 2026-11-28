@@ -15,6 +15,7 @@ import {
   getCategories,
   getInventoryProducts,
   getInventoryStats,
+  exportInventoryProducts,
 } from "@/lib/api/inventory";
 import ProductForm from "./ProductForm";
 import ProductList from "./ProductList";
@@ -37,6 +38,7 @@ import {
   primaryClass,
   statusNames,
 } from "./ui";
+
 
 const initialFilters: Filters = {
   search: "",
@@ -65,6 +67,23 @@ export default function InventoryClient() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [action, setAction] = useState<Action>(null);
+  const [exporting, setExporting] = useState<"csv" | "json" | null>(null);
+  const [exportError, setExportError] = useState("");
+
+  async function handleExport(format: "csv" | "json") {
+	if (exporting) return;
+  
+	setExporting(format);
+	setExportError("");
+  
+	try {
+	  await exportInventoryProducts(format);
+	} catch (error) {
+	  setExportError(errorMessage(error));
+	} finally {
+	  setExporting(null);
+	}
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -132,8 +151,21 @@ export default function InventoryClient() {
     <div className="space-y-5">
       <PageHead
         title="Inventory"
-        subtitle="Keep products organized and stock counts up to date."
+        // subtitle="Keep products organized and stock counts up to date."
       >
+			{(["csv", "json"] as const).map((format) => (
+	<button
+		key={format}
+		type="button"
+		disabled={loading || !data || Boolean(error) || exporting !== null}
+		onClick={() => void handleExport(format)}
+		className={buttonClass}
+	>
+		{exporting === format
+		? "Exporting..."
+		: `Export ${format.toUpperCase()}`}
+	</button>
+	))}
         <button
           type="button"
           disabled={loading}
@@ -153,6 +185,20 @@ export default function InventoryClient() {
           Add product
         </button>
       </PageHead>
+	  <p className="text-xs text-slate-500">
+</p>
+
+{exporting && (
+  <p role="status" className="text-sm text-slate-500">
+    Preparing your export…
+  </p>
+)}
+
+{exportError && (
+  <div role="alert">
+    <Notice error>{exportError}</Notice>
+  </div>
+)}
       {success && (
         <Notice>
           <div className="flex items-center justify-between gap-3">
