@@ -2,6 +2,7 @@ export type SettingsData = {
   businessName: string;
   businessType: string;
   phone: string;
+  city: string;
   currency: string;
   address?: string;
   language: string;
@@ -19,7 +20,6 @@ export type SectionId =
   | "business"
   | "account"
   | "team"
-  | "caisse"
   | "notifications"
   | "language"
   | "security"
@@ -28,6 +28,7 @@ export type SectionId =
 export const defaultSettings: SettingsData = {
   businessName: "Atlas Cosmetics",
   businessType: "cosmetics",
+  city: "Casablanca",
   phone: "+212522445566",
   currency: "MAD",
   address: "14 Rue Ibn Battouta, Maârif, Casablanca",

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useCallback } from "react";
 import PageHead from "@/components/ui/PageHead";
-import { CheckCircle2, Package, Clock, Users } from "lucide-react";
+import { CheckCircle2, Package } from "lucide-react";
 import PurchasesVsSalesChart from "@/components/purchases/PurchasesVsSalesChart";
 import PurchaseStats from "@/components/purchases/PurchaseStats";
 import PurchaseTable from "@/components/purchases/PurchaseTable";
@@ -11,85 +11,218 @@ import TopSuppliers from "@/components/purchases/TopSuppliers";
 import SuppliersDialog from "@/components/purchases/SuppliersDialog";
 import NewPurchaseDialog from "@/components/purchases/NewPurchaseDialog";
 import type { Purchase, TopSupplier, PurchaseStat } from "@/components/purchases/types";
+import { getApiBase, authFetch } from "@/utils/api";
+import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 
-const initialPurchases: Purchase[] = [
-  { id: "#PO-0142", supplier: "Atlas Argan Coop", initials: "AC", date: "Sep 12, 2026", items: 3, total: 12480, status: "Pending" },
-  { id: "#PO-0141", supplier: "MedTech Import", initials: "MT", date: "Sep 8, 2026", items: 6, total: 9140, status: "Paid" },
-  { id: "#PO-0140", supplier: "Textile Souss", initials: "TX", date: "Sep 3, 2026", items: 12, total: 7600, status: "Paid" },
-  { id: "#PO-0139", supplier: "BeautyCo Casa", initials: "BC", date: "Aug 28, 2026", items: 8, total: 9000, status: "Partial" },
-  { id: "#PO-0138", supplier: "ARM", initials: "AR", date: "Aug 28, 2026", items: 8, total: 9000, status: "Pending" },
-  { id: "#PO-0137", supplier: "Leo Messi", initials: "M10", date: "Merch 28, 2026", items: 1, total: 100, status: "Pending" },
-  { id: "#PO-0136", supplier: "Cristiano Ronaldo", initials: "CR7", date: "Aug 14, 2024", items: 8, total: 1200, status: "Partial" },
-  { id: "#PO-0135", supplier: "Beauty", initials: "B", date: "Sep 28, 2021", items: 6, total: 4250, status: "Paid" },
-  { id: "#PO-0134", supplier: "RONALDO", initials: "R9", date: "Aug 28, 2022", items: 5, total: 5000, status: "Partial" },
-  { id: "#PO-0133", supplier: "B C", initials: "BC3", date: "Aug 28, 2026", items: 2, total: 3000, status: "Paid" },
-];
+type ChartData = {
+  months: string[];
+  sales: number[];
+  purchases: number[];
+};
 
-const initialSuppliers = ["All suppliers", ...new Set(initialPurchases.map((p) => p.supplier))];
-
-const stats: PurchaseStat[] = [
-  { title: "Total Purchases", value: 38220, currency: "MAD", tone: "indigo", icon: <Package className="h-4 w-4" />, foot: "This month" },
-  { title: "Pending Payments", value: 9450, currency: "MAD", tone: "amber", icon: <Clock className="h-4 w-4" />, foot: "4 suppliers waiting" },
-  { title: "Paid This Month", value: 28770, currency: "MAD", tone: "green", icon: <CheckCircle2 className="h-4 w-4" />, foot: "11 purchase orders" },
-  { title: "Active Suppliers", value: 14, tone: "sky", icon: <Users className="h-4 w-4" />, foot: "3 added this quarter" },
-];
-
-const topSuppliers: TopSupplier[] = [
-  { name: "Atlas Argan Coop", pct: 100, value: "48,200" },
-  { name: "MedTech Import", pct: 72, value: "34,700" },
-  { name: "Textile Souss", pct: 55, value: "26,400" },
-  { name: "BeautyCo Casa", pct: 41, value: "19,800" },
-  { name: "Packaging Plus", pct: 23, value: "11,100" },
-];
+const pageSize = 4;
 
 export default function PurchasesPage() {
   const [filter, setFilter] = useState("all");
   const [supplier, setSupplier] = useState("All suppliers");
-  const [supplierOptions, setSupplierOptions] = useState<string[]>(initialSuppliers);
+  const [supplierOptions, setSupplierOptions] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [activePurchase, setActivePurchase] = useState<Purchase | null>(null);
-  const [purchases, setPurchases] = useState<Purchase[]>(initialPurchases);
+  const [purchases, setPurchases] = useState<Purchase[]>([]);
+  const [stats, setStats] = useState<PurchaseStat[]>([]);
+  const [topSuppliers, setTopSuppliers] = useState<TopSupplier[]>([]);
+  const [chartData, setChartData] = useState<ChartData>({
+    months: [],
+    sales: [],
+    purchases: [],
+  });
+  const [totalPurchases, setTotalPurchases] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+
   const [isSuppliersOpen, setIsSuppliersOpen] = useState(false);
   const [isNewPurchaseOpen, setIsNewPurchaseOpen] = useState(false);
-  const pageSize = 4;
 
-  const filtered = useMemo(() => {
-    return purchases.filter(
-      (p) =>
-        (filter === "all" || p.status.toLowerCase() === filter) &&
-        (supplier === "All suppliers" || p.supplier === supplier)
-    );
-  }, [purchases, filter, supplier]);
+  const fetchStats = useCallback(async () => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/purchases/stats`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setStats(
+            data.map((item: PurchaseStat) => ({
+              ...item,
+              icon: <Package className="h-4 w-4" />,
+            }))
+          );
+        }
+      }
+    } catch (err) {
+      console.warn("Could not load purchase stats:", err);
+    }
+  }, []);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const paginated = useMemo(() => {
-    return filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-  }, [filtered, currentPage]);
+  const fetchChart = useCallback(async () => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/purchases/chart`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.months)) {
+          setChartData(data);
+        }
+      }
+    } catch (err) {
+      console.warn("Could not load chart data:", err);
+    }
+  }, []);
 
-  const updatePurchaseStatus = (id: string, status: Purchase["status"]) => {
-    setPurchases((prev) =>
-      prev.map((purchase) =>
-        purchase.id === id
-          ? { ...purchase, status }
-          : purchase
-      )
-    );
-    setCurrentPage(1);
+  const fetchTopSuppliers = useCallback(async () => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/purchases/top-suppliers`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setTopSuppliers(data);
+        }
+      }
+    } catch (err) {
+      console.warn("Could not load top suppliers:", err);
+    }
+  }, []);
+
+  const fetchSuppliers = useCallback(async () => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/purchases/suppliers`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setSupplierOptions(data);
+        }
+      }
+    } catch (err) {
+      console.warn("Could not load suppliers:", err);
+    }
+  }, []);
+
+  const fetchPurchases = useCallback(async () => {
+    setLoading(true);
+    try {
+      const apiBase = getApiBase();
+      const params = new URLSearchParams({
+        status: filter,
+        supplier,
+        page: currentPage.toString(),
+        pageSize: pageSize.toString(),
+      });
+
+      const res = await authFetch(`${apiBase}/purchases?${params.toString()}`);
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.purchases)) {
+          setPurchases(data.purchases);
+          setTotalPurchases(data.totalPurchases || 0);
+          setTotalPages(Math.max(1, data.totalPages || 1));
+          return;
+        }
+      }
+      setPurchases([]);
+      setTotalPurchases(0);
+      setTotalPages(1);
+    } catch (err) {
+      console.warn("Could not load purchases from backend:", err);
+      setPurchases([]);
+      setTotalPurchases(0);
+      setTotalPages(1);
+    } finally {
+      setLoading(false);
+    }
+  }, [filter, supplier, currentPage]);
+
+  const updatePurchaseStatus = async (id: string, status: Purchase["status"]) => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(
+        `${apiBase}/purchases/${encodeURIComponent(id)}/status`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: status.toLowerCase() }),
+        }
+      );
+
+      if (res.ok) {
+        await fetchPurchases();
+        await fetchStats();
+      }
+    } catch (err) {
+      console.warn("Could not update purchase status on backend:", err);
+    }
+
     setToast(`Purchase marked as ${status}`);
   };
 
-  const handleAddSupplier = (newSup: string) => {
-    if (!supplierOptions.includes(newSup)) {
-      setSupplierOptions((prev) => [...prev, newSup]);
+  const handleAddSupplier = async (newSup: string) => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/purchases/suppliers`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newSup }),
+      });
+
+      if (res.ok) {
+        await fetchSuppliers();
+        await fetchStats();
+        setToast(`Added supplier "${newSup}" successfully`);
+      }
+    } catch (err) {
+      console.warn("Could not add supplier to backend:", err);
     }
-    setToast(`Added supplier "${newSup}" successfully`);
   };
 
-  const handleAddPurchase = (newPur: Purchase) => {
-    setPurchases((prev) => [newPur, ...prev]);
-    setToast("New purchase order created successfully");
+  const handleAddPurchase = async (newPur: Purchase) => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/purchases`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          supplier: newPur.supplier,
+          items: newPur.items,
+          total: newPur.total,
+          status: newPur.status.toLowerCase(),
+        }),
+      });
+
+      if (res.ok) {
+        await fetchPurchases();
+        await fetchStats();
+        await fetchChart();
+        await fetchTopSuppliers();
+        setToast("New purchase order created successfully");
+        return;
+      }
+    } catch (err) {
+      console.warn("Could not create purchase on backend:", err);
+    }
   };
+
+  useEffect(() => {
+    fetchStats();
+    fetchChart();
+    fetchTopSuppliers();
+    fetchSuppliers();
+  }, [fetchStats, fetchChart, fetchTopSuppliers, fetchSuppliers]);
+
+  useEffect(() => {
+    fetchPurchases();
+  }, [fetchPurchases]);
 
   useEffect(() => {
     if (!toast) return;
@@ -122,27 +255,34 @@ export default function PurchasesPage() {
 
       <PurchaseStats stats={stats} />
 
-      <PurchaseTable
-        purchases={paginated}
-        totalPurchases={filtered.length}
-        filter={filter}
-        onFilterChange={(value) => {
-          setFilter(value);
-          setCurrentPage(1);
-        }}
-        supplier={supplier}
-        onSupplierChange={(value) => {
-          setSupplier(value);
-          setCurrentPage(1);
-        }}
-        suppliers={supplierOptions}
-        currentPage={currentPage}
-        onPageChange={setCurrentPage}
-        totalPages={totalPages}
-        pageSize={pageSize}
-        onUpdateStatus={updatePurchaseStatus}
-        onViewDetails={setActivePurchase}
-      />
+      {loading ? (
+        <div className="flex min-h-[220px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-12 shadow-card">
+          <BouncingDots className="w-16 text-indigo-600" />
+          <p className="mt-4 text-xs font-medium text-slate-400">Loading purchase orders from database...</p>
+        </div>
+      ) : (
+        <PurchaseTable
+          purchases={purchases}
+          totalPurchases={totalPurchases}
+          filter={filter}
+          onFilterChange={(value) => {
+            setFilter(value);
+            setCurrentPage(1);
+          }}
+          supplier={supplier}
+          onSupplierChange={(value) => {
+            setSupplier(value);
+            setCurrentPage(1);
+          }}
+          suppliers={supplierOptions}
+          currentPage={currentPage}
+          onPageChange={setCurrentPage}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          onUpdateStatus={updatePurchaseStatus}
+          onViewDetails={setActivePurchase}
+        />
+      )}
 
       <PurchaseDetailsDialog
         purchase={activePurchase}
@@ -165,7 +305,11 @@ export default function PurchasesPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-[14px] border border-slate-200 bg-white shadow-card p-5">
-          <PurchasesVsSalesChart />
+          <PurchasesVsSalesChart
+            months={chartData.months.length > 0 ? chartData.months : undefined}
+            sales={chartData.sales.length > 0 ? chartData.sales : undefined}
+            purchases={chartData.purchases.length > 0 ? chartData.purchases : undefined}
+          />
         </div>
         <TopSuppliers suppliers={topSuppliers} />
       </div>

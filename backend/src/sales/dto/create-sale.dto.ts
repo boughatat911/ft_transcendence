@@ -1,62 +1,64 @@
-import { Type } from 'class-transformer';
-import {
-  ArrayMinSize,
-  IsArray,
-  IsUUID,
-  IsEnum,
-  IsInt,
-  IsNumber,
-  IsOptional,
-  Min,
-  ValidateNested,
-} from 'class-validator';
-import { PaymentMethod } from '../payment-method.js';
+import { IsArray, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Min, ValidateNested } from "class-validator";
+import { Type } from "class-transformer";
+import { PaymentMethod, SaleStatus } from "../../utils/enums.js";
 
 export class CreateSaleItemDto {
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  product_id: number;
+    @IsOptional()
+    @IsNumber()
+    productId?: number;
 
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  quantity: number;
+    @IsOptional()
+    @IsString()
+    productName?: string;
+
+    @IsNumber()
+    @Min(1)
+    quantity: number;
+
+    @IsNumber()
+    @Min(0)
+    unitPrice: number;
 }
 
 export class CreateSaleDto {
-  @IsOptional()
-  @IsUUID()
-  request_id?: string;
+    @IsOptional()
+    @IsNumber()
+    customerId?: number;
 
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  caisse_session_id: number;
+    @IsOptional()
+    @IsString()
+    customerName?: string;
 
-  @IsArray()
-  @ArrayMinSize(1)
-  @ValidateNested({ each: true })
-  @Type(() => CreateSaleItemDto)
-  items: CreateSaleItemDto[];
+    @IsOptional()
+    @IsEnum(PaymentMethod)
+    paymentMethod?: PaymentMethod = PaymentMethod.CASH;
 
-  @Type(() => Number)
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
-  @IsOptional()
-  discount?: number;
+    @IsOptional()
+    @IsEnum(SaleStatus)
+    status?: SaleStatus = SaleStatus.PAID;
 
-  @IsEnum(PaymentMethod)
-  payment_method: PaymentMethod;
+    @IsOptional()
+    @IsNumber()
+    caisseSessionId?: number;
 
-  @Type(() => Number)
-  @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0.01)
-  payment_amount: number;
+    @IsOptional()
+    @IsNumber()
+    @Min(0)
+    discount?: number = 0;
 
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @IsOptional()
-  customer_id?: number;
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CreateSaleItemDto)
+    items: CreateSaleItemDto[];
+}
+
+export class RefundSaleDto {
+    @IsOptional()
+    @IsNumber()
+    @Min(0.01)
+    amount?: number;
+
+    @IsOptional()
+    @IsString()
+    reason?: string;
 }

@@ -8,7 +8,6 @@ import LanguageRegionForm from "@/components/settings/LanguageRegionForm";
 import NotificationSettings from "@/components/settings/NotificationSettings";
 import AccountSettings from "@/components/settings/AccountSettings";
 import TeamSettings from "@/components/settings/TeamSettings";
-import CaisseSettings from "@/components/settings/CaisseSettings";
 import SecuritySettings from "@/components/settings/SecuritySettings";
 import BillingSettings from "@/components/settings/BillingSettings";
 import {
@@ -20,6 +19,7 @@ import {
 } from "@/components/settings/settings";
 import { Check, RotateCcw } from "lucide-react";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
+import { getApiBase, authFetch } from "@/utils/api";
 
 export default function SettingsPage() {
   const [active, setActive] = useState<SectionId>("business");
@@ -29,18 +29,38 @@ export default function SettingsPage() {
   const [settings, setSettings] = useState<SettingsData>(defaultSettings);
 
   const [isSettingsLoaded, setIsSettingsLoaded] = useState(false);
+
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("sellerflow_settings");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        setSettings({ ...defaultSettings, ...parsed });
+    const loadSettings = async () => {
+      try {
+        const apiBase = getApiBase();
+        const res = await authFetch(`${apiBase}/settings`);
+        if (res.ok) {
+          const data = await res.json();
+          setSettings({
+            businessName: data.businessName || defaultSettings.businessName,
+            businessType: data.businessType || defaultSettings.businessType,
+            phone: data.phone || defaultSettings.phone,
+            city: data.city || "",
+            address: data.address || defaultSettings.address,
+            currency: data.currency || defaultSettings.currency,
+            language: data.language || defaultSettings.language,
+            rtl: data.rtl ?? defaultSettings.rtl,
+            dateFormat: data.date_format || defaultSettings.dateFormat,
+            notifyLowStock: data.notifyLowStock ?? defaultSettings.notifyLowStock,
+            notifyDailyCaisse: data.notifyDailyCaisse ?? defaultSettings.notifyDailyCaisse,
+            notifyRefunds: data.notifyRefunds ?? defaultSettings.notifyRefunds,
+            notifyWeeklyDigest: data.notifyWeeklyDigest ?? defaultSettings.notifyWeeklyDigest,
+          });
+        }
+      } catch (error) {
+        console.warn("Could not load settings from backend:", error);
+      } finally {
+        setIsSettingsLoaded(true);
       }
-    } catch (error) {
-      console.error("Failed to load settings:", error);
-    } finally {
-      setIsSettingsLoaded(true);
-    }
+    };
+
+    loadSettings();
   }, []);
 
   useEffect(() => {
@@ -50,7 +70,7 @@ export default function SettingsPage() {
   }, [toast]);
 
   const update = (changes: Partial<SettingsData>) => {
-    setSettings((prev) => ({...prev, ...changes,}))
+    setSettings((prev) => ({ ...prev, ...changes }));
     setIsDirty(true);
   };
 
@@ -65,7 +85,7 @@ export default function SettingsPage() {
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const validationErrors = validateSettings(settings);
     setErrors(validationErrors);
 
@@ -75,14 +95,39 @@ export default function SettingsPage() {
     }
 
     try {
-      localStorage.setItem("sellerflow_settings", JSON.stringify(settings));
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/settings`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          businessName: settings.businessName,
+          businessType: settings.businessType,
+          phone: settings.phone,
+          city: settings.city,
+          address: settings.address,
+          currency: settings.currency,
+          language: settings.language,
+          rtl: settings.rtl,
+          dateFormat: settings.dateFormat,
+          notifyLowStock: settings.notifyLowStock,
+          notifyDailyCaisse: settings.notifyDailyCaisse,
+          notifyRefunds: settings.notifyRefunds,
+          notifyWeeklyDigest: settings.notifyWeeklyDigest,
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setToast("Changes saved successfully");
+        setIsDirty(false);
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        setToast(errData.message || "Failed to save settings");
+      }
     } catch (error) {
       console.error("Failed to save settings:", error);
-      return;
+      setToast("Failed to save settings. Please try again.");
     }
-
-    setIsDirty(false);
-    setToast("Changes saved successfully");
   };
 
   if (!isSettingsLoaded) {
@@ -151,8 +196,6 @@ export default function SettingsPage() {
           {active === "account" && <AccountSettings />}
 
           {active === "team" && <TeamSettings />}
-
-          {active === "caisse" && <CaisseSettings />}
 
           {active === "security" && <SecuritySettings />}
 
