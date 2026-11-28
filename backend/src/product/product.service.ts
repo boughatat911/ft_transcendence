@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { ConfirmProductImportDto } from './dto/confirm-product-import.dto.js';
+import { ProductImport } from './entities/product-import.entity.js';
 import { InventoryService } from '../inventory/inventory.service.js';
 import {
   BadRequestException,
@@ -5,6 +8,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { ImportProductsDto } from './dto/import-products.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Product } from './entities/product.entity.js';
 import { Category } from '../categories/entities/category.entity.js';
@@ -19,6 +23,10 @@ import {
   BulkUpdateProductsDto,
 } from './dto/bulk-update-products.dto.js';
 import { DataSource } from 'typeorm';
+import {
+  StockMovement,
+  StockMovementType,
+} from '../stock-movement/entities/stock-movement.entity.js';
 
 @Injectable()
 export class ProductService {
@@ -57,61 +65,216 @@ export class ProductService {
     }));
   }
   async exportProductsJson(organizationId: number) {
-	const rows = await this.getExportRows(organizationId);
-  
-	return {
-	  filename: 'products.json',
-	  contentType: 'application/json; charset=utf-8',
-	  content: JSON.stringify(rows, null, 2),
-	};
+    const rows = await this.getExportRows(organizationId);
+
+    return {
+      filename: 'products.json',
+      contentType: 'application/json; charset=utf-8',
+      content: JSON.stringify(rows, null, 2),
+    };
   }
   private escapeCsvCell(value: string | number): string {
-	let text = String(value);
-  
-	// Neutralize text that spreadsheets could interpret as a formula.
-	if (
-	  typeof value === 'string' &&
-	  (/^\s*[=+\-@]/.test(text) || /^[\t\r\n]/.test(text))
-	) {
-	  text = "'" + text;
-	}
-  
-	return `"${text.replace(/"/g, '""')}"`;
+    let text = String(value);
+
+    // Neutralize text that spreadsheets could interpret as a formula.
+    if (
+      typeof value === 'string' &&
+      (/^\s*[=+\-@]/.test(text) || /^[\t\r\n]/.test(text))
+    ) {
+      text = "'" + text;
+    }
+
+    return `"${text.replace(/"/g, '""')}"`;
   }
-  
+
   async exportProductsCsv(organizationId: number) {
-	const rows = await this.getExportRows(organizationId);
-  
-	const headers = [
-	  'name',
-	  'category',
-	  'purchase_price',
-	  'selling_price',
-	  'stock_quantity',
-	  'minimum_stock',
-	];
-  
-	const lines = [
-	  headers.map((header) => this.escapeCsvCell(header)).join(','),
-	  ...rows.map((row) =>
-		[
-		  row.name,
-		  row.category,
-		  row.purchase_price,
-		  row.selling_price,
-		  row.stock_quantity,
-		  row.minimum_stock,
-		]
-		  .map((value) => this.escapeCsvCell(value))
-		  .join(','),
-	  ),
-	];
-  
-	return {
-	  filename: 'products.csv',
-	  contentType: 'text/csv; charset=utf-8',
-	  content: '\uFEFF' + lines.join('\r\n') + '\r\n',
-	};
+    const rows = await this.getExportRows(organizationId);
+
+    const headers = [
+      'name',
+      'category',
+      'purchase_price',
+      'selling_price',
+      'stock_quantity',
+      'minimum_stock',
+    ];
+
+    const lines = [
+      headers.map((header) => this.escapeCsvCell(header)).join(','),
+      ...rows.map((row) =>
+        [
+          row.name,
+          row.category,
+          row.purchase_price,
+          row.selling_price,
+          row.stock_quantity,
+          row.minimum_stock,
+        ]
+          .map((value) => this.escapeCsvCell(value))
+          .join(','),
+      ),
+    ];
+
+    return {
+      filename: 'products.csv',
+      contentType: 'text/csv; charset=utf-8',
+      content: '\uFEFF' + lines.join('\r\n') + '\r\n',
+    };
+  }
+  async previewImport(dto: ImportProductsDto, organizationId: number) {
+    const categories = await this.categoryRepository.find({
+      where: {
+        organization_id: organizationId,
+      },
+      select: {
+        id: true,
+        name: true,
+      },
+    });
+
+    const categoryNames = new Set(categories.map((category) => category.name));
+
+    const rows = dto.rows.map((row, index) => {
+      const errors: string[] = [];
+
+      if (row.category !== '' && !categoryNames.has(row.category)) {
+        errors.push(
+          `Category "${row.category}" does not exist in your organization.`,
+        );
+      }
+
+      return {
+        rowNumber: index + 1,
+        name: row.name,
+        category: row.category,
+        purchase_price: row.purchase_price,
+        selling_price: row.selling_price,
+        stock_quantity: row.stock_quantity,
+        minimum_stock: row.minimum_stock,
+        errors,
+      };
+    });
+
+    const invalidRows = rows.filter((row) => row.errors.length > 0).length;
+
+    return {
+      totalRows: rows.length,
+      validRows: rows.length - invalidRows,
+      invalidRows,
+      canImport: invalidRows === 0,
+      rows,
+    };
+  }
+  async confirmImport(
+    dto: ConfirmProductImportDto,
+    organizationId: number,
+    userId: number,
+  ) {
+    const fingerprint = createHash('sha256')
+      .update(
+        JSON.stringify(
+          dto.rows.map((row) => [
+            row.name,
+            row.category,
+            row.purchase_price,
+            row.selling_price,
+            row.stock_quantity,
+            row.minimum_stock,
+          ]),
+        ),
+      )
+      .digest('hex');
+
+    return this.dataSource.transaction(async (manager) => {
+      const key = {
+        organization_id: organizationId,
+        user_id: userId,
+        request_id: dto.request_id,
+      };
+      await manager.query(
+        'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
+        [`product-import:${organizationId}:${userId}:${dto.request_id}`],
+      );
+      const imports = manager.getRepository(ProductImport);
+      const previous = await imports.findOneBy(key);
+      if (previous) {
+        if (previous.fingerprint !== fingerprint) {
+          throw new ConflictException(
+            'This import request was already used with different products.',
+          );
+        }
+        return previous.result;
+      }
+
+      const inventory = await manager.getRepository(Inventory).findOne({
+        where: { organization_id: organizationId },
+      });
+
+      if (!inventory) {
+        throw new NotFoundException(
+          'Open the Inventory page before importing products.',
+        );
+      }
+
+      const categories = await manager.getRepository(Category).find({
+        where: { organization_id: organizationId },
+      });
+
+      const categoryIds = new Map(
+        categories.map((category) => [category.name, category.id]),
+      );
+
+      for (const [index, row] of dto.rows.entries()) {
+        if (row.category !== '' && !categoryIds.has(row.category)) {
+          throw new BadRequestException(
+            `Row ${index + 1}: category "${row.category}" was not found.`,
+          );
+        }
+      }
+
+      const productRepository = manager.getRepository(Product);
+
+      const products = productRepository.create(
+        dto.rows.map((row) => ({
+          inventory_id: inventory.id,
+          category_id:
+            row.category === '' ? null : categoryIds.get(row.category)!,
+          name: row.name,
+          purchase_price: row.purchase_price,
+          selling_price: row.selling_price,
+          stock_quantity: row.stock_quantity,
+          minimum_stock: row.minimum_stock,
+        })),
+      );
+
+      const savedProducts = await productRepository.save(products);
+
+      const movementRepository = manager.getRepository(StockMovement);
+
+      const movements = movementRepository.create(
+        savedProducts
+          .filter((product) => product.stock_quantity > 0)
+          .map((product) => ({
+            product_id: product.id,
+            user_id: userId,
+            type: StockMovementType.ADJUSTMENT,
+            quantity: product.stock_quantity,
+            reference_id: `product-import:${product.id}`,
+            note: 'Initial stock from product import',
+          })),
+      );
+
+      if (movements.length > 0) {
+        await movementRepository.save(movements);
+      }
+
+      const result = {
+        importedCount: savedProducts.length,
+        productIds: savedProducts.map((product) => product.id),
+      };
+      await imports.save(imports.create({ ...key, fingerprint, result }));
+      return result;
+    });
   }
   async findAll(query: SearchProductsDto, organizationId: number) {
     const sortColumns = {
