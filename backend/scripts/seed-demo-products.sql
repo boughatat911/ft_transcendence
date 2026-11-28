@@ -1,12 +1,23 @@
+-- Run after applying the schema migrations and creating an organization in the app.
+-- Set the ID below to the signed-in user's organization_id before running.
+-- Re-running adds only missing demo products and their opening stock movements.
 BEGIN;
+SET LOCAL seed.organization_id = '2';
 
 LOCK TABLE organizations, inventory, categories, products, stock_movements IN SHARE ROW EXCLUSIVE MODE;
-INSERT INTO organizations (id, name) VALUES (1, 'SellerFlow')
-ON CONFLICT (id) DO NOTHING;
 
--- Account for the explicit organization ID without moving a sequence backwards.
-SELECT setval('organizations_id_seq', GREATEST(last_value, (SELECT MAX(id) FROM organizations)))
-FROM organizations_id_seq;
+-- Organizations are managed by auth (organization_name and ownerUserId).
+-- Do not create an unowned legacy organization or assume it belongs to the user.
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM organizations
+    WHERE id = current_setting('seed.organization_id')::integer
+  ) THEN
+    RAISE EXCEPTION 'Organization % does not exist. Create it in the app and set seed.organization_id to its ID.',
+      current_setting('seed.organization_id');
+  END IF;
+END $$;
 
 -- Allow existing rows imported with explicit IDs.
 SELECT setval('inventory_id_seq', MAX(id)) FROM inventory
@@ -20,13 +31,15 @@ HAVING MAX(id) >= (SELECT last_value FROM stock_movements_id_seq);
 
 WITH new_inventory AS (
   INSERT INTO inventory (organization_id, name, city)
-  VALUES (1, 'Product Status Demo Warehouse', 'Casablanca')
+  SELECT id, 'Main warehouse', COALESCE(city, '')
+  FROM organizations
+  WHERE id = current_setting('seed.organization_id')::integer
   ON CONFLICT (organization_id) DO UPDATE SET organization_id = EXCLUDED.organization_id
   RETURNING id, organization_id
 ),
 new_category AS (
   INSERT INTO categories (organization_id, name)
-  VALUES (1, 'Product Status Demo Category')
+  VALUES (current_setting('seed.organization_id')::integer, 'Product Status Demo Category')
   ON CONFLICT (organization_id, name) DO UPDATE SET name = EXCLUDED.name
   RETURNING id, organization_id
 ),
@@ -87,8 +100,6 @@ SELECT
 FROM new_products
 WHERE stock_quantity > 0;
 
-COMMIT;
-
 SELECT
   p.id,
   p.name,
@@ -101,7 +112,9 @@ SELECT
   END AS stock_status
 FROM products p
 JOIN inventory i ON i.id = p.inventory_id
-WHERE i.organization_id = 1
+WHERE i.organization_id = current_setting('seed.organization_id')::integer
   AND p.description = 'Generated demo product for testing inventory stock statuses'
   AND p.name ~ '^Demo Product ([1-9]|1[0-9]|20)$'
 ORDER BY p.id;
+
+COMMIT;

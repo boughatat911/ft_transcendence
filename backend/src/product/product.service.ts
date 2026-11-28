@@ -32,6 +32,87 @@ export class ProductService {
     private readonly dataSource: DataSource,
     private readonly inventoryService: InventoryService,
   ) {}
+  async getExportRows(organizationId: number) {
+    const products = await this.productRepository.find({
+      where: {
+        inventory: {
+          organization_id: organizationId,
+        },
+      },
+      relations: {
+        category: true,
+      },
+      order: {
+        id: 'ASC',
+      },
+    });
+
+    return products.map((product) => ({
+      name: product.name,
+      category: product.category?.name ?? '',
+      purchase_price: product.purchase_price,
+      selling_price: product.selling_price,
+      stock_quantity: product.stock_quantity,
+      minimum_stock: product.minimum_stock,
+    }));
+  }
+  async exportProductsJson(organizationId: number) {
+	const rows = await this.getExportRows(organizationId);
+  
+	return {
+	  filename: 'products.json',
+	  contentType: 'application/json; charset=utf-8',
+	  content: JSON.stringify(rows, null, 2),
+	};
+  }
+  private escapeCsvCell(value: string | number): string {
+	let text = String(value);
+  
+	// Neutralize text that spreadsheets could interpret as a formula.
+	if (
+	  typeof value === 'string' &&
+	  (/^\s*[=+\-@]/.test(text) || /^[\t\r\n]/.test(text))
+	) {
+	  text = "'" + text;
+	}
+  
+	return `"${text.replace(/"/g, '""')}"`;
+  }
+  
+  async exportProductsCsv(organizationId: number) {
+	const rows = await this.getExportRows(organizationId);
+  
+	const headers = [
+	  'name',
+	  'category',
+	  'purchase_price',
+	  'selling_price',
+	  'stock_quantity',
+	  'minimum_stock',
+	];
+  
+	const lines = [
+	  headers.map((header) => this.escapeCsvCell(header)).join(','),
+	  ...rows.map((row) =>
+		[
+		  row.name,
+		  row.category,
+		  row.purchase_price,
+		  row.selling_price,
+		  row.stock_quantity,
+		  row.minimum_stock,
+		]
+		  .map((value) => this.escapeCsvCell(value))
+		  .join(','),
+	  ),
+	];
+  
+	return {
+	  filename: 'products.csv',
+	  contentType: 'text/csv; charset=utf-8',
+	  content: '\uFEFF' + lines.join('\r\n') + '\r\n',
+	};
+  }
   async findAll(query: SearchProductsDto, organizationId: number) {
     const sortColumns = {
       name: 'product.name',
