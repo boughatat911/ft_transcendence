@@ -1,3 +1,4 @@
+import { ConfirmProductImportDto } from './dto/confirm-product-import.dto.js';
 import {
   Body,
   Controller,
@@ -11,7 +12,7 @@ import {
   UseGuards,
   Res,
 } from '@nestjs/common';
-
+import { ImportProductsDto } from './dto/import-products.dto.js';
 import { ProductService } from './product.service.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
@@ -79,7 +80,28 @@ export class ProductController {
     );
     return this.productService.findOne(id, organizationId);
   }
+  @Post('import/preview')
+  async previewImport(
+    @Body() dto: ImportProductsDto,
+    @CurrentUser() payload: JWTpayloadtypes,
+  ) {
+    const organizationId = await this.usersService.getOrganizationId(
+      payload.id,
+    );
 
+    return this.productService.previewImport(dto, organizationId);
+  }
+  @Post('import/confirm')
+  async confirmImport(
+    @Body() dto: ConfirmProductImportDto,
+    @CurrentUser() payload: JWTpayloadtypes,
+  ) {
+    const organizationId = await this.usersService.getOrganizationId(
+      payload.id,
+    );
+
+    return this.productService.confirmImport(dto, organizationId, payload.id);
+  }
   @Post()
   async createProduct(
     @Body() dto: CreateProductDto,
