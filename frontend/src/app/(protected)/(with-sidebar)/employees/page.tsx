@@ -6,6 +6,7 @@ import InviteEmployeeModal from '@/components/employee/InviteEmployeeModal';
 import EmployeeTable from '@/components/employee/EmployeeTable';
 import PermissionTable from '@/components/employee/PermissionTable';
 import { AuthContext } from '@/contexts/AuthContext';
+import AccessDenied from '@/components/shared/AccessDenied';
 
 // export const metadata: Metadata = {
 //   title: 'Employees — SellerFlow',
@@ -54,10 +55,16 @@ export default function EmployeesPage() {
     
     </div>
 
-        {/* <EmployeeTable /> */}
-        {isAdmin && <EmployeeTable />}
-
-        {isAdmin && <PermissionTable />}
+        {isAdmin ? (
+          <>
+              <EmployeeTable />
+              <PermissionTable />
+          </>
+      ) : (
+          <AccessDenied
+           message="Only the organization administrator can manage employees and role permissions." 
+          />
+    )}  
 
         <InviteEmployeeModal
           isOpen={IsInvitationOpen}

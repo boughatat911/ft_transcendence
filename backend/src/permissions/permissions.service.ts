@@ -119,10 +119,10 @@ export class PermissionsService {
 
 
     private async verifyOwner(ownerId: number){
-        console.log("Received ownerId:", ownerId);
+        // console.log("Received ownerId:", ownerId);
         const owner = await this.userRepository.findOne({where: {id: ownerId}})
 
-        console.log("Owner found:", !!owner);
+        // console.log("Owner found:", !!owner);
         if (!owner){
             throw new UnauthorizedException("user not found");
         }
