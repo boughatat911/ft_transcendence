@@ -149,7 +149,7 @@ export default function CaisseClient() {
     const locked = busy || paymentPending;
     return (
         <div className="space-y-5">
-            <PageHead title="Caisse" subtitle="Your point of sale. Manage sales and cash in one place.">
+            <PageHead title="Caisse" >
                 <Link href="/sales" className={buttonClass}>
                     Sales history
                 </Link>
