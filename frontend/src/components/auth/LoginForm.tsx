@@ -12,7 +12,7 @@ import { AuthContext } from "@/contexts/AuthContext";
 export default function LoginForm() {
 
     const router = useRouter();
-    const { isLoggedIn, setIsLoggedIn, authUser, setAuthUser } = useContext(AuthContext)
+    const { isLoggedIn, setIsLoggedIn, authUser, setAuthUser, setHasOrg } = useContext(AuthContext)
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -57,6 +57,7 @@ export default function LoginForm() {
             if (data.message === "Login successful") {
                 setIsLoggedIn(true)
                 setAuthUser(data.user)
+                setHasOrg(data.user.organization_id != null ? true : false)
             }
 
         }

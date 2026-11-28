@@ -10,7 +10,6 @@ import { CurrentUser } from './Decorator/current-user.decorator.js';
 import type { JWTpayloadtypes } from '../utils/types.js';
 import { updateUserDto } from './dto/update-user.dto.js';
 import type { Response } from 'express';
-import { PassThrough } from 'node:stream';
 import { ForgoPasswordtDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-passwod.dto.js';
 

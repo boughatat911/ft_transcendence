@@ -35,7 +35,6 @@ import { useEffect, useState } from "react";
         "sales",
         "Inventory",
         "expenses",
-        "Employees",
         "analytics",
     ]
 
