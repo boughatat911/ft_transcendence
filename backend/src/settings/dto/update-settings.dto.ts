@@ -26,10 +26,6 @@ export class UpdateSettingsDto {
 
     @IsOptional()
     @IsString()
-    currency?: string;
-
-    @IsOptional()
-    @IsString()
     language?: string;
 
     @IsOptional()

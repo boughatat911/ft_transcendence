@@ -20,15 +20,23 @@ import {
 import { Check, RotateCcw } from "lucide-react";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import { getApiBase, authFetch } from "@/utils/api";
+import { useToast } from "@/components/ui/ToastProvider";
+import { SettingsProvider } from "@/components/settings/SettingsContext";
 
 export default function SettingsPage() {
+  return (
+    <SettingsProvider>
+      <SettingsPageInner />
+    </SettingsProvider>
+  );
+}
+
+function SettingsPageInner() {
   const [active, setActive] = useState<SectionId>("business");
   const [errors, setErrors] = useState<SettingsErrors>({});
-  const [toast, setToast] = useState<string | null>(null);
   const [isDirty, setIsDirty] = useState(false);
-  const [settings, setSettings] = useState<SettingsData>(defaultSettings);
-
   const [isSettingsLoaded, setIsSettingsLoaded] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -37,13 +45,12 @@ export default function SettingsPage() {
         const res = await authFetch(`${apiBase}/settings`);
         if (res.ok) {
           const data = await res.json();
-          setSettings({
+          const loadedSettings = {
             businessName: data.businessName || defaultSettings.businessName,
             businessType: data.businessType || defaultSettings.businessType,
             phone: data.phone || defaultSettings.phone,
             city: data.city || "",
             address: data.address || defaultSettings.address,
-            currency: data.currency || defaultSettings.currency,
             language: data.language || defaultSettings.language,
             rtl: data.rtl ?? defaultSettings.rtl,
             dateFormat: data.date_format || defaultSettings.dateFormat,
@@ -51,7 +58,21 @@ export default function SettingsPage() {
             notifyDailyCaisse: data.notifyDailyCaisse ?? defaultSettings.notifyDailyCaisse,
             notifyRefunds: data.notifyRefunds ?? defaultSettings.notifyRefunds,
             notifyWeeklyDigest: data.notifyWeeklyDigest ?? defaultSettings.notifyWeeklyDigest,
-          });
+            account: data.account || {
+              id: 0,
+              fullName: "",
+              email: "",
+              phoneNumber: "",
+              role: "",
+            },
+            team: data.team || { memberCount: 0 },
+            billing: data.billing || {
+              plan: "SellerFlow Pro Store Plan",
+              price: "299 MAD / month",
+              renewsOn: "Nov 1, 2026",
+              status: "Active",
+            },
+          };
         }
       } catch (error) {
         console.warn("Could not load settings from backend:", error);
@@ -63,11 +84,62 @@ export default function SettingsPage() {
     loadSettings();
   }, []);
 
+  // We'll use a simpler approach - manage settings in local state and pass to children
+  const [settings, setSettings] = useState<SettingsData>({
+    businessName: "",
+    businessType: "",
+    phone: "",
+    city: "",
+    address: "",
+    language: "en",
+    rtl: false,
+    dateFormat: "DD/MM/YYYY",
+    notifyLowStock: true,
+    notifyDailyCaisse: true,
+    notifyRefunds: true,
+    notifyWeeklyDigest: false,
+    account: { id: 0, fullName: "", email: "", phoneNumber: "", role: "" },
+    team: { memberCount: 0 },
+    billing: { plan: "SellerFlow Pro Store Plan", price: "299 MAD / month", renewsOn: "Nov 1, 2026", status: "Active" },
+  });
+  const [initialSettings, setInitialSettings] = useState<SettingsData | null>(null);
+
   useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 3000);
-    return () => clearTimeout(timer);
-  }, [toast]);
+    const loadSettings = async () => {
+      try {
+        const apiBase = getApiBase();
+        const res = await authFetch(`${apiBase}/settings`);
+        if (res.ok) {
+          const data = await res.json();
+          const loadedSettings: SettingsData = {
+            businessName: data.businessName || defaultSettings.businessName,
+            businessType: data.businessType || defaultSettings.businessType,
+            phone: data.phone || defaultSettings.phone,
+            city: data.city || "",
+            address: data.address || defaultSettings.address,
+            language: data.language || defaultSettings.language,
+            rtl: data.rtl ?? defaultSettings.rtl,
+            dateFormat: data.date_format || defaultSettings.dateFormat,
+            notifyLowStock: data.notifyLowStock ?? defaultSettings.notifyLowStock,
+            notifyDailyCaisse: data.notifyDailyCaisse ?? defaultSettings.notifyDailyCaisse,
+            notifyRefunds: data.notifyRefunds ?? defaultSettings.notifyRefunds,
+            notifyWeeklyDigest: data.notifyWeeklyDigest ?? defaultSettings.notifyWeeklyDigest,
+            account: data.account || { id: 0, fullName: "", email: "", phoneNumber: "", role: "" },
+            team: data.team || { memberCount: 0 },
+            billing: data.billing || { plan: "SellerFlow Pro Store Plan", price: "299 MAD / month", renewsOn: "Nov 1, 2026", status: "Active" },
+          };
+          setSettings(loadedSettings);
+          setInitialSettings(loadedSettings);
+        }
+      } catch (error) {
+        console.warn("Could not load settings from backend:", error);
+      } finally {
+        setIsSettingsLoaded(true);
+      }
+    };
+
+    loadSettings();
+  }, []);
 
   const update = (changes: Partial<SettingsData>) => {
     setSettings((prev) => ({ ...prev, ...changes }));
@@ -75,7 +147,11 @@ export default function SettingsPage() {
   };
 
   const handleReset = () => {
-    setSettings(defaultSettings);
+    if (initialSettings) {
+      setSettings(initialSettings);
+    } else {
+      setSettings(defaultSettings as SettingsData);
+    }
     setErrors({});
     setIsDirty(false);
     try {
@@ -85,7 +161,17 @@ export default function SettingsPage() {
     }
   };
 
+  const hasActualChanges = () => {
+    if (!initialSettings) return isDirty;
+    return JSON.stringify(settings) !== JSON.stringify(initialSettings);
+  };
+
   const handleSave = async () => {
+    if (!hasActualChanges()) {
+      toast("No changes to save", "info");
+      return;
+    }
+
     const validationErrors = validateSettings(settings);
     setErrors(validationErrors);
 
@@ -105,7 +191,6 @@ export default function SettingsPage() {
           phone: settings.phone,
           city: settings.city,
           address: settings.address,
-          currency: settings.currency,
           language: settings.language,
           rtl: settings.rtl,
           dateFormat: settings.dateFormat,
@@ -118,15 +203,16 @@ export default function SettingsPage() {
 
       if (res.ok) {
         const data = await res.json();
-        setToast("Changes saved successfully");
+        toast("Changes saved successfully", "success");
         setIsDirty(false);
+        setInitialSettings(settings);
       } else {
         const errData = await res.json().catch(() => ({}));
-        setToast(errData.message || "Failed to save settings");
+        toast(errData.message || "Failed to save settings", "error");
       }
     } catch (error) {
       console.error("Failed to save settings:", error);
-      setToast("Failed to save settings. Please try again.");
+      toast("Failed to save settings. Please try again.", "error");
     }
   };
 
@@ -145,13 +231,6 @@ export default function SettingsPage() {
         subtitle="Manage your business profile, team, and preferences."
       >
         <div className="flex items-center gap-2">
-          {toast && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 animate-in fade-in">
-              <Check className="h-3.5 w-3.5" />
-              {toast}
-            </span>
-          )}
-
           {isDirty && (
             <button
               type="button"

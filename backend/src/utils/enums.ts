@@ -7,17 +7,8 @@ export enum userType {
 }
 
 export enum SaleStatus {
-    PENDING = 'pending',
     PAID = 'paid',
     REFUNDED = 'refunded',
-    CANCELLED = 'cancelled',
-}
-
-export enum PaymentMethod {
-    CASH = 'cash',
-    CARD = 'card',
-    TRANSFER = 'transfer',
-    OTHER = 'other',
 }
 
 export enum PurchaseStatus {

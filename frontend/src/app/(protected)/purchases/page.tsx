@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import PageHead from "@/components/ui/PageHead";
-import { CheckCircle2, Package } from "lucide-react";
+import { Package } from "lucide-react";
 import PurchasesVsSalesChart from "@/components/purchases/PurchasesVsSalesChart";
 import PurchaseStats from "@/components/purchases/PurchaseStats";
 import PurchaseTable from "@/components/purchases/PurchaseTable";
@@ -13,6 +13,7 @@ import NewPurchaseDialog from "@/components/purchases/NewPurchaseDialog";
 import type { Purchase, TopSupplier, PurchaseStat } from "@/components/purchases/types";
 import { getApiBase, authFetch } from "@/utils/api";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
+import { useToast } from "@/components/ui/ToastProvider";
 
 type ChartData = {
   months: string[];
@@ -26,7 +27,6 @@ export default function PurchasesPage() {
   const [filter, setFilter] = useState("all");
   const [supplier, setSupplier] = useState("All suppliers");
   const [supplierOptions, setSupplierOptions] = useState<string[]>([]);
-  const [toast, setToast] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [activePurchase, setActivePurchase] = useState<Purchase | null>(null);
   const [purchases, setPurchases] = useState<Purchase[]>([]);
@@ -43,6 +43,8 @@ export default function PurchasesPage() {
 
   const [isSuppliersOpen, setIsSuppliersOpen] = useState(false);
   const [isNewPurchaseOpen, setIsNewPurchaseOpen] = useState(false);
+
+  const { toast } = useToast();
 
   const fetchStats = useCallback(async () => {
     try {
@@ -164,7 +166,7 @@ export default function PurchasesPage() {
       console.warn("Could not update purchase status on backend:", err);
     }
 
-    setToast(`Purchase marked as ${status}`);
+    toast(`Purchase marked as ${status}`, "success");
   };
 
   const handleAddSupplier = async (newSup: string) => {
@@ -179,7 +181,7 @@ export default function PurchasesPage() {
       if (res.ok) {
         await fetchSuppliers();
         await fetchStats();
-        setToast(`Added supplier "${newSup}" successfully`);
+        toast(`Added supplier "${newSup}" successfully`, "success");
       }
     } catch (err) {
       console.warn("Could not add supplier to backend:", err);
@@ -205,7 +207,7 @@ export default function PurchasesPage() {
         await fetchStats();
         await fetchChart();
         await fetchTopSuppliers();
-        setToast("New purchase order created successfully");
+        toast("New purchase order created successfully", "success");
         return;
       }
     } catch (err) {
@@ -224,12 +226,6 @@ export default function PurchasesPage() {
     fetchPurchases();
   }, [fetchPurchases]);
 
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 3000);
-    return () => clearTimeout(timer);
-  }, [toast]);
-
   return (
     <div className="space-y-6">
       <PageHead title="Purchases" subtitle="Track supplier orders and outstanding payments.">
@@ -246,12 +242,6 @@ export default function PurchasesPage() {
           New purchase
         </button>
       </PageHead>
-
-      {toast && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-700 flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-          <CheckCircle2 className="h-4 w-4" /> {toast}
-        </div>
-      )}
 
       <PurchaseStats stats={stats} />
 

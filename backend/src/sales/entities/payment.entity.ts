@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn, ManyToOne, JoinColumn } from "typeorm";
 import { CURRENT_TIMESTAMP } from "../../utils/constants.js";
-import { PaymentMethod } from "../../utils/enums.js";
+import { PaymentMethod } from "../payment-method.js";
 import { Sale } from "./sale.entity.js";
 import type { Relation } from "typeorm";
 
