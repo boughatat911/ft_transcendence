@@ -1,6 +1,6 @@
-import { AvatarColor } from "./EmployeeAvatar";
+import type { AvatarColor } from "./EmployeeAvatar";
 
-export type OrderStatus = string;
+export type OrderStatus = "paid" | "refunded";
 
 export type Order = {
   id: string;
@@ -15,13 +15,6 @@ export type Order = {
   total: number;
   currency?: string;
   status: OrderStatus;
-};
-
-export type Payment = {
-  id: string;
-  amount: number;
-  status: "pending" | "processing" | "success" | "failed";
-  email: string;
 };
 
 export type SalesStat = {

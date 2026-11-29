@@ -10,7 +10,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Purchase } from "./types";
+import type { Purchase } from "./types";
 
 type Props = {
   purchase: Purchase | null;

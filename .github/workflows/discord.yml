@@ -1,42 +1,102 @@
-name: Notify Discord
+name: Discord PR notifications
 
 on:
-  push:
-    branches:
-      - main
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, ready_for_review, closed]
+
+permissions:
+  pull-requests: read
 
 jobs:
   notify:
+    if: >-
+      (github.event.action == 'closed' && github.event.pull_request.merged) ||
+      (github.event.action != 'closed' && !github.event.pull_request.draft)
     runs-on: ubuntu-latest
 
     steps:
-      - name: Send Discord notification
+      - name: Get PR reviews after merge
+        if: github.event.action == 'closed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate --slurp \
+            "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews?per_page=100" \
+            > reviews.json
+
+      - name: Send Discord card
         env:
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          ROLE_ID: '1527265121926254683'
         run: |
-          curl -H "Content-Type: application/json" \
-          -d "{
-            \"content\": \"<@&1527265121926254683>\",
-            \"embeds\": [{
-              \"title\": \"🚀 New Push to main\",
-              \"color\": 5763719,
-              \"fields\": [
-                {
-                  \"name\": \"Author\",
-                  \"value\": \"${{ github.actor }}\",
-                  \"inline\": true
-                },
-                {
-                  \"name\": \"Repository\",
-                  \"value\": \"${{ github.repository }}\",
-                  \"inline\": true
-                },
-                {
-                  \"name\": \"Commit\",
-                  \"value\": \"${{ github.event.head_commit.message }}\"
-                }
-              ],
-              \"url\": \"https://github.com/${{ github.repository }}/commit/${{ github.sha }}\"
-            }]
-          }" \
-          "$WEBHOOK"
+          if [[ -z "$WEBHOOK" ]]; then
+            echo "::error::DISCORD_WEBHOOK is missing or unavailable for this event."
+            exit 1
+          fi
+
+          python3 - <<'PY' > payload.json
+          import json
+          import os
+          from pathlib import Path
+
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          pr = event["pull_request"]
+          role = os.environ["ROLE_ID"]
+
+          fields = [
+              {"name": "👤 Author", "value": pr["user"]["login"], "inline": True},
+              {"name": "📦 Repository", "value": os.environ["GITHUB_REPOSITORY"], "inline": True},
+              {"name": "🔢 PR Number", "value": f"#{pr['number']}", "inline": True},
+              {"name": "📝 Title", "value": pr["title"]},
+          ]
+
+          if event["action"] == "closed":
+              title = "✅ Pull Request - Merged"
+              description = "This pull request was merged into **main**."
+              color = 0x2ECC71
+
+              decisions = {}
+              for page in json.loads(Path("reviews.json").read_text()):
+                  for review in page:
+                      login = (review.get("user") or {}).get("login")
+                      state = review["state"]
+                      if login and state in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}:
+                          decisions[login] = state
+
+              approvers = sorted(
+                  (login for login, state in decisions.items() if state == "APPROVED"),
+                  key=str.lower,
+              )
+              fields.extend([
+                  {"name": "👍 Approved by", "value": ", ".join(approvers) or "No approval recorded"},
+                  {"name": "📌 Status", "value": "✅ Merged into `main`"},
+                  {
+                      "name": "🔄 Pull the latest changes",
+                      "value": "```sh\ngit switch main\ngit pull --ff-only origin main\n```",
+                  },
+              ])
+          else:
+              title = "🔔 Pull Request - Approval Needed"
+              description = "A pull request targeting **main** needs review."
+              color = 0xFFA500
+              fields.append({"name": "📌 Status", "value": "⏳ Waiting for approval"})
+
+          print(json.dumps({
+              "content": f"<@&{role}>",
+              "allowed_mentions": {"roles": [role]},
+              "embeds": [{
+                  "title": title,
+                  "url": pr["html_url"],
+                  "description": description,
+                  "color": color,
+                  "fields": fields,
+              }],
+          }))
+          PY
+
+          curl --fail-with-body --silent --show-error \
+            -H "Content-Type: application/json" \
+            --data-binary @payload.json \
+            "$WEBHOOK"

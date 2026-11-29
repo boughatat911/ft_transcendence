@@ -7,25 +7,56 @@ services:
     container_name: frontend
     ports:
       - "3000:3000"
-    environment:
-      DATABASE_URL: "postgresql://postgres:postgres@db:5432/postgres"
     restart: unless-stopped
+    networks:
+      - sellerflow_net
+    depends_on:
+      - backend
 
-  # PostgreSQL database service
-  # db:
-  #   image: postgres:15-alpine
-  #   container_name: db
-  #   environment:
-  #     POSTGRES_USER: postgres
-  #     POSTGRES_PASSWORD: postgres
-  #     POSTGRES_DB: postgres
-  #   ports:
-  #     - "5432:5432"
-  #   volumes:
-  #     - pgdata:/var/lib/postgresql/data
-  #   restart: unless-stopped
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend
+    env_file:
+      - .env
+    environment:
+      PORT: 5000
+      DB_HOST: postgres
+      DB_PORT: 5432
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+    networks:
+      - sellerflow_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: sellerflow_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - sellerflow_net
+
+networks:
+  sellerflow_net:
+    name: sellerflow_net
+    driver: bridge
 
 volumes:
-  pgdata:
-    driver: local
-
+  postgres_data:
