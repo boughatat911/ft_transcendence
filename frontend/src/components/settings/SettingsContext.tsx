@@ -33,12 +33,6 @@ const emptySettings: SettingsData = {
   team: {
     memberCount: 0,
   },
-  billing: {
-    plan: "SellerFlow Pro Store Plan",
-    price: "299 MAD / month",
-    renewsOn: "Nov 1, 2026",
-    status: "Active",
-  },
 };
 
 export function SettingsProvider({ children }: { children: ReactNode }) {

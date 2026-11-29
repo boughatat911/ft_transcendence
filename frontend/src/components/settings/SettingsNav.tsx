@@ -16,7 +16,6 @@ export const sections = [
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "language", label: "Language & Region", icon: Globe },
   { id: "security", label: "Security", icon: Lock },
-  { id: "billing", label: "Billing", icon: CreditCard },
 ] satisfies { id: SectionId; label: string; icon: React.ElementType }[];
 
 type SettingsNavProps = {
