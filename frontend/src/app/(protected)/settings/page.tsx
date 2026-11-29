@@ -9,7 +9,6 @@ import NotificationSettings from "@/components/settings/NotificationSettings";
 import AccountSettings from "@/components/settings/AccountSettings";
 import TeamSettings from "@/components/settings/TeamSettings";
 import SecuritySettings from "@/components/settings/SecuritySettings";
-import BillingSettings from "@/components/settings/BillingSettings";
 import {
   defaultSettings,
   validateSettings,
@@ -17,7 +16,7 @@ import {
   type SettingsData,
   type SettingsErrors,
 } from "@/components/settings/settings";
-import { Check, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import { getApiBase, authFetch } from "@/utils/api";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -66,12 +65,6 @@ function SettingsPageInner() {
               role: "",
             },
             team: data.team || { memberCount: 0 },
-            billing: data.billing || {
-              plan: "SellerFlow Pro Store Plan",
-              price: "299 MAD / month",
-              renewsOn: "Nov 1, 2026",
-              status: "Active",
-            },
           };
         }
       } catch (error) {
@@ -100,7 +93,6 @@ function SettingsPageInner() {
     notifyWeeklyDigest: false,
     account: { id: 0, fullName: "", email: "", phoneNumber: "", role: "" },
     team: { memberCount: 0 },
-    billing: { plan: "SellerFlow Pro Store Plan", price: "299 MAD / month", renewsOn: "Nov 1, 2026", status: "Active" },
   });
   const [initialSettings, setInitialSettings] = useState<SettingsData | null>(null);
 
@@ -126,7 +118,6 @@ function SettingsPageInner() {
             notifyWeeklyDigest: data.notifyWeeklyDigest ?? defaultSettings.notifyWeeklyDigest,
             account: data.account || { id: 0, fullName: "", email: "", phoneNumber: "", role: "" },
             team: data.team || { memberCount: 0 },
-            billing: data.billing || { plan: "SellerFlow Pro Store Plan", price: "299 MAD / month", renewsOn: "Nov 1, 2026", status: "Active" },
           };
           setSettings(loadedSettings);
           setInitialSettings(loadedSettings);
@@ -278,7 +269,6 @@ function SettingsPageInner() {
 
           {active === "security" && <SecuritySettings />}
 
-          {active === "billing" && <BillingSettings />}
         </div>
       </div>
     </div>
