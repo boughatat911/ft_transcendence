@@ -21,12 +21,6 @@ export type SettingsData = {
   team: {
     memberCount: number;
   };
-  billing: {
-    plan: string;
-    price: string;
-    renewsOn: string;
-    status: string;
-  };
 };
 
 export type SettingsErrors = Partial<Record<keyof SettingsData, string>>;
@@ -37,8 +31,7 @@ export type SectionId =
   | "team"
   | "notifications"
   | "language"
-  | "security"
-  | "billing";
+  | "security";
 
 export const defaultSettings: SettingsData = {
   businessName: "Atlas Cosmetics",
@@ -62,12 +55,6 @@ export const defaultSettings: SettingsData = {
   },
   team: {
     memberCount: 0,
-  },
-  billing: {
-    plan: "SellerFlow Pro Store Plan",
-    price: "299 MAD / month",
-    renewsOn: "Nov 1, 2026",
-    status: "Active",
   },
 };
 

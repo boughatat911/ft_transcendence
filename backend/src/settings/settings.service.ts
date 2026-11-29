@@ -64,12 +64,6 @@ export class SettingsService {
             team: {
                 memberCount: teamCount,
             },
-            billing: {
-                plan: "SellerFlow Pro Store Plan",
-                price: `299 MAD / month`,
-                renewsOn: "Nov 1, 2026",
-                status: "Active",
-            },
         };
     }
 
