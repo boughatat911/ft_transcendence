@@ -1,40 +1,40 @@
-import { Product } from '../../product/entities/product.entity.js';
-import type { Relation } from 'typeorm';
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
-import { Sale } from './sale.entity.js';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn, ManyToOne, JoinColumn } from "typeorm";
+import { CURRENT_TIMESTAMP } from "../../utils/constants.js";
+import { Sale } from "./sale.entity.js";
+import { Product } from "../../product/entities/product.entity.js";
+import type { Relation } from "typeorm";
 
-@Entity('sale_items')
+@Entity({ name: "sales_items" })
 export class SaleItem {
-  @PrimaryGeneratedColumn()
-  id: number;
+    @PrimaryGeneratedColumn()
+    id: number;
 
-  @Column({ type: 'integer' })
-  sale_id: number;
+    @Column({ type: "int" })
+    sale_id: number;
 
-  @ManyToOne(() => Sale, (sale) => sale.items, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'sale_id' })
-  sale: Relation<Sale>;
+    @ManyToOne(() => Sale, (sale) => sale.items, { onDelete: "CASCADE" })
+    @JoinColumn({ name: "sale_id" })
+    sale: Relation<Sale>;
 
-  @Column({ type: 'integer' })
-  product_id: number;
+    @Column({ type: "int", nullable: true })
+    product_id: number | null;
 
-  @ManyToOne(() => Product, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'product_id' })
-  product: Relation<Product>;
+    @ManyToOne(() => Product, { nullable: true, onDelete: "SET NULL" })
+    @JoinColumn({ name: "product_id" })
+    product: Relation<Product>;
 
-  @Column({ type: 'integer' })
-  quantity: number;
+    @Column({ type: "varchar", length: 250, nullable: true })
+    product_name_cache: string | null;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
-  unit_price: string;
+    @Column({ type: "int", default: 1 })
+    quantity: number;
 
-  @CreateDateColumn({ type: 'timestamp' })
-  created_at: Date;
+    @Column({ type: "decimal", precision: 12, scale: 2 })
+    unit_price: number;
+
+    @CreateDateColumn({ type: "timestamp", default: () => CURRENT_TIMESTAMP })
+    created_at: Date;
+
+    @UpdateDateColumn({ type: "timestamp", default: () => CURRENT_TIMESTAMP, onUpdate: CURRENT_TIMESTAMP })
+    updated_at: Date;
 }

@@ -7,11 +7,7 @@ const businessTypes = [
   { value: "cosmetics", label: "Cosmetics" },
   { value: "clothing", label: "Clothing" },
   { value: "electronics", label: "Electronics" },
-];
-
-const currencies = [
-  { value: "MAD", label: "MAD — Moroccan Dirham" },
-  { value: "EUR", label: "EUR — Euro" },
+  { value: "other", label: "Other" },
 ];
 
 type Props = {
@@ -44,12 +40,6 @@ export default function BusinessProfileForm({ data, errors, onChange }: Props) {
           onChange={(v) => onChange({ phone: v })}
           placeholder="+212 X XX XX XX XX"
           error={errors.phone}
-        />
-        <SelectField
-          label="Currency"
-          value={data.currency}
-          onChange={(v) => onChange({ currency: v })}
-          options={currencies}
         />
         <div className="sm:col-span-2">
           <FormField
