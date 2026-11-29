@@ -1,254 +1,441 @@
-import { createHash } from 'node:crypto';
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
-import { CaisseSession } from '../caisse/entities/caisse-session.entity.js';
-import { Product } from '../product/entities/product.entity.js';
-import {
-  StockMovement,
-  StockMovementType,
-} from '../stock-movement/entities/stock-movement.entity.js';
-import { CreateSaleDto } from './dto/create-sale.dto.js';
-import { PaymentMethod } from './payment-method.js';
-import { Payment } from './entities/payment.entity.js';
-import { Sale, SaleStatus } from './entities/sale.entity.js';
-import { SaleItem } from './entities/sale-item.entity.js';
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository, DataSource, DeepPartial } from "typeorm";
+import { Sale } from "./entities/sale.entity.js";
+import { SaleItem } from "./entities/sale-item.entity.js";
+import { Payment } from "./entities/payment.entity.js";
+import { Refund } from "./entities/refund.entity.js";
+import { User } from "../users/user.Entity.js";
+import { Customer } from "../inventory/entities/customer.entity.js";
+import { Product } from "../product/entities/product.entity.js";
+import { CaisseSession } from "../caisse/entities/caisse-session.entity.js";
+import { QuerySalesDto } from "./dto/query-sales.dto.js";
+import { CreateSaleDto, RefundSaleDto } from "./dto/create-sale.dto.js";
+import { SaleStatus } from "../utils/enums.js";
+import { PaymentMethod } from "./payment-method.js";
+import { Organization } from "../organization/entities/organization.entity.js";
+
+const AVATAR_COLORS = ["green", "sky", "amber", "indigo"] as const;
 
 @Injectable()
 export class SalesService {
-  constructor(
-    private readonly dataSource: DataSource,
-    @InjectRepository(Sale)
-    private readonly saleRepository: Repository<Sale>,
-  ) {}
+    constructor(
+        @InjectRepository(Sale)
+        private readonly saleRepo: Repository<Sale>,
+        @InjectRepository(SaleItem)
+        private readonly saleItemRepo: Repository<SaleItem>,
+        @InjectRepository(Payment)
+        private readonly paymentRepo: Repository<Payment>,
+        @InjectRepository(Refund)
+        private readonly refundRepo: Repository<Refund>,
+        @InjectRepository(User)
+        private readonly userRepo: Repository<User>,
+        @InjectRepository(Customer)
+        private readonly customerRepo: Repository<Customer>,
+        @InjectRepository(Product)
+        private readonly productRepo: Repository<Product>,
+        private readonly dataSource: DataSource,
+    ) {}
 
-  async create(dto: CreateSaleDto, organizationId: number, userId: number) {
-    const requestedItems = new Map<number, number>();
-    for (const item of dto.items) {
-      requestedItems.set(
-        item.product_id,
-        (requestedItems.get(item.product_id) ?? 0) + item.quantity,
-      );
+    private async getUserWithOrg(userId: number): Promise<{ user: User; orgId: number; org: Organization }> {
+        const user = await this.userRepo.findOne({ where: { id: userId } });
+        if (!user || !user.organization_id) {
+            throw new ForbiddenException("Organization not found for this user");
+        }
+        const org = await this.dataSource.getRepository(Organization).findOne({ where: { id: user.organization_id } });
+        return { user, orgId: user.organization_id as number, org: org || ({} as Organization) };
     }
 
-    const fingerprint = createHash('sha256')
-      .update(
-        JSON.stringify({
-          session: dto.caisse_session_id,
-          items: [...requestedItems.entries()].sort(([a], [b]) => a - b),
-          discount: dto.discount ?? 0,
-          payment_method: dto.payment_method,
-          payment_amount: dto.payment_amount,
-          customer_id: dto.customer_id ?? null,
-        }),
-      )
-      .digest('hex');
+    private getEmployeeVisuals(name: string, id: number) {
+        const initials = name
+            ? name
+                  .split(" ")
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((n) => n[0].toUpperCase())
+                  .join("")
+            : "ST";
+        const color = AVATAR_COLORS[id % AVATAR_COLORS.length];
+        return { initials, color };
+    }
 
-    return this.dataSource.transaction(async (manager) => {
-      if (dto.request_id) {
-        // Serialize retries before checking stock or the session state.
-        await manager.query(
-          'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
-          [organizationId + ':' + dto.request_id],
-        );
-        const previous = await manager
-          .getRepository(Sale)
-          .createQueryBuilder('sale')
-          .addSelect(['sale.request_fingerprint', 'sale.checkout_result'])
-          .where('sale.organization_id = :organization', {
-            organization: organizationId,
-          })
-          .andWhere('sale.request_id = :id', { id: dto.request_id })
-          .getOne();
-        if (previous) {
-          if (previous.request_fingerprint !== fingerprint) {
-            throw new ConflictException(
-              'Checkout request ID was already used with different details',
+    async getSales(query: QuerySalesDto, userId: number) {
+        const { orgId, org } = await this.getUserWithOrg(userId);
+        const currency = org.currency || "MAD";
+
+        const qb = this.saleRepo
+            .createQueryBuilder("sale")
+            .leftJoinAndSelect("sale.customer", "customer")
+            .leftJoinAndSelect("sale.user", "user")
+            .leftJoinAndSelect("sale.items", "items")
+            .where("sale.organization_id = :orgId", { orgId });
+
+        // Date range filter
+        const now = new Date();
+        const range = query.dateRange?.toLowerCase();
+        if (range === "today") {
+            const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+            const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+            qb.andWhere("sale.created_at BETWEEN :startOfDay AND :endOfDay", { startOfDay, endOfDay });
+        } else if (range === "thismonth") {
+            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0);
+            qb.andWhere("sale.created_at >= :startOfMonth", { startOfMonth });
+        }
+
+        // Search filter (Order ID or Customer name)
+        if (query.search && query.search.trim()) {
+            const s = `%${query.search.trim().toLowerCase()}%`;
+            qb.andWhere(
+                "(LOWER(sale.order_number) LIKE :s OR LOWER(customer.name) LIKE :s OR LOWER(sale.customer_name_cache) LIKE :s)",
+                { s },
             );
-          }
-          return previous.checkout_result;
         }
-      }
-      const session = await manager
-        .getRepository(CaisseSession)
-        .createQueryBuilder('session')
-        .setLock('pessimistic_write')
-        .where('session.id = :id', { id: dto.caisse_session_id })
-        .andWhere('session.organization_id = :organizationId', {
-          organizationId: organizationId,
-        })
-        .getOne();
 
-      if (!session) {
-        throw new NotFoundException('Caisse session not found');
-      }
-      if (!session.is_active) {
-        throw new ConflictException('Caisse session is closed');
-      }
-
-      const productIds = [...requestedItems.keys()];
-      const products = await manager
-        .getRepository(Product)
-        .createQueryBuilder('product')
-        .setLock('pessimistic_write')
-        .innerJoin('product.inventory', 'inventory')
-        .andWhere('inventory.organization_id = :organizationId', {
-          organizationId: organizationId,
-        })
-        .andWhere('product.id IN (:...productIds)', { productIds })
-        .getMany();
-      const productsById = new Map(
-        products.map((product) => [product.id, product]),
-      );
-
-      if (products.length !== productIds.length) {
-        throw new NotFoundException('One or more products were not found');
-      }
-
-      let subtotalCents = 0;
-      for (const [productId, quantity] of requestedItems) {
-        const product = productsById.get(productId);
-        if (!product) {
-          throw new NotFoundException(`Product ${productId} not found`);
+        // Employee filter
+        if (query.employee && query.employee.toLowerCase() !== "all") {
+            qb.andWhere("(LOWER(user.FullName) = :emp OR user.id = :empId)", {
+                emp: query.employee.toLowerCase(),
+                empId: isNaN(Number(query.employee)) ? -1 : Number(query.employee),
+            });
         }
-        if (product.stock_quantity < quantity) {
-          throw new ConflictException(`Insufficient stock for ${product.name}`);
+
+        // Payment method filter (cast enum to text for lowercase comparison in Postgres)
+        if (query.payment && query.payment.toLowerCase() !== "all") {
+            qb.andWhere("LOWER(sale.payment_method::text) = :pm", { pm: query.payment.toLowerCase() });
         }
-        subtotalCents +=
-          Math.round(Number(product.selling_price) * 100) * quantity;
-      }
 
-      const subtotal = subtotalCents / 100;
-      const discount = dto.discount ?? 0;
-      if (discount > subtotal) {
-        throw new BadRequestException('Discount cannot exceed subtotal');
-      }
+        // Status filter (cast enum to text for lowercase comparison in Postgres)
+        if (query.status && query.status.toLowerCase() !== "all") {
+            const status = query.status.toLowerCase();
+            // Only allow valid statuses: paid, refunded
+            if (status === "paid" || status === "refunded") {
+                qb.andWhere("LOWER(sale.status::text) = :st", { st: status });
+            }
+        }
 
-      const total = Number((subtotal - discount).toFixed(2));
-      const paymentAmount = Number(dto.payment_amount.toFixed(2));
-      if (dto.payment_method === PaymentMethod.CASH && paymentAmount < total) {
-        throw new BadRequestException('Cash payment is less than the total');
-      }
-      if (dto.payment_method === PaymentMethod.TPE && paymentAmount !== total) {
-        throw new BadRequestException('TPE payment must equal the total');
-      }
+        qb.orderBy("sale.created_at", "DESC");
 
-      const sale = await manager.getRepository(Sale).save(
-        manager.getRepository(Sale).create({
-          organization_id: organizationId,
-          request_id: dto.request_id ?? null,
-          request_fingerprint: fingerprint,
-          user_id: userId,
-          caisse_session_id: session.id,
-          customer_id: dto.customer_id ?? null,
-          status: SaleStatus.PAID,
-          payment_method: dto.payment_method,
-          subtotal: subtotal.toFixed(2),
-          discount: discount.toFixed(2),
-          total: total.toFixed(2),
-        }),
-      );
+        const page = Math.max(1, query.page || 1);
+        const pageSize = Math.max(1, query.pageSize || 10);
+        qb.skip((page - 1) * pageSize).take(pageSize);
 
-      const saleItems: SaleItem[] = [];
-      const movements: StockMovement[] = [];
-      for (const [productId, quantity] of requestedItems) {
-        const product = productsById.get(productId);
-        if (!product) continue;
+        const [records, totalOrders] = await qb.getManyAndCount();
 
-        saleItems.push(
-          manager.getRepository(SaleItem).create({
-            sale_id: sale.id,
-            product_id: product.id,
-            quantity,
-            unit_price: Number(product.selling_price).toFixed(2),
-          }),
-        );
+        const formattedOrders = records.map((order) => {
+            const staffName = order.user?.FullName || "Staff";
+            const visuals = this.getEmployeeVisuals(staffName, order.user?.id || 1);
+            const custName = order.customer?.name || order.customer_name_cache || "Walk-in customer";
 
-        product.stock_quantity -= quantity;
-        movements.push(
-          manager.getRepository(StockMovement).create({
-            product_id: product.id,
-            user_id: userId,
-            type: StockMovementType.SALE,
-            quantity,
-            reference_id: String(sale.id),
-            note: `Sale #${sale.id}`,
-          }),
-        );
-      }
+            return {
+                id: order.order_number,
+                dbId: order.id,
+                customer: custName,
+                date: order.created_at.toISOString(),
+                employee: {
+                    id: order.user?.id,
+                    name: staffName,
+                    initials: visuals.initials,
+                    color: visuals.color,
+                },
+                payment: order.payment_method.charAt(0).toUpperCase() + order.payment_method.slice(1),
+                total: Number(order.total),
+                subtotal: Number(order.subtotal),
+                discount: Number(order.discount),
+                status: order.status,
+                currency,
+                itemsCount: order.items?.length || 0,
+            };
+        });
 
-      await manager.getRepository(SaleItem).save(saleItems);
-      await manager.getRepository(Payment).save(
-        manager.getRepository(Payment).create({
-          sale_id: sale.id,
-          method: dto.payment_method,
-          amount: paymentAmount.toFixed(2),
-        }),
-      );
-      await manager.getRepository(Product).save(products);
-      await manager.getRepository(StockMovement).save(movements);
+        const totalPages = Math.max(1, Math.ceil(totalOrders / pageSize));
 
-      if (dto.payment_method === PaymentMethod.CASH) {
-        session.expected_balance = Number(session.expected_balance) + total;
-        await manager.getRepository(CaisseSession).save(session);
-      }
-
-      const result = {
-        id: sale.id,
-        receipt_number: `SF${String(sale.id).padStart(6, '0')}`,
-        status: sale.status,
-        subtotal: Number(sale.subtotal),
-        discount: Number(sale.discount),
-        total: Number(sale.total),
-        payment_method: sale.payment_method,
-        payment_amount: paymentAmount,
-        change: Number(Math.max(paymentAmount - total, 0).toFixed(2)),
-        items: saleItems,
-      };
-      await manager
-        .getRepository(Sale)
-        .update(sale.id, { checkout_result: result });
-      return result;
-    });
-  }
-
-  async findAll(organizationId: number, page = 1, sessionId?: number) {
-    const [data, total] = await this.saleRepository.findAndCount({
-      where: {
-        organization_id: organizationId,
-        ...(sessionId && { caisse_session_id: sessionId }),
-      },
-      order: { id: 'DESC' },
-      take: 20,
-      skip: (page - 1) * 20,
-    });
-    return {
-      data: data.map((sale) =>
-        Object.assign(sale, {
-          receipt_number: 'SF' + String(sale.id).padStart(6, '0'),
-        }),
-      ),
-      meta: { page, total, total_pages: Math.ceil(total / 20) },
-    };
-  }
-
-  async findOne(id: number, organizationId: number) {
-    const sale = await this.saleRepository.findOne({
-      where: { id, organization_id: organizationId },
-      relations: { items: true, payments: true },
-    });
-
-    if (!sale) {
-      throw new NotFoundException('Sale not found');
+        return {
+            orders: formattedOrders,
+            totalOrders,
+            currentPage: page,
+            totalPages,
+            pageSize,
+        };
     }
 
-    return Object.assign(sale, {
-      receipt_number: `SF${String(sale.id).padStart(6, '0')}`,
-    });
-  }
+    async getStats(userId: number) {
+        const { orgId, org } = await this.getUserWithOrg(userId);
+        const currency = "MAD";
+
+        const totalCount = await this.saleRepo.count({ where: { organization_id: orgId } });
+
+        const rawTotalSales = await this.saleRepo
+            .createQueryBuilder("sale")
+            .select("SUM(sale.total)", "sum")
+            .where("sale.organization_id = :orgId", { orgId })
+            .andWhere("sale.status = :status", { status: SaleStatus.PAID })
+            .getRawOne();
+        const totalSalesAmount = Number(rawTotalSales?.sum || 0);
+
+        const paidCount = await this.saleRepo.count({
+            where: { organization_id: orgId, status: SaleStatus.PAID },
+        });
+
+        const refundedSales = await this.saleRepo
+            .createQueryBuilder("sale")
+            .select("COUNT(sale.id)", "count")
+            .addSelect("SUM(sale.total)", "sum")
+            .where("sale.organization_id = :orgId", { orgId })
+            .andWhere("sale.status = :status", { status: SaleStatus.REFUNDED })
+            .getRawOne();
+        const refundedCount = Number(refundedSales?.count || 0);
+        const refundedSum = Number(refundedSales?.sum || 0);
+
+        const paidPct = totalCount > 0 ? ((paidCount / totalCount) * 100).toFixed(1) : "0";
+
+        return [
+            {
+                title: "Total Sales",
+                value: totalSalesAmount.toLocaleString("en-US"),
+                currency,
+                tone: "indigo",
+                foot: `${paidCount} paid orders (${paidPct}%)`,
+            },
+            {
+                title: "Refunded",
+                value: refundedSum.toLocaleString("en-US"),
+                currency,
+                tone: "red",
+                foot: `${refundedCount} refunded orders`,
+            },
+            {
+                title: "Conversion",
+                value: paidPct,
+                tone: "green",
+                foot: "Paid / Total orders",
+            },
+        ];
+    }
+
+    async getSaleDetails(orderIdentifier: string, userId: number) {
+        const { orgId, org } = await this.getUserWithOrg(userId);
+
+        const isNumeric = /^\d+$/.test(orderIdentifier);
+        const sale = await this.saleRepo.findOne({
+            where: isNumeric
+                ? [{ id: Number(orderIdentifier), organization_id: orgId }, { order_number: orderIdentifier, organization_id: orgId }]
+                : [{ order_number: orderIdentifier, organization_id: orgId }],
+            relations: { items: true, payments: true, customer: true, user: true },
+        });
+
+        if (!sale) {
+            throw new NotFoundException(`Sale ${orderIdentifier} not found`);
+        }
+
+        const staffName = sale.user?.FullName || "Staff";
+        const visuals = this.getEmployeeVisuals(staffName, sale.user?.id || 1);
+        const custName = sale.customer?.name || sale.customer_name_cache || "Walk-in customer";
+
+        return {
+            id: sale.order_number,
+            dbId: sale.id,
+            customer: custName,
+            date: sale.created_at.toISOString(),
+            employee: {
+                id: sale.user?.id,
+                name: staffName,
+                initials: visuals.initials,
+                color: visuals.color,
+            },
+            payment: sale.payment_method.charAt(0).toUpperCase() + sale.payment_method.slice(1),
+            total: Number(sale.total),
+            subtotal: Number(sale.subtotal),
+            discount: Number(sale.discount),
+            status: sale.status,
+            currency: org.currency || "MAD",
+            items: sale.items?.map((item) => ({
+                id: item.id,
+                productName: item.product_name_cache || `Product ${item.product_id}`,
+                quantity: item.quantity,
+                unitPrice: Number(item.unit_price),
+                lineTotal: Number(item.unit_price) * item.quantity,
+            })) || [],
+            payments: sale.payments?.map((p) => ({
+                method: p.method,
+                amount: Number(p.amount),
+            })) || [],
+        };
+    }
+
+    async createSale(dto: CreateSaleDto, userId: number) {
+        const { user, orgId, org } = await this.getUserWithOrg(userId);
+
+        const items = dto.items || [];
+        if (items.length === 0) {
+            throw new BadRequestException("At least one item is required");
+        }
+
+        let customerId: number | null = null;
+        let customerNameCache = "Walk-in customer";
+
+        if (dto.customer_id) {
+            const customer = await this.customerRepo.findOne({
+                where: { id: dto.customer_id, organization_id: orgId },
+            });
+            if (customer) {
+                customerId = customer.id;
+                customerNameCache = customer.name;
+            }
+        }
+
+        const caisseSessionId = dto.caisse_session_id;
+
+        const paymentMethod = dto.payment_method;
+        const status = SaleStatus.PAID;
+        const discount = dto.discount || 0;
+
+        let subtotal = 0;
+        const saleItemsData = [];
+
+        for (const item of items) {
+            const product = await this.productRepo.findOne({
+                where: { id: item.product_id },
+            });
+            if (!product) {
+                throw new BadRequestException(`Product ${item.product_id} not found`);
+            }
+            if (product.stock_quantity < item.quantity) {
+                throw new BadRequestException(`Insufficient stock for ${product.name}`);
+            }
+            const unitPrice = Number(product.selling_price);
+            subtotal += unitPrice * item.quantity;
+
+            saleItemsData.push({
+                product_id: product.id,
+                product_name_cache: product.name,
+                quantity: item.quantity,
+                unit_price: unitPrice,
+            });
+        }
+
+        const total = Number((subtotal - discount).toFixed(2));
+        const paymentAmount = Number(dto.payment_amount.toFixed(2));
+
+        if (paymentMethod === PaymentMethod.CASH && paymentAmount < total) {
+            throw new BadRequestException('Cash payment is less than the total');
+        }
+        if (paymentMethod === PaymentMethod.TPE && paymentAmount !== total) {
+            throw new BadRequestException('TPE payment must equal the total');
+        }
+
+        const orderNumber = `SO-${orgId}-${Date.now().toString().slice(-6)}${Math.floor(100 + Math.random() * 900)}`;
+
+        const sale = this.saleRepo.create({
+            order_number: orderNumber,
+            organization_id: orgId,
+            user_id: user.id,
+            customer_id: customerId,
+            customer_name_cache: customerNameCache,
+            caisse_session_id: caisseSessionId,
+            status,
+            payment_method: paymentMethod,
+            subtotal: subtotal.toFixed(2),
+            discount: discount.toFixed(2),
+            total: total.toFixed(2),
+        } as DeepPartial<Sale>);
+
+        const saved = await this.saleRepo.save(sale);
+        const savedSale = Array.isArray(saved) ? saved[0] : saved;
+
+        const saleItems = saleItemsData.map((item) =>
+            this.saleItemRepo.create({
+                sale_id: savedSale.id,
+                ...item,
+            }),
+        );
+        await this.saleItemRepo.save(saleItems);
+
+        await this.paymentRepo.save(
+            this.paymentRepo.create({
+                sale_id: savedSale.id,
+                method: paymentMethod,
+                amount: paymentAmount,
+            }),
+        );
+
+        // Update product stock quantities
+        for (const item of saleItemsData) {
+            const product = await this.productRepo.findOne({
+                where: { id: item.product_id },
+            });
+            if (product) {
+                product.stock_quantity -= item.quantity;
+                await this.productRepo.save(product);
+            }
+        }
+
+        // Update caisse session balance for cash payments
+        if (paymentMethod === PaymentMethod.CASH) {
+            const session = await this.dataSource.getRepository(CaisseSession).findOne({ where: { id: caisseSessionId } });
+            if (session) {
+                session.expected_balance = Number(session.expected_balance) + paymentAmount;
+                await this.dataSource.getRepository(CaisseSession).save(session);
+            }
+        }
+
+        return {
+            id: savedSale.order_number,
+            dbId: savedSale.id,
+            customer: customerNameCache,
+            date: savedSale.created_at.toISOString(),
+            employee: {
+                id: user.id,
+                name: user.FullName,
+                initials: this.getEmployeeVisuals(user.FullName || "Staff", user.id).initials,
+                color: this.getEmployeeVisuals(user.FullName || "Staff", user.id).color,
+            },
+            payment: paymentMethod.charAt(0).toUpperCase() + paymentMethod.slice(1),
+            total,
+            subtotal,
+            discount,
+            status: savedSale.status,
+            currency: org.currency || "MAD",
+            itemsCount: items.length,
+        };
+    }
+
+    async refundSale(orderIdentifier: string, dto: RefundSaleDto, userId: number) {
+        const { orgId } = await this.getUserWithOrg(userId);
+
+        const isNumeric = /^\d+$/.test(orderIdentifier);
+        const sale = await this.saleRepo.findOne({
+            where: isNumeric
+                ? [{ id: Number(orderIdentifier), organization_id: orgId }, { order_number: orderIdentifier, organization_id: orgId }]
+                : [{ order_number: orderIdentifier, organization_id: orgId }],
+        });
+
+        if (!sale) {
+            throw new NotFoundException(`Sale ${orderIdentifier} not found`);
+        }
+
+        if (sale.status === SaleStatus.REFUNDED) {
+            throw new BadRequestException("Sale is already fully refunded");
+        }
+
+        const refundAmount = dto.amount || Number(sale.total);
+
+        const refund = this.refundRepo.create({
+            sale_id: sale.id,
+            amount: refundAmount,
+            reason: dto.reason || "Customer return",
+            processed_by: userId,
+        });
+        await this.refundRepo.save(refund);
+
+        sale.status = SaleStatus.REFUNDED;
+        await this.saleRepo.save(sale);
+
+        return {
+            message: `Sale ${orderIdentifier} refunded successfully`,
+            refund: {
+                amount: refundAmount,
+                reason: dto.reason || "Customer return",
+            },
+        };
+    }
 }

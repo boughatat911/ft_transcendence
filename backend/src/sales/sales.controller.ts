@@ -1,64 +1,51 @@
-import { UseGuards } from '@nestjs/common';
-import { AuthGuard } from '../users/Guards/auth.guards.js';
-import { CurrentUser } from '../users/Decorator/current-user.decorator.js';
-import { UsersService } from '../users/users.service.js';
-import type { JWTpayloadtypes } from '../utils/types.js';
-import {
-  Body,
-  BadRequestException,
-  Query,
-  DefaultValuePipe,
-  Controller,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-} from '@nestjs/common';
-import { CreateSaleDto } from './dto/create-sale.dto.js';
-import { SalesService } from './sales.service.js';
+import { Controller, Get, Post, Body, Param, Query, UseGuards } from "@nestjs/common";
+import { SalesService } from "./sales.service.js";
+import { QuerySalesDto } from "./dto/query-sales.dto.js";
+import { CreateSaleDto, RefundSaleDto } from "./dto/create-sale.dto.js";
+import { AuthGuard } from "../users/Guards/auth.guards.js";
+import { CurrentUser } from "../users/Decorator/current-user.decorator.js";
+import type { JWTpayloadtypes } from "../utils/types.js";
 
+@Controller("sales")
 @UseGuards(AuthGuard)
-@Controller('sales')
 export class SalesController {
-  constructor(
-    private readonly salesService: SalesService,
-    private readonly usersService: UsersService,
-  ) {}
+    constructor(private readonly salesService: SalesService) {}
 
-  @Post()
-  async create(
-    @Body() dto: CreateSaleDto,
-    @CurrentUser() payload: JWTpayloadtypes,
-  ) {
-    const organizationId = await this.usersService.getOrganizationId(
-      payload.id,
-    );
-    return this.salesService.create(dto, organizationId, payload.id);
-  }
+    @Get()
+    getSales(
+        @Query() query: QuerySalesDto,
+        @CurrentUser() payload: JWTpayloadtypes,
+    ) {
+        return this.salesService.getSales(query, payload.id);
+    }
 
-  @Get()
-  async findAll(
-    @CurrentUser() payload: JWTpayloadtypes,
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
-    @Query('session_id', new ParseIntPipe({ optional: true }))
-    sessionId?: number,
-  ) {
-    if (page < 1 || (sessionId !== undefined && sessionId < 1))
-      throw new BadRequestException('Invalid page or session');
-    const organizationId = await this.usersService.getOrganizationId(
-      payload.id,
-    );
-    return this.salesService.findAll(organizationId, page, sessionId);
-  }
+    @Get("stats")
+    getStats(@CurrentUser() payload: JWTpayloadtypes) {
+        return this.salesService.getStats(payload.id);
+    }
 
-  @Get(':id')
-  async findOne(
-    @Param('id', ParseIntPipe) id: number,
-    @CurrentUser() payload: JWTpayloadtypes,
-  ) {
-    const organizationId = await this.usersService.getOrganizationId(
-      payload.id,
-    );
-    return this.salesService.findOne(id, organizationId);
-  }
+    @Get(":id")
+    getSaleDetails(
+        @Param("id") id: string,
+        @CurrentUser() payload: JWTpayloadtypes,
+    ) {
+        return this.salesService.getSaleDetails(id, payload.id);
+    }
+
+    @Post()
+    createSale(
+        @Body() dto: CreateSaleDto,
+        @CurrentUser() payload: JWTpayloadtypes,
+    ) {
+        return this.salesService.createSale(dto, payload.id);
+    }
+
+    @Post(":id/refund")
+    refundSale(
+        @Param("id") id: string,
+        @Body() dto: RefundSaleDto,
+        @CurrentUser() payload: JWTpayloadtypes,
+    ) {
+        return this.salesService.refundSale(id, dto, payload.id);
+    }
 }

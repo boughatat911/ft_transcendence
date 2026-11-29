@@ -5,7 +5,7 @@ export type Purchase = {
   date: string;
   items: number;
   total: number;
-  status: "Paid" | "Pending" | "Partial";
+  status: "Paid" | "Pending";
 };
 
 export type TopSupplier = {
