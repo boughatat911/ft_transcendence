@@ -5,10 +5,8 @@ import Link from 'next/link';
 import {
   ShoppingCart,
   Check,
-  Clock,
   RotateCcw,
   Plus,
-  CheckCircle2,
 } from "lucide-react";
 import PageHead from "@/components/ui/PageHead";
 import Table from "@/components/sales/Table";
@@ -18,6 +16,7 @@ import OrderDetailsDialog from "@/components/sales/OrderDetailsDialog";
 import type { Order, SalesStat } from "@/components/sales/types";
 import { getApiBase, authFetch } from "@/utils/api";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
+import { useToast } from "@/components/ui/ToastProvider";
 
 const pageSize = 5;
 
@@ -39,16 +38,15 @@ export default function SalesPage() {
   const [stats, setStats] = useState<SalesStat[]>([]);
   const [totalOrders, setTotalOrders] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
-  const [toast, setToast] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const statusTabItems = [
     { value: "All", label: "All" },
     { value: "Paid", label: "Paid" },
-    { value: "Pending", label: "Pending" },
     { value: "Refunded", label: "Refunded" },
-    { value: "Cancelled", label: "Cancelled" },
   ];
+
+  const { toast } = useToast();
 
   const fetchStats = useCallback(async () => {
     try {
@@ -135,12 +133,12 @@ export default function SalesPage() {
         throw new Error(errData.message || "Failed to process refund");
       }
 
-      setToast(`Order ${orderId} refunded successfully`);
+      toast(`Order ${orderId} refunded successfully`, "success");
       setActiveOrder(null);
       await fetchOrders();
       await fetchStats();
     } catch (err: any) {
-      setToast(err.message || "Error issuing refund");
+      toast(err.message || "Error issuing refund", "error");
     }
   };
 
@@ -152,20 +150,12 @@ export default function SalesPage() {
     fetchOrders();
   }, [fetchOrders]);
 
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 3500);
-    return () => clearTimeout(timer);
-  }, [toast]);
-
   const attachStatIcon = (title: string) => {
     switch (title.toLowerCase()) {
       case "total sales":
         return <ShoppingCart className="h-4 w-4 stroke-[1.9]" />;
       case "paid orders":
         return <Check className="h-4 w-4 stroke-[2.2]" />;
-      case "unpaid orders":
-        return <Clock className="h-4 w-4 stroke-[1.9]" />;
       case "refunded":
         return <RotateCcw className="h-4 w-4 stroke-[1.9]" />;
       default:
@@ -206,13 +196,6 @@ export default function SalesPage() {
         </div>
       </PageHead>
 
-      {/* Toast notification */}
-      {toast && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-700 flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-          <CheckCircle2 className="h-4 w-4" /> {toast}
-        </div>
-      )}
-
       {/* KPI Cards Grid */}
       {stats.length > 0 && <SalesStats stats={stats} />}
 
@@ -237,8 +220,7 @@ export default function SalesPage() {
           paymentMethodOptions={[
             { value: "all", label: "All payment methods" },
             { value: "Cash", label: "Cash" },
-            { value: "Card", label: "Card" },
-            { value: "Transfer", label: "Transfer" },
+            { value: "TPE", label: "TPE" },
           ]}
           selectedStatus={selectedStatus}
           onStatusChange={(val) => {

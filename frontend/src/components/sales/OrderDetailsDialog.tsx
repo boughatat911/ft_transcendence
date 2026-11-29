@@ -71,7 +71,7 @@ export default function OrderDetailsDialog({ order, onClose, onRefund }: Props) 
             </div>
 
             <DialogFooter className="gap-2 sm:gap-2">
-              {order.status !== "refunded" && order.status !== "cancelled" && onRefund && (
+              {order.status !== "refunded" && onRefund && (
                 <button
                   type="button"
                   onClick={() => onRefund(order.id)}

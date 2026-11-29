@@ -1,6 +1,6 @@
 import type { AvatarColor } from "./EmployeeAvatar";
 
-export type OrderStatus = "paid" | "pending" | "refunded" | "cancelled";;
+export type OrderStatus = "paid" | "refunded";
 
 export type Order = {
   id: string;
