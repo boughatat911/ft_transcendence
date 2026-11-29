@@ -1,5 +1,5 @@
 import StatisticCard from "@/components/sales/StatisticCard";
-import { PurchaseStat } from "./types";
+import type { PurchaseStat } from "./types";
 
 type Props = {
   stats: PurchaseStat[];

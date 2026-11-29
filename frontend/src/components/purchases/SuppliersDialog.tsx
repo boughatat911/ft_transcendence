@@ -36,7 +36,7 @@ export default function SuppliersDialog({ open, onClose, suppliers, onAddSupplie
       setError("Supplier name must be at least 2 characters.");
       return;
     }
-    if (supplierList.includes(trimmed)) {
+    if (supplierList.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
       setError("Supplier already exists.");
       return;
     }

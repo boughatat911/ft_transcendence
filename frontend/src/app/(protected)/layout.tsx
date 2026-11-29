@@ -6,6 +6,7 @@ import '../globals.css';
 import DashboardShell from '@/components/DashboardShell';
 import { AuthContext } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
+import { ToastProvider } from '@/components/ui/ToastProvider';
 
 
 export default function ProtectedPageLayout({ children }: { children: ReactNode }) {
@@ -83,9 +84,11 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
   }
 
   return (
-    <>
-      <h1 className='font-xl bg-red-500'>ProtectedPageLayout</h1>
-      {children}
-    </>
+    <ToastProvider>
+      <DashboardShell>
+        {/* <h1 className='font-xl bg-red-500'>ProtectedPageLayout</h1> */}
+        {children}
+      </DashboardShell>
+    </ToastProvider>
   );
 }

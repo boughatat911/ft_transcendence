@@ -49,6 +49,7 @@ export class UsersController {
     public getCurrentUser(@CurrentUser() payload: JWTpayloadtypes) {
         return this.userservice.getcurrentUser(payload.id);
     }
+	
 
     @Get()
     @Roles(userType.ADMIN)
