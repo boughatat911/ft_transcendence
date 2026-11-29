@@ -15,7 +15,6 @@ export default function WithSidebarPageLayout({ children }: { children: ReactNod
   
   return (
     <DashboardShell>
-      <h1 className='font-xl bg-red-500'>WithSidebarPageLayout</h1>
       {children}
     </DashboardShell>
   );
