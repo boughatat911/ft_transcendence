@@ -9,10 +9,10 @@ import type { Relation } from "typeorm";
 export class Organization {
     @PrimaryGeneratedColumn()
     id : number;
-            
+
     @Column({ nullable: true, unique: true })
     organization_name: string;
-    
+
     @Column({type: "varchar", nullable: true})
     phoneNumber : string;
 
@@ -21,6 +21,33 @@ export class Organization {
 
     @Column({type: "varchar", length: 300, nullable: true})
     address: string;
+
+    @Column({ type: "varchar", length: 10, default: "MAD" })
+    currency: string;
+
+    @Column({ type: "varchar", length: 10, default: "en" })
+    language: string;
+
+    @Column({ type: "boolean", default: false })
+    rtl: boolean;
+
+    @Column({ type: "varchar", length: 20, default: "DD/MM/YYYY" })
+    date_format: string;
+
+    @Column({ type: "boolean", default: true })
+    notify_low_stock: boolean;
+
+    @Column({ type: "boolean", default: true })
+    notify_daily_caisse: boolean;
+
+    @Column({ type: "boolean", default: true })
+    notify_refunds: boolean;
+
+    @Column({ type: "boolean", default: false })
+    notify_weekly_digest: boolean;
+
+    @Column({ type: "varchar", nullable: true })
+    business_type: string;
 
     @Column({ type: "int" })
     ownerUserId: number;
@@ -31,7 +58,7 @@ export class Organization {
 
     @CreateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP})
     createDat : Date;
-    
+
     @UpdateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP, onUpdate : CURRENT_TIMESTAMP})
     updateDat : Date;
 }

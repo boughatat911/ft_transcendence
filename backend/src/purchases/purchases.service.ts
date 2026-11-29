@@ -1,0 +1,368 @@
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository, DataSource } from "typeorm";
+import { Purchase } from "./entities/purchase.entity.js";
+import { PurchaseItem } from "./entities/purchase-item.entity.js";
+import { Supplier } from "../inventory/entities/supplier.entity.js";
+import { User } from "../users/user.Entity.js";
+import { Sale } from "../sales/entities/sale.entity.js";
+import { QueryPurchasesDto, CreateSupplierDto } from "./dto/query-purchases.dto.js";
+import { CreatePurchaseDto, UpdatePurchaseStatusDto } from "./dto/create-purchase.dto.js";
+import { PurchaseStatus, SaleStatus } from "../utils/enums.js";
+import { Organization } from "../organization/entities/organization.entity.js";
+
+@Injectable()
+export class PurchasesService {
+    constructor(
+        @InjectRepository(Purchase)
+        private readonly purchaseRepo: Repository<Purchase>,
+        @InjectRepository(PurchaseItem)
+        private readonly purchaseItemRepo: Repository<PurchaseItem>,
+        @InjectRepository(Supplier)
+        private readonly supplierRepo: Repository<Supplier>,
+        @InjectRepository(User)
+        private readonly userRepo: Repository<User>,
+        @InjectRepository(Sale)
+        private readonly saleRepo: Repository<Sale>,
+        private readonly dataSource: DataSource,
+    ) {}
+
+    private async getUserWithOrg(userId: number): Promise<{ user: User; orgId: number; org: Organization }> {
+        const user = await this.userRepo.findOne({ where: { id: userId } });
+        if (!user || !user.organization_id) {
+            throw new ForbiddenException("Organization not found for this user");
+        }
+        const org = await this.dataSource.getRepository(Organization).findOne({ where: { id: user.organization_id } });
+        return { user, orgId: user.organization_id as number, org: org || ({} as Organization) };
+    }
+
+    private getSupplierInitials(name: string): string {
+        if (!name) return "SU";
+        const parts = name.split(" ").filter(Boolean);
+        if (parts.length >= 2) {
+            return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+        return name.slice(0, 2).toUpperCase();
+    }
+
+    private formatDate(date: Date): string {
+        return new Intl.DateTimeFormat("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+        }).format(new Date(date));
+    }
+
+    async getPurchases(query: QueryPurchasesDto, userId: number) {
+        const { orgId, org } = await this.getUserWithOrg(userId);
+
+        const qb = this.purchaseRepo
+            .createQueryBuilder("p")
+            .leftJoinAndSelect("p.supplier", "supplier")
+            .where("p.organization_id = :orgId", { orgId });
+
+        // Status filter (cast enum to text for lowercase comparison in Postgres)
+        if (query.status && query.status.toLowerCase() !== "all") {
+            qb.andWhere("LOWER(p.status::text) = :st", { st: query.status.toLowerCase() });
+        }
+
+        // Supplier filter
+        if (query.supplier && query.supplier.toLowerCase() !== "all suppliers" && query.supplier.toLowerCase() !== "all") {
+            qb.andWhere("(LOWER(supplier.name) = :sup OR LOWER(p.supplier_name_cache) = :sup)", {
+                sup: query.supplier.toLowerCase(),
+            });
+        }
+
+        // Search query
+        if (query.search && query.search.trim()) {
+            const s = `%${query.search.trim().toLowerCase()}%`;
+            qb.andWhere(
+                "(LOWER(p.purchase_order_number) LIKE :s OR LOWER(supplier.name) LIKE :s OR LOWER(p.supplier_name_cache) LIKE :s)",
+                { s },
+            );
+        }
+
+        qb.orderBy("p.created_at", "DESC");
+
+        const page = Math.max(1, query.page || 1);
+        const pageSize = Math.max(1, query.pageSize || 4);
+        qb.skip((page - 1) * pageSize).take(pageSize);
+
+        const [records, totalPurchases] = await qb.getManyAndCount();
+
+        const formatted = records.map((p) => {
+            const supName = p.supplier?.name || p.supplier_name_cache || "Supplier";
+            const initials = this.getSupplierInitials(supName);
+            const statusCapitalized =
+                p.status.charAt(0).toUpperCase() + p.status.slice(1).toLowerCase();
+
+            return {
+                id: p.purchase_order_number,
+                dbId: p.id,
+                supplier: supName,
+                initials,
+                date: this.formatDate(p.created_at),
+                items: p.items_count,
+                total: Number(p.total),
+                currency: org.currency || "MAD",
+                status: statusCapitalized as "Paid" | "Pending" | "Partial",
+            };
+        });
+
+        const totalPages = Math.max(1, Math.ceil(totalPurchases / pageSize));
+
+        return {
+            purchases: formatted,
+            totalPurchases,
+            currentPage: page,
+            totalPages,
+            pageSize,
+        };
+    }
+
+    async getStats(userId: number) {
+        const { orgId, org } = await this.getUserWithOrg(userId);
+        const currency = org.currency || "MAD";
+
+        const now = new Date();
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0);
+
+        // Total purchases this month
+        const rawTotalMonth = await this.purchaseRepo
+            .createQueryBuilder("p")
+            .select("SUM(p.total)", "sum")
+            .where("p.organization_id = :orgId", { orgId })
+            .andWhere("p.created_at >= :startOfMonth", { startOfMonth })
+            .getRawOne();
+        const totalPurchasesMonth = Number(rawTotalMonth?.sum || 0);
+
+        // Pending payments
+        const rawPending = await this.purchaseRepo
+            .createQueryBuilder("p")
+            .select("SUM(p.total)", "sum")
+            .addSelect("COUNT(DISTINCT p.supplier_id)", "supCount")
+            .where("p.organization_id = :orgId", { orgId })
+            .andWhere("p.status = :st", { st: PurchaseStatus.PENDING })
+            .getRawOne();
+        const pendingTotal = Number(rawPending?.sum || 0);
+        const pendingSuppliers = Number(rawPending?.supCount || 0);
+
+        // Paid this month
+        const rawPaid = await this.purchaseRepo
+            .createQueryBuilder("p")
+            .select("SUM(p.total)", "sum")
+            .addSelect("COUNT(p.id)", "count")
+            .where("p.organization_id = :orgId", { orgId })
+            .andWhere("p.status = :st", { st: PurchaseStatus.PAID })
+            .andWhere("p.created_at >= :startOfMonth", { startOfMonth })
+            .getRawOne();
+        const paidThisMonthTotal = Number(rawPaid?.sum || 0);
+        const paidOrdersCount = Number(rawPaid?.count || 0);
+
+        // Active suppliers count
+        const activeSuppliersCount = await this.supplierRepo.count({
+            where: { organization_id: orgId },
+        });
+
+        return [
+            {
+                title: "Total Purchases",
+                value: totalPurchasesMonth,
+                currency,
+                tone: "indigo",
+                foot: "This month",
+            },
+            {
+                title: "Pending Payments",
+                value: pendingTotal,
+                currency,
+                tone: "amber",
+                foot: `${pendingSuppliers} suppliers waiting`,
+            },
+            {
+                title: "Paid This Month",
+                value: paidThisMonthTotal,
+                currency,
+                tone: "green",
+                foot: `${paidOrdersCount} purchase orders`,
+            },
+            {
+                title: "Active Suppliers",
+                value: Math.max(1, activeSuppliersCount),
+                tone: "sky",
+                foot: "Registered partners",
+            },
+        ];
+    }
+
+    async getChart(userId: number) {
+        const { orgId } = await this.getUserWithOrg(userId);
+
+        const months: string[] = [];
+        const sales: number[] = [];
+        const purchases: number[] = [];
+
+        const now = new Date();
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+        for (let i = 5; i >= 0; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            const start = new Date(d.getFullYear(), d.getMonth(), 1, 0, 0, 0);
+            const end = new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59, 999);
+
+            months.push(monthNames[d.getMonth()]);
+
+            const salesMonth = await this.saleRepo
+                .createQueryBuilder("s")
+                .select("SUM(s.total)", "sum")
+                .where("s.organization_id = :orgId", { orgId })
+                .andWhere("s.status = :st", { st: SaleStatus.PAID })
+                .andWhere("s.created_at BETWEEN :start AND :end", { start, end })
+                .getRawOne();
+            sales.push(Number(salesMonth?.sum || 0));
+
+            const purchasesMonth = await this.purchaseRepo
+                .createQueryBuilder("p")
+                .select("SUM(p.total)", "sum")
+                .where("p.organization_id = :orgId", { orgId })
+                .andWhere("p.created_at BETWEEN :start AND :end", { start, end })
+                .getRawOne();
+            purchases.push(Number(purchasesMonth?.sum || 0));
+        }
+
+        return { months, sales, purchases };
+    }
+
+    async getTopSuppliers(userId: number) {
+        const { orgId } = await this.getUserWithOrg(userId);
+
+        const raw = await this.purchaseRepo
+            .createQueryBuilder("p")
+            .select("COALESCE(supplier.name, p.supplier_name_cache, 'Supplier')", "name")
+            .addSelect("SUM(p.total)", "totalSpend")
+            .leftJoin("p.supplier", "supplier")
+            .where("p.organization_id = :orgId", { orgId })
+            .groupBy("COALESCE(supplier.name, p.supplier_name_cache, 'Supplier')")
+            .orderBy('"totalSpend"', "DESC")
+            .limit(5)
+            .getRawMany();
+
+        if (raw.length === 0) {
+            return [];
+        }
+
+        const maxSpend = Math.max(...raw.map((r) => Number(r.totalSpend || 0)), 1);
+
+        return raw.map((r) => {
+            const val = Number(r.totalSpend || 0);
+            const pct = Math.round((val / maxSpend) * 100);
+            return {
+                name: r.name,
+                value: `${val.toLocaleString("en-US")} MAD`,
+                pct,
+            };
+        });
+    }
+
+    async getSuppliers(userId: number) {
+        const { orgId } = await this.getUserWithOrg(userId);
+
+        const suppliers = await this.supplierRepo.find({
+            where: { organization_id: orgId },
+            order: { name: "ASC" },
+        });
+
+        const names = suppliers.map((s) => s.name);
+        return ["All suppliers", ...names];
+    }
+
+    async addSupplier(dto: CreateSupplierDto, userId: number) {
+        const { orgId } = await this.getUserWithOrg(userId);
+
+        const name = dto.name.trim();
+        const existing = await this.supplierRepo.findOne({
+            where: { name, organization_id: orgId },
+        });
+
+        if (existing) {
+            throw new BadRequestException("A supplier with this name already exists");
+        }
+
+        const supplier = this.supplierRepo.create({
+            name,
+            phone: dto.phone?.trim() || null,
+            email: dto.email?.trim() || null,
+            organization_id: orgId,
+        });
+
+        const saved = await this.supplierRepo.save(supplier);
+        return { message: `Supplier "${name}" added successfully`, supplier: saved };
+    }
+
+    async createPurchase(dto: CreatePurchaseDto, userId: number) {
+        const { user, orgId } = await this.getUserWithOrg(userId);
+
+        const supName = dto.supplier.trim();
+        let supplier = await this.supplierRepo.findOne({
+            where: { name: supName, organization_id: orgId },
+        });
+
+        if (!supplier) {
+            supplier = this.supplierRepo.create({
+                name: supName,
+                organization_id: orgId,
+            });
+            supplier = await this.supplierRepo.save(supplier);
+        }
+
+        const poNumber = `#PO-${orgId}-${Date.now().toString().slice(-6)}${Math.floor(100 + Math.random() * 900)}`;
+
+        const purchase = this.purchaseRepo.create({
+            purchase_order_number: poNumber,
+            organization_id: orgId,
+            supplier_id: supplier.id,
+            supplier_name_cache: supplier.name,
+            user_id: user.id,
+            status: dto.status || PurchaseStatus.PENDING,
+            subtotal: dto.total,
+            total: dto.total,
+            items_count: dto.items,
+            due_date: dto.dueDate ? new Date(dto.dueDate) : null,
+        });
+
+        const saved = await this.purchaseRepo.save(purchase);
+
+        return {
+            id: saved.purchase_order_number,
+            dbId: saved.id,
+            supplier: supplier.name,
+            initials: this.getSupplierInitials(supplier.name),
+            date: this.formatDate(saved.created_at),
+            items: saved.items_count,
+            total: Number(saved.total),
+            status: saved.status.charAt(0).toUpperCase() + saved.status.slice(1).toLowerCase(),
+            message: "Purchase order created successfully",
+        };
+    }
+
+    async updateStatus(orderIdentifier: string, status: PurchaseStatus, userId: number) {
+        const { orgId } = await this.getUserWithOrg(userId);
+
+        const isNumeric = /^\d+$/.test(orderIdentifier);
+        const purchase = await this.purchaseRepo.findOne({
+            where: isNumeric
+                ? [{ id: Number(orderIdentifier), organization_id: orgId }, { purchase_order_number: orderIdentifier, organization_id: orgId }]
+                : [{ purchase_order_number: orderIdentifier, organization_id: orgId }],
+        });
+
+        if (!purchase) throw new NotFoundException(`Purchase order ${orderIdentifier} not found`);
+
+        purchase.status = status;
+        await this.purchaseRepo.save(purchase);
+
+        return {
+            message: `Purchase order marked as ${status}`,
+            purchase,
+        };
+    }
+}

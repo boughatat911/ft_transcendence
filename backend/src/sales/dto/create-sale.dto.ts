@@ -7,6 +7,7 @@ import {
   IsInt,
   IsNumber,
   IsOptional,
+  IsString,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -59,4 +60,15 @@ export class CreateSaleDto {
   @Min(1)
   @IsOptional()
   customer_id?: number;
+}
+
+export class RefundSaleDto {
+    @IsOptional()
+    @IsNumber()
+    @Min(0.01)
+    amount?: number;
+
+    @IsOptional()
+    @IsString()
+    reason?: string;
 }
