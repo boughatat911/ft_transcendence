@@ -2,18 +2,24 @@ FROM node:22-alpine AS base
 
 WORKDIR /app
 
-COPY package.json .
-COPY package-lock.json* .
+COPY package.json package-lock.json ./
 
 RUN npm install
 
 COPY . .
 
+ARG BACKEND_URL=http://backend:5000
+ENV BACKEND_URL=$BACKEND_URL
+
 RUN npm run build
 
 # Production image – use a smaller runtime
 FROM node:22-alpine AS runner
+
 WORKDIR /app
+
+ARG BACKEND_URL=http://backend:5000
+ENV BACKEND_URL=$BACKEND_URL
 
 COPY --from=base /app/.next ./.next
 COPY --from=base /app/public ./public

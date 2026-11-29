@@ -1,22 +1,82 @@
-.PHONY: up down logs ps psql tools reset
+.DEFAULT_GOAL := help
+
+ENV_FILE ?= .env
+export ENV_FILE := $(abspath $(ENV_FILE))
+COMPOSE := docker compose --env-file "$(ENV_FILE)" -f docker-compose.yml
+
+.PHONY: help config up down logs ps psql \
+	docker-up docker-down docker-logs \
+	backend frontend dev build lint seed-demo-products reset re build-local
+
+help:
+	@echo "make config              Validate Docker Compose configuration"
+	@echo "make up                  Build and start Docker services"
+	@echo "make down                Stop Docker services"
+	@echo "make logs                Follow Docker service logs"
+	@echo "make ps                  Show Docker service status"
+	@echo "make psql                Open PostgreSQL"
+	@echo "make docker-up           Start PostgreSQL only"
+	@echo "make docker-logs         Follow PostgreSQL logs"
+	@echo "make backend             Start backend locally in watch mode"
+	@echo "make frontend            Start frontend locally"
+	@echo "make dev                 Start PostgreSQL and both local servers"
+	@echo "make build               Build Docker images"
+	@echo "make lint                Lint backend and frontend"
+	@echo "make seed-demo-products  Add demo products"
+
+config:
+	$(COMPOSE) config --quiet
 
 up:
-	docker compose up -d
+	$(COMPOSE) up -d --build
 
 down:
-	docker compose down
+	$(COMPOSE) down
 
 logs:
-	docker compose logs -f postgres
+	$(COMPOSE) logs -f
 
 ps:
-	docker compose ps
+	$(COMPOSE) ps
 
 psql:
-	docker compose exec postgres sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+	$(COMPOSE) exec postgres sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
 
-tools:
-	docker compose --profile tools up -d
+docker-up:
+	$(COMPOSE) up -d postgres
 
+docker-down: down
+
+docker-logs:
+	$(COMPOSE) logs -f postgres
+
+backend:
+	cd backend && npm run start:dev
+
+frontend:
+	cd frontend && npm run dev
+
+dev: docker-up
+	$(MAKE) -j2 backend frontend
+
+build:
+	$(COMPOSE) build
+
+build-local:
+	cd backend && npm run build
+	cd frontend && npm run build
+
+lint:
+	cd backend && npm run lint
+	cd frontend && npm run lint
+
+seed-demo-products:
+	$(COMPOSE) exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' < backend/scripts/seed-demo-products.sql
+# Explicitly destructive: removes database volumes only when requested.
 reset:
-	docker compose down -v
+	$(COMPOSE) down -v
+
+re:
+	$(MAKE) down
+	$(MAKE) build
+	$(MAKE) up

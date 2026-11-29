@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CheckCircle2 } from "lucide-react";
 import {
   Dialog,
@@ -10,7 +10,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Purchase } from "./types";
+import type { Purchase } from "./types";
 
 type Props = {
   open: boolean;
@@ -20,10 +20,13 @@ type Props = {
 };
 
 export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppliers }: Props) {
-  const [supplier, setSupplier] = useState(suppliers.filter(s => s !== "All suppliers")[0] || "Atlas Argan Coop");
+  const [supplier, setSupplier] = useState(() => {
+    const validSuppliers = suppliers.filter(s => s !== "All suppliers");
+    return validSuppliers[0] || "";
+  });
   const [items, setItems] = useState("4");
   const [total, setTotal] = useState("");
-  const [status, setStatus] = useState<"Paid" | "Pending" | "Partial">("Pending");
+  const [status, setStatus] = useState<"Paid" | "Pending">("Pending");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [success, setSuccess] = useState(false);
 
@@ -31,13 +34,13 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
     e.preventDefault();
     const newErrors: Record<string, string> = {};
 
-    const numItems = parseInt(items, 10);
-    if (!items || isNaN(numItems) || numItems <= 0) {
-      newErrors.items = "Items count must be at least 1.";
+    const numItems = Number(items);
+    if (!Number.isInteger(numItems) || numItems <= 0) {
+      newErrors.items = "Items count must be a positive whole number.";
     }
 
-    const numTotal = parseFloat(total);
-    if (!total || isNaN(numTotal) || numTotal <= 0) {
+    const numTotal = Number(total);
+    if (!Number.isFinite(numTotal) || numTotal <= 0) {
       newErrors.total = "Total amount must be greater than 0.";
     }
 
@@ -70,6 +73,13 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
   };
 
   const supplierList = suppliers.filter(s => s !== "All suppliers");
+
+  // Use first supplier as default if not already set
+  useEffect(() => {
+    if (!supplier && supplierList.length > 0) {
+      setSupplier(supplierList[0]);
+    }
+  }, [supplierList, supplier, setSupplier]);
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
@@ -148,12 +158,11 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
               <label className="mb-1 block text-xs font-semibold text-slate-700">Payment Status</label>
               <select
                 value={status}
-                onChange={(e) => setStatus(e.target.value as "Paid" | "Pending" | "Partial")}
+                onChange={(e) => setStatus(e.target.value as "Paid" | "Pending")}
                 className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
               >
                 <option value="Pending">Pending</option>
                 <option value="Paid">Paid</option>
-                <option value="Partial">Partial</option>
               </select>
             </div>
 
