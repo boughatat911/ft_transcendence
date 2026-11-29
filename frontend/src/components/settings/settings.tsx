@@ -3,7 +3,6 @@ export type SettingsData = {
   businessType: string;
   phone: string;
   city: string;
-  currency: string;
   address?: string;
   language: string;
   rtl: boolean;
@@ -12,6 +11,22 @@ export type SettingsData = {
   notifyDailyCaisse: boolean;
   notifyRefunds: boolean;
   notifyWeeklyDigest: boolean;
+  account: {
+    id: number;
+    fullName: string;
+    email: string;
+    phoneNumber: string;
+    role: string;
+  };
+  team: {
+    memberCount: number;
+  };
+  billing: {
+    plan: string;
+    price: string;
+    renewsOn: string;
+    status: string;
+  };
 };
 
 export type SettingsErrors = Partial<Record<keyof SettingsData, string>>;
@@ -30,7 +45,6 @@ export const defaultSettings: SettingsData = {
   businessType: "cosmetics",
   city: "Casablanca",
   phone: "+212522445566",
-  currency: "MAD",
   address: "14 Rue Ibn Battouta, Maârif, Casablanca",
   language: "en",
   rtl: false,
@@ -39,6 +53,22 @@ export const defaultSettings: SettingsData = {
   notifyDailyCaisse: true,
   notifyRefunds: true,
   notifyWeeklyDigest: false,
+  account: {
+    id: 0,
+    fullName: "",
+    email: "",
+    phoneNumber: "",
+    role: "",
+  },
+  team: {
+    memberCount: 0,
+  },
+  billing: {
+    plan: "SellerFlow Pro Store Plan",
+    price: "299 MAD / month",
+    renewsOn: "Nov 1, 2026",
+    status: "Active",
+  },
 };
 
 function validatePhone(phoneNumber: string) {
@@ -57,7 +87,5 @@ export function validateSettings(data: SettingsData): SettingsErrors {
     errors.businessType = "Please select a business type.";
   if (data.phone.trim().length != 13 || !validatePhone(data.phone.trim()))
     errors.phone = "Enter a valid phone number, example : +212XXXXXXXXX";
-  if (!data.currency)
-    errors.currency = "Please select a currency.";
   return errors;
 }

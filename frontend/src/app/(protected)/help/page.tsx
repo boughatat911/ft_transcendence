@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Send, Clock } from "lucide-react";
+import { Send } from "lucide-react";
 
 import PageHead from "@/components/ui/PageHead";
 import Guides from "@/components/help/Guides";
@@ -9,6 +9,8 @@ import FAQSection from "@/components/help/FAQSection";
 import SupportDialog, { type Ticket } from "@/components/help/SupportDialog";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import { getTickets, type SupportTicket } from "@/lib/api/help";
+import { formatDateTime } from "@/utils/dateFormat";
+import { useToast } from "@/components/ui/ToastProvider";
 
 function mapTicket(ticket: SupportTicket): Ticket {
   return {
@@ -16,16 +18,7 @@ function mapTicket(ticket: SupportTicket): Ticket {
     subject: ticket.subject,
     priority: ticket.priority,
     message: ticket.message,
-    date: new Intl.DateTimeFormat("en-US", {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-      timeZone: "Africa/Casablanca",
-    }).format(new Date(ticket.created_at)),
+    date: formatDateTime(ticket.created_at),
   };
 }
 
@@ -33,6 +26,7 @@ export default function HelpPage() {
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   const fetchTickets = async () => {
     try {
@@ -42,6 +36,7 @@ export default function HelpPage() {
         setTickets(data.map(mapTicket));
     } catch (err) {
       console.warn("Could not load tickets from backend:", err);
+      toast("Failed to load support tickets", "error");
     } finally {
       setLoading(false);
     }
@@ -53,6 +48,7 @@ export default function HelpPage() {
 
   const handleAddTicket = (newTicket: Ticket) => {
     setTickets((prev) => [newTicket, ...prev]);
+    toast("Support ticket submitted successfully", "success");
   };
 
   return (
@@ -145,7 +141,6 @@ export default function HelpPage() {
 
                 <div className="flex shrink-0 items-center gap-3">
                   <span className="flex items-center gap-1 text-xs text-slate-400">
-                    <Clock className="h-3 w-3" />
                     {t.date}
                   </span>
                 </div>

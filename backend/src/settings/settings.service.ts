@@ -36,13 +36,17 @@ export class SettingsService {
     async getSettings(userId: number) {
         const { user, org } = await this.getUserWithOrg(userId);
 
+        // Count team members
+        const teamCount = await this.userRepo.count({
+            where: { organization_id: org.id },
+        });
+
         return {
             businessName: org.organization_name || "",
             businessType: org.business_type || "cosmetics",
             phone: org.phoneNumber || "",
             city: org.city || "",
             address: org.address || "",
-            currency: org.currency || "MAD",
             language: org.language || "en",
             rtl: org.rtl ?? false,
             dateFormat: org.date_format || "DD/MM/YYYY",
@@ -57,9 +61,12 @@ export class SettingsService {
                 phoneNumber: user.phoneNumber,
                 role: user.role,
             },
+            team: {
+                memberCount: teamCount,
+            },
             billing: {
                 plan: "SellerFlow Pro Store Plan",
-                price: `299 ${org.currency || "MAD"} / month`,
+                price: `299 MAD / month`,
                 renewsOn: "Nov 1, 2026",
                 status: "Active",
             },
@@ -81,7 +88,6 @@ export class SettingsService {
         if (dto.phone !== undefined) org.phoneNumber = dto.phone.trim();
         if (dto.city !== undefined) org.city = dto.city.trim();
         if (dto.address !== undefined) org.address = dto.address.trim();
-        if (dto.currency !== undefined) org.currency = dto.currency.trim();
         if (dto.language !== undefined) org.language = dto.language.trim();
         if (dto.rtl !== undefined) org.rtl = dto.rtl;
         if (dto.dateFormat !== undefined) org.date_format = dto.dateFormat.trim();

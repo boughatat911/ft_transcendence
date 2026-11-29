@@ -8,9 +8,11 @@ import { Refund } from "./entities/refund.entity.js";
 import { User } from "../users/user.Entity.js";
 import { Customer } from "../inventory/entities/customer.entity.js";
 import { Product } from "../product/entities/product.entity.js";
+import { CaisseSession } from "../caisse/entities/caisse-session.entity.js";
 import { QuerySalesDto } from "./dto/query-sales.dto.js";
 import { CreateSaleDto, RefundSaleDto } from "./dto/create-sale.dto.js";
-import { SaleStatus, PaymentMethod } from "../utils/enums.js";
+import { SaleStatus } from "../utils/enums.js";
+import { PaymentMethod } from "./payment-method.js";
 import { Organization } from "../organization/entities/organization.entity.js";
 
 const AVATAR_COLORS = ["green", "sky", "amber", "indigo"] as const;
@@ -104,7 +106,11 @@ export class SalesService {
 
         // Status filter (cast enum to text for lowercase comparison in Postgres)
         if (query.status && query.status.toLowerCase() !== "all") {
-            qb.andWhere("LOWER(sale.status::text) = :st", { st: query.status.toLowerCase() });
+            const status = query.status.toLowerCase();
+            // Only allow valid statuses: paid, refunded
+            if (status === "paid" || status === "refunded") {
+                qb.andWhere("LOWER(sale.status::text) = :st", { st: status });
+            }
         }
 
         qb.orderBy("sale.created_at", "DESC");
@@ -154,7 +160,7 @@ export class SalesService {
 
     async getStats(userId: number) {
         const { orgId, org } = await this.getUserWithOrg(userId);
-        const currency = org.currency || "MAD";
+        const currency = "MAD";
 
         const totalCount = await this.saleRepo.count({ where: { organization_id: orgId } });
 
@@ -169,16 +175,6 @@ export class SalesService {
         const paidCount = await this.saleRepo.count({
             where: { organization_id: orgId, status: SaleStatus.PAID },
         });
-
-        const unpaidSales = await this.saleRepo
-            .createQueryBuilder("sale")
-            .select("COUNT(sale.id)", "count")
-            .addSelect("SUM(sale.total)", "sum")
-            .where("sale.organization_id = :orgId", { orgId })
-            .andWhere("sale.status = :status", { status: SaleStatus.PENDING })
-            .getRawOne();
-        const unpaidCount = Number(unpaidSales?.count || 0);
-        const unpaidSum = Number(unpaidSales?.sum || 0);
 
         const refundedSales = await this.saleRepo
             .createQueryBuilder("sale")
@@ -199,13 +195,6 @@ export class SalesService {
                 currency,
                 tone: "indigo",
                 foot: `${paidCount} paid orders (${paidPct}%)`,
-            },
-            {
-                title: "Unpaid",
-                value: unpaidSum.toLocaleString("en-US"),
-                currency,
-                tone: "amber",
-                foot: `${unpaidCount} pending orders`,
             },
             {
                 title: "Refunded",
@@ -284,52 +273,55 @@ export class SalesService {
         let customerId: number | null = null;
         let customerNameCache = "Walk-in customer";
 
-        if (dto.customerId) {
+        if (dto.customer_id) {
             const customer = await this.customerRepo.findOne({
-                where: { id: dto.customerId, organization_id: orgId },
+                where: { id: dto.customer_id, organization_id: orgId },
             });
             if (customer) {
                 customerId = customer.id;
                 customerNameCache = customer.name;
             }
-        } else if (dto.customerName) {
-            customerNameCache = dto.customerName;
         }
 
-        const caisseSessionId = dto.caisseSessionId || 1;
+        const caisseSessionId = dto.caisse_session_id;
 
-        const paymentMethod = dto.paymentMethod || PaymentMethod.CASH;
-        const status = dto.status || SaleStatus.PAID;
+        const paymentMethod = dto.payment_method;
+        const status = SaleStatus.PAID;
         const discount = dto.discount || 0;
 
         let subtotal = 0;
         const saleItemsData = [];
 
         for (const item of items) {
-            let product = null;
-            let productNameCache = item.productName || "Product";
-
-            if (item.productId) {
-                product = await this.productRepo.findOne({
-                    where: { id: item.productId },
-                });
-                if (product) {
-                    productNameCache = product.name;
-                    subtotal += Number(product.selling_price) * item.quantity;
-                }
-            } else {
-                subtotal += item.unitPrice * item.quantity;
+            const product = await this.productRepo.findOne({
+                where: { id: item.product_id },
+            });
+            if (!product) {
+                throw new BadRequestException(`Product ${item.product_id} not found`);
             }
+            if (product.stock_quantity < item.quantity) {
+                throw new BadRequestException(`Insufficient stock for ${product.name}`);
+            }
+            const unitPrice = Number(product.selling_price);
+            subtotal += unitPrice * item.quantity;
 
             saleItemsData.push({
-                product_id: product?.id || item.productId || null,
-                product_name_cache: productNameCache,
+                product_id: product.id,
+                product_name_cache: product.name,
                 quantity: item.quantity,
-                unit_price: product ? Number(product.selling_price) : item.unitPrice,
+                unit_price: unitPrice,
             });
         }
 
         const total = Number((subtotal - discount).toFixed(2));
+        const paymentAmount = Number(dto.payment_amount.toFixed(2));
+
+        if (paymentMethod === PaymentMethod.CASH && paymentAmount < total) {
+            throw new BadRequestException('Cash payment is less than the total');
+        }
+        if (paymentMethod === PaymentMethod.TPE && paymentAmount !== total) {
+            throw new BadRequestException('TPE payment must equal the total');
+        }
 
         const orderNumber = `SO-${orgId}-${Date.now().toString().slice(-6)}${Math.floor(100 + Math.random() * 900)}`;
 
@@ -362,9 +354,29 @@ export class SalesService {
             this.paymentRepo.create({
                 sale_id: savedSale.id,
                 method: paymentMethod,
-                amount: total,
+                amount: paymentAmount,
             }),
         );
+
+        // Update product stock quantities
+        for (const item of saleItemsData) {
+            const product = await this.productRepo.findOne({
+                where: { id: item.product_id },
+            });
+            if (product) {
+                product.stock_quantity -= item.quantity;
+                await this.productRepo.save(product);
+            }
+        }
+
+        // Update caisse session balance for cash payments
+        if (paymentMethod === PaymentMethod.CASH) {
+            const session = await this.dataSource.getRepository(CaisseSession).findOne({ where: { id: caisseSessionId } });
+            if (session) {
+                session.expected_balance = Number(session.expected_balance) + paymentAmount;
+                await this.dataSource.getRepository(CaisseSession).save(session);
+            }
+        }
 
         return {
             id: savedSale.order_number,
