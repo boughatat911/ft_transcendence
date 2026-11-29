@@ -12,7 +12,7 @@ type FormFieldProps = {
 export default function FormField({
   label, value, onChange, placeholder, type = "text", error,
 }: FormFieldProps) {
-  const id = useId(); // unique id so the label is linked to the input
+  const id = useId();
 
   return (
     <div>

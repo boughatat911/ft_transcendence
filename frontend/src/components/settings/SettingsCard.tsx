@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 type SettingsCardProps = {
   title: string;
   subtitle?: string;
-  padded?: boolean; // false for cards that contain SettingRow lines
+  padded?: boolean;
   children: ReactNode;
 };
 

@@ -86,6 +86,24 @@ export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
     return data;
 }
 
+export async function apiPut<T>(path: string, body: unknown): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    throw await getApiError(response);
+  }
+
+  const data: T = await response.json();
+
+  return data;
+}
+
 export async function apiDelete<T>(path: string): Promise<T> {
     const response = await fetch(`${API_URL}${path}`, { method: 'DELETE' });
     if (!response.ok) throw await getApiError(response);
