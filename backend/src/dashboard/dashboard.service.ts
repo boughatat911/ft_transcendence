@@ -49,8 +49,7 @@ export class DashboardService {
     const productsStock = await this.getLowStock(id);
     const totalProfit = await this.getProfit(Number(orgId));
     const chartData7d = await this.getProfitChart7d(Number(orgId), value);
-    // console.log(totalProfit, chartData7d);
-    // console.log("here");
+
     return {
       "value": value,
       "sales": sales,
@@ -81,9 +80,6 @@ export class DashboardService {
       })
       .andWhere('product.stock_quantity <= product.minimum_stock')
       .getMany();
-
-    // console.log(result);
-
     return {
       total: result.length,
       array: result,

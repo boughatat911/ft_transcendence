@@ -18,17 +18,30 @@ export class AiService {
       role: elem.role,
       content: elem.content,
     }));
-    messas = [...messas, {
-      role: "user",
-      content: "if the message before this does not asking about some financilly question about his buissness deny his question (exept greeting or thanking)",
-    }]
+    // messas = [...messas, {
+    //   role: "user",
+    //   content: "if the message before this does not asking about some financilly question about his buissness deny his question (exept greeting or thanking)",
+    // }]
     const completion = await this.groq.chat.completions.create({
-      messages: messas,
+      messages: [
+        {
+          role: "system",
+          content: `
+      You are SellerFlow AI, a business assistant.
+
+      Help users with business-related questions,
+      including sales, inventory, expenses and profit.
+
+      Politely decline unrelated requests, except
+      greetings and ordinary conversation.
+    `,
+        },
+        ...messas,],
       model: "openai/gpt-oss-20b",
     });
-    return JSON.stringify({
+    return {
       res: completion.choices[0].message.content,
-    });
+    };
   }
 
   async analyzeImage(
@@ -77,6 +90,11 @@ Response structure:
 1. Brief description of the image.
 2. Key observations (maximum 3 bullet points).
 3. One short business takeaway.
+4. Image tags:
+   - Identify the main objects or products.
+   - Generate 3 to 8 relevant descriptive tags.
+   - Identify the product category when possible.
+   - Never invent tags for objects that cannot be identified.
 
 User's question: ${prompt || 'Analyze this image.'}
 `,
@@ -97,19 +115,34 @@ User's question: ${prompt || 'Analyze this image.'}
     };
   }
 
-  findAll() {
-    return `This action returns all ai`;
+
+  async stream(createAiDto: CreateAiDto) {
+    const messages = [
+      {
+        role: "system" as const,
+        content: `
+You are SellerFlow AI, a professional business assistant.
+
+Help users with questions related to their business,
+including sales, inventory, expenses, purchases, and analytics.
+
+If a question is unrelated to business, politely refuse,
+except for greetings and thank-you messages.
+
+Use clear, concise language and Markdown formatting.
+      `,
+      },
+      ...createAiDto.arrays.map((elem) => ({
+        role: elem.role,
+        content: elem.content,
+      })),
+    ];
+
+    return this.groq.chat.completions.create({
+      model: "openai/gpt-oss-20b",
+      messages,
+      stream: true,
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} ai`;
-  }
-
-  update(id: number, updateAiDto: UpdateAiDto) {
-    return `This action updates a #${id} ai`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} ai`;
-  }
 }
