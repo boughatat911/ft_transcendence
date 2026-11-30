@@ -6,10 +6,12 @@ import { InventoryController } from './inventory.controller.js';
 import { InventoryService } from './inventory.service.js';
 import { Product } from '../product/entities/product.entity.js';
 import { UsersModule } from '../users/users.module.js';
+import { Supplier } from './entities/supplier.entity.js';
+import { Customer } from './entities/customer.entity.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Inventory, Product, Organization]),
+    TypeOrmModule.forFeature([Inventory, Product, Organization, Supplier, Customer]),
     UsersModule,
   ],
   controllers: [InventoryController],

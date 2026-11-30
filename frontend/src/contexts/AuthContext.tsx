@@ -1,4 +1,5 @@
 "use client";
+import { useApiCall } from '@/lib/APICall';
 import React, { createContext, useContext, useEffect, useState } from 'react'
 
 // type AuthContextType = {
@@ -10,10 +11,12 @@ import React, { createContext, useContext, useEffect, useState } from 'react'
 export const AuthContext = createContext<any | null>(null);
 
 export function AuthProvider({ children } : { children: React.ReactNode }) {
+    const apiCall = useApiCall();
+
     const [isAuthLoaded, setIsAuthLoaded] = useState(false);
 
     const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
-    const [hasOrg, setHasOrg] = useState<boolean>(false);
+    const [hasOrg, setHasOrg] = useState<boolean | null>(null);
     const [authUser, setAuthUser] = useState<any | null>(null);
 
     const values = {
@@ -27,43 +30,76 @@ export function AuthProvider({ children } : { children: React.ReactNode }) {
     }
 
     useEffect(() => {
-        console.log("== useEffect getFromLocalStorage in AuthContext ==")
-        const localStorageAuth = localStorage.getItem("authContext")
-        if (!localStorageAuth) {
+
+        async function getCurrentUser() {
+            setIsAuthLoaded(false)
+
+            const res = await apiCall("/api/users/auth/current-user", {
+                method: "GET",
+                credentials: "include"
+            })
+            
+            if (!res.ok) {
+                setAuthUser(null)
+                setIsLoggedIn(false)
+                setHasOrg(null)
+            } else {
+                const currentUser = await res.json()
+                setAuthUser(currentUser);
+                setIsLoggedIn(true)
+                if (currentUser.organization_id === null) {
+                    setHasOrg(false)
+                } else {
+                    setHasOrg(true)
+                }
+            }
+
             setIsAuthLoaded(true)
-            return ;
         }
 
-        const authCtx = JSON.parse(localStorageAuth);
+        getCurrentUser()
 
-        setIsLoggedIn(authCtx.isLoggedIn)
-        setAuthUser(authCtx.authUser)
+        // const localStorageAuth = localStorage.getItem("authContext")
+        // if (!localStorageAuth) {
+        //     setIsAuthLoaded(true)
+        //     return ;
+        // }
 
-        console.log("authCtx.authUser.organization_id", authCtx.authUser.organization_id)
-        if (authCtx.authUser.organization_id === null) {
-            console.log("setting has org to false")
-            setHasOrg(false)
-        } else {
-            console.log("setting has org to true")
-            setHasOrg(true)
-        }
+        // const authCtx = JSON.parse(localStorageAuth);
 
-        setIsAuthLoaded(true)
+        // setIsLoggedIn(authCtx.isLoggedIn)
+        // setAuthUser(authCtx.authUser)
+
+        // // console.log("authCtx.authUser.organization_id", authCtx.authUser.organization_id)
+        // if (authCtx.authUser.organization_id === null) {
+        //     // console.log("setting has org to false")
+        //     setHasOrg(false)
+        // } else {
+        //     // console.log("setting has org to true")
+        //     setHasOrg(true)
+        // }
+
+        // setIsAuthLoaded(true)
     }, [])
 
-    useEffect(() => {
-        console.log("== useEffect setHasOrg in AuthContext ==")
-        if (!isAuthLoaded)
-            return ;
+    // useEffect(() => {
+    //     // console.log("== useEffect setHasOrg in AuthContext ==")
+    //     if (!isAuthLoaded)
+    //         return ;
         
-        if (isLoggedIn && authUser.organization_id != null) {
-            setHasOrg(true)
-        } else {
-            setHasOrg(false)
-        }
+    //     if (isLoggedIn && authUser.organization_id != null) {
+    //         setHasOrg(true)
+    //     } else {
+    //         setHasOrg(false)
+    //     }
 
-        localStorage.setItem("authContext", JSON.stringify({ isLoggedIn, authUser }))
-    }, [isLoggedIn, authUser])
+    //     if (!isLoggedIn) {
+    //         localStorage.removeItem("authContext");
+    //         return ;
+    //     }
+
+    //     localStorage.setItem("authContext", JSON.stringify({ isLoggedIn, authUser }))
+    // }, [isLoggedIn, authUser])
 
     return (
         <AuthContext.Provider value={values}>

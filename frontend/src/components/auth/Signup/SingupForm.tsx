@@ -18,6 +18,7 @@ export default function SingupForm() {
     const [error, setError] = useState("");
     const [loading, setLoanding] = useState(false);
     const [success, setSuccess] = useState("");
+    const [accepteTerms, setaccepteTerms] = useState(false);
 
 
     const inputStyle =
@@ -37,10 +38,15 @@ export default function SingupForm() {
             return;
         }
 
+        if (!accepteTerms){
+            setError("you must accept the terms and conditions");
+            return;
+        }
+
         setLoanding(true);
 
         try {
-            const response = await fetch("http://localhost:5000/users/auth/register", {
+            const response = await fetch("/api/users/auth/register", {
                 method: "POST",
                 headers: {
                     "content-type": "application/json",
@@ -104,23 +110,6 @@ export default function SingupForm() {
                     className={inputStyle}
                 />
             </div>
-
-            {/* <div>
-                <label htmlFor="busineessName" className={labelStyle}>
-                    business name
-                </label>
-                
-                <input
-                    id="businessName"
-                    type="text"
-                    value={businessName}
-                    onChange={(e) => setBusinessName(e.target.value)}
-                    placeholder="Enter your business name"
-                    autoComplete="organization"
-                    className={inputStyle}
-                    // required
-                />
-            </div> */}
 
             <div>
                 <label htmlFor="email" className={labelStyle}>
@@ -187,10 +176,46 @@ export default function SingupForm() {
                 </div>
             )}
 
+            <div className="flex items-start gap-2">
+                <input
+                id="accepteTermes"
+                type="checkbox"
+                checked={accepteTerms}
+                onChange={(e) => setaccepteTerms(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-[#5048E4]"
+                required
+                />
+
+                <label
+                htmlFor="accepteTerms"
+                className="cursor-pointer text-sm text-slate-600"
+                >
+                    I agree to the{" "}
+                     <a
+                        href="/terms"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-[#5048E4] hover:underline"
+                        >
+                            Terms and conditions
+                        </a>
+                            {" "}and{" "}
+                        <a
+                        href="/privacy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-[#5048E4] hover:underline"
+                        >
+                            Privacy Policy
+                        </a>
+                        .
+                </label>
+            </div>
+
             <button
                 type="submit"
-                className="w-full rounded-lg bg-[#5048E4] py-3 text-sm font-semibold test-white hover:bg-[#4338CA]"
-                disabled={loading}
+                className="w-full rounded-lg bg-[#5048E4] py-3 text-sm font-semibold text-white hover:bg-[#4338CA]"
+                disabled={loading || !accepteTerms}
             >
                 {loading ? "Creating account..." : "Create account"}
                 {/* Create account */}
