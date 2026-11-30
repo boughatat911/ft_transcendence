@@ -1,0 +1,17 @@
+services:
+  vault:
+    image: hashicorp/vault:1.21.1
+    command: server
+    cap_add: 
+      - IPC_LOCK
+    volumes:
+      - ./vault/config:/vault/config
+      - vault-data:/vault/file
+    ports:
+      - "127.0.0.1:8200:8200"
+    environment:
+      - VAULT_ADDR=http://127.0.0.1:8200
+    
+
+volumes:
+  vault-data:
