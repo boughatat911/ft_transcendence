@@ -1,21 +1,38 @@
 "use client";
 
 import type { Metadata } from 'next';
-// import ComingSoon from '@/components/ComingSoon';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import InviteEmployeeModal from '@/components/employee/InviteEmployeeModal';
+import EmployeeTable from '@/components/employee/EmployeeTable';
+import PermissionTable from '@/components/employee/PermissionTable';
+import { AuthContext } from '@/contexts/AuthContext';
+import AccessDenied from '@/components/shared/AccessDenied';
 
 // export const metadata: Metadata = {
 //   title: 'Employees — SellerFlow',
 //   description: 'Manage your team and employee information.',
 // };
 
+
 export default function EmployeesPage() {
   
+  const { authUser, isLoggedIn, isAuthLoaded } = useContext(AuthContext);
+  const isAdmin = authUser?.role === "admin";
+
+  console.log("Role:", authUser?.role);
+  console.log("Is admin:", isAdmin);
+  console.log("Is logged in:", isLoggedIn);
+  console.log("Auth loaded:", isAuthLoaded);
+
+
   const [IsInvitationOpen, setIsInvitationOpen] = useState(false);
 
+  console.log("Current user:", authUser);
+  console.log("Current role:", authUser?.role);
+  console.log("Is admin:", isAdmin);
+
   return (
-    <>
+    <div className="w-full min-w-0 space-y-6">
       <div className="page-header">
         <div className="page-header-left">
           <h1>Employees</h1>
@@ -23,6 +40,7 @@ export default function EmployeesPage() {
         </div>
          
          <div className="flex items-center gap-3">
+        {isAdmin && (
         <button
           type="button"
           onClick={() => setIsInvitationOpen(true)}
@@ -31,32 +49,28 @@ export default function EmployeesPage() {
           <span>+</span>
           invite employee
         </button>        
+      )}
         </div>
+
+    
+    </div>
+
+        {isAdmin ? (
+          <>
+              <EmployeeTable />
+              <PermissionTable />
+          </>
+      ) : (
+          <AccessDenied
+           message="Only the organization administrator can manage employees and role permissions." 
+          />
+    )}  
 
         <InviteEmployeeModal
           isOpen={IsInvitationOpen}
           onClose={() => setIsInvitationOpen(false)}
         />
+
       </div>
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      {/* <ComingSoon
-        title="Employees Coming Soon"
-        description="Employee management, roles, permissions, and team collaboration tools are in the works."
-      /> */}
-    </>
   );
 }

@@ -12,7 +12,7 @@ import { AuthContext } from "@/contexts/AuthContext";
 export default function LoginForm() {
 
     const router = useRouter();
-    const { isLoggedIn, setIsLoggedIn, authUser, setAuthUser } = useContext(AuthContext)
+    const { isLoggedIn, setIsLoggedIn, authUser, setAuthUser, setHasOrg } = useContext(AuthContext)
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -30,7 +30,7 @@ export default function LoginForm() {
 
         try {
 
-            const response = await fetch("http://localhost:5000/users/auth/login", {
+            const response = await fetch("/api/users/auth/login", {
                 method: "POST",
                 headers: {
                     "Content-type": "application/json",
@@ -57,6 +57,7 @@ export default function LoginForm() {
             if (data.message === "Login successful") {
                 setIsLoggedIn(true)
                 setAuthUser(data.user)
+                setHasOrg(data.user.organization_id != null ? true : false)
             }
 
         }
