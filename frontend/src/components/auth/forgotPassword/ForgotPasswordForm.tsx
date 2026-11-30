@@ -22,7 +22,7 @@ export default function ForgotPasswordForm() {
         }
 
         try {
-            const response = await fetch("http://localhost:5000/users/forgot-password", {
+            const response = await fetch("/api/users/forgot-password", {
                 method: "POST",
                 headers: {
                     "Content-type": "application/json",

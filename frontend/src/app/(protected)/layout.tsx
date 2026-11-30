@@ -5,38 +5,35 @@ import { useContext, useEffect, type ReactNode } from 'react';
 import '../globals.css';
 import DashboardShell from '@/components/DashboardShell';
 import { AuthContext } from '@/contexts/AuthContext';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { ToastProvider } from '@/components/ui/ToastProvider';
 
 
 export default function ProtectedPageLayout({ children }: { children: ReactNode }) {
   const { isLoggedIn, isAuthLoaded, hasOrg, authUser } = useContext(AuthContext);
+
   const router = useRouter()
+  const isCreateOrgPage = usePathname() === '/create-org'
 
   useEffect(() => {
-    // console.log("useEffect in ProtectedPageLayout")
-    // console.log("isAuthLoaded", isAuthLoaded)
-    // console.log("isLoggedIn", isLoggedIn)
-    // console.log("hasOrg", hasOrg)
-    // console.log("autUser", authUser)
 
-    if (!isAuthLoaded){
+    if (!isAuthLoaded) {
       return ;
     }
 
-    if (!isLoggedIn){
-      router.push("/signin");
+    if (!isLoggedIn) {
+      router.replace("/signin");
       return ;
     }
 
-    if (hasOrg === false) {
-      router.push("/create-org")
+    if (hasOrg === false && !isCreateOrgPage) {
+      router.replace("/create-org")
       return ;
     }
-    // else if (hasOrg === true) {
-    //   router.refresh()
-    //   return ;
-    // }
+    else if (hasOrg === true && isCreateOrgPage) {
+      router.replace('/dashboard')
+      return ;
+    }
 
     async function sendHeartbeat() {
       if (document.visibilityState !== "visible") {
@@ -45,7 +42,7 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
 
       try {
         await fetch(
-          "http://localhost:5000/employee/heartbeat",
+          "/api/employee/heartbeat",
           {
             method: "POST",
             credentials: "include",
@@ -81,6 +78,13 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
 
   if (!isLoggedIn) {
     return null
+  }
+
+  if (hasOrg === false && !isCreateOrgPage) {
+    return null;
+  }
+  else if (hasOrg === true && isCreateOrgPage) {
+    return null;
   }
 
   return (

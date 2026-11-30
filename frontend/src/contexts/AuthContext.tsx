@@ -34,7 +34,7 @@ export function AuthProvider({ children } : { children: React.ReactNode }) {
         async function getCurrentUser() {
             setIsAuthLoaded(false)
 
-            const res = await apiCall('http://localhost:5000/users/auth/current-user', {
+            const res = await apiCall("/api/users/auth/current-user", {
                 method: "GET",
                 credentials: "include"
             })
