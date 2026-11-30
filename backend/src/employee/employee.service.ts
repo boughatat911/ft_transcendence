@@ -67,7 +67,7 @@ export class EmployeeService {
     })
 
     await this.invitationRepository.save(invitation);
-
+	console.log(this.config.get<string>("CLIENT_DOMAIN"));
     const invitationLink = `${this.config.get<string>("CLIENT_DOMAIN")}/accept-invitation?token=${token}`;
     
     await this.mailService.sendInvitationtemplate(email, invitationLink);
