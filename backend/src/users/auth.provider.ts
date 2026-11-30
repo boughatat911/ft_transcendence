@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, InternalServerErrorException } from "@nestjs/common";
+import { Injectable, BadRequestException, InternalServerErrorException, ConflictException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "./user.Entity.js";
 import { JwtService } from "@nestjs/jwt";
@@ -11,6 +11,13 @@ import { MailService } from "../mail/mail.service.js";
 import { randomBytes } from "node:crypto";
 import { ConfigService } from "@nestjs/config";
 import { ResetPasswordDto } from "./dto/reset-passwod.dto.js";
+import { use } from "passport";
+
+export interface GoogleUser {
+    googleId: string,
+    email: string,
+    fullName: string,
+}
 
 @Injectable()
 export class AuthProvider {
@@ -77,6 +84,48 @@ export class AuthProvider {
 
             // return {accessToken};
             return {user, accessToken};
+        }
+
+
+        async validadeGoogleUser(googleUser: GoogleUser) {
+            const user = await this.findByGoogleId(googleUser.googleId);
+            if (user) {
+                return user;
+            }
+
+            const existingUser = await this.usersRepository.findOne({where: {
+                email: googleUser.email,
+            }})
+
+            if (existingUser) {
+                throw new ConflictException("please sign in to you existing account to link google");
+            }
+
+            if (!googleUser.fullName?.trim()) {
+                throw new BadRequestException("Full name is required to complete your profile");
+            }
+
+            return this.createGoogleUser({
+                fullName: googleUser.fullName,
+                email: googleUser.email,
+                googleId: googleUser.googleId,
+            })
+        }
+
+        async findByGoogleId(googleId: string) {
+            return this.usersRepository.findOne({where: { googleId }})
+        }
+
+        async createGoogleUser(data: GoogleUser) {
+            const user = this.usersRepository.create({
+                FullName: data.fullName,
+                email: data.email,
+                googleId: data.googleId,
+                password: null,
+                isAccountVerified: true,
+            })
+
+            return this.usersRepository.save(user);
         }
 
         /**
