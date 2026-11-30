@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { RefreshCw, Wallet, CircleCheck } from 'lucide-react';
+import { RefreshCw, Wallet, CircleCheck, DollarSign, Banknote } from 'lucide-react';
 import PageHead from '@/components/ui/PageHead';
+import StatisticCard from '@/components/sales/StatisticCard';
 import { pendingSale, retryPendingSale } from '@/lib/api/sales';
 import { getActiveSession } from '@/lib/api/caisse';
 import OpenSessionForm from './OpenSessionForm';
@@ -239,26 +240,36 @@ export default function CaisseClient() {
                         </section>
                     ) : (
                         <>
-                            <section aria-label="Session overview" className="grid gap-3 sm:grid-cols-3">
-                                <div className={panelClass}>
-                                    <div className="flex items-center gap-2 text-sm text-slate-500">
-                                        <Wallet size={17} aria-hidden="true" />
-                                        Caisse session
-                                        <span className="ml-auto rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">
-                                            Open
-                                        </span>
-                                    </div>
-                                    <p className="mt-3 text-sm font-medium">Ready for sales</p>
-                                </div>
-                                <div className={panelClass}>
-                                    <p className="text-sm text-slate-500">Opening balance</p>
-                                    <p className="mt-2 text-xl font-semibold tabular-nums">
-                                        {money(session.opening_balance)}
-                                    </p>
-                                </div>
-                                <div className={panelClass}>
-                                    <div className="flex items-center justify-between gap-2">
-                                        <p className="text-sm text-slate-500">Expected cash</p>
+                            <section aria-label="Session overview" className="grid gap-4 sm:grid-cols-3">
+                                <StatisticCard
+                                    title="Caisse session"
+                                    value="Open"
+                                    foot="Ready for sales"
+                                    tone="emerald"
+                                    icon={<Wallet aria-hidden="true" className="h-4 w-4 stroke-[1.9]" />}
+                                />
+                                <StatisticCard
+                                    title="Opening balance"
+                                    value={Number(session.opening_balance).toLocaleString('en-US', {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    })}
+                                    currency="MAD"
+                                    foot="Cash at session opening"
+                                    tone="indigo"
+                                    icon={<DollarSign aria-hidden="true" className="h-4 w-4 stroke-[1.9]" />}
+                                />
+                                <StatisticCard
+                                    title="Expected cash"
+                                    value={Number(session.expected_balance).toLocaleString('en-US', {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    })}
+                                    currency="MAD"
+                                    foot="Expected cash in the drawer"
+                                    tone="emerald"
+                                    icon={<Banknote aria-hidden="true" className="h-4 w-4 stroke-[1.9]" />}
+                                    action={
                                         <button
                                             type="button"
                                             aria-label="Refresh session balance"
@@ -268,11 +279,8 @@ export default function CaisseClient() {
                                         >
                                             <RefreshCw size={16} aria-hidden="true" />
                                         </button>
-                                    </div>
-                                    <p className="mt-1 text-xl font-semibold tabular-nums">
-                                        {money(session.expected_balance)}
-                                    </p>
-                                </div>
+                                    }
+                                />
                             </section>
                             <fieldset disabled={locked} className="min-w-0" aria-busy={busy}>
                                 <legend className="sr-only">Point of sale</legend>
