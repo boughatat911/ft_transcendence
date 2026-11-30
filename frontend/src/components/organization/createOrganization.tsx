@@ -1,6 +1,6 @@
 
 import { AuthContext } from "@/contexts/AuthContext";
-import { useRouter } from "next/navigation"
+import { redirect, RedirectType, useRouter } from "next/navigation"
 import { type FormEvent, useContext, useState } from "react";
 
 
@@ -14,7 +14,7 @@ export default function CreateOrganizationPage() {
   };
 
   const route = useRouter();
-  const { authUser, setAuthUser } = useContext(AuthContext)
+  const { authUser, setAuthUser, setHasOrg } = useContext(AuthContext)
 
   const [form, setForm] = useState<OrganizationForm>({
     organization_name: "",
@@ -57,7 +57,7 @@ export default function CreateOrganizationPage() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:5000/organization/create",
+      const response = await fetch("/api/organization/create",
         {
           method: "POST",
           credentials: "include",
@@ -85,8 +85,11 @@ export default function CreateOrganizationPage() {
       }
 
       setAuthUser({ ...authUser, organization_id: data.NewOrganizationId })
-      // route.push("/dashboard");
+      setHasOrg(true);
+
+      // route.replace("/dashboard");
       // route.refresh();
+      // redirect("./dashboard", RedirectType.push)
 
     } catch (err) {
       setError(

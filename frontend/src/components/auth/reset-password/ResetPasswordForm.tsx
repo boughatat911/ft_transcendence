@@ -49,7 +49,7 @@ export default function ResetPasswordForm() {
         setLoading(true);
 
         try {
-            const response = await fetch("http://localhost:5000/users/reset-password",
+            const response = await fetch("/api/users/reset-password",
                 {
                     method: "POST",
                     headers: {

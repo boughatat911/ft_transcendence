@@ -76,7 +76,7 @@ export class MailService {
             await this.mailerService.sendMail({
                     to: email,
                     from: `<no-reply@SellerFlow.com>`,
-                    subject: 'Reset password',
+                    subject: 'invitation for workspace',
                     template: 'sendInvitation',
                     context: { InvitationLink }
             })
