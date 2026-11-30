@@ -12,7 +12,8 @@ import { InventoryModule } from './inventory/inventory.module.js';
 import { MailModule } from './mail/mail.module.js';
 import { OrganizationModule } from './organization/organization.module.js';
 import { ProductModule } from './product/product.module.js';
-import { PurchaseModule } from './purchase/purchase.module.js';
+import { SettingsModule } from './settings/settings.module.js';
+import { PurchasesModule } from './purchases/purchases.module.js';
 import { SalesModule } from './sales/sales.module.js';
 import { StockMovementModule } from './stock-movement/stock-movement.module.js';
 import { AiModule } from './ai/ai.module.js';
@@ -20,6 +21,7 @@ import { UsersModule } from './users/users.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { RecentActivitiesModule } from './recent-activities/recent-activities.module.js';
 
+import { HelpModule } from './help/help.module.js';
 
 @Module({
   imports: [
@@ -40,12 +42,14 @@ import { RecentActivitiesModule } from './recent-activities/recent-activities.mo
     ProductModule,
     CategoriesModule,
     StockMovementModule,
-    PurchaseModule,
+    PurchasesModule,
     CaisseModule,
     SalesModule,
     AiModule,
     DashboardModule,
     RecentActivitiesModule,
+    HelpModule,
+    SettingsModule,
   ],
   providers: [
     {

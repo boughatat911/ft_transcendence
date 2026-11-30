@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 type SettingRowProps = {
   title: string;
   description: string;
-  children: ReactNode; // the control: a Switch or a select
+  children: ReactNode;
 };
 
 export default function SettingRow({ title, description, children }: SettingRowProps) {

@@ -7,7 +7,7 @@ type SelectFieldProps = {
   value: string;
   onChange: (value: string) => void;
   options: Option[];
-  inline?: boolean; // true = small select with a hidden label (used inside SettingRow)
+  inline?: boolean;
 };
 
 export default function SelectField({ label, value, onChange, options, inline = false }: SelectFieldProps) {

@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { UsersController } from './users.controller.js';
 import { UsersService } from './users.service.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -13,11 +13,11 @@ import { MailModule } from '../mail/mail.module.js';
  * authprovider is internal , is like a childe of Userservice
  * 
  */
-
+@Global()
 @Module({
   controllers: [UsersController],
   providers: [UsersService, AuthProvider],
-  exports: [UsersService],
+  exports: [UsersService, TypeOrmModule],
   imports : [
     MailModule,
     TypeOrmModule.forFeature([User]),
