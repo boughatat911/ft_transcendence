@@ -5,6 +5,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { invitation } from './entities/invitation.entity.js';
 import { MailModule } from '../mail/mail.module.js';
 import { User } from '../users/user.Entity.js';
+import { PermissionsService } from '../permissions/permissions.service.js';
+import { PermissionsModule } from '../permissions/permissions.module.js';
 
 @Module({
   controllers: [EmployeeController],
@@ -12,6 +14,7 @@ import { User } from '../users/user.Entity.js';
   // exports: [EmployeeService],
   imports: [
     MailModule,
+    PermissionsModule,
     TypeOrmModule.forFeature([invitation, User]),
   ]
 })
