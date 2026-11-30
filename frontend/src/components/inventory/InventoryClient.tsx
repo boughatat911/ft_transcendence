@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Hexagon, Plus, RefreshCw, Search, DollarSign, CircleX, AlertTriangle } from 'lucide-react';
 import PageHead from '@/components/ui/PageHead';
+import StatisticCard from '@/components/sales/StatisticCard';
 import { getCategories, getInventoryProducts, getInventoryStats, exportInventoryProducts } from '@/lib/api/inventory';
 import ProductForm from './ProductForm';
 import ImportProductsDialog from './ImportProductsDialog';
@@ -206,7 +207,7 @@ export default function InventoryClient() {
                               }`
                             : 'Across product categories',
                         icon: Hexagon,
-                        iconClass: 'bg-indigo-50 text-indigo-600',
+                        tone: 'indigo' as const,
                         unit: ''
                     },
                     {
@@ -214,7 +215,7 @@ export default function InventoryClient() {
                         value: data?.stats.total_stock_value,
                         detail: 'At purchase price',
                         icon: DollarSign,
-                        iconClass: 'bg-emerald-50 text-emerald-600',
+                        tone: 'emerald' as const,
                         unit: 'MAD'
                     },
                     {
@@ -222,7 +223,7 @@ export default function InventoryClient() {
                         value: data?.stats.low_stock_products,
                         detail: 'At or below minimum level',
                         icon: AlertTriangle,
-                        iconClass: 'bg-amber-50 text-amber-600',
+                        tone: 'amber' as const,
                         unit: ''
                     },
                     {
@@ -230,25 +231,23 @@ export default function InventoryClient() {
                         value: data?.stats.out_of_stock_products,
                         detail: 'Unavailable to sell',
                         icon: CircleX,
-                        iconClass: 'bg-rose-50 text-rose-600',
+                        tone: 'red' as const,
                         unit: ''
                     }
-                ].map(({ label, value, detail, icon: Icon, iconClass, unit }) => (
-                    <div key={label} className={`${panelClass} min-w-0`}>
-                        <span className={`inline-flex size-10 items-center justify-center rounded-xl ${iconClass}`}>
-                            <Icon aria-hidden="true" size={22} strokeWidth={1.8} />
-                        </span>
-                        <h2 className="mt-4 text-sm font-medium text-slate-500">{label}</h2>
-                        <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 break-all text-3xl font-bold tracking-tight tabular-nums text-slate-900">
-                            {loading || error || value === undefined
+                ].map(({ label, value, detail, icon: Icon, tone, unit }) => (
+                    <StatisticCard
+                        key={label}
+                        title={label}
+                        value={
+                            loading || error || value === undefined
                                 ? '—'
-                                : value.toLocaleString('en-US', { maximumFractionDigits: 2 })}
-                            {unit && (
-                                <span className="text-base font-semibold tracking-normal text-slate-500">{unit}</span>
-                            )}
-                        </p>
-                        <p className="mt-2 text-sm text-slate-500">{detail}</p>
-                    </div>
+                                : value.toLocaleString('en-US', { maximumFractionDigits: 2 })
+                        }
+                        currency={unit || undefined}
+                        foot={detail}
+                        tone={tone}
+                        icon={<Icon aria-hidden="true" className="h-4 w-4 stroke-[1.9]" />}
+                    />
                 ))}
             </section>
             {error && (
