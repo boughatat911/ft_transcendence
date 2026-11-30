@@ -137,7 +137,7 @@ import { useEffect, useState } from "react";
 
                 console.log("Data to save:", data);
 
-                const response = await apiCall("http://localhost:5000/permissions", {
+                const response = await apiCall("/api/permissions", {
                     method: "PUT",
                     headers: {
                         "Content-Type" : "application/json", 

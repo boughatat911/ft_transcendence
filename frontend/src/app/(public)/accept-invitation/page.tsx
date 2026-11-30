@@ -51,7 +51,7 @@ export default function AccepteInvitationPage() {
         setLoading(true);
 
         try {
-            const response = await fetch("http://localhost:5000/employee/accept-invitation", {
+            const response = await fetch("/api/employee/accept-invitation", {
                 method: "POST",
                 headers: {
                     "Content-type": "application/json",
