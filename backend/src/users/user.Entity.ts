@@ -20,9 +20,12 @@ export class User {
     @Column({type : "varchar", length : 250, unique : true})
     email : string;
     
-    @Column({})
+    @Column({type: "varchar", nullable: true, select: false})
     @Exclude()
-    password : string;
+    password : string | null;
+
+    @Column({type: "varchar", nullable: true, unique: true})
+    googleId:string | null;
     
     @Column({type: "varchar", nullable: true})
     phoneNumber : string;
