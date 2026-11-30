@@ -68,6 +68,7 @@ export default function ChatArea() {
     }, [messages, isTyping]);
 
 
+
     async function handleSendMessage(
         e: React.FormEvent<HTMLFormElement>
     ) {
@@ -75,11 +76,14 @@ export default function ChatArea() {
 
         if ((!input.trim() && !selectedImage) || isTyping) return;
 
+        const imageToSend = selectedImage;
+        const assistantId = Date.now() + 1;
+
         const newMessage: Message = {
             id: Date.now(),
             role: "user",
             content: input.trim(),
-            image: selectedImage ? imagePreview : null,
+            image: imageToSend ? imagePreview : null,
         };
 
         setMessages((previousMessages) => [
@@ -97,11 +101,20 @@ export default function ChatArea() {
             })
         );
 
-        const imageToSend = selectedImage;
+        // Create an empty assistant message for text streaming.
+        if (!imageToSend) {
+            setMessages((previousMessages) => [
+                ...previousMessages,
+                {
+                    id: assistantId,
+                    role: "assistant",
+                    content: "",
+                },
+            ]);
+        }
 
         try {
-            let res: Response;
-
+            // IMAGE ANALYSIS: keep your existing implementation.
             if (imageToSend) {
                 const formData = new FormData();
 
@@ -111,53 +124,141 @@ export default function ChatArea() {
                     input.trim() || "Analyze this image."
                 );
 
-                res = await fetch(`${backAiurl}/analyze-image`, {
+                const res = await fetch(`${backAiurl}/analyze-image`, {
                     method: "POST",
                     body: formData,
                 });
-            } else {
-                res = await fetch(backAiurl, {
+
+                if (!res.ok) {
+                    throw new Error(`Request failed: ${res.status}`);
+                }
+
+                const data = await res.json();
+
+                setMessages((oldMessages) => [
+                    ...oldMessages,
+                    {
+                        id: assistantId,
+                        role: "assistant",
+                        content: data.res,
+                    },
+                ]);
+            }
+
+            // TEXT CHAT: use the streaming endpoint.
+            else {
+                const res = await fetch(`${backAiurl}/stream`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
                     },
                     body: JSON.stringify({ arrays: passedD }),
                 });
+
+                if (!res.ok) {
+                    throw new Error(`Request failed: ${res.status}`);
+                }
+
+                if (!res.body) {
+                    throw new Error("Streaming response is not supported.");
+                }
+
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder();
+
+                let buffer = "";
+                let accumulatedContent = "";
+                let streamFinished = false;
+
+                while (true) {
+                    const { value, done } = await reader.read();
+
+                    if (done) break;
+
+                    buffer += decoder.decode(value, { stream: true });
+
+                    let boundary: number;
+
+                    while ((boundary = buffer.indexOf("\n\n")) !== -1) {
+                        const event = buffer.slice(0, boundary);
+
+                        buffer = buffer.slice(boundary + 2);
+
+                        const data = event
+                            .split("\n")
+                            .filter((line) => line.startsWith("data:"))
+                            .map((line) => line.slice(5).trimStart())
+                            .join("\n");
+
+                        if (!data) continue;
+
+                        if (data === "[DONE]") {
+                            streamFinished = true;
+                            break;
+                        }
+
+                        const parsed = JSON.parse(data);
+
+                        if (parsed.error) {
+                            throw new Error(parsed.error);
+                        }
+
+                        if (typeof parsed.content === "string") {
+                            accumulatedContent += parsed.content;
+
+                            setMessages((oldMessages) =>
+                                oldMessages.map((message) =>
+                                    message.id === assistantId
+                                        ? {
+                                            ...message,
+                                            content: accumulatedContent,
+                                        }
+                                        : message
+                                )
+                            );
+                        }
+                    }
+
+                    if (streamFinished) break;
+                }
+
+                if (!streamFinished) {
+                    throw new Error("The AI stream ended unexpectedly.");
+                }
+
+                reader.releaseLock();
             }
-
-            if (!res.ok) {
-                throw new Error(`Request failed: ${res.status}`);
-            }
-
-            const data = await res.json();
-
-            const aiNewms: Message = {
-                id: Date.now() + 1,
-                role: "assistant",
-                content: data.res,
-            };
-
-            setMessages((oldMessages) => [
-                ...oldMessages,
-                aiNewms,
-            ]);
         } catch (error) {
             console.error("AI request error:", error);
 
-            setMessages((oldMessages) => [
-                ...oldMessages,
-                {
-                    id: Date.now() + 1,
-                    role: "assistant",
-                    content: "Sorry, something went wrong. Please try again.",
-                },
-            ]);
+            const errorMessage =
+                "Sorry, something went wrong. Please try again.";
+
+            setMessages((oldMessages) => {
+                if (imageToSend) {
+                    return [
+                        ...oldMessages,
+                        {
+                            id: assistantId,
+                            role: "assistant",
+                            content: errorMessage,
+                        },
+                    ];
+                }
+
+                return oldMessages.map((message) =>
+                    message.id === assistantId
+                        ? { ...message, content: errorMessage }
+                        : message
+                );
+            });
         } finally {
             setSelectedImage(null);
             setImagePreview(null);
             setIsTyping(false);
         }
     }
+
     let headerr;
 
     return (
@@ -180,7 +281,7 @@ export default function ChatArea() {
                                 }`}
                         >
                             <div
-                                className={`max-w-[75%] flex items-center break-all  rounded-2xl px-3 py-2 text-sm leading-6 ${isUser
+                                className={`max-w-[75%]  items-center break-keep  rounded-2xl px-3 py-2 text-sm leading-6 ${isUser
                                     ? "rounded-br-sm bg-indigo-600 text-white"
                                     : "rounded-bl-sm bg-slate-100 text-slate-700"
                                     }`}
@@ -272,7 +373,7 @@ export default function ChatArea() {
                     <input
                         type="file"
                         id="FileAttachement"
-                        accept="image/*,.pdf"
+                        accept="image/*"
                         className="hidden"
                         onChange={(e) => {
                             const file = e.target.files?.[0];
