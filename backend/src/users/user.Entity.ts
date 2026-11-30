@@ -46,6 +46,9 @@ export class User {
     @JoinColumn({ name: "organization_id" })
     organization: Relation<Organization>;
 
+    @Column({type: "timestamptz", nullable: true})
+    lastseen: Date | null;
+
     @CreateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP})
     createDat : Date;
     

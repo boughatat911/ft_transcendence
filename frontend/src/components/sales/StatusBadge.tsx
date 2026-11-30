@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
 
-export type StatusVariant = "paid" | "pending" | "refunded" | "cancelled" | "neutral" | "gray";
+export type StatusVariant = "paid" | "refunded" | "neutral" | "gray";
 
 const badgeStyles: Record<StatusVariant, { bg: string; text: string; label: string }> = {
   paid: { bg: "bg-emerald-50", text: "text-emerald-700", label: "Paid" },
-  pending: { bg: "bg-amber-50", text: "text-amber-700", label: "Pending" },
   refunded: { bg: "bg-red-50", text: "text-red-700", label: "Refunded" },
-  cancelled: { bg: "bg-slate-100", text: "text-slate-600", label: "Cancelled" },
   neutral: { bg: "bg-slate-100", text: "text-slate-600", label: "" },
   gray: { bg: "bg-slate-100", text: "text-slate-600", label: "" },
 };

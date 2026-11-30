@@ -1,0 +1,308 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import PageHead from "@/components/ui/PageHead";
+import { Package } from "lucide-react";
+import PurchasesVsSalesChart from "@/components/purchases/PurchasesVsSalesChart";
+import PurchaseStats from "@/components/purchases/PurchaseStats";
+import PurchaseTable from "@/components/purchases/PurchaseTable";
+import PurchaseDetailsDialog from "@/components/purchases/PurchaseDetailsDialog";
+import TopSuppliers from "@/components/purchases/TopSuppliers";
+import SuppliersDialog from "@/components/purchases/SuppliersDialog";
+import NewPurchaseDialog from "@/components/purchases/NewPurchaseDialog";
+import type { Purchase, TopSupplier, PurchaseStat } from "@/components/purchases/types";
+import { getApiBase, authFetch } from "@/utils/api";
+import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
+import { useToast } from "@/components/ui/ToastProvider";
+
+type ChartData = {
+  months: string[];
+  sales: number[];
+  purchases: number[];
+};
+
+const pageSize = 4;
+
+export default function PurchasesPage() {
+  const [filter, setFilter] = useState("all");
+  const [supplier, setSupplier] = useState("All suppliers");
+  const [supplierOptions, setSupplierOptions] = useState<string[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [activePurchase, setActivePurchase] = useState<Purchase | null>(null);
+  const [purchases, setPurchases] = useState<Purchase[]>([]);
+  const [stats, setStats] = useState<PurchaseStat[]>([]);
+  const [topSuppliers, setTopSuppliers] = useState<TopSupplier[]>([]);
+  const [chartData, setChartData] = useState<ChartData>({
+    months: [],
+    sales: [],
+    purchases: [],
+  });
+  const [totalPurchases, setTotalPurchases] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+
+  const [isSuppliersOpen, setIsSuppliersOpen] = useState(false);
+  const [isNewPurchaseOpen, setIsNewPurchaseOpen] = useState(false);
+
+  const { toast } = useToast();
+
+  const fetchStats = useCallback(async () => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/purchases/stats`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setStats(
+            data.map((item: PurchaseStat) => ({
+              ...item,
+              icon: <Package className="h-4 w-4" />,
+            }))
+          );
+        }
+      }
+    } catch (err) {
+      console.warn("Could not load purchase stats:", err);
+    }
+  }, []);
+
+  const fetchChart = useCallback(async () => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/purchases/chart`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.months)) {
+          setChartData(data);
+        }
+      }
+    } catch (err) {
+      console.warn("Could not load chart data:", err);
+    }
+  }, []);
+
+  const fetchTopSuppliers = useCallback(async () => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/purchases/top-suppliers`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setTopSuppliers(data);
+        }
+      }
+    } catch (err) {
+      console.warn("Could not load top suppliers:", err);
+    }
+  }, []);
+
+  const fetchSuppliers = useCallback(async () => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/purchases/suppliers`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setSupplierOptions(data);
+        }
+      }
+    } catch (err) {
+      console.warn("Could not load suppliers:", err);
+    }
+  }, []);
+
+  const fetchPurchases = useCallback(async () => {
+    setLoading(true);
+    try {
+      const apiBase = getApiBase();
+      const params = new URLSearchParams({
+        status: filter,
+        supplier,
+        page: currentPage.toString(),
+        pageSize: pageSize.toString(),
+      });
+
+      const res = await authFetch(`${apiBase}/purchases?${params.toString()}`);
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.purchases)) {
+          setPurchases(data.purchases);
+          setTotalPurchases(data.totalPurchases || 0);
+          setTotalPages(Math.max(1, data.totalPages || 1));
+          return;
+        }
+      }
+      setPurchases([]);
+      setTotalPurchases(0);
+      setTotalPages(1);
+    } catch (err) {
+      console.warn("Could not load purchases from backend:", err);
+      setPurchases([]);
+      setTotalPurchases(0);
+      setTotalPages(1);
+    } finally {
+      setLoading(false);
+    }
+  }, [filter, supplier, currentPage]);
+
+  const updatePurchaseStatus = async (id: string, status: Purchase["status"]) => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(
+        `${apiBase}/purchases/${encodeURIComponent(id)}/status`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: status.toLowerCase() }),
+        }
+      );
+
+      if (res.ok) {
+        await fetchPurchases();
+        await fetchStats();
+      }
+    } catch (err) {
+      console.warn("Could not update purchase status on backend:", err);
+    }
+
+    toast(`Purchase marked as ${status}`, "success");
+  };
+
+  const handleAddSupplier = async (newSup: string) => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/purchases/suppliers`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newSup }),
+      });
+
+      if (res.ok) {
+        await fetchSuppliers();
+        await fetchStats();
+        toast(`Added supplier "${newSup}" successfully`, "success");
+      }
+    } catch (err) {
+      console.warn("Could not add supplier to backend:", err);
+    }
+  };
+
+  const handleAddPurchase = async (newPur: Purchase) => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/purchases`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          supplier: newPur.supplier,
+          items: newPur.items,
+          total: newPur.total,
+          status: newPur.status.toLowerCase(),
+        }),
+      });
+
+      if (res.ok) {
+        await fetchPurchases();
+        await fetchStats();
+        await fetchChart();
+        await fetchTopSuppliers();
+        toast("New purchase order created successfully", "success");
+        return;
+      }
+    } catch (err) {
+      console.warn("Could not create purchase on backend:", err);
+    }
+  };
+
+  useEffect(() => {
+    fetchStats();
+    fetchChart();
+    fetchTopSuppliers();
+    fetchSuppliers();
+  }, [fetchStats, fetchChart, fetchTopSuppliers, fetchSuppliers]);
+
+  useEffect(() => {
+    fetchPurchases();
+  }, [fetchPurchases]);
+
+  return (
+    <div className="space-y-6">
+      <PageHead title="Purchases" subtitle="Track supplier orders and outstanding payments.">
+        <button
+          className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+          onClick={() => setIsSuppliersOpen(true)}
+        >
+          Suppliers
+        </button>
+        <button
+          className="cursor-pointer rounded-lg bg-indigo-600 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-indigo-700 transition-colors"
+          onClick={() => setIsNewPurchaseOpen(true)}
+        >
+          New purchase
+        </button>
+      </PageHead>
+
+      <PurchaseStats stats={stats} />
+
+      {loading ? (
+        <div className="flex min-h-[220px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-12 shadow-card">
+          <BouncingDots className="w-16 text-indigo-600" />
+          <p className="mt-4 text-xs font-medium text-slate-400">Loading purchase orders from database...</p>
+        </div>
+      ) : (
+        <PurchaseTable
+          purchases={purchases}
+          totalPurchases={totalPurchases}
+          filter={filter}
+          onFilterChange={(value) => {
+            setFilter(value);
+            setCurrentPage(1);
+          }}
+          supplier={supplier}
+          onSupplierChange={(value) => {
+            setSupplier(value);
+            setCurrentPage(1);
+          }}
+          suppliers={supplierOptions}
+          currentPage={currentPage}
+          onPageChange={setCurrentPage}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          onUpdateStatus={updatePurchaseStatus}
+          onViewDetails={setActivePurchase}
+        />
+      )}
+
+      <PurchaseDetailsDialog
+        purchase={activePurchase}
+        onClose={() => setActivePurchase(null)}
+      />
+
+      <SuppliersDialog
+        open={isSuppliersOpen}
+        onClose={() => setIsSuppliersOpen(false)}
+        suppliers={supplierOptions}
+        onAddSupplier={handleAddSupplier}
+      />
+
+      <NewPurchaseDialog
+        open={isNewPurchaseOpen}
+        onClose={() => setIsNewPurchaseOpen(false)}
+        onAddPurchase={handleAddPurchase}
+        suppliers={supplierOptions}
+      />
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="rounded-[14px] border border-slate-200 bg-white shadow-card p-5">
+          <PurchasesVsSalesChart
+            months={chartData.months.length > 0 ? chartData.months : undefined}
+            sales={chartData.sales.length > 0 ? chartData.sales : undefined}
+            purchases={chartData.purchases.length > 0 ? chartData.purchases : undefined}
+          />
+        </div>
+        <TopSuppliers suppliers={topSuppliers} />
+      </div>
+    </div>
+  );
+}

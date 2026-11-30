@@ -1,83 +1,82 @@
-import type { Relation } from 'typeorm';
-import {
-  Column,
-  Index,
-  CreateDateColumn,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
-import { CaisseSession } from '../../caisse/entities/caisse-session.entity.js';
-import { SaleItem } from './sale-item.entity.js';
-import { PaymentMethod } from '../payment-method.js';
-import { Payment } from './payment.entity.js';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany } from "typeorm";
+import { CURRENT_TIMESTAMP } from "../../utils/constants.js";
+import { SaleStatus } from "../../utils/enums.js";
+import { PaymentMethod } from "../payment-method.js";
+import { Organization } from "../../organization/entities/organization.entity.js";
+import { Customer } from "../../inventory/entities/customer.entity.js";
+import { User } from "../../users/user.Entity.js";
+import { CaisseSession } from "../../caisse/entities/caisse-session.entity.js";
+import { SaleItem } from "./sale-item.entity.js";
+import { Payment } from "./payment.entity.js";
+import { Refund } from "./refund.entity.js";
+import type { Relation } from "typeorm";
 
-export enum SaleStatus {
-  PAID = 'paid',
-  REFUNDED = 'refunded',
-  CANCELLED = 'cancelled',
-}
-
-@Entity('sales')
-@Index('sales_checkout_request', ['organization_id', 'request_id'], {
-  unique: true,
-})
+@Entity({ name: "sales" })
 export class Sale {
-  @Column({ type: 'uuid', nullable: true })
-  request_id: string | null;
+    @PrimaryGeneratedColumn()
+    id: number;
 
-  @Column({ type: 'varchar', nullable: true, select: false })
-  request_fingerprint: string | null;
+    @Column({ type: "varchar", length: 50, unique: true })
+    order_number: string;
 
-  @Column({ type: 'jsonb', nullable: true, select: false })
-  checkout_result: Record<string, unknown> | null;
+    @Column({ type: "int" })
+    organization_id: number;
 
-  @PrimaryGeneratedColumn()
-  id: number;
+    @ManyToOne(() => Organization, { onDelete: "CASCADE" })
+    @JoinColumn({ name: "organization_id" })
+    organization: Relation<Organization>;
 
-  @Column({ type: 'integer' })
-  organization_id: number;
+    @Column({ type: "int", nullable: true })
+    customer_id: number | null;
 
-  @Column({ type: 'integer', nullable: true })
-  user_id: number | null;
+    @ManyToOne(() => Customer, { nullable: true, onDelete: "SET NULL" })
+    @JoinColumn({ name: "customer_id" })
+    customer: Relation<Customer>;
 
-  @Column({ type: 'integer' })
-  caisse_session_id: number;
+    @Column({ type: "varchar", length: 150, nullable: true })
+    customer_name_cache: string | null;
 
-  @ManyToOne(() => CaisseSession, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'caisse_session_id' })
-  caisse_session: Relation<CaisseSession>;
+    @Column({ type: "int" })
+    user_id: number;
 
-  @Column({ type: 'integer', nullable: true })
-  customer_id: number | null;
+    @ManyToOne(() => User, { onDelete: "CASCADE" })
+    @JoinColumn({ name: "user_id" })
+    user: Relation<User>;
 
-  @Column({ type: 'enum', enum: SaleStatus, default: SaleStatus.PAID })
-  status: SaleStatus;
+    @Column({ type: "int", nullable: true })
+    caisse_session_id: number | null;
 
-  @Column({ type: 'enum', enum: PaymentMethod })
-  payment_method: PaymentMethod;
+    @ManyToOne(() => CaisseSession, { nullable: true, onDelete: "SET NULL" })
+    @JoinColumn({ name: "caisse_session_id" })
+    caisse_session: Relation<CaisseSession>;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
-  subtotal: string;
+    @Column({ type: "enum", enum: SaleStatus, default: SaleStatus.PAID })
+    status: SaleStatus;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
-  discount: string;
+    @Column({ type: "enum", enum: PaymentMethod, default: PaymentMethod.CASH })
+    payment_method: PaymentMethod;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
-  total: string;
+    @Column({ type: "decimal", precision: 12, scale: 2, default: 0.00 })
+    subtotal: string;
 
-  @OneToMany(() => SaleItem, (item) => item.sale)
-  items: Relation<SaleItem[]>;
+    @Column({ type: "decimal", precision: 12, scale: 2, default: 0.00 })
+    discount: string;
 
-  @OneToMany(() => Payment, (payment) => payment.sale)
-  payments: Relation<Payment[]>;
+    @Column({ type: "decimal", precision: 12, scale: 2, default: 0.00 })
+    total: string;
 
-  @CreateDateColumn({ type: 'timestamp' })
-  created_at: Date;
+    @OneToMany(() => SaleItem, (item) => item.sale, { cascade: true })
+    items: Relation<SaleItem[]>;
 
-  @UpdateDateColumn({ type: 'timestamp', nullable: true })
-  updated_at: Date | null;
+    @OneToMany(() => Payment, (payment) => payment.sale, { cascade: true })
+    payments: Relation<Payment[]>;
+
+    @OneToMany(() => Refund, (refund) => refund.sale)
+    refunds: Relation<Refund[]>;
+
+    @CreateDateColumn({ type: "timestamp", default: () => CURRENT_TIMESTAMP })
+    created_at: Date;
+
+    @UpdateDateColumn({ type: "timestamp", default: () => CURRENT_TIMESTAMP, onUpdate: CURRENT_TIMESTAMP })
+    updated_at: Date;
 }
