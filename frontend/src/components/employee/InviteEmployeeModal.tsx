@@ -38,7 +38,7 @@ export default function InviteEmployeeModal({
 
         try {
 
-            const response = await fetch("http://localhost:5000/employee/invite", {
+            const response = await fetch("/api/employee/invite", {
                 method: "POST",
                 credentials: "include",
                 headers: {

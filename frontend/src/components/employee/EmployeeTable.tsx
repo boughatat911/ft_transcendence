@@ -41,7 +41,7 @@ export default function EmployeeTable() {
     useEffect(() => {
       async function fetchEmployees() {
         try {
-          const response = await apiCall("http://localhost:5000/employee", {
+          const response = await apiCall("/api/employee", {
             method: "GET",
             credentials: "include"
           });

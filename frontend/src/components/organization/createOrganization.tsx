@@ -57,7 +57,7 @@ export default function CreateOrganizationPage() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:5000/organization/create",
+      const response = await fetch("/api/organization/create",
         {
           method: "POST",
           credentials: "include",
@@ -87,7 +87,7 @@ export default function CreateOrganizationPage() {
       setAuthUser({ ...authUser, organization_id: data.NewOrganizationId })
       setHasOrg(true);
 
-      route.replace("/dashboard");
+      // route.replace("/dashboard");
       // route.refresh();
       // redirect("./dashboard", RedirectType.push)
 
