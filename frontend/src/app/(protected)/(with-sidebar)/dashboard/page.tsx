@@ -4,14 +4,11 @@ import { Inter } from "next/font/google";
 import { useContext, useEffect, useState } from "react";
 
 import StatisticCard from "@/components/sales/StatisticCard";
-import FilterTabs, { FilterTabsProps } from "@/components/sales/FilterTabs";
 
 import {
   Download,
   DollarSign,
-  Wallet,
   Briefcase,
-  FileSpreadsheet,
   TriangleExclamationPoint,
   TrendingUp,
   Package,
@@ -19,7 +16,6 @@ import {
 
 import { SalesStat } from "@/components/sales/types";
 
-// --- Chart Imports & Data ---
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
   ChartConfig,
@@ -28,43 +24,11 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { AuthContext } from "@/contexts/AuthContext";
+import { FilterTabsProps } from "@/components/sales/FilterTabs";
+import Link from "next/link";
+import { Data } from "@/types/dashboard";
+import PieActiveArc from "@/components/dashboard/CircularGraph";
 
-// --- Chart Data Sets ---
-const chartData7d = [
-  { date: "2026-09-16", revenue: 12000, profit: 4000 },
-  { date: "2026-09-17", revenue: 13500, profit: 4800 },
-  { date: "2026-09-18", revenue: 12800, profit: 4500 },
-  { date: "2026-09-19", revenue: 15500, profit: 5800 },
-  { date: "2026-09-20", revenue: 16820, profit: 6340 },
-  { date: "2026-09-21", revenue: 17200, profit: 6900 },
-  { date: "2026-09-22", revenue: 19500, profit: 8000 },
-];
-
-const chartData30d = [
-  { date: "2026-08-24", revenue: 8000, profit: 2500 },
-  { date: "2026-08-31", revenue: 11000, profit: 4200 },
-  { date: "2026-09-07", revenue: 14500, profit: 5100 },
-  { date: "2026-09-14", revenue: 16200, profit: 6200 },
-  { date: "2026-09-22", revenue: 19500, profit: 8000 },
-];
-
-const chartData3m = [
-  { date: "2026-07-01", revenue: 45000, profit: 12000 },
-  { date: "2026-08-01", revenue: 52000, profit: 15500 },
-  { date: "2026-09-01", revenue: 61500, profit: 18400 },
-  { date: "2026-09-22", revenue: 68000, profit: 21000 },
-];
-
-const chartData1y = [
-  { date: "2025-10-01", revenue: 150000, profit: 40000 },
-  { date: "2025-12-01", revenue: 185000, profit: 55000 },
-  { date: "2026-02-01", revenue: 165000, profit: 48000 },
-  { date: "2026-04-01", revenue: 210000, profit: 65000 },
-  { date: "2026-06-01", revenue: 245000, profit: 78000 },
-  { date: "2026-08-01", revenue: 280000, profit: 92000 },
-  { date: "2026-09-22", revenue: 310000, profit: 105000 },
-];
-// -----------------------
 
 const chartConfig = {
   revenue: {
@@ -76,7 +40,8 @@ const chartConfig = {
     color: "#10b981", // Replace with a hex like "#10b981" if needed
   },
 } satisfies ChartConfig;
-// -----------------------------
+
+
 
 const itr = Inter({
   subsets: ["latin"],
@@ -92,15 +57,6 @@ const stats: SalesStat[] = [
     stats: "12.5%",
     trendDirection: "up",
     icon: <DollarSign className="h-4 w-4 stroke-[1.9]" />,
-  },
-  {
-    title: "Cash Balance",
-    value: "28,650",
-    currency: "MAD",
-    foot: "Caisse currently open",
-    tone: "emerald",
-    stats: "Open",
-    icon: <Wallet className="h-4 w-4 stroke-[1.9]" />,
   },
   {
     title: "Sales Transactions",
@@ -122,6 +78,15 @@ const stats: SalesStat[] = [
     icon: <TrendingUp className="h-4 w-4 stroke-[1.9]" />,
   },
   {
+    title: "Total Products",
+    value: "0",
+    currency: "product",
+    foot: "Products in inventory",
+    tone: "indigo",
+    stats: "",
+    icon: <Package className="h-4 w-4 stroke-[1.9]" />,
+  },
+  {
     title: "Low Stock",
     value: "12",
     currency: "products",
@@ -131,18 +96,7 @@ const stats: SalesStat[] = [
     trendDirection: "down",
     icon: <TriangleExclamationPoint className="h-4 w-4 stroke-[1.9]" />,
   },
-  {
-    title: "Inventory Purchases",
-    value: "6,240",
-    currency: "MAD",
-    foot: "This month",
-    tone: "amber",
-    stats: "Monthly",
-    icon: <Package className="h-4 w-4 stroke-[1.9]" />,
-  },
 ];
-
-// const Name = "soufiane ";
 
 const buttons = [
   { value: "revenue", label: "revenue", count: 0 },
@@ -177,33 +131,42 @@ function Range({ stock, maxStock }: { stock: number; maxStock: number }) {
   );
 }
 
-export type LowStockProduct = {
-  id: number;
-  name: string;
-  stock_quantity: number;
-  minimum_stock: number;
-};
 
-type ProfitChartItem = {
-  date: string;
-  revenue: number;
-  profit: number;
-};
 
-type Data = {
-  value: string;
-  sales: {
-    totalSales: string;
-  };
-  lowStock: {
-    total: number;
-    array: LowStockProduct[];
-  };
-  totalProfit: {
-    profit: string;
-  };
-  profitchart: ProfitChartItem[];
-};
+// function PieActiveArc({ datapassed }: PieActiveArcProps) {
+//   const colors = [
+//     "#5048E5",
+//     "#0a908a",
+//     "#F59E0B",
+//     "#e6147d",
+//     "#06B6D4",
+//   ];
+
+//   const chartData = datapassed.slice(0, 5).map((product, index) => ({
+//     id: product.productId,
+//     value: Number(product.quantitySold),
+//     label: product.productName,
+//     color: colors[index],
+//   }));
+
+//   return (
+//     <PieChart
+//       series={[
+//         {
+//           data: chartData,
+//           highlightScope: { fade: "global", highlight: "item" },
+//           faded: {
+//             innerRadius: 30,
+//             additionalRadius: -30,
+//             color: "gray",
+//           },
+//         },
+//       ]}
+//       height={200}
+//       width={200}
+//     />
+//   );
+// }
 
 function Fi({
   tabs,
@@ -261,6 +224,8 @@ export default function DashboardPage() {
     profitchart: [
       { date: "2025-10-01", revenue: 1, profit: 1, },
     ],
+    totalProducts: 0,
+    bestSellingProducts: [],
   };
 
   const [data, setData] = useState(d1);
@@ -310,7 +275,7 @@ export default function DashboardPage() {
         </div>
       </div>
       <div className=" flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
           {stats.map((s) => (
             <StatisticCard
               key={s.title}
@@ -322,18 +287,21 @@ export default function DashboardPage() {
                     ? data.lowStock?.total
                     : s.title === "Estimated Profit" ?
                       data.totalProfit.profit
-                      : ""
+                      : s.title === "Total Products" ?
+                        data.totalProducts
+                        : ""
               }
               currency={s.currency}
               tone={s.tone}
               icon={s.icon}
               stats={s.stats}
+              className={s.title === "Low Stock" ? "col-span-2 lg:col-span-1" : ""}
               trendDirection={s.trendDirection}
             />
           ))}
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="col-span-1 md:col-span-2 p-3 bg-white shadow-sm border border-slate-200 rounded-lg">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div className="col-span-1 md:col-span-3 p-3 bg-white shadow-sm border border-slate-200 rounded-lg">
             <div className="flex justify-between items-center">
               <div>
                 <h4 className="text-lg font-semibold">Sales Overview</h4>
@@ -426,7 +394,25 @@ export default function DashboardPage() {
               </ChartContainer>
             </div>
           </div>
-          <div className="col-span-1 p-3 bg-white shadow-sm border border-slate-200 rounded-lg ">
+          <div className="col-span-1 lg:col-span-2 p-3 bg-white shadow-sm border border-slate-200 rounded-lg ">
+            <div className="flex justify-between items-center">
+              <div className="">
+                <h4 className="text-lg font-semibold">best selling products</h4>
+                <p className="text-xs text-muted-foreground">
+                  best selling products in your inventory
+                </p>
+              </div>
+              <div className="text-xs  font-semibold">
+                <Link href="./sales" className="text-[#793deb]">View All</Link>
+              </div>
+            </div>
+            <div className="mt-4">
+              {<PieActiveArc datapassed={data.bestSellingProducts} />}
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+          <div className="col-span-1 lg:col-span-3 p-3 bg-white shadow-sm border border-slate-200 rounded-lg ">
             <div className="flex justify-between items-center">
               <div className="">
                 <h4 className="text-lg font-semibold">Low Stock</h4>
@@ -435,7 +421,7 @@ export default function DashboardPage() {
                 </p>
               </div>
               <div className="text-xs  font-semibold">
-                <button className="text-[#793deb]">View All</button>
+                <Link href="./inventory" className="text-[#793deb]">View All</Link>
               </div>
             </div>
             <div className="mt-4">
@@ -460,14 +446,10 @@ export default function DashboardPage() {
               </ul>
             </div>
           </div>
-        </div>
-        <div className="grid grid-cols-1  gap-4">
-          <div className="flex-1 p-3 bg-white shadow-sm border border-slate-200 rounded-lg">
+          <div className="flex-1 col-span-1 lg:col-span-2 p-3 bg-white shadow-sm border border-slate-200 rounded-lg">
             <h4 className="text-lg font-semibold">Recent Activity</h4>
             <p className="text-xs text-muted-foreground">Latest updates and actions</p>
-
           </div>
-          <div></div>
         </div>
       </div>
     </>
