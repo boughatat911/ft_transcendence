@@ -183,15 +183,6 @@ export default function Profile() {
                         View your personal and organization information.
                     </p>
                 </div>
-
-                <Link
-                    href="/settings"
-                    aria-label="Open settings"
-                    title="Settings"
-                    className="flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600"
-                >
-                    <Settings size={17} />
-                </Link>
             </div>
 
             <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -204,10 +195,6 @@ export default function Profile() {
                         <h2 className="text-lg font-bold text-slate-900">
                             {fullname}
                         </h2>
-
-                        <p className="mt-1 text-sm text-slate-500">
-                            {user.email || "No email provided"}
-                        </p>
 
                         <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
                             <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">

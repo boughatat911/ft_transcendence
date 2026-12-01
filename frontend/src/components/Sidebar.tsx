@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useContext } from 'react';
 import { AuthContext } from '@/contexts/AuthContext';
+import Logo from './logo/logo';
 
 interface NavItem {
   name: string;
@@ -77,23 +78,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
   return (
     <>
       <aside className={`sidebar${collapsed ? ' collapsed' : ''}`}>
-        {/* Logo */}
-        <div className="sidebar-logo">
-          <div className="sidebar-logo-icon">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M3 14l4.5-6 4.5 7 4-5 5 6" />
-            </svg>
-          </div>
-          <span className="sidebar-logo-text">SellerFlow</span>
-        </div>
-
+        <Logo collapsed={collapsed} theme='light' />
         <nav className="sidebar-nav">
           {navSections.map((section) => (
             <div key={section.label} className="sidebar-section">
@@ -129,8 +114,8 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
           <Link className='sidebar-user' href="/profile" >
             <div className="sidebar-user-avatar">{useName}</div>
             <div className="sidebar-user-info">
-              <div className="sidebar-user-name">{authUser.FullName}</div>
-              <div className="sidebar-user-role">{authUser.role} · {authUser.organization_id}</div>
+              <div className="sidebar-user-name">{authUser.FullName.toUpperCase()}</div>
+              <div className="sidebar-user-role">{authUser.role}</div>
             </div>
           </Link>
         </div>
