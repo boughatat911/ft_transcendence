@@ -2,6 +2,7 @@
 import { AuthContext } from "@/contexts/AuthContext";
 import { redirect, RedirectType, useRouter } from "next/navigation"
 import { type FormEvent, useContext, useState } from "react";
+import Logo from "../logo/logo";
 
 
 export default function CreateOrganizationPage() {
@@ -107,9 +108,7 @@ export default function CreateOrganizationPage() {
       <div className="mx-auto w-full max-w-xl">
         {/* Header */}
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#5048E4] text-2xl font-bold text-white">
-            S
-          </div>
+          <Logo collapsed={false} theme="light" />
 
           <h1 className="text-3xl font-bold text-[#141827]">
             Set up your organization
