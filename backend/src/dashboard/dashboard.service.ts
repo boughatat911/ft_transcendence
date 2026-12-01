@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { DashboardQueryDto } from './dto/create-dashboard.dto.js';
 import { UpdateDashboardDto } from './dto/update-dashboard.dto.js';
-import { Product } from '../product/entities/product.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { User } from '../users/user.Entity.js';
@@ -9,6 +8,9 @@ import { Sale } from '../sales/entities/sale.entity.js';
 import { Expense } from '../expenses/expense.entity.js';
 import { StockMovement } from '../stock-movement/entities/stock-movement.entity.js';
 import { statSync } from 'fs';
+import { Product } from '../product/entities/product.entity.js';
+import { SaleItem } from '../sales/entities/sale-item.entity.js';
+import { Inventory } from '../inventory/entities/inventory.entity.js';
 
 export type stockT = {
   id: number;
@@ -30,12 +32,13 @@ export type StockMovementType =
 
 @Injectable()
 export class DashboardService {
-  // @InjectRepository(Product) private readonly ProductRepo: Repository<Product>;
   // @InjectRepository(User) private readonly userRepo: Repository<User>;
   @InjectRepository(Sale) private readonly salesRepo: Repository<Sale>;
+  @InjectRepository(SaleItem) private readonly saleItemRepo: Repository<SaleItem>;
   // @InjectRepository(Expense) private readonly expenseRepo: Repository<Expense>;
   @InjectRepository(Product) private readonly productRepo: Repository<Product>;
   @InjectRepository(StockMovement) private readonly stockRepo: Repository<StockMovement>;
+  @InjectRepository(Inventory) private readonly inventoryRepo: Repository<Inventory>;
   constructor(
     private readonly dataSource: DataSource,
   ) { }
@@ -43,12 +46,16 @@ export class DashboardService {
 
 
   async handlePeriods(value: string, id: string, orgId: string) {
+    console.log(value, id, orgId);
     const sales = await this.getSalesStats(value, id);
     // const orders = await this.getOrdersStats(value);
     // const expenses = await this.getExpensesStats(value);
     const productsStock = await this.getLowStock(id);
     const totalProfit = await this.getProfit(Number(orgId));
     const chartData7d = await this.getProfitChart7d(Number(orgId), value);
+    const totalProduct = await this.getTotalProducts(Number(orgId), value);
+    const bestSellingProducts = await this.getBestSellingProduct(Number(orgId));
+
 
     return {
       "value": value,
@@ -56,7 +63,19 @@ export class DashboardService {
       "lowStock": productsStock,
       "totalProfit": totalProfit,
       "profitchart": chartData7d,
+      "totalProducts": totalProduct,
+      "bestSellingProducts": bestSellingProducts,
     };
+  }
+
+  private async getTotalProducts(orgId: number, value: string) {
+    const result = await this.productRepo
+      .createQueryBuilder("product")
+      .innerJoin("product.inventory", "inventory")
+      .where("inventory.organization_id = :orgId", { orgId })
+      .getCount();
+
+    return result;
   }
 
   private async getSalesStats(params: string, id: string) {
@@ -116,7 +135,7 @@ export class DashboardService {
         SELECT
           si.sale_id,
           SUM(p.purchase_price * si.quantity) AS cogs
-        FROM sale_items si
+        FROM sales_items si
         INNER JOIN products p ON p.id = si.product_id
         GROUP BY si.sale_id
       ) costs ON costs.sale_id = s.id
@@ -139,6 +158,44 @@ export class DashboardService {
     );
   }
 
+  async getBestSellingProduct(orgId: number) {
+    const inventories = await this.inventoryRepo.find({
+      where: { organization_id: orgId },
+      select: { id: true },
+    });
+
+    const inventoryIds = inventories.map((inventory) => inventory.id);
+
+    if (!inventoryIds.length) return [];
+
+    const query = this.saleItemRepo
+      .createQueryBuilder("item")
+      .innerJoin("item.sale", "sale")
+      .leftJoin("item.product", "product")
+      .select("item.product_id", "productId")
+      .addSelect(
+        "COALESCE(product.name, item.product_name_cache, 'Deleted product')",
+        "productName",
+      )
+      .addSelect("SUM(item.quantity)", "quantitySold")
+      .addSelect(
+        "SUM(item.quantity * item.unit_price)",
+        "revenue",
+      )
+      .where("sale.status = :status", { status: "paid" })
+      .andWhere("product.inventory_id IN (:...inventoryIds)", {
+        inventoryIds,
+      });
+
+    return query
+      .groupBy("item.product_id")
+      .addGroupBy(
+        "COALESCE(product.name, item.product_name_cache, 'Deleted product')",
+      )
+      .orderBy("SUM(item.quantity)", "DESC")
+      .getRawMany();
+  }
+
   private async getProfit(organizationId: number) {
     const result = await this.dataSource.query(
       `
@@ -154,7 +211,7 @@ export class DashboardService {
       SELECT
         si.sale_id,
         SUM(p.purchase_price * si.quantity) AS cogs
-      FROM sale_items si
+      FROM sales_items si
       INNER JOIN products p
         ON p.id = si.product_id
       GROUP BY si.sale_id
