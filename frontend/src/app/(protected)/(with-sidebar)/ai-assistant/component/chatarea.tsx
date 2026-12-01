@@ -24,19 +24,6 @@ type AiMessage = {
 }
 
 
-function handleAiMessage(passedVal: string[]) {
-    const h = passedVal[0] === "###" ? "h1" :
-        "p";
-
-    const content = passedVal
-        .slice(h === "h1" ? 1 : 0)
-        .join(" ");
-
-    const Element = h;
-
-    return <Element className={h === 'h1' ? "font-bold" : ""} >{content}</Element>;
-}
-
 
 export default function ChatArea() {
     const [messages, setMessages] = useState<Message[]>([
@@ -85,6 +72,7 @@ export default function ChatArea() {
             content: input.trim(),
             image: imageToSend ? imagePreview : null,
         };
+        setImagePreview(null);
 
         setMessages((previousMessages) => [
             ...previousMessages,
@@ -144,8 +132,6 @@ export default function ChatArea() {
                     },
                 ]);
             }
-
-            // TEXT CHAT: use the streaming endpoint.
             else {
                 const res = await fetch(`${backAiurl}/stream`, {
                     method: "POST",
@@ -254,7 +240,6 @@ export default function ChatArea() {
             });
         } finally {
             setSelectedImage(null);
-            setImagePreview(null);
             setIsTyping(false);
         }
     }
