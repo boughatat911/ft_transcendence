@@ -7,6 +7,7 @@ export default function SocialLogin(){
     
     const HandlegooleSingin = () => {
         
+        window.location.href = "http://localhost:5000/users/google";
         // Temporary demo navigation, shoudle route it with google api 
 
         router.push("/dashboard");
