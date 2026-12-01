@@ -139,4 +139,7 @@ export class UsersService {
             return this.authProvider.resetPassword(dto);
         }
 
+        async googleLogin(user: User) {
+            return this.authProvider.generetGoogleToken(user);
+        }
 }

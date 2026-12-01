@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Headers, UseGuards, Req, Put, Delete, Param, ParseIntPipe, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards, Req, Put, Delete, Param, ParseIntPipe, Res } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
 import { UsersService } from './users.service.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -9,14 +9,23 @@ import { AuthRoleGuard } from './Guards/auth-role.guards.js';
 import { CurrentUser } from './Decorator/current-user.decorator.js';
 import type { JWTpayloadtypes } from '../utils/types.js';
 import { updateUserDto } from './dto/update-user.dto.js';
-import type { Response } from 'express';
+import type { Response, Request } from 'express';
 import { ForgoPasswordtDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-passwod.dto.js';
+import { GoogleAuthGuard } from './googleAuth/google-auth.guard.js';
+import { AuthProvider } from './auth.provider.js';
+import { User } from './user.Entity.js';
+
+
+export interface AuthenticateRequest extends Request{
+    user: User
+}
 
 @Controller('users')
 export class UsersController {
     constructor (
-        private readonly userservice : UsersService
+        private readonly userservice : UsersService,
+        private readonly authprovider: AuthProvider
     ) {}
     
     @Post("/auth/register")
@@ -99,6 +108,32 @@ export class UsersController {
     @Post("reset-password")
     public resetPassword(@Body() body: ResetPasswordDto){
         return this.userservice.resetPassword(body);
+    }
+
+    @Get("google")
+    @UseGuards(GoogleAuthGuard)
+    async googleAuth() {}
+
+    @Get("google/callback")
+    @UseGuards(GoogleAuthGuard)
+    async googleAuthCallback(
+        @Req() req: AuthenticateRequest,
+        @Res() res: Response,                                  
+    ) {
+
+        const result =  await this.userservice.googleLogin(req.user);
+
+        res.cookie("accessToken", result.accessToken, {
+            httpOnly: true,
+            // secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/",
+            maxAge: 1000 * 60 * 60 * 24,
+        })
+
+        return res.redirect(
+            `${process.env.FRONTEND_ORIGIN ?? "http://localhost:3000"}/dashboard`
+        )
     }
 }
 
