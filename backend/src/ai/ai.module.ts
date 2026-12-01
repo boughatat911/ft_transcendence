@@ -6,4 +6,4 @@ import { AiController } from './ai.controller.js';
   controllers: [AiController],
   providers: [AiService],
 })
-export class AiModule {}
+export class AiModule { }

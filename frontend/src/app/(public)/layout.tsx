@@ -28,8 +28,7 @@ export default function PublicPageLayout({ children }: { children: ReactNode }) 
 
   return (
     <>
-        <h1 className='font-xl bg-green-500'>PublicPageLayout</h1>
-        {children}
+      {children}
     </>
   );
 }
