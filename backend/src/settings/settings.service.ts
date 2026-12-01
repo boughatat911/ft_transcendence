@@ -139,7 +139,7 @@ export class SettingsService {
 
     async changePassword(userId: number, dto: ChangePasswordDto) {
         const user = await this.userRepo.findOne({ where: { id: userId } });
-        if (!user) throw new NotFoundException("User not found");
+        if (!user || !user.password) throw new NotFoundException("User not found");
 
         const isMatch = await bcrypt.compare(dto.currentPassword, user.password);
         if (!isMatch) {

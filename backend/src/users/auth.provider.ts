@@ -11,7 +11,8 @@ import { MailService } from "../mail/mail.service.js";
 import { randomBytes } from "node:crypto";
 import { ConfigService } from "@nestjs/config";
 import { ResetPasswordDto } from "./dto/reset-passwod.dto.js";
-import { use } from "passport";
+import { userType } from "../utils/enums.js";
+// import { use } from "passport";
 
 export interface GoogleUser {
     googleId: string,
@@ -59,7 +60,7 @@ export class AuthProvider {
         public async Login(loginDto : LoginDto) {
             const {email, password} = loginDto;
             const user = await this.usersRepository.findOne({ where: {email}});
-            if (!user) throw new BadRequestException("invalid password or email");
+            if (!user || !user.password) throw new BadRequestException("invalid password or email");
             const isPasswordMatch = await bcrypt.compare(password, user.password);
             if (!isPasswordMatch) throw new BadRequestException("invalid password or email");
     
@@ -110,6 +111,16 @@ export class AuthProvider {
                 email: googleUser.email,
                 googleId: googleUser.googleId,
             })
+        }
+
+        async generetGoogleToken(user: User) {
+            const payload : JWTpayloadtypes = {
+                id: user.id,
+                usertype: user.role,
+            }
+            const accessToken = await this.generatJWT(payload);
+            
+            return { accessToken }
         }
 
         async findByGoogleId(googleId: string) {

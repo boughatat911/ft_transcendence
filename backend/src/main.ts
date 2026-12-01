@@ -1,8 +1,10 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
+import session from 'express-session'
 
 import { AppModule } from './app.module.js';
+import { ConfigService } from '@nestjs/config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -12,7 +14,11 @@ async function bootstrap() {
     credentials: true,
   });
 
-  app.use(cookieParser());
+  app.use(cookieParser(),
+    session({
+      secret: app.get(ConfigService).getOrThrow<string>('SESSION_SECRET'),
+    })
+  );
 
   app.useGlobalPipes(
     new ValidationPipe({
