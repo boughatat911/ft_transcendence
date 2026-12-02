@@ -290,7 +290,7 @@ export class SalesService {
 		}
 			productIds.add(item.product_id);
 		}
-		const requestId = dto.request_id?.toLowerCase() ?? null;
+		const requestId = dto.request_id.toLowerCase();
 
 		const requestFingerprint = createHash('sha256')
 		  .update(
@@ -446,7 +446,7 @@ export class SalesService {
 
         const sale = saleRepo.create({
             request_id: requestId,
-            request_fingerprint: requestId ? requestFingerprint : null,
+            request_fingerprint: requestFingerprint,
             order_number: orderNumber,
             organization_id: orgId,
             user_id: user.id,
@@ -575,43 +575,153 @@ export class SalesService {
     }
 	
 
+    /**
+     * Refund a sale.
+     *
+     * - A full refund (no `amount`, or the whole total) puts every item back in
+     *   stock and records a `return` stock movement for each one.
+     * - A partial refund is money only: stock is never touched, because the
+     *   request does not say which items came back. The sum of all refunds can
+     *   never exceed the sale total, and the sale is marked refunded only when
+     *   the whole total has been paid back.
+     * - Refunding a cash sale takes the money out of the open caisse session, so
+     *   one must be open. Card (TPE) refunds do not touch the drawer.
+     * - Everything runs in one transaction with the sale row locked, so two
+     *   refunds of the same sale cannot both succeed.
+     */
     async refundSale(orderIdentifier: string, dto: RefundSaleDto, userId: number) {
-        const { orgId } = await this.getUserWithOrg(userId);
-
+        const { user, orgId } = await this.getUserWithOrg(userId);
         const isNumeric = /^\d+$/.test(orderIdentifier);
-        const sale = await this.saleRepo.findOne({
-            where: isNumeric
-                ? [{ id: Number(orderIdentifier), organization_id: orgId }, { order_number: orderIdentifier, organization_id: orgId }]
-                : [{ order_number: orderIdentifier, organization_id: orgId }],
+
+        return this.dataSource.transaction(async (manager) => {
+            const saleRepo = manager.getRepository(Sale);
+            const refundRepo = manager.getRepository(Refund);
+
+            const sale = await saleRepo.findOne({
+                where: isNumeric
+                    ? [
+                          { id: Number(orderIdentifier), organization_id: orgId },
+                          { order_number: orderIdentifier, organization_id: orgId },
+                      ]
+                    : [{ order_number: orderIdentifier, organization_id: orgId }],
+                lock: { mode: 'pessimistic_write' },
+            });
+
+            if (!sale) {
+                throw new NotFoundException(`Sale ${orderIdentifier} not found`);
+            }
+
+            if (sale.status === SaleStatus.REFUNDED) {
+                throw new BadRequestException("Sale is already fully refunded");
+            }
+
+            const totalCents = Math.round(Number(sale.total) * 100);
+            const freeSale = totalCents === 0;
+
+            const refunded = await refundRepo
+                .createQueryBuilder('refund')
+                .select('COALESCE(SUM(refund.amount), 0)', 'sum')
+                .where('refund.sale_id = :saleId', { saleId: sale.id })
+                .getRawOne<{ sum: string }>();
+            const alreadyCents = Math.round(Number(refunded?.sum ?? 0) * 100);
+            const remainingCents = totalCents - alreadyCents;
+
+            const requestedCents =
+                freeSale
+                    ? 0
+                    : dto.amount === undefined
+                      ? remainingCents
+                      : Math.round(dto.amount * 100);
+
+            const minCents = freeSale ? 0 : 1;
+            if (requestedCents < minCents || requestedCents > remainingCents) {
+                throw new BadRequestException(
+                    `Refund amount must be between ${(minCents / 100).toFixed(2)} and ${(remainingCents / 100).toFixed(2)} MAD`,
+                );
+            }
+
+            // Only a refund of the whole sale returns the goods to stock.
+            const restoresStock = alreadyCents === 0 && requestedCents === (freeSale ? 0 : totalCents);
+            const completesRefund = requestedCents === remainingCents;
+
+            let cashReturnedCents = 0;
+            if (sale.payment_method === PaymentMethod.CASH && requestedCents > 0) {
+                const sessionRepo = manager.getRepository(CaisseSession);
+                const session = await sessionRepo.findOne({
+                    where: { organization_id: orgId, is_active: true },
+                    lock: { mode: 'pessimistic_write' },
+                });
+                if (!session) {
+                    throw new ConflictException(
+                        'Open a caisse session before refunding a cash sale: the money leaves the drawer.',
+                    );
+                }
+                session.expected_balance =
+                    (Math.round(Number(session.expected_balance) * 100) - requestedCents) / 100;
+                await sessionRepo.save(session);
+                cashReturnedCents = requestedCents;
+            }
+
+            if (restoresStock) {
+                const items = await manager.getRepository(SaleItem).find({
+                    where: { sale_id: sale.id },
+                    order: { product_id: 'ASC' },
+                });
+                const productRepo = manager.getRepository(Product);
+                const movementRepo = manager.getRepository(StockMovement);
+                for (const item of items) {
+                    // The product may have been deleted since the sale.
+                    if (item.product_id === null) continue;
+                    const product = await productRepo
+                        .createQueryBuilder('product')
+                        .innerJoin('product.inventory', 'inventory')
+                        .where('product.id = :productId', { productId: item.product_id })
+                        .andWhere('inventory.organization_id = :orgId', { orgId })
+                        .setLock('pessimistic_write', undefined, ['product'])
+                        .getOne();
+                    if (!product) continue;
+
+                    product.stock_quantity += item.quantity;
+                    await productRepo.save(product);
+                    await movementRepo.save(
+                        movementRepo.create({
+                            product_id: product.id,
+                            user_id: user.id,
+                            type: StockMovementType.RETURN,
+                            quantity: item.quantity,
+                            reference_id: String(sale.id),
+                            note: `Refund ${sale.order_number}`,
+                        }),
+                    );
+                }
+            }
+
+            const reason = dto.reason || "Customer return";
+            await refundRepo.save(
+                refundRepo.create({
+                    sale_id: sale.id,
+                    amount: requestedCents / 100,
+                    reason,
+                    processed_by: userId,
+                }),
+            );
+
+            if (completesRefund) {
+                sale.status = SaleStatus.REFUNDED;
+                await saleRepo.save(sale);
+            }
+
+            return {
+                message: `Sale ${orderIdentifier} refunded successfully`,
+                refund: {
+                    amount: requestedCents / 100,
+                    reason,
+                },
+                sale_status: sale.status,
+                remaining_refundable: (remainingCents - requestedCents) / 100,
+                stock_restored: restoresStock,
+                cash_returned: cashReturnedCents / 100,
+            };
         });
-
-        if (!sale) {
-            throw new NotFoundException(`Sale ${orderIdentifier} not found`);
-        }
-
-        if (sale.status === SaleStatus.REFUNDED) {
-            throw new BadRequestException("Sale is already fully refunded");
-        }
-
-        const refundAmount = dto.amount || Number(sale.total);
-
-        const refund = this.refundRepo.create({
-            sale_id: sale.id,
-            amount: refundAmount,
-            reason: dto.reason || "Customer return",
-            processed_by: userId,
-        });
-        await this.refundRepo.save(refund);
-
-        sale.status = SaleStatus.REFUNDED;
-        await this.saleRepo.save(sale);
-
-        return {
-            message: `Sale ${orderIdentifier} refunded successfully`,
-            refund: {
-                amount: refundAmount,
-                reason: dto.reason || "Customer return",
-            },
-        };
     }
 }
