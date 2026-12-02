@@ -20,7 +20,7 @@ export class User {
     @Column({type : "varchar", length : 250, unique : true})
     email : string;
     
-    @Column({type: "varchar", nullable: true, select: false})
+    @Column({type: "varchar", nullable: true})
     @Exclude()
     password : string | null;
 
