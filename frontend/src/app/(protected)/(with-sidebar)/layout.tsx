@@ -12,7 +12,7 @@ export default function WithSidebarPageLayout({ children }: { children: ReactNod
   if (!hasOrg) {
     return null
   }
-  
+
   return (
     <DashboardShell>
       {children}
