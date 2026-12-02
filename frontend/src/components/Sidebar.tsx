@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useContext } from 'react';
 import { AuthContext } from '@/contexts/AuthContext';
+import Logo from './logo/logo';
 
 interface NavItem {
   name: string;
@@ -51,8 +52,8 @@ const navSections: NavSection[] = [
     items: [
       { name: 'Caisse', href: '/caisse', icon: Wallet },
       { name: 'Sales & Orders', href: '/sales', icon: ShoppingCart },
-    //   { name: 'Inventory', href: '/inventory', icon: Box, badge: '12' },
-      { name: 'Inventory', href: '/inventory', icon: Box},
+      //   { name: 'Inventory', href: '/inventory', icon: Box, badge: '12' },
+      { name: 'Inventory', href: '/inventory', icon: Box },
       { name: 'Purchases', href: '/purchases', icon: Truck },
       { name: 'Expenses', href: '/expenses', icon: Receipt },
       { name: 'Employees', href: '/employees', icon: Users },
@@ -72,27 +73,12 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
   const { authUser } = useContext(AuthContext)
 
+  const arr = authUser.FullName.toUpperCase().split(' ')
+  const useName = arr[0][0] + arr[1][0];
   return (
     <>
       <aside className={`sidebar${collapsed ? ' collapsed' : ''}`}>
-        {/* Logo */}
-        <div className="sidebar-logo">
-          <div className="sidebar-logo-icon">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M3 14l4.5-6 4.5 7 4-5 5 6" />
-            </svg>
-          </div>
-          <span className="sidebar-logo-text">SellerFlow</span>
-        </div>
-
-        {/* Navigation */}
+        <Logo collapsed={collapsed} theme='light' />
         <nav className="sidebar-nav">
           {navSections.map((section) => (
             <div key={section.label} className="sidebar-section">
@@ -112,7 +98,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                     </span>
                     <span className="sidebar-nav-item-text">{item.name}</span>
                     {item.badge && (
-                    //   <span className="sidebar-nav-item-badge">{item.badge}</span>
+                      //   <span className="sidebar-nav-item-badge">{item.badge}</span>
                       <span className="sidebar-nav-item-badge"></span>
                     )}
                     {item.dot && <span className="sidebar-nav-item-dot" />}
@@ -125,16 +111,15 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
         {/* User Footer */}
         <div className="sidebar-footer">
-          <div className="sidebar-user">
-            <div className="sidebar-user-avatar">OF</div>
+          <Link className='sidebar-user' href="/profile" >
+            <div className="sidebar-user-avatar">{useName}</div>
             <div className="sidebar-user-info">
-              <div className="sidebar-user-name">{authUser.FullName}</div>
-              <div className="sidebar-user-role">{authUser.role} · {authUser.organization_id}</div>
+              <div className="sidebar-user-name">{authUser.FullName.toUpperCase()}</div>
+              <div className="sidebar-user-role">{authUser.role}</div>
             </div>
-          </div>
+          </Link>
         </div>
       </aside>
-
       {/* Mobile Overlay */}
       <div
         className={`sidebar-overlay${!collapsed ? '' : ''}`}

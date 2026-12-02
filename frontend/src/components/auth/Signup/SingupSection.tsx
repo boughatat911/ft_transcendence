@@ -1,16 +1,17 @@
 import Link from "next/link";
 import SingupForm from "./SingupForm";
-import BrandLogo from "../BrandLogo";
+import Logo from "@/components/logo/logo";
 
 
-export default function SignupSection(){
+export default function SignupSection() {
 
     return (
         <section className="flex min-h-screen items-center justify-center bg-white px-6 py-12">
-            <div className="w-full max-w-sm">
-                <BrandLogo />
-
-                <h1 className="mt-8 text-2xl font-bold text-[#141827]">
+            <div className="absolute top-0 left-0 w-30 ">
+                <Logo collapsed={false} theme="light" />
+            </div>
+            <div className="w-full max-w-sm ">
+                <h1 className="mt-8 text-2xl font-bold text-[#141827] ">
                     Create a business account
                 </h1>
 

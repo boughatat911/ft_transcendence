@@ -38,7 +38,7 @@ export default function SingupForm() {
             return;
         }
 
-        if (!accepteTerms){
+        if (!accepteTerms) {
             setError("you must accept the terms and conditions");
             return;
         }
@@ -78,7 +78,9 @@ export default function SingupForm() {
             }
 
             setSuccess("account created successfully, please check your email to verify your account");
-
+            // setTimeout(() => {
+            //     router.push('./signin');
+            // }, 1000);
 
             // router.push("/signin");
 
@@ -161,6 +163,43 @@ export default function SingupForm() {
                 />
             </div>
 
+
+
+            <div className="flex items-start gap-2">
+                <input
+                    id="accepteTermes"
+                    type="checkbox"
+                    checked={accepteTerms}
+                    onChange={(e) => setaccepteTerms(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-[#5048E4]"
+                />
+
+                <label
+                    htmlFor="accepteTerms"
+                    className={"cursor-pointer text-sm  " + (!accepteTerms && error ? "text-[#FF0000]" : "text-slate-600")}
+                >
+                    I agree to the{" "}
+                    <a
+                        href="/terms"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-[#5048E4] hover:underline"
+                    >
+                        Terms and conditions
+                    </a>
+                    {" "}and{" "}
+                    <a
+                        href="/privacy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-[#5048E4] hover:underline"
+                    >
+                        Privacy Policy
+                    </a>
+                    .
+                </label>
+            </div>
+
             {error && (
                 <p role="alert" className="text-sm text-red-500">
                     {error}
@@ -176,46 +215,10 @@ export default function SingupForm() {
                 </div>
             )}
 
-            <div className="flex items-start gap-2">
-                <input
-                id="accepteTermes"
-                type="checkbox"
-                checked={accepteTerms}
-                onChange={(e) => setaccepteTerms(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-[#5048E4]"
-                required
-                />
-
-                <label
-                htmlFor="accepteTerms"
-                className="cursor-pointer text-sm text-slate-600"
-                >
-                    I agree to the{" "}
-                     <a
-                        href="/terms"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-[#5048E4] hover:underline"
-                        >
-                            Terms and conditions
-                        </a>
-                            {" "}and{" "}
-                        <a
-                        href="/privacy"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-[#5048E4] hover:underline"
-                        >
-                            Privacy Policy
-                        </a>
-                        .
-                </label>
-            </div>
-
             <button
                 type="submit"
                 className="w-full rounded-lg bg-[#5048E4] py-3 text-sm font-semibold text-white hover:bg-[#4338CA]"
-                disabled={loading || !accepteTerms}
+                disabled={loading}
             >
                 {loading ? "Creating account..." : "Create account"}
                 {/* Create account */}
