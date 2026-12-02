@@ -1,0 +1,40 @@
+export type LowStockProduct = {
+    id: number;
+    name: string;
+    stock_quantity: number;
+    minimum_stock: number;
+};
+
+export type ProfitChartItem = {
+    date: string;
+    revenue: number;
+    profit: number;
+};
+
+export interface bestSellingProduct {
+    productId: number;
+    productName: string;
+    quantitySold: number | string;
+    revenue: number | string;
+}
+
+export type Data = {
+    value: string;
+    sales: {
+        totalSales: string;
+    };
+    lowStock: {
+        total: number;
+        array: LowStockProduct[];
+    };
+    totalProfit: {
+        profit: string;
+    };
+    profitchart: ProfitChartItem[];
+    totalProducts: number;
+    bestSellingProducts: bestSellingProduct[];
+};
+
+export interface PieActiveArcProps {
+    datapassed: bestSellingProduct[];
+}
