@@ -11,8 +11,8 @@ export default function createOrg() {
         return null
     }
 
-    return(
-        <main className="min-h-screen items-center justify-center">
+    return (
+        <main className="min-h-screen items-center justify-center ">
             <CreateOrganizationPage />
         </main>
     )

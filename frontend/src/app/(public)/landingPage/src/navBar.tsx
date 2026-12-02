@@ -1,3 +1,4 @@
+import Logo from "@/components/logo/logo";
 import { Inter } from "next/font/google";
 import Link from "next/link";
 
@@ -9,13 +10,11 @@ export default function NavBar() {
       <nav className="flex h-full w-full items-center justify-between gap-4 border-b border-[#d2bce6]/15 bg-[#131725]/80 px-[clamp(1rem,3vw,4rem)] backdrop-blur-md">
 
         {/* Logo */}
-        <Link
-          href="/"
+        <div
           className={`${inter.className} flex shrink-0 items-center gap-2 text-[clamp(0.95rem,1.15vw,1.5rem)] font-bold text-white`}
         >
-          <div className="logo" />
-          SellerFlow
-        </Link>
+          <Logo collapsed={false} theme="dark" />
+        </div>
 
         {/* Navigation */}
         <div className="hidden items-center gap-[clamp(1.5rem,3vw,3.5rem)] md:flex">
