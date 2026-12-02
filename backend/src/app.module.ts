@@ -18,6 +18,9 @@ import { SalesModule } from './sales/sales.module.js';
 import { StockMovementModule } from './stock-movement/stock-movement.module.js';
 import { AiModule } from './ai/ai.module.js';
 import { UsersModule } from './users/users.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
+import { RecentActivitiesModule } from './recent-activities/recent-activities.module.js';
+
 import { HelpModule } from './help/help.module.js';
 
 @Module({
@@ -43,6 +46,8 @@ import { HelpModule } from './help/help.module.js';
     CaisseModule,
     SalesModule,
     AiModule,
+    DashboardModule,
+    RecentActivitiesModule,
     HelpModule,
     SettingsModule,
   ],
@@ -53,4 +58,4 @@ import { HelpModule } from './help/help.module.js';
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }

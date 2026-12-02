@@ -1,4 +1,6 @@
 import { Inter } from "next/font/google";
+import Link from 'next/link';
+
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -78,9 +80,12 @@ function HowItWorks() {
           </p>
 
           <div className="mt-3 flex flex-col gap-4 sm:flex-row">
-            <button className="rounded-lg bg-white px-[clamp(1.5rem,2vw,2.5rem)] py-[clamp(0.8rem,1vw,1.2rem)] text-[clamp(0.85rem,1vw,1.2rem)] font-bold text-[#5546e5] transition-transform duration-300 hover:scale-105">
+            <Link
+              href="/signup"
+              className="rounded-lg bg-white px-[clamp(1.5rem,2vw,2.5rem)] py-[clamp(0.8rem,1vw,1.2rem)] text-[clamp(0.85rem,1vw,1.2rem)] font-bold text-[#5546e5] transition-transform duration-300 hover:scale-105"
+            >
               Start free
-            </button>
+            </Link>
 
             <button className="rounded-lg border border-white/80 px-[clamp(1.5rem,2vw,2.5rem)] py-[clamp(0.8rem,1vw,1.2rem)] text-[clamp(0.85rem,1vw,1.2rem)] font-bold text-white/95 transition-transform duration-300 hover:scale-105">
               Talk to us
