@@ -10,7 +10,7 @@ export default function SocialLogin(){
         window.location.href = "http://localhost:5000/users/google";
         // Temporary demo navigation, shoudle route it with google api 
 
-        router.push("/dashboard");
+        // router.push("/dashboard");
     };
 
 

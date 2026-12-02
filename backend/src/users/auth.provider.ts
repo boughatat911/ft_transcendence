@@ -29,7 +29,7 @@ export class AuthProvider {
         private readonly config: ConfigService
         ) {}
 
-     public async Register (registerdto : RegisterDto){
+        public async Register (registerdto : RegisterDto){
     
             const {email , password, FullName} = registerdto;
             const UserfromDb = await this.usersRepository.findOne({ where : {email} });
@@ -59,9 +59,15 @@ export class AuthProvider {
     
         public async Login(loginDto : LoginDto) {
             const {email, password} = loginDto;
+
             const user = await this.usersRepository.findOne({ where: {email}});
+
+
             if (!user || !user.password) throw new BadRequestException("invalid password or email");
+
+            
             const isPasswordMatch = await bcrypt.compare(password, user.password);
+
             if (!isPasswordMatch) throw new BadRequestException("invalid password or email");
     
             if (!user.isAccountVerified){
@@ -75,6 +81,7 @@ export class AuthProvider {
 
                 const link = this.generateLink(user.id, verificationToken!);
                 await this.mailService.sendVerificationEmailtemplate(email, link);
+
 
                 return { message: "Verification token has been sent to your email, please verify your email address" };
             }
