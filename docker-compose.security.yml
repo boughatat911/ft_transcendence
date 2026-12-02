@@ -8,11 +8,19 @@ services:
       - ./vault/config:/vault/config
       - vault-data:/vault/file
       - ./vault/policies:/vault/policies:ro
-    ports:
-      - "127.0.0.1:8200:8200"
     environment:
       - VAULT_ADDR=http://127.0.0.1:8200
+    networks:
+      - vault-net
+  backend:
+    networks:
+      - default
+      - vault-net
     
 
 volumes:
   vault-data:
+
+networks:
+  vault-net:
+    internal: true
