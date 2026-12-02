@@ -42,7 +42,7 @@ export class EmployeeService {
       throw new BadRequestException("please create your organization first");
     }
 
-    const email = dto.email.trim();
+    const email = dto.email.trim().toLocaleLowerCase();
     
     const existUser = await this.userRepository.findOne({where: {email}});
     if (existUser){

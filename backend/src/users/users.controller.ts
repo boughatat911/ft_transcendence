@@ -118,7 +118,7 @@ export class UsersController {
     @UseGuards(GoogleAuthGuard)
     async googleAuthCallback(
         @Req() req: AuthenticateRequest,
-        @Res() res: Response,                                  
+        @Res() res: Response,
     ) {
 
         const result =  await this.userservice.googleLogin(req.user);

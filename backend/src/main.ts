@@ -17,6 +17,8 @@ async function bootstrap() {
   app.use(cookieParser(),
     session({
       secret: app.get(ConfigService).getOrThrow<string>('SESSION_SECRET'),
+      resave: false,
+      saveUninitialized: false,
     })
   );
 
