@@ -1,9 +1,7 @@
 "use client";
 
-import type { Metadata } from 'next';
 import { useContext, useEffect, type ReactNode } from 'react';
 import '../globals.css';
-import DashboardShell from '@/components/DashboardShell';
 import { AuthContext } from '@/contexts/AuthContext';
 import { useRouter, usePathname } from 'next/navigation';
 import { ToastProvider } from '@/components/ui/ToastProvider';
@@ -18,21 +16,21 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
   useEffect(() => {
 
     if (!isAuthLoaded) {
-      return ;
+      return;
     }
 
     if (!isLoggedIn) {
       router.replace("/signin");
-      return ;
+      return;
     }
 
     if (hasOrg === false && !isCreateOrgPage) {
       router.replace("/create-org")
-      return ;
+      return;
     }
     else if (hasOrg === true && isCreateOrgPage) {
       router.replace('/dashboard')
-      return ;
+      return;
     }
 
     async function sendHeartbeat() {
@@ -48,7 +46,7 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
             credentials: "include",
           }
         );
-        } catch (error) {
+      } catch (error) {
         console.error("Heartbeat failed", error);
       }
     }
@@ -60,7 +58,7 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
       30000
     );
 
-  return () => clearInterval(interval);
+    return () => clearInterval(interval);
 
 
 
@@ -89,10 +87,7 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
 
   return (
     <ToastProvider>
-     {/* //   <DashboardShell> */}
-      //  {/* <h1 className='font-xl bg-red-500'>ProtectedPageLayout</h1> */}
-        {children}
-     {/* //   </DashboardShell> */}
+      {children}
     </ToastProvider>
   );
 }
