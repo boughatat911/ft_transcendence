@@ -11,13 +11,13 @@ import { NotFoundException } from '@nestjs/common';
 export class OrganizationService {
   @InjectRepository(Organization) private readonly organizationRepository: Repository<Organization>;
   @InjectRepository(User) private readonly userRepository: Repository<User>;
-  
+
 
   async create(createOrganizationDto: CreateOrganizationDto, id: number) {
     const { organization_name, city, phoneNumber, address } = createOrganizationDto;
-    const Org = await this.organizationRepository.findOne({where: { organization_name }})
-    
-    if (Org?.organization_name){
+    const Org = await this.organizationRepository.findOne({ where: { organization_name } })
+
+    if (Org?.organization_name) {
       throw new BadRequestException("organization name already exist");
     }
 
@@ -28,26 +28,29 @@ export class OrganizationService {
       address,
       ownerUserId: id
     })
-    
+
     NewOrganization = await this.organizationRepository.save(NewOrganization);
 
     const user = await this.userRepository.findOne({ where: { id } });
-    if (!user){
+    if (!user) {
       throw new NotFoundException();
     }
 
     user.organization_id = NewOrganization.id;
     this.userRepository.save(user);
 
-    return { NewOrganizationId: NewOrganization.id , message: 'new organization created successfully'};
+    return { NewOrganizationId: NewOrganization.id, message: 'new organization created successfully' };
   }
 
   findAll() {
     return `This action returns all organization`;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} organization`;
+  async findOne(id: number) {
+    const org = await this.organizationRepository.findOne({
+      where: { id }
+    });
+    return (org);
   }
 
   update(id: number, updateOrganizationDto: UpdateOrganizationDto) {
