@@ -8,7 +8,7 @@ export function getProducts(
   const query = new URLSearchParams({
     search,
     page: String(page),
-    limit: "5",
+    limit: "6",
   });
 
   return apiGet<ProductPage>(`/product?${query.toString()}`);
