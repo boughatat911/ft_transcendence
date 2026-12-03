@@ -7,6 +7,14 @@ export type ExpenseCategory = {
   defaultBehavior: string;
 };
 
+export type ApiExpenseCategory = {
+  id: number;
+  name: string;
+  accountCode: string;
+  defaultVatRate: number;
+  defaultBehavior: string;
+};
+
 export type ChoiceOption = {
   value: string;
   label: string;

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import type { CostCenter, Expense, ExpenseCategory, SplitPercentages } from "@/types/expense";
+import type { ApiExpenseCategory, CostCenter, Expense, ExpenseCategory, SplitPercentages } from "@/types/expense";
+import { getApiBase } from "@/utils/api";
 import {
   costBehaviorOptions,
   defaultCategories,
@@ -35,8 +36,17 @@ const inputClass =
   "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13.5px] " +
   "focus:border-indigo-400 focus:outline-none";
 
+function getCategoryIcon(name: string) {
+  for (const category of defaultCategories) {
+    if (category.name === name) {
+      return category.icon;
+    }
+  }
+  return "🏷️";
+}
+
 export default function ExpenseForm({ onSave }: ExpenseFormProps) {
-  const [categories, setCategories] = useState(defaultCategories);
+  const [categories, setCategories] = useState<ExpenseCategory[]>([]);
   const [costCenters, setCostCenters] = useState<CostCenter[]>(defaultCostCenters);
 
   const [purchaseKind, setPurchaseKind] = useState("expense");
@@ -65,6 +75,33 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
   const [showDetails, setShowDetails] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+
+  // NEW CONCEPT: useEffect — runs code after the form appears on screen; the empty [] means "only once".
+  useEffect(() => {
+    async function loadCategories() {
+      try {
+        // NEW CONCEPT: fetch with credentials "include" — asks the backend and sends the login cookie with the request.
+        const response = await fetch(`${getApiBase()}/expenses/categories`, {
+          credentials: "include",
+        });
+        if (!response.ok) {
+          setErrorMessage("Could not load your categories.");
+          return;
+        }
+        const data: ApiExpenseCategory[] = await response.json();
+        const loaded = data.map((category) => ({
+          ...category,
+          id: String(category.id),
+          icon: getCategoryIcon(category.name),
+        }));
+        setCategories(loaded);
+      } catch {
+        setErrorMessage("The server is not reachable.");
+      }
+    }
+
+    loadCategories();
+  }, []);
 
   const isEquipment = purchaseKind === "equipment";
   const previewVat = getVatAmount(Number(amountHT), Number(vatRate));
