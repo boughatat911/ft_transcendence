@@ -5,7 +5,29 @@ import { useEffect, useRef, useState } from "react";
 import { PulsatingDots } from "@/components/ui/pulsating-dots";
 import { Paperclip, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+<<<<<<< HEAD
 import { AiMessage, Message, PassedData } from "@/types/aitypes";
+=======
+import { ShineBorder } from "@/components/ui/shine-border"
+
+
+type Message = {
+    id: number;
+    role: "user" | "assistant";
+    content: string;
+    image?: string | null;
+};
+
+type PassedData = {
+    role: "user" | "assistant";
+    content: string;
+};
+
+
+type AiMessage = {
+    line: string[],
+}
+>>>>>>> 7de1a60 (fix the layout of ai assistance and add modify the ui)
 
 
 
@@ -231,10 +253,10 @@ export default function ChatArea() {
     let headerr;
 
     return (
-        <div className="flex h-full min-h-[400px] max-h-[75 0px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="flex h-full min-h-[400px] max-h-[calc(100vh-140px)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div
                 ref={scrollRef}
-                className="min-h-0 flex-[1] space-y-2 max-h-160 overflow-y-auto p-5 "
+                className="min-h-0 h-full space-y-2 overflow-y-auto p-5 "
             >
                 {messages.map((message) => {
                     const isUser = message.role === "user";
@@ -307,6 +329,7 @@ export default function ChatArea() {
 
             </div>
 
+<<<<<<< HEAD
             <form
                 onSubmit={handleSendMessage}
                 className="h-fit bottom-0 border-slate-200  border-t pt-3 "
@@ -317,58 +340,76 @@ export default function ChatArea() {
                             src={imagePreview}
                             alt="Selected image"
                             className="w-24 h-24 object-cover rounded-lg"
+=======
+            <div className="w-full  flex justify-center mb-10 bg-transparent">
+                <form
+                    onSubmit={handleSendMessage}
+                    className={"relative border-slate-200 w-3/4 p-2 bg-[#5844ea]/2 border-t pt-3 border rounded-[100]" + (imagePreview ? " pb-2" : "")}
+                >
+                    <ShineBorder 
+                    shineColor="#4B0082"
+                    borderWidth={1}
+                    />
+                    {imagePreview && (
+                        <div className="relative w-fit left-15">
+                            <img
+                                src={imagePreview}
+                                alt="Selected image"
+                                className="w-24 h-24 object-cover rounded-lg"
+                            />
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    URL.revokeObjectURL(imagePreview);
+                                    setImagePreview(null);
+                                    setSelectedImage(null);
+                                }}
+                                className="absolute top-2 right-2 rounded-full text-white bg-red-500 p-1"
+                            >
+                                <X size={14} />
+                            </button>
+                        </div>
+                    )}
+                    <div className="flex items-center gap-3 p-5">
+
+                        <label htmlFor="FileAttachement">
+                            <Paperclip size={20} />
+                        </label>
+
+                        <input
+                            type="file"
+                            id="FileAttachement"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                                const file = e.target.files?.[0];
+
+                                if (file) {
+                                    setSelectedImage(file);
+                                    setImagePreview(URL.createObjectURL(file));
+                                }
+                            }}
+                        />
+                        <input
+                            type="text"
+                            value={input}
+                            onChange={(e) => setInput(e.target.value)}
+                            placeholder="Ask your business assistant..."
+                            className="h-12 flex-1 rounded-lg border border-slate-400 px-4 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+>>>>>>> 7de1a60 (fix the layout of ai assistance and add modify the ui)
                         />
 
                         <button
-                            type="button"
-                            onClick={() => {
-                                URL.revokeObjectURL(imagePreview);
-                                setImagePreview(null);
-                                setSelectedImage(null);
-                            }}
-                            className="absolute top-2 right-2 rounded-full text-white bg-red-500 p-1"
+                            type="submit"
+                            disabled={(!input.trim() && selectedImage === null) || isTyping}
+                            className="h-12 rounded-lg bg-indigo-600 px-6 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            <X size={14} />
+                            Send
                         </button>
                     </div>
-                )}
-                <div className="flex items-center gap-3  p-4 ">
-
-                    <label htmlFor="FileAttachement">
-                        <Paperclip size={20} />
-                    </label>
-
-                    <input
-                        type="file"
-                        id="FileAttachement"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                            const file = e.target.files?.[0];
-
-                            if (file) {
-                                setSelectedImage(file);
-                                setImagePreview(URL.createObjectURL(file));
-                            }
-                        }}
-                    />
-                    <input
-                        type="text"
-                        value={input}
-                        onChange={(e) => setInput(e.target.value)}
-                        placeholder="Ask your business assistant..."
-                        className="h-12 flex-1 rounded-lg border border-slate-200 px-4 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                    />
-
-                    <button
-                        type="submit"
-                        disabled={(!input.trim() && selectedImage === null) || isTyping}
-                        className="h-12 rounded-lg bg-indigo-600 px-6 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                        Send
-                    </button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     );
 }
