@@ -9,7 +9,7 @@ import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { CreateCostCenterDto } from './dto/create-cost-center.dto.js';
 import { ChargeType, CostBehavior, PaymentStatus } from './expense.enums.js';
 import { defaultCategories } from './default-categories.js';
-import { expenseAccounts } from './chart-of-accounts.js';
+import { equipmentAccounts, expenseAccounts } from './chart-of-accounts.js';
 import { defaultCostCenterNames } from './default-cost-centers.js';
 
 type PostgresError = {
@@ -125,7 +125,31 @@ export class ExpensesService {
     );
   }
 
-  create(dto: CreateExpenseDto, organizationId: number) {
+  async create(dto: CreateExpenseDto, organizationId: number) {
+    let categoryId: number | null = null;
+    let categoryName = '';
+    let accountCode = '';
+
+    if (dto.isEquipment) {
+      for (const account of equipmentAccounts) {
+        if (account.code === dto.equipmentAccountCode) {
+          categoryName = account.name;
+          accountCode = account.code;
+        }
+      }
+    } else {
+      const category = await this.categoriesRepository.findOneBy({
+        id: dto.categoryId,
+        organizationId: organizationId,
+      });
+      if (category === null) {
+        throw new BadRequestException('This category does not exist');
+      }
+      categoryId = category.id;
+      categoryName = category.name;
+      accountCode = category.accountCode;
+    }
+
     const vatAmount = Math.round(dto.amountHT * dto.vatRate) / 100;
     const amountTTC = Math.round((dto.amountHT + vatAmount) * 100) / 100;
     const costAmount = dto.vatDeductible ? dto.amountHT : amountTTC;
@@ -140,8 +164,9 @@ export class ExpensesService {
       receiptNumber: dto.receiptNumber || null,
       supplier: dto.supplier || null,
       note: dto.note || null,
-      categoryName: dto.categoryName,
-      accountCode: dto.accountCode,
+      categoryId: categoryId,
+      categoryName: categoryName,
+      accountCode: accountCode,
       isEquipment: dto.isEquipment,
       usefulLifeYears: dto.usefulLifeYears,
       amountHT: dto.amountHT,
