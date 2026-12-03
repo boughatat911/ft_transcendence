@@ -1,3 +1,6 @@
+import { LucideIcon } from "lucide-react";
+
+
 export type LowStockProduct = {
     id: number;
     name: string;
@@ -37,4 +40,13 @@ export type Data = {
 
 export interface PieActiveArcProps {
     datapassed: bestSellingProduct[];
+}
+
+
+export interface EmptyStateProps {
+    icon: LucideIcon;
+    title: string;
+    description: string;
+    actionLabel?: string;
+    href?: string;
 }

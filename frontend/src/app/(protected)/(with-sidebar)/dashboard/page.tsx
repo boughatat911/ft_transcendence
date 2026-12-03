@@ -2,7 +2,7 @@
 
 import { Inter } from "next/font/google";
 import { useContext, useEffect, useState } from "react";
-
+import { PackagePlus } from "lucide-react";
 import StatisticCard from "@/components/sales/StatisticCard";
 
 import {
@@ -28,6 +28,8 @@ import { FilterTabsProps } from "@/components/sales/FilterTabs";
 import Link from "next/link";
 import { Data } from "@/types/dashboard";
 import PieActiveArc from "@/components/dashboard/CircularGraph";
+import EmptyState from "@/components/dashboard/NoProducts";
+import Tabs from "@/components/dashboard/Tabs";
 
 
 const chartConfig = {
@@ -168,42 +170,7 @@ function Range({ stock, maxStock }: { stock: number; maxStock: number }) {
 //   );
 // }
 
-function Fi({
-  tabs,
-  activeTab,
-  onChange,
-  className = "",
-}: FilterTabsProps) {
-  return (
-    <div
-      className={`flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-sm items-center justify-center ${className}`}
-    >
-      {tabs.map((tab) => {
-        const value = typeof tab === "string" ? tab : tab.value;
-        const label = typeof tab === "string" ? tab : tab.label;
-        const isActive = activeTab === value;
 
-        return (
-          <button
-            key={value}
-            type="button"
-            onClick={() => onChange(value)}
-            className={`
-              rounded-md px-2 py-2 text-sm font-medium
-              transition-all duration-200 ease-in-out
-              ${isActive
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-              }
-            `}
-          >
-            {label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 
 export default function DashboardPage() {
@@ -255,6 +222,12 @@ export default function DashboardPage() {
   console.log(data, user);
   const firstname: string = (user.FullName.split(' '))[0];
   const realDAta = firstname.at(0)?.toUpperCase() + firstname.slice(1);
+  const chartValues = data.profitchart.map((item) =>
+    Number(st === "revenue" ? item.revenue : item.profit)
+  );
+
+  const maxValue = Math.max(...chartValues, 0);
+  const yAxisMax = maxValue === 0 ? 10 : maxValue * 1.15;
   // const chartData: chartData[] = data.profitchart
   return (
     <>
@@ -311,7 +284,7 @@ export default function DashboardPage() {
               </div>
               <div className="flex flex-col xl:flex-row gap-2 items-end">
                 <div className="text-xs rounded w-50 flex items-center font-semibold">
-                  <Fi
+                  <Tabs
                     tabs={buttons}
                     activeTab={st}
                     onChange={setst}
@@ -319,7 +292,7 @@ export default function DashboardPage() {
                   />
                 </div>
                 <div className=" flex items-center  font-semibold text-xs">
-                  <Fi
+                  <Tabs
                     tabs={buttons2}
                     activeTab={d}
                     onChange={setD}
@@ -345,15 +318,15 @@ export default function DashboardPage() {
                     }
                   />
                   <YAxis
+                    domain={[0, yAxisMax]}
                     tickLine={false}
                     axisLine={false}
                     tickFormatter={(value) => {
-                      const maxValue = Math.max(
-                        ...data.profitchart.map((item) => item.revenue)
-                      );
+                      if (maxValue >= 1_000_000)
+                        return `${(value / 1_000_000).toFixed(1)}M`;
 
-                      if (maxValue >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-                      if (maxValue >= 1_000) return `${(value / 1_000).toFixed(1)}k`;
+                      if (maxValue >= 1_000)
+                        return `${(value / 1_000).toFixed(1)}k`;
 
                       return value.toString();
                     }}
@@ -364,7 +337,7 @@ export default function DashboardPage() {
                   />
                   {(st === "revenue") && (<Area
                     dataKey="revenue"
-                    type="natural"
+                    type="monotone"
                     fill="url(#fillRevenue)"
                     fillOpacity={0.4}
                     stroke="var(--color-revenue)"
@@ -373,7 +346,7 @@ export default function DashboardPage() {
                   {(st === "profit") && (
                     <Area
                       dataKey="profit"
-                      type="natural"
+                      type="monotone"
                       fill="url(#fillProfit)"
                       fillOpacity={0.2}
                       stroke="var(--color-profit)"
@@ -407,7 +380,16 @@ export default function DashboardPage() {
               </div>
             </div>
             <div className="mt-4">
-              {<PieActiveArc datapassed={data.bestSellingProducts} />}
+              {
+                data.bestSellingProducts && data.bestSellingProducts.length > 0 ? <PieActiveArc datapassed={data.bestSellingProducts} /> :
+                  <EmptyState
+                    icon={PackagePlus}
+                    title="No products found"
+                    description="You haven't added any products yet. Start building your inventory."
+                    actionLabel="Add Product"
+                    href="/inventory"
+                  />
+              }
             </div>
           </div>
         </div>
