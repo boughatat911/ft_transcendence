@@ -74,7 +74,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const { authUser } = useContext(AuthContext)
 
   const arr = authUser.FullName.toUpperCase().split(' ')
-  const useName = arr[0][0] + (arr[1]?.[0] || '');
+  const useName = arr[0][0];
   return (
     <>
       <aside className={`sidebar${collapsed ? ' collapsed' : ''}`}>
