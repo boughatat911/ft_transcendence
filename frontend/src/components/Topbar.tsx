@@ -9,6 +9,7 @@ import {
   User,
   Settings,
   SquareArrowLeftExit,
+  Route,
 } from 'lucide-react';
 import { useContext } from 'react';
 import { autoPalette } from 'recharts';
@@ -20,16 +21,30 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Link from 'next/link';
 
+import { useRouter } from 'next/navigation';
+
 interface TopbarProps {
   onToggleSidebar: () => void;
 }
 
 export default function Topbar({ onToggleSidebar }: TopbarProps) {
 
-  const { authUser } = useContext(AuthContext)
+  const { authUser, logout } = useContext(AuthContext)
+  const router = useRouter();
 
   const arr = authUser.FullName.toUpperCase().split(' ')
   const useName = arr[0][0];
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+
+      router.replace("/signin");
+    } catch(error) {
+      console.log("Logout failed", error);
+    }
+  }
+
   return (
     <header className="topbar">
       <div className="topbar-left">
@@ -96,8 +111,11 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
                 Settings
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem   >
-              <SquareArrowLeftExit />
+            <DropdownMenuItem
+              onClick={handleLogout}
+              className="cursor-pointer text-red-500"
+            >
+              <SquareArrowLeftExit size={16} />
               Logout
             </DropdownMenuItem>
           </DropdownMenuContent>

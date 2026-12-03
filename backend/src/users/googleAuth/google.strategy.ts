@@ -1,23 +1,28 @@
 import { Injectable, Scope, UnauthorizedException } from "@nestjs/common";
 import { PassportStrategy } from "@nestjs/passport" 
-import { Profile, Strategy } from "passport-google-oauth20";
-import { AuthProvider } from "../auth.provider.js";
+import { Profile, Strategy, type StrategyOptions } from "passport-google-oauth20";
+// import { AuthProvider } from "../auth.provider.js";
 import { ConfigService } from "@nestjs/config";
+
 
 @Injectable()
 export class Googlestrategy extends PassportStrategy(Strategy, 'google') 
 {
     constructor(
-        private readonly authprovider: AuthProvider,
+        // private readonly authprovider: AuthProvider,
         config: ConfigService,
     ) {
-        super({
+        const options : Omit<StrategyOptions, "store"> & {store: boolean} = {
             clientID: config.getOrThrow<string>("CLIENT_ID"),
             clientSecret: config.getOrThrow<string>("CLIENT_SECRET"),
             callbackURL: config.getOrThrow<string>("GOOGLE_CALLBACK_URL"),
             scope: ['email', 'profile'],
             state: true,
-        });
+            store: true,
+            passReqToCallback: false,
+        };
+
+        super(options as unknown as StrategyOptions);
     }
     
     async validate(
@@ -27,17 +32,17 @@ export class Googlestrategy extends PassportStrategy(Strategy, 'google')
     ) {
         const email = profile.emails?.[0]?.value;
         
-        if (!email || profile._json.email_verified !== true) {
+        if (!profile.id || !email || profile._json.email_verified !== true) {
             throw new UnauthorizedException("Google email is missing or not verified");
         }
 
         console.log('Google profile received:', !!profile.id);
         
-        return this.authprovider.validadeGoogleUser({
+        return {
             googleId: profile.id,
-            email,
+            email: email.trim().toLowerCase(),
             fullName: profile.displayName,
-        })
+        }
     }   
     
 }
