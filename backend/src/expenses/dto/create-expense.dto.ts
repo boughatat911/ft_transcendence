@@ -1,4 +1,5 @@
-import {IsBoolean, IsDateString, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min} from 'class-validator';
+import {IsBoolean, IsDateString, IsEnum, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min, ValidateIf} from 'class-validator';
+import { CostBehavior, PaymentMethod, PaymentStatus } from '../expense.enums.js';
 
 export class CreateExpenseDto {
   @IsDateString({ strict: true })
@@ -46,4 +47,17 @@ export class CreateExpenseDto {
 
   @IsBoolean()
   vatDeductible: boolean;
+
+  @IsEnum(PaymentStatus)
+  paymentStatus: PaymentStatus;
+
+  @IsEnum(PaymentMethod)
+  paymentMethod: PaymentMethod;
+
+  @ValidateIf((dto: CreateExpenseDto) => dto.paymentStatus === PaymentStatus.UNPAID)
+  @IsDateString({ strict: true })
+  dueDate?: string;
+
+  @IsEnum(CostBehavior)
+  costBehavior: CostBehavior;
 }
