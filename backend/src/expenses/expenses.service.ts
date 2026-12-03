@@ -3,11 +3,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
 import { Expense } from './entities/expense.entity.js';
 import { ExpenseCategory } from './entities/expense-category.entity.js';
+import { CostCenter } from './entities/cost-center.entity.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
+import { CreateCostCenterDto } from './dto/create-cost-center.dto.js';
 import { ChargeType, CostBehavior, PaymentStatus } from './expense.enums.js';
 import { defaultCategories } from './default-categories.js';
 import { expenseAccounts } from './chart-of-accounts.js';
+import { defaultCostCenterNames } from './default-cost-centers.js';
 
 type PostgresError = {
   code: string;
@@ -28,6 +31,8 @@ export class ExpensesService {
     private readonly expensesRepository: Repository<Expense>,
     @InjectRepository(ExpenseCategory)
     private readonly categoriesRepository: Repository<ExpenseCategory>,
+    @InjectRepository(CostCenter)
+    private readonly costCentersRepository: Repository<CostCenter>,
   ) {}
 
   async findCategories(organizationId: number) {
@@ -66,14 +71,58 @@ export class ExpensesService {
     try {
       return await this.categoriesRepository.save(category);
     } catch (error) {
-      const isDuplicate =
-        error instanceof QueryFailedError &&
-        (error.driverError as PostgresError).code === UNIQUE_VIOLATION;
-      if (isDuplicate) {
+      if (this.isDuplicate(error)) {
         throw new ConflictException('This category already exists');
       }
       throw error;
     }
+  }
+
+  async findCostCenters(organizationId: number) {
+    const count = await this.costCentersRepository.count({
+      where: { organizationId: organizationId },
+    });
+
+    if (count === 0) {
+      const rows = defaultCostCenterNames.map((name) => ({
+        organizationId: organizationId,
+        name: name,
+      }));
+      await this.costCentersRepository
+        .createQueryBuilder()
+        .insert()
+        .values(rows)
+        .orIgnore()
+        .execute();
+    }
+
+    return this.costCentersRepository.find({
+      where: { organizationId: organizationId },
+      order: { id: 'ASC' },
+    });
+  }
+
+  async createCostCenter(dto: CreateCostCenterDto, organizationId: number) {
+    const costCenter = this.costCentersRepository.create({
+      organizationId: organizationId,
+      name: dto.name.trim(),
+    });
+
+    try {
+      return await this.costCentersRepository.save(costCenter);
+    } catch (error) {
+      if (this.isDuplicate(error)) {
+        throw new ConflictException('This activity already exists');
+      }
+      throw error;
+    }
+  }
+
+  private isDuplicate(error: unknown): boolean {
+    return (
+      error instanceof QueryFailedError &&
+      (error.driverError as PostgresError).code === UNIQUE_VIOLATION
+    );
   }
 
   create(dto: CreateExpenseDto, organizationId: number) {
