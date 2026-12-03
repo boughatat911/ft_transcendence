@@ -1,7 +1,11 @@
 import {Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn,} from 'typeorm';
-import type { Relation } from 'typeorm';
+import type { Relation, ValueTransformer } from 'typeorm';
 import { Organization } from '../../organization/entities/organization.entity.js'; // local file
 
+const moneyTransformer: ValueTransformer = {
+  to: (value: number) => value,
+  from: (value: string) => Number(value),
+};
 
 @Entity({ name: 'expenses' })
 export class Expense {
@@ -39,5 +43,21 @@ export class Expense {
   @Column({ name: 'useful_life_years', type: 'int', default: 0 })
   usefulLifeYears: number;
 
-  
+  @Column({ name: 'amount_ht', type: 'decimal', precision: 12, scale: 2, transformer: moneyTransformer })
+  amountHT: number;
+
+  @Column({ name: 'vat_rate', type: 'int' })
+  vatRate: number;
+
+  @Column({ name: 'vat_amount', type: 'decimal', precision: 12, scale: 2, transformer: moneyTransformer })
+  vatAmount: number;
+
+  @Column({ name: 'amount_ttc', type: 'decimal', precision: 12, scale: 2, transformer: moneyTransformer })
+  amountTTC: number;
+
+  @Column({ name: 'vat_deductible', type: 'boolean' })
+  vatDeductible: boolean;
+
+  @Column({ name: 'cost_amount', type: 'decimal', precision: 12, scale: 2, transformer: moneyTransformer })
+  costAmount: number;
 }
