@@ -19,6 +19,7 @@ type PostgresError = {
 const UNIQUE_VIOLATION = '23505';
 
 type AllocationToSave = {
+  costCenterId: number;
   costCenterName: string;
   percentage: number;
   amount: number;
@@ -158,6 +159,17 @@ export class ExpensesService {
     const costBehavior = dto.isEquipment ? CostBehavior.FIXED : dto.costBehavior;
     const allocations = this.buildAllocations(dto, costAmount);
 
+    for (const allocation of allocations) {
+      const costCenter = await this.costCentersRepository.findOneBy({
+        id: allocation.costCenterId,
+        organizationId: organizationId,
+      });
+      if (costCenter === null) {
+        throw new BadRequestException('This activity does not exist');
+      }
+      allocation.costCenterName = costCenter.name;
+    }
+
     const expense = this.expensesRepository.create({
       organizationId: organizationId,
       date: dto.date,
@@ -204,8 +216,8 @@ export class ExpensesService {
       throw new BadRequestException('A shared expense needs at least one activity');
     }
 
-    const names = allocations.map((allocation) => allocation.costCenterName.trim().toLowerCase());
-    if (new Set(names).size !== names.length) {
+    const ids = allocations.map((allocation) => allocation.costCenterId);
+    if (new Set(ids).size !== ids.length) {
       throw new BadRequestException('The same activity appears twice');
     }
 
@@ -230,7 +242,8 @@ export class ExpensesService {
       usedCents = usedCents + amountCents;
 
       result.push({
-        costCenterName: allocations[i].costCenterName.trim(),
+        costCenterId: allocations[i].costCenterId,
+        costCenterName: '',
         percentage: allocations[i].percentage,
         amount: amountCents / 100,
       });
