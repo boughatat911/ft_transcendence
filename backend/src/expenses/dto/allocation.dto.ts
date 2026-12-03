@@ -1,10 +1,9 @@
-import { IsNotEmpty, IsNumber, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsInt, IsNumber, Max, Min } from 'class-validator';
 
 export class AllocationDto {
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  costCenterName: string;
+  @IsInt()
+  @Min(1)
+  costCenterId: number;
 
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
