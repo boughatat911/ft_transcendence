@@ -50,6 +50,13 @@ export class ExpensesController {
     return this.expensesService.createCostCenter(dto, organizationId);
   }
 
+  @Get()
+  async findAll(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.expensesService.findAll(organizationId);
+  }
+
   @Post()
   async create(
     @Body() dto: CreateExpenseDto,
