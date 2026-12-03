@@ -5,10 +5,10 @@ import { Repository } from 'typeorm';
 import { User } from './user.Entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt'
-import { JWTpayloadtypes } from '../utils/types.js'
+import { GoogleOAuthContext, JWTpayloadtypes } from '../utils/types.js'
 import { updateUserDto } from './dto/update-user.dto.js';
 import { userType } from '../utils/enums.js';
-import { AuthProvider } from './auth.provider.js';
+import { AuthProvider, GoogleUser } from './auth.provider.js';
 import { ResetPasswordDto } from './dto/reset-passwod.dto.js';
 
 
@@ -139,7 +139,10 @@ export class UsersService {
             return this.authProvider.resetPassword(dto);
         }
 
-        async googleLogin(user: User) {
+        async googleLogin(googleUser: GoogleUser, context: GoogleOAuthContext) {
+            
+            const user = await this.authProvider.validadeGoogleUser(googleUser, context);
+            
             return this.authProvider.generetGoogleToken(user);
         }
 }

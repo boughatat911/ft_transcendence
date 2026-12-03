@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards, Req, Put, Delete, Param, ParseIntPipe, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards, Req, Put, Delete, Param, ParseIntPipe, Res, UnauthorizedException } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
 import { UsersService } from './users.service.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -7,18 +7,22 @@ import { Roles } from './Decorator/user-role.decorator.js';
 import { userType } from '../utils/enums.js';
 import { AuthRoleGuard } from './Guards/auth-role.guards.js';
 import { CurrentUser } from './Decorator/current-user.decorator.js';
-import type { JWTpayloadtypes } from '../utils/types.js';
+import type { GoogleOAuthContext, JWTpayloadtypes } from '../utils/types.js';
 import { updateUserDto } from './dto/update-user.dto.js';
 import type { Response, Request } from 'express';
 import { ForgoPasswordtDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-passwod.dto.js';
 import { GoogleAuthGuard } from './googleAuth/google-auth.guard.js';
-import { AuthProvider } from './auth.provider.js';
+import { AuthProvider, GoogleUser } from './auth.provider.js';
 import { User } from './user.Entity.js';
 
 
-export interface AuthenticateRequest extends Request{
-    user: User
+export interface GoogleAuthenticateRequest extends Request{
+    user: GoogleUser;
+
+    authInfo?: {
+        state: GoogleOAuthContext;
+    }
 }
 
 @Controller('users')
@@ -117,11 +121,23 @@ export class UsersController {
     @Get("google/callback")
     @UseGuards(GoogleAuthGuard)
     async googleAuthCallback(
-        @Req() req: AuthenticateRequest,
+        @Req() req: GoogleAuthenticateRequest,
         @Res() res: Response,
     ) {
 
-        const result =  await this.userservice.googleLogin(req.user);
+        const context = req.authInfo?.state;
+
+        console.log("OAuth context:", req.authInfo?.state);
+
+        if (!context || (context.flow !== "normal" && context.flow !== "invitation") ||
+        (
+            context.flow === "invitation" && !Number.isSafeInteger(context.invitationId)
+        )
+    ) {
+        throw new UnauthorizedException("invalid or missing OAuth context");
+    }
+
+        const result =  await this.userservice.googleLogin(req.user, context);
 
         res.cookie("accessToken", result.accessToken, {
             httpOnly: true,
@@ -134,6 +150,14 @@ export class UsersController {
         return res.redirect(
             `${process.env.FRONTEND_ORIGIN ?? "http://localhost:3000"}/dashboard`
         )
+    }
+
+    @Post("auth/logout")
+    logout(@Res({passthrough: true}) res: Response) {
+        res.clearCookie('access_token');
+        return {
+            message: "Logged out successfully"
+        };
     }
 }
 

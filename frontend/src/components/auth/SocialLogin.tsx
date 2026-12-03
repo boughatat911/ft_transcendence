@@ -1,13 +1,28 @@
-import { useRouter } from "next/navigation";
+"use client";
 
 
-export default function SocialLogin(){
+interface socialLoginProps {
+    invitationtoken?: string;
+}
+
+
+
+export default function SocialLogin({invitationtoken,}: socialLoginProps){
     
-    const router = useRouter();
-    
+
+
     const HandlegooleSingin = () => {
         
-        window.location.href = "http://localhost:5000/users/google";
+        const url = new URL("/users/google", process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000");
+
+        if (invitationtoken !== undefined) {
+            url.searchParams.set("invitationToken", invitationtoken);
+        }
+        
+        
+        
+        window.location.href = url.toString();
+        // "http://localhost:5000/users/google";
         // Temporary demo navigation, shoudle route it with google api 
 
         // router.push("/dashboard");
