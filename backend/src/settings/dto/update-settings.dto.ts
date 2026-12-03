@@ -30,14 +30,6 @@ export class UpdateSettingsDto {
 
     @IsOptional()
     @IsBoolean()
-    rtl?: boolean;
-
-    @IsOptional()
-    @IsString()
-    dateFormat?: string;
-
-    @IsOptional()
-    @IsBoolean()
     notifyLowStock?: boolean;
 
     @IsOptional()

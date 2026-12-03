@@ -73,7 +73,7 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
       }).format(new Date(savedTicket.created_at));
 
       const newTicket: Ticket = {
-        id: String(savedTicket.id),
+        id: `#TK-${savedTicket.id}`,
         subject: savedTicket.subject,
         priority: savedTicket.priority,
         message: savedTicket.message,
