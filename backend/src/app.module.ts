@@ -19,7 +19,7 @@ import { StockMovementModule } from './stock-movement/stock-movement.module.js';
 import { AiModule } from './ai/ai.module.js';
 import { UsersModule } from './users/users.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
-import { RecentActivitiesModule } from './recent-activities/recent-activities.module.js';
+// import { RecentActivitiesModule } from './recent-activities/recent-activities.module.js';
 
 import { HelpModule } from './help/help.module.js';
 
@@ -47,7 +47,7 @@ import { HelpModule } from './help/help.module.js';
     SalesModule,
     AiModule,
     DashboardModule,
-    RecentActivitiesModule,
+    // RecentActivitiesModule,
     HelpModule,
     SettingsModule,
   ],
