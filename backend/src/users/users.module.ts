@@ -9,6 +9,7 @@ import { AuthProvider } from './auth.provider.js';
 import { MailModule } from '../mail/mail.module.js';
 import { Googlestrategy } from './googleAuth/google.strategy.js';
 import { PassportModule } from '@nestjs/passport';
+import { EmployeeModule } from '../employee/employee.module.js';
 
 /**
  * UserService is the mainProvide, we can use it in externel 
@@ -22,6 +23,7 @@ import { PassportModule } from '@nestjs/passport';
   exports: [UsersService, TypeOrmModule],
   imports : [
     MailModule,
+    EmployeeModule,
     TypeOrmModule.forFeature([User]),
     JwtModule.registerAsync({
       global: true,
