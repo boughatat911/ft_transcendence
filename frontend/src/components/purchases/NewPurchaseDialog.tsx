@@ -74,7 +74,6 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
 
   const supplierList = suppliers.filter(s => s !== "All suppliers");
 
-  // Use first supplier as default if not already set
   useEffect(() => {
     if (!supplier && supplierList.length > 0) {
       setSupplier(supplierList[0]);
