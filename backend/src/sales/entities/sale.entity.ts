@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany } from "typeorm";
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, Index } from "typeorm";
 import { CURRENT_TIMESTAMP } from "../../utils/constants.js";
 import { SaleStatus } from "../../utils/enums.js";
 import { PaymentMethod } from "../payment-method.js";
@@ -12,9 +12,21 @@ import { Refund } from "./refund.entity.js";
 import type { Relation } from "typeorm";
 
 @Entity({ name: "sales" })
+@Index('sales_checkout_request', ['organization_id', 'request_id'], {
+    unique: true,
+})
 export class Sale {
     @PrimaryGeneratedColumn()
     id: number;
+
+    @Column({ type: "uuid", nullable: true })
+    request_id: string | null;
+
+    @Column({ type: "varchar", nullable: true })
+    request_fingerprint: string | null;
+
+    @Column({ type: "jsonb", nullable: true })
+    checkout_result: Record<string, unknown> | null;
 
     @Column({ type: "varchar", length: 50, unique: true })
     order_number: string;
