@@ -1,7 +1,8 @@
-import {ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsEnum, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min, ValidateIf, ValidateNested} from 'class-validator';
+import {ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min, ValidateIf, ValidateNested} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ChargeType, CostBehavior, PaymentMethod, PaymentStatus } from '../expense.enums.js';
 import { AllocationDto } from './allocation.dto.js';
+import { equipmentAccounts } from '../chart-of-accounts.js';
 
 export class CreateExpenseDto {
   @IsDateString({ strict: true })
@@ -21,18 +22,17 @@ export class CreateExpenseDto {
   @IsString()
   note?: string;
 
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  categoryName: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(10)
-  accountCode: string;
-
   @IsBoolean()
   isEquipment: boolean;
+
+  @ValidateIf((dto: CreateExpenseDto) => !dto.isEquipment)
+  @IsInt()
+  @Min(1)
+  categoryId?: number;
+
+  @ValidateIf((dto: CreateExpenseDto) => dto.isEquipment)
+  @IsIn(equipmentAccounts.map((account) => account.code))
+  equipmentAccountCode?: string;
 
   @IsInt()
   @Min(0)

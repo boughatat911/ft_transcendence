@@ -4,6 +4,7 @@ import { Organization } from '../../organization/entities/organization.entity.js
 import { ChargeType, CostBehavior, PaymentMethod, PaymentStatus } from '../expense.enums.js';
 import { decimalTransformer } from '../decimal.transformer.js';
 import { ExpenseAllocation } from './expense-allocation.entity.js';
+import { ExpenseCategory } from './expense-category.entity.js';
 
 @Entity({ name: 'expenses' })
 export class Expense {
@@ -28,6 +29,13 @@ export class Expense {
 
   @Column({name: 'note', type: 'text', nullable: true})
   note: string | null;
+
+  @Column({ name: 'category_id', type: 'int', nullable: true })
+  categoryId: number | null;
+
+  @ManyToOne(() => ExpenseCategory, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'category_id' })
+  category: Relation<ExpenseCategory> | null;
 
   @Column({ name: 'category_name', type: 'varchar', length: 100 })
   categoryName: string;
