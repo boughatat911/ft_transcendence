@@ -1,5 +1,7 @@
-import {IsBoolean, IsDateString, IsEnum, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min, ValidateIf} from 'class-validator';
-import { CostBehavior, PaymentMethod, PaymentStatus } from '../expense.enums.js';
+import {ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsEnum, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min, ValidateIf, ValidateNested} from 'class-validator';
+import { Type } from 'class-transformer';
+import { ChargeType, CostBehavior, PaymentMethod, PaymentStatus } from '../expense.enums.js';
+import { AllocationDto } from './allocation.dto.js';
 
 export class CreateExpenseDto {
   @IsDateString({ strict: true })
@@ -60,4 +62,13 @@ export class CreateExpenseDto {
 
   @IsEnum(CostBehavior)
   costBehavior: CostBehavior;
+
+  @IsEnum(ChargeType)
+  chargeType: ChargeType;
+
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => AllocationDto)
+  allocations: AllocationDto[];
 }
