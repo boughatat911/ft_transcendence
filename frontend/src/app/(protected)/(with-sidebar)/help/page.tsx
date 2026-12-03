@@ -13,8 +13,12 @@ import { formatDateTime } from "@/utils/dateFormat";
 import { useToast } from "@/components/ui/ToastProvider";
 
 function mapTicket(ticket: SupportTicket): Ticket {
+  const idVal = ticket.id;
+  const idStr = typeof idVal === "number" ? String(idVal) : String(idVal);
+  const formattedId = idStr.startsWith("#TK-") ? idStr : `#TK-${idStr}`;
+
   return {
-    id: `#TK-${ticket.id}`,
+    id: formattedId,
     subject: ticket.subject,
     priority: ticket.priority,
     message: ticket.message,

@@ -52,7 +52,6 @@ const navSections: NavSection[] = [
     items: [
       { name: 'Caisse', href: '/caisse', icon: Wallet },
       { name: 'Sales & Orders', href: '/sales', icon: ShoppingCart },
-      //   { name: 'Inventory', href: '/inventory', icon: Box, badge: '12' },
       { name: 'Inventory', href: '/inventory', icon: Box },
       { name: 'Purchases', href: '/purchases', icon: Truck },
       { name: 'Expenses', href: '/expenses', icon: Receipt },
@@ -71,13 +70,65 @@ const navSections: NavSection[] = [
 export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const pathname = usePathname();
 
-  const { authUser } = useContext(AuthContext)
+  const { authUser, isAuthLoaded } = useContext(AuthContext)
+
+  if (!isAuthLoaded || !authUser) {
+    return (
+      <>
+        <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
+          <Logo collapsed={collapsed} theme='light' />
+          <nav className="sidebar-nav">
+            {navSections.map((section) => (
+              <div key={section.label} className="sidebar-section">
+                <div className="sidebar-section-label">{section.label}</div>
+                {section.items.map((item) => {
+                  const isActive =
+                    pathname === item.href || pathname.startsWith(item.href + '/');
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`sidebar-nav-item${isActive ? ' active' : ''}`}
+                    >
+                      <span className="sidebar-nav-item-icon">
+                        <Icon />
+                      </span>
+                      <span className="sidebar-nav-item-text">{item.name}</span>
+                      {item.badge && (
+                        <span className="sidebar-nav-item-badge"></span>
+                      )}
+                      {item.dot && <span className="sidebar-nav-item-dot" />}
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+
+          <div className="sidebar-footer">
+            <div className="sidebar-user">
+              <div className="sidebar-user-avatar">...</div>
+              <div className="sidebar-user-info">
+                <div className="sidebar-user-name">Loading...</div>
+                <div className="sidebar-user-role">Loading...</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+        <div
+          className="sidebar-overlay"
+          onClick={onToggle}
+        />
+      </>
+    );
+  }
 
   const arr = authUser.FullName.toUpperCase().split(' ')
-  const useName = arr[0][0] + arr[1][0];
+  const useName = arr[0][0] + (arr[1]?.[0] || '');
   return (
     <>
-      <aside className={`sidebar${collapsed ? ' collapsed' : ''}`}>
+      <aside className={`sidebar ${collapsed ? 'collapsed' : ''} ${collapsed ? 'open' : ''}`}>
         <Logo collapsed={collapsed} theme='light' />
         <nav className="sidebar-nav">
           {navSections.map((section) => (
@@ -98,7 +149,6 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                     </span>
                     <span className="sidebar-nav-item-text">{item.name}</span>
                     {item.badge && (
-                      //   <span className="sidebar-nav-item-badge">{item.badge}</span>
                       <span className="sidebar-nav-item-badge"></span>
                     )}
                     {item.dot && <span className="sidebar-nav-item-dot" />}
@@ -120,9 +170,8 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
           </Link>
         </div>
       </aside>
-      {/* Mobile Overlay */}
       <div
-        className={`sidebar-overlay${!collapsed ? '' : ''}`}
+        className={`sidebar-overlay${collapsed ? ' visible' : ''}`}
         onClick={onToggle}
       />
     </>
