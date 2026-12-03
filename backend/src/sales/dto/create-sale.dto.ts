@@ -8,6 +8,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -26,9 +27,10 @@ export class CreateSaleItemDto {
 }
 
 export class CreateSaleDto {
-  @IsOptional()
+  // Required: the till retries a payment with the same ID after a lost
+  // response, and the server uses it to avoid charging twice.
   @IsUUID()
-  request_id?: string;
+  request_id: string;
 
   @Type(() => Number)
   @IsInt()
@@ -64,11 +66,12 @@ export class CreateSaleDto {
 
 export class RefundSaleDto {
     @IsOptional()
-    @IsNumber()
+    @IsNumber({ maxDecimalPlaces: 2 })
     @Min(0.01)
     amount?: number;
 
     @IsOptional()
     @IsString()
+    @MaxLength(255)
     reason?: string;
 }
