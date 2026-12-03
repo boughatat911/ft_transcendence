@@ -126,6 +126,14 @@ export class ExpensesService {
     );
   }
 
+  findAll(organizationId: number) {
+    return this.expensesRepository.find({
+      where: { organizationId: organizationId },
+      relations: { allocations: true },
+      order: { date: 'DESC', id: 'DESC' },
+    });
+  }
+
   async create(dto: CreateExpenseDto, organizationId: number) {
     let categoryId: number | null = null;
     let categoryName = '';
