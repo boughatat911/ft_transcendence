@@ -1,12 +1,9 @@
-import {Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn,} from 'typeorm';
-import type { Relation, ValueTransformer } from 'typeorm';
+import {Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn,} from 'typeorm';
+import type { Relation } from 'typeorm';
 import { Organization } from '../../organization/entities/organization.entity.js'; // local file
-import { CostBehavior, PaymentMethod, PaymentStatus } from '../expense.enums.js';
-
-const moneyTransformer: ValueTransformer = {
-  to: (value: number) => value,
-  from: (value: string) => Number(value),
-};
+import { ChargeType, CostBehavior, PaymentMethod, PaymentStatus } from '../expense.enums.js';
+import { decimalTransformer } from '../decimal.transformer.js';
+import { ExpenseAllocation } from './expense-allocation.entity.js';
 
 @Entity({ name: 'expenses' })
 export class Expense {
@@ -44,22 +41,22 @@ export class Expense {
   @Column({ name: 'useful_life_years', type: 'int', default: 0 })
   usefulLifeYears: number;
 
-  @Column({ name: 'amount_ht', type: 'decimal', precision: 12, scale: 2, transformer: moneyTransformer })
+  @Column({ name: 'amount_ht', type: 'decimal', precision: 12, scale: 2, transformer: decimalTransformer })
   amountHT: number;
 
   @Column({ name: 'vat_rate', type: 'int' })
   vatRate: number;
 
-  @Column({ name: 'vat_amount', type: 'decimal', precision: 12, scale: 2, transformer: moneyTransformer })
+  @Column({ name: 'vat_amount', type: 'decimal', precision: 12, scale: 2, transformer: decimalTransformer })
   vatAmount: number;
 
-  @Column({ name: 'amount_ttc', type: 'decimal', precision: 12, scale: 2, transformer: moneyTransformer })
+  @Column({ name: 'amount_ttc', type: 'decimal', precision: 12, scale: 2, transformer: decimalTransformer })
   amountTTC: number;
 
   @Column({ name: 'vat_deductible', type: 'boolean' })
   vatDeductible: boolean;
 
-  @Column({ name: 'cost_amount', type: 'decimal', precision: 12, scale: 2, transformer: moneyTransformer })
+  @Column({ name: 'cost_amount', type: 'decimal', precision: 12, scale: 2, transformer: decimalTransformer })
   costAmount: number;
 
   @Column({ name: 'payment_status', type: 'enum', enum: PaymentStatus, enumName: 'expense_payment_status' })
@@ -73,4 +70,10 @@ export class Expense {
 
   @Column({ name: 'cost_behavior', type: 'enum', enum: CostBehavior, enumName: 'expense_cost_behavior' })
   costBehavior: CostBehavior;
+
+  @Column({ name: 'charge_type', type: 'enum', enum: ChargeType, enumName: 'expense_charge_type' })
+  chargeType: ChargeType;
+
+  @OneToMany(() => ExpenseAllocation, (allocation) => allocation.expense, { cascade: true })
+  allocations: Relation<ExpenseAllocation[]>;
 }
