@@ -23,6 +23,7 @@ export type StatisticCardProps = {
   stats?: string;
   trendDirection?: "up" | "down" | "flat";
   className?: string;
+  action?: ReactNode;
 };
 
 export default function StatisticCard({
@@ -35,6 +36,7 @@ export default function StatisticCard({
   stats,
   trendDirection,
   className = "",
+  action,
 }: StatisticCardProps) {
   const trendText = stats;
   const displayValue = value;
@@ -58,38 +60,41 @@ export default function StatisticCard({
 
   return (
     <div
-      className={`rounded-[14px] border border-slate-200 bg-white p-4 shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md ${className}`}
+      className={`min-w-0 rounded-[14px] border border-slate-200 bg-white p-4 shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md ${className}`}
     >
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <span
           className={`flex h-8 w-8 items-center justify-center rounded-[9px] shrink-0 ${toneStyle.bg} ${toneStyle.text}`}
         >
           {icon}
         </span>
-        {trendText && (
-          <span
-            className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${
-              resolvedDirection === "up"
-                ? "bg-emerald-50 text-emerald-700"
-                : resolvedDirection === "down"
-                ? "bg-red-50 text-red-600"
-                : "bg-slate-100 text-slate-600"
-            }`}
-          >
-            {resolvedDirection === "up" && (
-              <ArrowUpRight className="h-3 w-3 stroke-[2.4]" />
-            )}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {action}
+          {trendText && (
+            <span
+              className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${
+                resolvedDirection === "up"
+                  ? "bg-emerald-50 text-emerald-700"
+                  : resolvedDirection === "down"
+                  ? "bg-red-50 text-red-600"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {resolvedDirection === "up" && (
+                <ArrowUpRight className="h-3 w-3 stroke-[2.4]" />
+              )}
             {resolvedDirection === "down" && (
               <ArrowDownRight className="h-3 w-3 stroke-[2.4]" />
             )}
             {trendText}
           </span>
         )}
+        </div>
       </div>
 
       <div className="mb-1 text-xs font-medium text-slate-500">{title}</div>
 
-      <div className="flex items-baseline text-[21px] font-bold tracking-tight text-slate-900 tabular-nums leading-tight">
+      <div className="flex flex-wrap items-baseline gap-y-1 break-all text-[21px] font-bold tracking-tight text-slate-900 tabular-nums leading-tight">
         {formattedValue}
         {displayCurrency && (
           <span className="ml-1 text-[12.5px] font-semibold text-slate-500">
