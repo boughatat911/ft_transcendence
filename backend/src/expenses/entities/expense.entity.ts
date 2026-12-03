@@ -1,6 +1,7 @@
 import {Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn,} from 'typeorm';
 import type { Relation, ValueTransformer } from 'typeorm';
 import { Organization } from '../../organization/entities/organization.entity.js'; // local file
+import { CostBehavior, PaymentMethod, PaymentStatus } from '../expense.enums.js';
 
 const moneyTransformer: ValueTransformer = {
   to: (value: number) => value,
@@ -60,4 +61,16 @@ export class Expense {
 
   @Column({ name: 'cost_amount', type: 'decimal', precision: 12, scale: 2, transformer: moneyTransformer })
   costAmount: number;
+
+  @Column({ name: 'payment_status', type: 'enum', enum: PaymentStatus, enumName: 'expense_payment_status' })
+  paymentStatus: PaymentStatus;
+
+  @Column({ name: 'payment_method', type: 'enum', enum: PaymentMethod, enumName: 'expense_payment_method' })
+  paymentMethod: PaymentMethod;
+
+  @Column({ name: 'due_date', type: 'date', nullable: true })
+  dueDate: string | null;
+
+  @Column({ name: 'cost_behavior', type: 'enum', enum: CostBehavior, enumName: 'expense_cost_behavior' })
+  costBehavior: CostBehavior;
 }

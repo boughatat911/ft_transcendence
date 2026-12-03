@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Expense } from './entities/expense.entity.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
+import { CostBehavior, PaymentStatus } from './expense.enums.js';
 
 @Injectable()
 export class ExpensesService {
@@ -15,6 +16,9 @@ export class ExpensesService {
     const vatAmount = Math.round(dto.amountHT * dto.vatRate) / 100;
     const amountTTC = Math.round((dto.amountHT + vatAmount) * 100) / 100;
     const costAmount = dto.vatDeductible ? dto.amountHT : amountTTC;
+    const isUnpaid = dto.paymentStatus === PaymentStatus.UNPAID;
+    const dueDate = isUnpaid ? dto.dueDate : null;
+    const costBehavior = dto.isEquipment ? CostBehavior.FIXED : dto.costBehavior;
 
     const expense = this.expensesRepository.create({
       organizationId: organizationId,
@@ -32,6 +36,10 @@ export class ExpensesService {
       amountTTC: amountTTC,
       vatDeductible: dto.vatDeductible,
       costAmount: costAmount,
+      paymentStatus: dto.paymentStatus,
+      paymentMethod: dto.paymentMethod,
+      dueDate: dueDate,
+      costBehavior: costBehavior,
     });
 
     return this.expensesRepository.save(expense);
