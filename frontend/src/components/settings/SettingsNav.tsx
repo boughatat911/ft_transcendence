@@ -5,7 +5,6 @@ import {
   Bell,
   Globe,
   Lock,
-  CreditCard,
 } from "lucide-react";
 import type { SectionId } from "./settings";
 

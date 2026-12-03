@@ -4,14 +4,12 @@ import { AuthContext } from '@/contexts/AuthContext';
 import {
   Menu,
   Search,
-  Zap,
   Bell,
   User,
   Settings,
   SquareArrowLeftExit,
 } from 'lucide-react';
 import { useContext } from 'react';
-import { autoPalette } from 'recharts';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,7 +27,7 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
   const { authUser } = useContext(AuthContext)
 
   const arr = authUser.FullName.toUpperCase().split(' ')
-  const useName = arr[0][0] + arr[1][0];
+  const useName = arr[0][0] + (arr[1]?.[0] || '');
   return (
     <header className="topbar">
       <div className="topbar-left">
@@ -56,21 +54,13 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
         <div className="topbar-lang-switcher">
           <button className="topbar-lang-btn active">EN</button>
           <button className="topbar-lang-btn">FR</button>
-          <button className="topbar-lang-btn">ع</button>
+          <button className="topbar-lang-btn">ES</button>
         </div>
-
-        {/* Action Icons */}
-        <button className="topbar-icon-btn" aria-label="Quick actions">
-          <Zap size={18} />
-        </button>
 
         <button className="topbar-icon-btn" aria-label="Notifications">
           <Bell size={18} />
           <span className="notification-dot" />
         </button>
-
-        {/* User Avatar */}
-
 
         <DropdownMenu>
           <DropdownMenuTrigger className="topbar-user-btn" aria-label="User menu">
