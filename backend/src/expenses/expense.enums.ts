@@ -14,3 +14,9 @@ export enum CostBehavior {
   FIXED = 'fixed',
   VARIABLE = 'variable',
 }
+
+export enum ChargeType {
+  DIRECT = 'direct',
+  INDIRECT = 'indirect',
+  EXCLUDED = 'excluded',
+}

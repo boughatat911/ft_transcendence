@@ -1,9 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Expense } from './entities/expense.entity.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
-import { CostBehavior, PaymentStatus } from './expense.enums.js';
+import { ChargeType, CostBehavior, PaymentStatus } from './expense.enums.js';
+
+type AllocationToSave = {
+  costCenterName: string;
+  percentage: number;
+  amount: number;
+};
 
 @Injectable()
 export class ExpensesService {
@@ -19,6 +25,7 @@ export class ExpensesService {
     const isUnpaid = dto.paymentStatus === PaymentStatus.UNPAID;
     const dueDate = isUnpaid ? dto.dueDate : null;
     const costBehavior = dto.isEquipment ? CostBehavior.FIXED : dto.costBehavior;
+    const allocations = this.buildAllocations(dto, costAmount);
 
     const expense = this.expensesRepository.create({
       organizationId: organizationId,
@@ -40,8 +47,63 @@ export class ExpensesService {
       paymentMethod: dto.paymentMethod,
       dueDate: dueDate,
       costBehavior: costBehavior,
+      chargeType: dto.chargeType,
+      allocations: allocations,
     });
 
     return this.expensesRepository.save(expense);
+  }
+
+  private buildAllocations(dto: CreateExpenseDto, costAmount: number): AllocationToSave[] {
+    const allocations = dto.allocations;
+
+    if (dto.chargeType === ChargeType.EXCLUDED) {
+      if (allocations.length > 0) {
+        throw new BadRequestException('An excluded expense has no activities');
+      }
+      return [];
+    }
+
+    if (dto.chargeType === ChargeType.DIRECT && allocations.length !== 1) {
+      throw new BadRequestException('A direct expense goes to exactly one activity');
+    }
+
+    if (allocations.length === 0) {
+      throw new BadRequestException('A shared expense needs at least one activity');
+    }
+
+    const names = allocations.map((allocation) => allocation.costCenterName.trim().toLowerCase());
+    if (new Set(names).size !== names.length) {
+      throw new BadRequestException('The same activity appears twice');
+    }
+
+    let totalPercent = 0;
+    for (const allocation of allocations) {
+      totalPercent = totalPercent + allocation.percentage;
+    }
+    if (Math.round(totalPercent * 100) !== 10000) {
+      throw new BadRequestException('The percentages must total 100%');
+    }
+
+    const costCents = Math.round(costAmount * 100);
+    let usedCents = 0;
+    const result: AllocationToSave[] = [];
+
+    for (let i = 0; i < allocations.length; i++) {
+      const isLast = i === allocations.length - 1;
+      let amountCents = Math.round((costCents * allocations[i].percentage) / 100);
+      if (isLast) {
+        amountCents = costCents - usedCents;
+      }
+      usedCents = usedCents + amountCents;
+
+      result.push({
+        costCenterName: allocations[i].costCenterName.trim(),
+        percentage: allocations[i].percentage,
+        amount: amountCents / 100,
+      });
+    }
+
+    return result;
   }
 }
