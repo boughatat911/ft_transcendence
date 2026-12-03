@@ -22,39 +22,31 @@ type Props = {
 export default function BusinessProfileForm({ data, errors, onChange }: Props) {
   const { toast } = useToast();
 
-  // Original values (from data, the source of truth for business profile)
-  // These get updated after successful save
   const [originalName, setOriginalName] = useState(data.businessName);
   const [originalPhone, setOriginalPhone] = useState(data.phone ?? "");
   const [originalAddress, setOriginalAddress] = useState(data.address ?? "");
   const [originalBusinessType, setOriginalBusinessType] = useState(data.businessType || "");
 
-  // Local state for editing
   const [businessName, setBusinessName] = useState(originalName);
   const [phone, setPhone] = useState(originalPhone);
   const [address, setAddress] = useState(originalAddress);
 
-  // Business type is not editabled via form but can be changed
   const [businessType, setBusinessType] = useState(data.businessType || "");
   const [isSaving, setIsSaving] = useState(false);
   const [isEditing, setIsEditing] = useState<Record<string, boolean>>({});
 
-  // Validate display name - check for multiple consecutive spaces and leading/trailing spaces
   const validateDisplayName = (name: string): string | undefined => {
     const trimmed = name.trim();
     if (trimmed.length === 0) return "Business name is required";
     if (trimmed.length < 2) return "Business name must have at least 2 characters";
-    // Check for multiple consecutive spaces (e.g., "Atlas   Cosmetics")
     if (/\s{2,}/.test(name)) return "Business name should not contain multiple consecutive spaces";
-    // Check for leading/trailing spaces
     if (name !== trimmed) return "Business name should not have leading or trailing spaces";
     return undefined;
   };
 
-  // Validate phone - only if provided
   const validatePhoneField = (phoneValue: string): string | undefined => {
     const trimmed = phoneValue.trim();
-    if (trimmed.length === 0) return undefined; // Empty phone is allowed (shown as "Not provided")
+    if (trimmed.length === 0) return undefined;
     if (trimmed.length !== 13) return "Enter a valid phone number, example: +212XXXXXXXXX";
     const regionPhone = trimmed.slice(0, 4);
     const numbers = trimmed.slice(4, trimmed.length);
@@ -62,12 +54,10 @@ export default function BusinessProfileForm({ data, errors, onChange }: Props) {
     return undefined;
   };
 
-  // Enter edit mode
   const handleEditToggle = (key: string) => {
     setIsEditing((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  // Cancel edit - revert to original value from data
   const handleCancel = (key: string) => {
     if (key === "businessName") setBusinessName(originalName);
     else if (key === "phone") setPhone(originalPhone);
@@ -75,9 +65,7 @@ export default function BusinessProfileForm({ data, errors, onChange }: Props) {
     setIsEditing((prev) => ({ ...prev, [key]: false }));
   };
 
-  // Confirm edit - save to backend
   const handleConfirm = async () => {
-    // Validate before saving
     const nameError = validateDisplayName(businessName);
     const phoneError = validatePhoneField(phone);
 
@@ -108,8 +96,6 @@ export default function BusinessProfileForm({ data, errors, onChange }: Props) {
         address,
       });
 
-      // Update original values to the saved values so subsequent cancels revert correctly
-      // and the display shows the saved value
       setOriginalName(businessName);
       setOriginalBusinessType(businessType);
       setOriginalPhone(phone);

@@ -67,7 +67,6 @@ export default function FormField({
   );
 }
 
-// Export an editable version that requires clicking edit icon to enable input
 export function EditableFormField({
   label, value, onChange, placeholder, type = "text", error, editKey,
   isEditing, onEditToggle, onConfirm, onCancel, originalValue,
@@ -81,14 +80,13 @@ export function EditableFormField({
   editKey: string;
   isEditing: Record<string, boolean>;
   onEditToggle: (key: string) => void;
-  onConfirm?: (key: string) => void;  // Called when Check is pressed
-  onCancel?: (key: string) => void;   // Called when X is pressed (reverts)
+  onConfirm?: (key: string) => void;
+  onCancel?: (key: string) => void;
   originalValue?: string;
 }) {
   const id = useId();
   const editing = isEditing[editKey] || false;
 
-  // Get the value to display in display mode - use originalValue if provided, else value
   const displayValue = value || (originalValue ?? "Not provided");
 
   return (
@@ -151,7 +149,6 @@ export function EditableFormField({
           <span className="text-sm text-slate-800">
             {displayValue}
           </span>
-          {/* Display mode underline */}
           <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600"></div>
           {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
         </div>

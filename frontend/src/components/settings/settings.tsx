@@ -32,11 +32,11 @@ export type SectionId =
   | "security";
 
 export const defaultSettings: SettingsData = {
-  businessName: "Atlas Cosmetics",
-  businessType: "cosmetics",
-  city: "Casablanca",
-  phone: "+212522445566",
-  address: "14 Rue Ibn Battouta, Maârif, Casablanca",
+  businessName: "",
+  businessType: "",
+  city: "",
+  phone: "",
+  address: "",
   language: "en",
   notifyLowStock: true,
   notifyDailyCaisse: true,
@@ -73,7 +73,6 @@ export function validateSettings(data: SettingsData): SettingsErrors {
   return errors;
 }
 
-// Account-specific validation for Display Name and Phone
 export function validateAccount(data: { fullName?: string; email?: string; phoneNumber?: string }): { fullName?: string; email?: string; phoneNumber?: string } {
   const errors: { fullName?: string; email?: string; phoneNumber?: string } = {};
 
@@ -89,12 +88,10 @@ export function validateAccount(data: { fullName?: string; email?: string; phone
   if (data.phoneNumber !== undefined) {
     const trimmed = data.phoneNumber.trim();
     if (trimmed.length > 0) {
-      // Only validate if user entered something
       if (trimmed.length !== 13 || !validatePhone(trimmed)) {
         errors.phoneNumber = "Enter a valid phone number, example: +212XXXXXXXXX";
       }
     }
-    // Empty phone is allowed (shows as "Not provided")
   }
 
   if (data.email !== undefined) {

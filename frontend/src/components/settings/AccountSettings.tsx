@@ -9,7 +9,6 @@ import { AuthContext } from "@/contexts/AuthContext";
 import { useContext } from "react";
 import { EditableFormField } from "./FormField";
 
-// Use the exact same user type as AuthContext (matches backend)
 type AuthUser = {
   id: number;
   FullName: string;
@@ -24,27 +23,20 @@ export default function AccountSettings() {
   const authContext = useContext(AuthContext);
   const { toast } = useToast();
 
-  // Use authUser from AuthContext directly (same as /profile page)
-  // This gives us the real user data with FullName (capital F from backend)
   const authUser = authContext?.authUser as AuthUser | null;
 
-  // Get fullName exactly like profile page does
   const fullname = authUser?.FullName ?? "User";
 
-  // Original values (from authUser, the source of truth for account)
-  // These get updated after successful save
   const [originalName, setOriginalName] = useState(fullname);
   const [originalEmail, setOriginalEmail] = useState(authUser?.email ?? "");
   const [originalPhone, setOriginalPhone] = useState(authUser?.phoneNumber ?? "");
 
-  // Local state for editing
   const [fullName, setFullName] = useState(originalName);
   const [email, setEmail] = useState(originalEmail);
   const [phoneNumber, setPhoneNumber] = useState(originalPhone || "");
   const [isSaving, setIsSaving] = useState(false);
   const [isEditing, setIsEditing] = useState<Record<string, boolean>>({});
 
-  // Generate initials - use current fullName for display
   const initials = fullName
     .trim()
     .split(/\s+/)
@@ -53,27 +45,22 @@ export default function AccountSettings() {
     .map((part: string) => part[0].toUpperCase())
     .join("");
 
-  // Enter edit mode
   const handleEditToggle = (key: string) => {
     setIsEditing((prev) => ({ ...prev, [key]: true }));
   };
 
-  // Validate display name - check for multiple consecutive spaces and leading/trailing spaces
   const validateDisplayName = (name: string): string | undefined => {
     const trimmed = name.trim();
     if (trimmed.length === 0) return "Display name is required";
     if (trimmed.length < 2) return "Display name must have at least 2 characters";
-    // Check for multiple consecutive spaces (e.g., "John   Doe")
     if (/\s{2,}/.test(name)) return "Display name should not contain multiple consecutive spaces";
-    // Check for leading/trailing spaces
     if (name !== trimmed) return "Display name should not have leading or trailing spaces";
     return undefined;
   };
 
-  // Validate phone - only if provided
   const validatePhoneField = (phoneValue: string): string | undefined => {
     const trimmed = phoneValue.trim();
-    if (trimmed.length === 0) return undefined; // Empty phone is allowed (shown as "Not provided")
+    if (trimmed.length === 0) return undefined;
     if (trimmed.length !== 13) return "Enter a valid phone number, example: +212XXXXXXXXX";
     const regionPhone = trimmed.slice(0, 4);
     const numbers = trimmed.slice(4, trimmed.length);
@@ -81,7 +68,6 @@ export default function AccountSettings() {
     return undefined;
   };
 
-  // Cancel edit - revert to original value from authUser
   const handleCancel = (key: string) => {
     if (key === "fullName") setFullName(originalName);
     else if (key === "email") setEmail(originalEmail);
@@ -89,9 +75,7 @@ export default function AccountSettings() {
     setIsEditing((prev) => ({ ...prev, [key]: false }));
   };
 
-  // Confirm edit - save to backend
   const handleConfirm = async () => {
-    // Validate before saving
     const nameError = validateDisplayName(fullName);
     const phoneError = validatePhoneField(phoneNumber);
 
@@ -117,8 +101,6 @@ export default function AccountSettings() {
         },
       });
 
-      // Update original values to the saved values so subsequent cancels revert correctly
-      // and the display shows the saved value
       setOriginalName(fullName);
       setOriginalEmail(email);
       setOriginalPhone(phoneNumber || "");
