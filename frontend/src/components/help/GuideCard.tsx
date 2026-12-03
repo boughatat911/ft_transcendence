@@ -26,7 +26,7 @@ export default function GuideCard({
   onOpen,
   className = "",
 }: GuideCardProps) {
-  const toneStyle = tones[tone]; // usless color
+  const toneStyle = tones[tone];
 
   return (
     <div

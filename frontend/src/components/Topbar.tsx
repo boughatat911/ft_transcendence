@@ -50,7 +50,6 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
       </div>
 
       <div className="topbar-right">
-        {/* Language Switcher */}
         <div className="topbar-lang-switcher">
           <button className="topbar-lang-btn active">EN</button>
           <button className="topbar-lang-btn">FR</button>
