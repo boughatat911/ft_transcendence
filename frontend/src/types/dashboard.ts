@@ -36,6 +36,7 @@ export type Data = {
     profitchart: ProfitChartItem[];
     totalProducts: number;
     bestSellingProducts: bestSellingProduct[];
+    salesTransactions: number;
 };
 
 export interface PieActiveArcProps {
