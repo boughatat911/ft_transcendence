@@ -1,6 +1,7 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { ExpensesService } from './expenses.service.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
+import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { UsersService } from '../users/users.service.js';
 import { AuthGuard } from '../users/Guards/auth.guards.js';
 import { CurrentUser } from '../users/Decorator/current-user.decorator.js';
@@ -13,6 +14,23 @@ export class ExpensesController {
     private readonly expensesService: ExpensesService,
     private readonly usersService: UsersService,
   ) {}
+
+  @Get('categories')
+  async findCategories(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.expensesService.findCategories(organizationId);
+  }
+
+  @Post('categories')
+  async createCategory(
+    @Body() dto: CreateCategoryDto,
+    @CurrentUser() user: JWTpayloadtypes,
+  ) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.expensesService.createCategory(dto, organizationId);
+  }
 
   @Post()
   async create(

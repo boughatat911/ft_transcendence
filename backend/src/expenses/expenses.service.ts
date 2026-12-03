@@ -1,9 +1,19 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import { Expense } from './entities/expense.entity.js';
+import { ExpenseCategory } from './entities/expense-category.entity.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
+import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { ChargeType, CostBehavior, PaymentStatus } from './expense.enums.js';
+import { defaultCategories } from './default-categories.js';
+import { expenseAccounts } from './chart-of-accounts.js';
+
+type PostgresError = {
+  code: string;
+};
+
+const UNIQUE_VIOLATION = '23505';
 
 type AllocationToSave = {
   costCenterName: string;
@@ -16,7 +26,55 @@ export class ExpensesService {
   constructor(
     @InjectRepository(Expense)
     private readonly expensesRepository: Repository<Expense>,
+    @InjectRepository(ExpenseCategory)
+    private readonly categoriesRepository: Repository<ExpenseCategory>,
   ) {}
+
+  async findCategories(organizationId: number) {
+    const count = await this.categoriesRepository.count({
+      where: { organizationId: organizationId },
+    });
+
+    if (count === 0) {
+      const rows = defaultCategories.map((category) => ({
+        ...category,
+        organizationId: organizationId,
+      }));
+      await this.categoriesRepository.createQueryBuilder().insert().values(rows).orIgnore().execute();
+    }
+
+    return this.categoriesRepository.find({
+      where: { organizationId: organizationId },
+      order: { id: 'ASC' },
+    });
+  }
+
+  async createCategory(dto: CreateCategoryDto, organizationId: number) {
+    const isInChart = expenseAccounts.some((account) => account.code === dto.accountCode);
+    if (!isInChart) {
+      throw new BadRequestException('This account is not an expense account of the chart of accounts');
+    }
+
+    const category = this.categoriesRepository.create({
+      organizationId: organizationId,
+      name: dto.name.trim(),
+      accountCode: dto.accountCode,
+      defaultVatRate: dto.defaultVatRate,
+      defaultBehavior: dto.defaultBehavior,
+    });
+
+    try {
+      return await this.categoriesRepository.save(category);
+    } catch (error) {
+      const isDuplicate =
+        error instanceof QueryFailedError &&
+        (error.driverError as PostgresError).code === UNIQUE_VIOLATION;
+      if (isDuplicate) {
+        throw new ConflictException('This category already exists');
+      }
+      throw error;
+    }
+  }
 
   create(dto: CreateExpenseDto, organizationId: number) {
     const vatAmount = Math.round(dto.amountHT * dto.vatRate) / 100;
