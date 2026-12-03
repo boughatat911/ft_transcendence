@@ -5,23 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { PulsatingDots } from "@/components/ui/pulsating-dots";
 import { Paperclip, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
-
-type Message = {
-    id: number;
-    role: "user" | "assistant";
-    content: string;
-    image?: string | null;
-};
-
-type PassedData = {
-    role: "user" | "assistant";
-    content: string;
-};
-
-
-type AiMessage = {
-    line: string[],
-}
+import { AiMessage, Message, PassedData } from "@/types/aitypes";
 
 
 
@@ -315,9 +299,8 @@ export default function ChatArea() {
                         </div>
                     );
                 })}
-
                 {isTyping && (
-                    <div className="w-fit max-w-[75%] rounded-2xl rounded-bl-sm bg-slate-100 px-3 py-2 text-sm leading-6 text-slate-700">
+                    <div className="w-fit rounded-2xl rounded-bl-sm bg-slate-100 px-3 py-2 text-sm ">
                         <PulsatingDots className="w-5 text-[#2563eb]" />
                     </div>
                 )}
@@ -326,7 +309,7 @@ export default function ChatArea() {
 
             <form
                 onSubmit={handleSendMessage}
-                className="h-fit  border-slate-200  border-t pt-3 "
+                className="h-fit bottom-0 border-slate-200  border-t pt-3 "
             >
                 {imagePreview && (
                     <div className="relative w-fit">
