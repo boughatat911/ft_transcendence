@@ -12,6 +12,10 @@ export class ExpensesService {
   ) {}
 
   create(dto: CreateExpenseDto, organizationId: number) {
+    const vatAmount = Math.round(dto.amountHT * dto.vatRate) / 100;
+    const amountTTC = Math.round((dto.amountHT + vatAmount) * 100) / 100;
+    const costAmount = dto.vatDeductible ? dto.amountHT : amountTTC;
+
     const expense = this.expensesRepository.create({
       organizationId: organizationId,
       date: dto.date,
@@ -22,6 +26,12 @@ export class ExpensesService {
       accountCode: dto.accountCode,
       isEquipment: dto.isEquipment,
       usefulLifeYears: dto.usefulLifeYears,
+      amountHT: dto.amountHT,
+      vatRate: dto.vatRate,
+      vatAmount: vatAmount,
+      amountTTC: amountTTC,
+      vatDeductible: dto.vatDeductible,
+      costAmount: costAmount,
     });
 
     return this.expensesRepository.save(expense);

@@ -1,5 +1,4 @@
-import {
-  IsBoolean, IsDateString, IsInt, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min} from 'class-validator';
+import {IsBoolean, IsDateString, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min} from 'class-validator';
 
 export class CreateExpenseDto {
   @IsDateString({ strict: true })
@@ -36,4 +35,15 @@ export class CreateExpenseDto {
   @Min(0)
   @Max(30)
   usefulLifeYears: number;
+
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0.01)
+  @Max(9999999999.99)
+  amountHT: number;
+
+  @IsIn([0, 7, 10, 14, 20])
+  vatRate: number;
+
+  @IsBoolean()
+  vatDeductible: boolean;
 }
