@@ -3,6 +3,17 @@ import { AuthContext } from "@/contexts/AuthContext";
 import { redirect, RedirectType, useRouter } from "next/navigation"
 import { type FormEvent, useContext, useState } from "react";
 import Logo from "../logo/logo";
+import { useApiCall } from "@/lib/APICall";
+
+const validatePhoneField = (phoneValue: string): string | undefined => {
+    const trimmed = phoneValue.trim();
+    if (trimmed.length === 0) return undefined;
+    if (trimmed.length !== 13) return "Enter a valid phone number, example: +212XXXXXXXXX";
+    const regionPhone = trimmed.slice(0, 4);
+    const numbers = trimmed.slice(4, trimmed.length);
+    if (regionPhone !== "+212" || !/^\d{9}$/.test(numbers)) return "Enter a valid phone number, example: +212XXXXXXXXX";
+    return undefined;
+  };
 
 
 export default function CreateOrganizationPage() {
@@ -26,6 +37,8 @@ export default function CreateOrganizationPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+   const apiCall = useApiCall();
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const { name, value } = e.target;
@@ -55,10 +68,16 @@ export default function CreateOrganizationPage() {
       return;
     }
 
+    const phoneError = validatePhoneField(phoneNumber);
+      if (phoneError) {
+        setError(phoneError);
+        return;
+    }
+
     setLoading(true);
 
     try {
-      const response = await fetch("/api/organization/create",
+      const response = await apiCall("/api/organization/create",
         {
           method: "POST",
           credentials: "include",
@@ -177,7 +196,7 @@ export default function CreateOrganizationPage() {
                 type="tel"
                 value={form.phoneNumber}
                 onChange={handleChange}
-                placeholder="e.g. +212 6 00 00 00 00"
+                placeholder="e.g. +212600000000"
                 required
                 className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-[#141827] outline-none transition placeholder:text-slate-400 focus:border-[#5048E4] focus:ring-2 focus:ring-indigo-100"
               />
