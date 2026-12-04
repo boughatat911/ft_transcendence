@@ -24,10 +24,11 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
     const validSuppliers = suppliers.filter(s => s !== "All suppliers");
     return validSuppliers[0] || "";
   });
+  const [product, setProduct] = useState("");
   const [items, setItems] = useState("4");
   const [total, setTotal] = useState("");
   const [status, setStatus] = useState<"Paid" | "Pending">("Pending");
-  const [errors, setErrors] = useState<Partial<Record<"supplier" | "items" | "total", string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<"supplier" | "product" | "items" | "total", string>>>({});
   const [success, setSuccess] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -39,6 +40,13 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
       newErrors.supplier = "Supplier name is required.";
     } else if (supplierTrimmed.length > 150) {
       newErrors.supplier = "Supplier name must be at most 150 characters.";
+    }
+
+    const productTrimmed = product.trim();
+    if (productTrimmed.length === 0) {
+      newErrors.product = "Product name is required.";
+    } else if (productTrimmed.length > 100) {
+      newErrors.product = "Product name must be at most 100 characters.";
     }
 
     const numItems = Number(items);
@@ -66,6 +74,7 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
       const newPurchase: Purchase = {
         id: `#PO-${Math.floor(1000 + Math.random() * 9000)}`,
         supplier: supplierTrimmed,
+        product: productTrimmed,
         initials,
         date: "Today",
         items: numItems,
@@ -79,6 +88,8 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
   };
 
   const handleClose = () => {
+    setSupplier(supplierList[0] || "");
+    setProduct("");
     setItems("4");
     setTotal("");
     setStatus("Pending");
@@ -137,6 +148,21 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
                 ))}
               </select>
               {errors.supplier && <p className="mt-1 text-xs text-red-600">{errors.supplier}</p>}
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Product</label>
+              <input
+                type="text"
+                value={product}
+                onChange={(e) => {
+                  setProduct(e.target.value);
+                  if (errors.product) setErrors(p => ({ ...p, product: "" }));
+                }}
+                placeholder="e.g. Office supplies, Electronics, etc."
+                className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
+              />
+              {errors.product && <p className="mt-1 text-xs text-red-600">{errors.product}</p>}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
