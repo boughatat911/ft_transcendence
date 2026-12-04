@@ -7,7 +7,6 @@ import { getApiBase } from "@/utils/api";
 import {
   costBehaviorOptions,
   defaultCategories,
-  equipmentTypeOptions,
   paymentMethodOptions,
   paymentStatusOptions,
   purchaseKindOptions,
@@ -15,11 +14,12 @@ import {
   yesNoOptions,
 } from "@/data/expenseOptions";
 import {
-  buildAllocations,
+  buildAllocationInputs,
   getSplitTotal,
   getToday,
   getVatAmount,
   roundMoney,
+  toExpense,
 } from "@/lib/expenseHelpers";
 import FormSection from "@/components/expenses/FormSection";
 import CategoryPicker from "@/components/expenses/CategoryPicker";
@@ -74,6 +74,7 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
   const [showDetails, setShowDetails] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   // NEW CONCEPT: useEffect — runs code after the form appears on screen; the empty [] means "only once".
   useEffect(() => {
@@ -296,11 +297,10 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
     setErrorMessage("");
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     const category = categories.find((item) => item.id === categoryId);
-    const equipmentOption = equipmentTypeOptions.find((item) => item.value === equipmentType);
     const amount = Number(amountHT);
     const years = Number(usefulLife);
     const splitTotal = getSplitTotal(percentages, costCenters);
@@ -330,49 +330,48 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
       return;
     }
 
-    let categoryName = "Equipment";
-    let accountCode = equipmentType;
-    if (isEquipment && equipmentOption) {
-      categoryName = equipmentOption.label;
+    setIsSaving(true);
+    try {
+      const response = await fetch(`${getApiBase()}/expenses`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          date: date,
+          receiptNumber: receiptNumber,
+          supplier: supplier,
+          note: note,
+          isEquipment: isEquipment,
+          categoryId: isEquipment ? undefined : Number(categoryId),
+          equipmentAccountCode: isEquipment ? equipmentType : undefined,
+          usefulLifeYears: isEquipment ? years : 0,
+          amountHT: amount,
+          vatRate: Number(vatRate),
+          vatDeductible: vatDeductible === "yes",
+          paymentStatus: paymentStatus,
+          paymentMethod: paymentMethod,
+          dueDate: paymentStatus === "unpaid" ? dueDate : undefined,
+          costBehavior: costBehavior,
+          chargeType: chargeType,
+          allocations: buildAllocationInputs(chargeType, directCenterId, percentages, costCenters),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        // NEW CONCEPT: Array.isArray — true when the value is a list; the backend sends one message or a list of messages.
+        const message = Array.isArray(data.message) ? data.message[0] : data.message;
+        showError(message || "Could not save the expense.");
+        return;
+      }
+      const saved = toExpense(data);
+      onSave(saved);
+      resetForm();
+      setSuccessMessage(`Saved: ${saved.categoryName} — ${saved.amountTTC} MAD`);
+    } catch {
+      showError("The server is not reachable.");
+    } finally {
+      setIsSaving(false);
     }
-    if (!isEquipment && category) {
-      categoryName = category.name;
-      accountCode = category.accountCode;
-    }
-
-    const rate = Number(vatRate);
-    const vatAmount = getVatAmount(amount, rate);
-    const amountTTC = roundMoney(amount + vatAmount);
-    const isVatDeductible = vatDeductible === "yes";
-    const costAmount = isVatDeductible ? amount : amountTTC;
-
-    const newExpense: Expense = {
-      id: `exp-${Date.now()}`,
-      date: date,
-      receiptNumber: receiptNumber,
-      supplier: supplier,
-      note: note,
-      isEquipment: isEquipment,
-      usefulLifeYears: isEquipment ? years : 0,
-      categoryName: categoryName,
-      accountCode: accountCode,
-      amountHT: amount,
-      vatRate: rate,
-      vatAmount: vatAmount,
-      amountTTC: amountTTC,
-      vatDeductible: isVatDeductible,
-      costAmount: costAmount,
-      paymentStatus: paymentStatus,
-      paymentMethod: paymentMethod,
-      dueDate: paymentStatus === "unpaid" ? dueDate : date,
-      costBehavior: isEquipment ? "fixed" : costBehavior,
-      chargeType: chargeType,
-      allocations: buildAllocations(chargeType, directCenterId, percentages, costCenters, costAmount),
-    };
-
-    onSave(newExpense);
-    resetForm();
-    setSuccessMessage(`Saved: ${newExpense.categoryName} — ${newExpense.amountTTC} MAD`);
   }
 
   return (
@@ -524,9 +523,10 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
       )}
       <button
         type="submit"
-        className="h-10 w-full rounded-lg bg-indigo-600 text-[13.5px] font-semibold text-white hover:bg-indigo-700"
+        disabled={isSaving}
+        className="h-10 w-full rounded-lg bg-indigo-600 text-[13.5px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
       >
-        Save expense
+        {isSaving ? "Saving..." : "Save expense"}
       </button>
     </form>
   );

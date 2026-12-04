@@ -1,4 +1,4 @@
-import type { Allocation, CostCenter, SplitPercentages } from "@/types/expense";
+import type { AllocationInput, ApiExpense, CostCenter, Expense, SplitPercentages } from "@/types/expense";
 
 export function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
@@ -32,35 +32,38 @@ export function getSplitTotal(percentages: SplitPercentages, centers: CostCenter
   return roundMoney(total);
 }
 
-export function buildAllocations(
+export function buildAllocationInputs(
   chargeType: string,
   directCenterId: string,
   percentages: SplitPercentages,
-  centers: CostCenter[],
-  costAmount: number
-): Allocation[] {
+  centers: CostCenter[]
+): AllocationInput[] {
   if (chargeType === "direct") {
-    const center = centers.find((item) => item.id === directCenterId);
-    if (!center) {
-      return [];
-    }
-    return [
-      { costCenterId: center.id, costCenterName: center.name, percentage: 100, amount: costAmount },
-    ];
+    return [{ costCenterId: Number(directCenterId), percentage: 100 }];
   }
 
   if (chargeType === "indirect") {
     const usedCenters = centers.filter((center) => getPercent(percentages, center.id) > 0);
-    return usedCenters.map((center) => {
-      const percentage = getPercent(percentages, center.id);
-      return {
-        costCenterId: center.id,
-        costCenterName: center.name,
-        percentage: percentage,
-        amount: roundMoney((costAmount * percentage) / 100),
-      };
-    });
+    return usedCenters.map((center) => ({
+      costCenterId: Number(center.id),
+      percentage: getPercent(percentages, center.id),
+    }));
   }
 
   return [];
+}
+
+export function toExpense(saved: ApiExpense): Expense {
+  return {
+    ...saved,
+    id: String(saved.id),
+    receiptNumber: saved.receiptNumber || "",
+    supplier: saved.supplier || "",
+    note: saved.note || "",
+    dueDate: saved.dueDate || saved.date,
+    allocations: saved.allocations.map((allocation) => ({
+      ...allocation,
+      costCenterId: String(allocation.costCenterId),
+    })),
+  };
 }
