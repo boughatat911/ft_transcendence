@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength } from "class-validator";
+import { IsEmail, IsNotEmpty, IsOptional, IsString, Matches, MinLength } from "class-validator";
 
 export class UpdateAccountDto {
     @IsOptional()
@@ -12,6 +12,7 @@ export class UpdateAccountDto {
 
     @IsOptional()
     @IsString()
+    @Matches(/^(\+212\d{9})?$/, { message: "Phone must be empty or in the format +212XXXXXXXXX" })
     phoneNumber?: string;
 }
 
