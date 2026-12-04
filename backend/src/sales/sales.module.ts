@@ -12,6 +12,7 @@ import { Customer } from '../inventory/entities/customer.entity.js';
 import { User } from '../users/user.Entity.js';
 import { SalesController } from './sales.controller.js';
 import { SalesService } from './sales.service.js';
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js'; // Import the Activity entity
 
 @Module({
   imports: [
@@ -26,10 +27,11 @@ import { SalesService } from './sales.service.js';
       CaisseSession,
       Customer,
       User,
+      Activity,
     ]),
   ],
   controllers: [SalesController],
   providers: [SalesService],
   exports: [SalesService],
 })
-export class SalesModule {}
+export class SalesModule { }
