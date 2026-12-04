@@ -24,3 +24,12 @@ export async function fetchExpensePage(
   const data: ApiExpense[] = await response.json();
   return data.map(toExpense);
 }
+
+export async function fetchAllExpenses(): Promise<Expense[]> {
+  const response = await fetch(`${getApiBase()}/expenses`, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Could not load your expenses.");
+  }
+  const data: ApiExpense[] = await response.json();
+  return data.map(toExpense);
+}
