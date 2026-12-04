@@ -38,6 +38,11 @@ export default function ExpenseManager() {
     setExpenses([newExpense, ...expenses]);
   }
 
+  function handleDeleted(id: string) {
+    // NEW CONCEPT: .filter() — builds a new list keeping only the items where the test is true (here: every expense except the deleted one).
+    setExpenses(expenses.filter((expense) => expense.id !== id));
+  }
+
   function handlePaid(updated: Expense) {
     setExpenses(expenses.map((expense) => (expense.id === updated.id ? updated : expense)));
   }
@@ -45,7 +50,13 @@ export default function ExpenseManager() {
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[1fr_380px]">
       <ExpenseForm onSave={handleSave} />
-      <ExpenseList expenses={expenses} isLoading={isLoading} loadError={loadError} onPaid={handlePaid} />
+      <ExpenseList
+        expenses={expenses}
+        isLoading={isLoading}
+        loadError={loadError}
+        onPaid={handlePaid}
+        onDeleted={handleDeleted}
+      />
     </div>
   );
 }
