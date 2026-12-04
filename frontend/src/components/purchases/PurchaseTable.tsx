@@ -21,6 +21,24 @@ type Props = {
   onViewDetails: (purchase: Purchase) => void;
 };
 
+const getPageNumbers = (totalPages: number, currentPage: number) => {
+  const pages: (number | string)[] = [];
+  if (totalPages <= 5) {
+    for (let i = 1; i <= totalPages; i++) pages.push(i);
+  } else {
+    pages.push(1);
+    if (currentPage > 3) pages.push("…");
+    const start = Math.max(2, currentPage - 1);
+    const end = Math.min(totalPages - 1, currentPage + 1);
+    for (let i = start; i <= end; i++) {
+      if (!pages.includes(i)) pages.push(i);
+    }
+    if (currentPage < totalPages - 2) pages.push("…");
+    if (!pages.includes(totalPages)) pages.push(totalPages);
+  }
+  return pages;
+};
+
 export default function PurchaseTable({
   purchases,
   totalPurchases,
@@ -158,20 +176,33 @@ export default function PurchaseTable({
             <ChevronLeft className="h-4 w-4" />
           </button>
 
-          {[...Array(totalPages)].map((_, i) => (
-            <button
-              key={i + 1}
-              type="button"
-              onClick={() => onPageChange(i + 1)}
-              className={`flex h-[30px] w-[30px] items-center justify-center rounded-[7px] border text-[12.5px] font-semibold cursor-pointer transition-colors ${
-                currentPage === i + 1
-                  ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm"
-              }`}
-            >
-              {i + 1}
-            </button>
-          ))}
+          {getPageNumbers(totalPages, currentPage).map((page, idx) => {
+            if (page === "…") {
+              return (
+                <span key={`ellipsis-${idx}`} className="flex h-[30px] w-[30px] items-center justify-center text-slate-400">
+                  …
+                </span>
+              );
+            }
+
+            const pageNum = Number(page);
+            const isActive = pageNum === currentPage;
+
+            return (
+              <button
+                key={pageNum}
+                type="button"
+                onClick={() => onPageChange(pageNum)}
+                className={`flex h-[30px] w-[30px] items-center justify-center rounded-[7px] border text-[12.5px] font-semibold cursor-pointer transition-colors ${
+                  isActive
+                    ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm"
+                }`}
+              >
+                {pageNum}
+              </button>
+            );
+          })}
 
           <button
             type="button"
