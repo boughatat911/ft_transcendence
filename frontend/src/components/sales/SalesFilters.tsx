@@ -3,8 +3,8 @@
 import { Search, X, RotateCw } from "lucide-react";
 import FilterTabs from "./FilterTabs";
 
-type Option = {
-  value: string;
+export type Option = {
+  value: string | number;
   label: string;
 };
 
@@ -70,7 +70,7 @@ export default function SalesFilters({
           aria-label="Filter by employee"
         >
           {employeeOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>
+            <option key={String(opt.value)} value={String(opt.value)}>
               {opt.label}
             </option>
           ))}
@@ -83,7 +83,7 @@ export default function SalesFilters({
           aria-label="Filter by payment method"
         >
           {paymentMethodOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>
+            <option key={String(opt.value)} value={String(opt.value)}>
               {opt.label}
             </option>
           ))}

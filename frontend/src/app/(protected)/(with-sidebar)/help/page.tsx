@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Send } from "lucide-react";
+import { Send, CheckCircle2 } from "lucide-react";
 
 import PageHead from "@/components/ui/PageHead";
 import Guides from "@/components/help/Guides";
@@ -12,7 +12,13 @@ import { getTickets, type SupportTicket } from "@/lib/api/help";
 import { formatDateTime } from "@/utils/dateFormat";
 import { useToast } from "@/components/ui/ToastProvider";
 
-function mapTicket(ticket: SupportTicket): Ticket {
+type ExtendedTicket = Ticket & {
+  createdAt: Date;
+};
+
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+function mapTicket(ticket: SupportTicket): ExtendedTicket {
   const idVal = ticket.id;
   const idStr = typeof idVal === "number" ? String(idVal) : String(idVal);
   const formattedId = idStr.startsWith("#TK-") ? idStr : `#TK-${idStr}`;
@@ -23,12 +29,13 @@ function mapTicket(ticket: SupportTicket): Ticket {
     priority: ticket.priority,
     message: ticket.message,
     date: formatDateTime(ticket.created_at),
+    createdAt: new Date(ticket.created_at),
   };
 }
 
 export default function HelpPage() {
   const [isSupportOpen, setIsSupportOpen] = useState(false);
-  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [tickets, setTickets] = useState<ExtendedTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
@@ -51,9 +58,17 @@ export default function HelpPage() {
   }, []);
 
   const handleAddTicket = (newTicket: Ticket) => {
-    setTickets((prev) => [newTicket, ...prev]);
+    const extended: ExtendedTicket = {
+      ...newTicket,
+      createdAt: new Date(),
+    };
+    setTickets((prev) => [extended, ...prev]);
     toast("Support ticket submitted successfully", "success");
   };
+
+  const now = Date.now();
+  const activeTickets = tickets.filter((t) => now - t.createdAt.getTime() <= ONE_DAY_MS);
+  const consideredCount = tickets.length - activeTickets.length;
 
   return (
     <div className="space-y-6">
@@ -87,14 +102,28 @@ export default function HelpPage() {
             Loading support tickets...
           </p>
         </div>
-      ) : tickets.length === 0 ? (
+      ) : activeTickets.length === 0 ? (
         <div className="rounded-[14px] border border-slate-200 bg-white px-5 py-10 text-center shadow-card">
-          <h4 className="mb-1 text-[14.5px] font-semibold text-slate-900">
-            No open support tickets
-          </h4>
-          <p className="mx-auto mb-4 max-w-sm text-[13px] text-slate-500">
-            When you contact support, your ticket status will appear here.
-          </p>
+          {consideredCount > 0 ? (
+            <>
+              <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-emerald-500" />
+              <h4 className="mb-1 text-[14.5px] font-semibold text-slate-900">
+                Your tickets were considered
+              </h4>
+              <p className="mx-auto mb-4 max-w-sm text-[13px] text-slate-500">
+                Your ticket report we consider it and we read it. Thank You!
+              </p>
+            </>
+          ) : (
+            <>
+              <h4 className="mb-1 text-[14.5px] font-semibold text-slate-900">
+                No open support tickets
+              </h4>
+              <p className="mx-auto mb-4 max-w-sm text-[13px] text-slate-500">
+                When you contact support, your ticket status will appear here.
+              </p>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setIsSupportOpen(true)}
@@ -119,7 +148,7 @@ export default function HelpPage() {
           </div>
 
           <div className="divide-y divide-slate-100">
-            {tickets.map((t) => (
+            {activeTickets.map((t) => (
               <div
                 key={t.id}
                 className="flex flex-col justify-between gap-3 p-4 hover:bg-slate-50/50 sm:flex-row sm:items-center sm:px-5"
@@ -151,6 +180,16 @@ export default function HelpPage() {
               </div>
             ))}
           </div>
+
+          {consideredCount > 0 && (
+            <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-3 text-xs text-slate-500">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+              <span>
+                {consideredCount} older ticket{consideredCount > 1 ? "s" : ""}{" "}
+                considered and read. Thank you!
+              </span>
+            </div>
+          )}
         </div>
       )}
 
