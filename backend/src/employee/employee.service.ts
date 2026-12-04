@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InviteEmployeeDto } from './dto/invite-employee.dto.js';
 import { AcceptInvitationDto } from './dto/accept-invitation.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -10,6 +10,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { MailService } from '../mail/mail.service.js';
 import * as bcrypt from 'bcrypt'
+import { GoogleUser } from '../users/auth.provider.js';
 
 @Injectable()
 export class EmployeeService {
@@ -42,7 +43,7 @@ export class EmployeeService {
       throw new BadRequestException("please create your organization first");
     }
 
-    const email = dto.email.trim();
+    const email = dto.email.trim().toLocaleLowerCase();
     
     const existUser = await this.userRepository.findOne({where: {email}});
     if (existUser){
@@ -172,6 +173,108 @@ export class EmployeeService {
     }))
 
     // return employee;
+  }
+
+  async validateInvitation (token: string) {
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+
+    const employeeInvitation = await this.invitationRepository.findOne({
+      where: {token: tokenHash}
+    })
+
+    if (!employeeInvitation) {
+      throw new BadRequestException("invalid invitation link");
+    }
+
+    if (employeeInvitation.acceptedAt !== null) {
+      throw new BadRequestException("the invitation has already been accepted");
+    }
+
+    if (employeeInvitation.DateExperation.getTime() <= Date.now()) {
+      throw new BadRequestException("this invitation has expired");
+    }
+
+    if (!employeeInvitation.email) {
+      throw new BadRequestException("invalid invitation email");
+    }
+
+    return employeeInvitation;
+
+  }
+
+
+  async acceptGoogleInvitation(googleUser: GoogleUser, invitationId: number): Promise<User> {
+
+    const fullName = googleUser.fullName.trim();
+
+    if (!fullName) {
+      throw new BadRequestException("Full name is required");
+    }
+
+    const email = googleUser.email.trim().toLocaleLowerCase();
+
+    return this.dataSource.transaction(async (manager) => {
+
+      const invitationRepo = manager.getRepository(invitation);
+
+      const employeeInvitation = await invitationRepo
+        .createQueryBuilder("inv")
+        .setLock("pessimistic_write")
+        .where("inv.id = :id", {
+          id: invitationId,
+        })
+        .getOne();
+
+        if (!employeeInvitation) {
+          throw new BadRequestException("Invalid invitation");
+        }
+
+        if (employeeInvitation.acceptedAt !== null) {
+          throw new BadRequestException("this invitation had already been accepted");
+        }
+
+        if (employeeInvitation.DateExperation.getTime() <= Date.now()){
+          throw new BadRequestException("this invitation had expired");
+        }
+
+        if (!employeeInvitation.email || employeeInvitation.email.trim().toLocaleLowerCase() !== email){
+          throw new ForbiddenException("google email does not match the invitation email");
+        }
+
+        if (employeeInvitation.role === userType.ADMIN) {
+          throw new ForbiddenException("Invalid invitation role");
+        }
+
+        const existUser = await this.userRepository.findOne({
+          where: [
+            {email},
+            {googleId: googleUser.googleId},
+          ]
+        });
+
+        if (existUser) {
+          throw new ConflictException("an account with this edentity already exists");
+        }
+
+        const employee = this.userRepository.create({
+          FullName: fullName,
+          email,
+          googleId: googleUser.googleId,
+          password: null,
+          role: employeeInvitation.role,
+          organization_id: employeeInvitation.organization_id,
+
+          isAccountVerified: true,
+          verificationToken: null,
+        })
+
+        const savedEmployee = await this.userRepository.save(employee);
+
+        employeeInvitation.acceptedAt = new Date;
+        await invitationRepo.save(employeeInvitation);
+
+        return savedEmployee;
+    })
   }
 
   findOne(id: number) {

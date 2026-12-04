@@ -8,13 +8,13 @@ export class invitation {
     @PrimaryGeneratedColumn()
     id : number;
     
-    @Column({type: "varchar"})
+    @Column({type: "varchar", unique: true, length: 64})
     token: string;
     
     @Column({type: "enum", enum: userType})
     role : userType;
 
-    @Column({type: "varchar", nullable: true})
+    @Column({type: "varchar", length: 250})
     email: string;
 
     @Column({ type: "int" })
