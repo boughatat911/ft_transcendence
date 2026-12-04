@@ -1,6 +1,7 @@
 export type Purchase = {
   id: string;
   supplier: string;
+  product: string;
   initials: string;
   date: string;
   items: number;
