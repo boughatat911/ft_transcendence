@@ -61,9 +61,19 @@ export class ExpensesService {
       throw new BadRequestException('This account is not an expense account of the chart of accounts');
     }
 
+    const name = dto.name.trim();
+    const nameTaken = await this.categoriesRepository
+      .createQueryBuilder('category')
+      .where('category.organizationId = :organizationId', { organizationId: organizationId })
+      .andWhere('LOWER(category.name) = LOWER(:name)', { name: name })
+      .getExists();
+    if (nameTaken) {
+      throw new ConflictException('This category already exists');
+    }
+
     const category = this.categoriesRepository.create({
       organizationId: organizationId,
-      name: dto.name.trim(),
+      name: name,
       accountCode: dto.accountCode,
       defaultVatRate: dto.defaultVatRate,
       defaultBehavior: dto.defaultBehavior,
@@ -104,9 +114,19 @@ export class ExpensesService {
   }
 
   async createCostCenter(dto: CreateCostCenterDto, organizationId: number) {
+    const name = dto.name.trim();
+    const nameTaken = await this.costCentersRepository
+      .createQueryBuilder('center')
+      .where('center.organizationId = :organizationId', { organizationId: organizationId })
+      .andWhere('LOWER(center.name) = LOWER(:name)', { name: name })
+      .getExists();
+    if (nameTaken) {
+      throw new ConflictException('This activity already exists');
+    }
+
     const costCenter = this.costCentersRepository.create({
       organizationId: organizationId,
-      name: dto.name.trim(),
+      name: name,
     });
 
     try {

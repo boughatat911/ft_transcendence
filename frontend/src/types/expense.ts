@@ -61,3 +61,8 @@ export type Expense = {
   chargeType: string;
   allocations: Allocation[];
 };
+
+export type ApiCostCenter = {
+  id: number;
+  name: string;
+};
