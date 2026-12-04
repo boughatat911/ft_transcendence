@@ -1,4 +1,11 @@
-import type { AllocationInput, ApiExpense, CostCenter, Expense, SplitPercentages } from "@/types/expense";
+import type {
+  AllocationInput,
+  ApiExpense,
+  CostCenter,
+  Expense,
+  ExpenseFormValues,
+  SplitPercentages,
+} from "@/types/expense";
 
 export function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
@@ -60,11 +67,68 @@ export function toExpense(saved: ApiExpense): Expense {
     receiptNumber: saved.receiptNumber || "",
     supplier: saved.supplier || "",
     note: saved.note || "",
+    categoryId: saved.categoryId === null ? "" : String(saved.categoryId),
     dueDate: saved.dueDate || saved.date,
     paidAt: saved.paidAt || "",
     allocations: saved.allocations.map((allocation) => ({
       ...allocation,
       costCenterId: String(allocation.costCenterId),
     })),
+  };
+}
+
+export function getEmptyFormValues(): ExpenseFormValues {
+  return {
+    purchaseKind: "expense",
+    categoryId: "",
+    equipmentType: "2355",
+    usefulLife: "5",
+    amountHT: "",
+    vatRate: "20",
+    vatDeductible: "yes",
+    date: getToday(),
+    paymentStatus: "paid",
+    paymentMethod: "cash",
+    dueDate: "",
+    costBehavior: "variable",
+    chargeType: "direct",
+    directCenterId: "",
+    percentages: {},
+    receiptNumber: "",
+    supplier: "",
+    note: "",
+  };
+}
+
+export function getFormValuesFromExpense(expense: Expense): ExpenseFormValues {
+  const percentages: SplitPercentages = {};
+  for (const allocation of expense.allocations) {
+    percentages[allocation.costCenterId] = String(allocation.percentage);
+  }
+
+  let directCenterId = "";
+  if (expense.chargeType === "direct" && expense.allocations.length > 0) {
+    directCenterId = expense.allocations[0].costCenterId;
+  }
+
+  return {
+    purchaseKind: expense.isEquipment ? "equipment" : "expense",
+    categoryId: expense.categoryId || "",
+    equipmentType: expense.isEquipment ? expense.accountCode : "2355",
+    usefulLife: expense.isEquipment ? String(expense.usefulLifeYears) : "5",
+    amountHT: String(expense.amountHT),
+    vatRate: String(expense.vatRate),
+    vatDeductible: expense.vatDeductible ? "yes" : "no",
+    date: expense.date,
+    paymentStatus: expense.paymentStatus,
+    paymentMethod: expense.paymentMethod,
+    dueDate: expense.paymentStatus === "unpaid" ? expense.dueDate : "",
+    costBehavior: expense.costBehavior,
+    chargeType: expense.chargeType,
+    directCenterId: directCenterId,
+    percentages: expense.chargeType === "indirect" ? percentages : {},
+    receiptNumber: expense.receiptNumber,
+    supplier: expense.supplier,
+    note: expense.note,
   };
 }
