@@ -56,6 +56,7 @@ export type Expense = {
   paymentStatus: string;
   paymentMethod: string;
   dueDate: string;
+  paidAt?: string;
   costBehavior: string;
 
   chargeType: string;
@@ -93,6 +94,7 @@ export type ApiExpense = {
   paymentStatus: string;
   paymentMethod: string;
   dueDate: string | null;
+  paidAt: string | null;
   costBehavior: string;
   chargeType: string;
   allocations: ApiAllocation[];

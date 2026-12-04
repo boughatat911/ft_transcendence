@@ -1,12 +1,14 @@
 import type { Expense } from "@/types/expense";
+import MarkAsPaidForm from "@/components/expenses/MarkAsPaidForm";
 
 type ExpenseListProps = {
   expenses: Expense[];
   isLoading: boolean;
   loadError: string;
+  onPaid: (updated: Expense) => void;
 };
 
-export default function ExpenseList({ expenses, isLoading, loadError }: ExpenseListProps) {
+export default function ExpenseList({ expenses, isLoading, loadError, onPaid }: ExpenseListProps) {
   return (
     <div className="rounded-[14px] border border-slate-200 bg-white p-5 shadow-card">
       <h3 className="text-[15px] font-semibold text-slate-900">Expenses entered</h3>
@@ -50,10 +52,12 @@ export default function ExpenseList({ expenses, isLoading, loadError }: ExpenseL
                       : "text-xs text-amber-600"
                   }
                 >
-                  {expense.paymentStatus === "paid" ? "Paid" : `To pay before ${expense.dueDate}`}
+                  {expense.paymentStatus === "paid" ? `Paid on ${expense.paidAt}` : `To pay before ${expense.dueDate}`}
                 </p>
               </div>
             </div>
+
+            {expense.paymentStatus === "unpaid" && <MarkAsPaidForm expense={expense} onPaid={onPaid} />}
 
             {expense.chargeType === "excluded" && (
               <p className="text-xs text-slate-400">Not counted in activity costs</p>
