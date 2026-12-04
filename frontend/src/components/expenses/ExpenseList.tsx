@@ -1,6 +1,7 @@
 import type { Expense } from "@/types/expense";
 import MarkAsPaidForm from "@/components/expenses/MarkAsPaidForm";
 import DeleteExpenseButton from "@/components/expenses/DeleteExpenseButton";
+import EditExpenseButton from "@/components/expenses/EditExpenseButton";
 
 type ExpenseListProps = {
   expenses: Expense[];
@@ -8,6 +9,7 @@ type ExpenseListProps = {
   loadError: string;
   onPaid: (updated: Expense) => void;
   onDeleted: (id: string) => void;
+  onEdit: (expense: Expense) => void;
 };
 
 export default function ExpenseList({
@@ -16,6 +18,7 @@ export default function ExpenseList({
   loadError,
   onPaid,
   onDeleted,
+  onEdit,
 }: ExpenseListProps) {
   return (
     <div className="rounded-[14px] border border-slate-200 bg-white p-5 shadow-card">
@@ -67,6 +70,7 @@ export default function ExpenseList({
 
             <div className="flex flex-wrap items-start gap-4">
               {expense.paymentStatus === "unpaid" && <MarkAsPaidForm expense={expense} onPaid={onPaid} />}
+              <EditExpenseButton expense={expense} onEdit={onEdit} />
               <DeleteExpenseButton expense={expense} onDeleted={onDeleted} />
             </div>
 
