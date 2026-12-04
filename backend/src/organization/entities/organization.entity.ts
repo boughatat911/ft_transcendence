@@ -28,12 +28,6 @@ export class Organization {
     @Column({ type: "varchar", length: 10, default: "en" })
     language: string;
 
-    @Column({ type: "boolean", default: false })
-    rtl: boolean;
-
-    @Column({ type: "varchar", length: 20, default: "DD/MM/YYYY" })
-    date_format: string;
-
     @Column({ type: "boolean", default: true })
     notify_low_stock: boolean;
 

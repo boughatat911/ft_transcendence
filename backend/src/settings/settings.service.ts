@@ -48,8 +48,6 @@ export class SettingsService {
             city: org.city || "",
             address: org.address || "",
             language: org.language || "en",
-            rtl: org.rtl ?? false,
-            dateFormat: org.date_format || "DD/MM/YYYY",
             notifyLowStock: org.notify_low_stock ?? true,
             notifyDailyCaisse: org.notify_daily_caisse ?? true,
             notifyRefunds: org.notify_refunds ?? true,
@@ -83,9 +81,6 @@ export class SettingsService {
         if (dto.city !== undefined) org.city = dto.city.trim();
         if (dto.address !== undefined) org.address = dto.address.trim();
         if (dto.language !== undefined) org.language = dto.language.trim();
-        if (dto.rtl !== undefined) org.rtl = dto.rtl;
-        if (dto.dateFormat !== undefined) org.date_format = dto.dateFormat.trim();
-
         if (dto.notifyLowStock !== undefined) org.notify_low_stock = dto.notifyLowStock;
         if (dto.notifyDailyCaisse !== undefined) org.notify_daily_caisse = dto.notifyDailyCaisse;
         if (dto.notifyRefunds !== undefined) org.notify_refunds = dto.notifyRefunds;

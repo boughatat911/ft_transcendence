@@ -147,6 +147,9 @@ export default function PurchasesPage() {
   }, [filter, supplier, currentPage]);
 
   const updatePurchaseStatus = async (id: string, status: Purchase["status"]) => {
+    if (!window.confirm(`Are you sure you want to mark this purchase as ${status}?`))
+      return;
+
     try {
       const apiBase = getApiBase();
       const res = await authFetch(
@@ -158,15 +161,18 @@ export default function PurchasesPage() {
         }
       );
 
-      if (res.ok) {
-        await fetchPurchases();
-        await fetchStats();
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || "Failed to update purchase status");
       }
-    } catch (err) {
-      console.warn("Could not update purchase status on backend:", err);
-    }
 
-    toast(`Purchase marked as ${status}`, "success");
+      await fetchPurchases();
+      await fetchStats();
+      toast(`Purchase marked as ${status}`, "success");
+    } catch (err: any) {
+      console.warn("Could not update purchase status on backend:", err);
+      toast(err.message || "Error updating purchase status", "error");
+    }
   };
 
   const handleAddSupplier = async (newSup: string) => {

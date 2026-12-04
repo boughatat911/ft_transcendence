@@ -26,7 +26,6 @@ export default function FilterTabs({
   animated = true,
 }: FilterTabsProps) {
 
-  // If animated, reuse RubberSegment from Externaltools
   if (animated) {
     const items = tabs.map((tab) =>
       typeof tab === "string" ? tab : { value: tab.value, label: tab.label }
@@ -57,7 +56,6 @@ export default function FilterTabs({
     );
   }
 
-  // Standard segmented tabs with badge counts and keyboard accessibility
   return (
     <div
       className={`inline-flex items-center gap-0.5 rounded-[9px] border border-slate-200 bg-slate-50 p-[3px] overflow-x-auto ${className}`}

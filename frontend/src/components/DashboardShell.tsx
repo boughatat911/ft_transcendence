@@ -25,6 +25,10 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   //   return <>{children}</>;
   // }
 
+  // i add const pathname = usePathname();
+  // const { authUser, isAuthLoaded } = useContext(AuthContext) on Sidbare
+
+
   const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
 
   return (
