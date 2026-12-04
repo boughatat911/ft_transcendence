@@ -66,3 +66,39 @@ export type ApiCostCenter = {
   id: number;
   name: string;
 };
+
+export type ApiAllocation = {
+  costCenterId: number;
+  costCenterName: string;
+  percentage: number;
+  amount: number;
+};
+
+export type ApiExpense = {
+  id: number;
+  date: string;
+  receiptNumber: string | null;
+  supplier: string | null;
+  note: string | null;
+  isEquipment: boolean;
+  usefulLifeYears: number;
+  categoryName: string;
+  accountCode: string;
+  amountHT: number;
+  vatRate: number;
+  vatAmount: number;
+  amountTTC: number;
+  vatDeductible: boolean;
+  costAmount: number;
+  paymentStatus: string;
+  paymentMethod: string;
+  dueDate: string | null;
+  costBehavior: string;
+  chargeType: string;
+  allocations: ApiAllocation[];
+};
+
+export type AllocationInput = {
+  costCenterId: number;
+  percentage: number;
+};
