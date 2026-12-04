@@ -1,12 +1,12 @@
 import type { ExpenseCategory } from "@/types/expense";
 import CategoryButton from "@/components/expenses/CategoryButton";
-import AddOptionInput from "@/components/expenses/AddOptionInput";
+import AddCategoryInput from "@/components/expenses/AddCategoryInput";
 
 type CategoryPickerProps = {
   categories: ExpenseCategory[];
   selectedId: string;
   onSelect: (category: ExpenseCategory) => void;
-  onAdd: (name: string) => void;
+  onAdd: (name: string, accountCode: string, vatRate: number, behavior: string) => void;
 };
 
 export default function CategoryPicker({
@@ -27,7 +27,7 @@ export default function CategoryPicker({
           />
         ))}
       </div>
-      <AddOptionInput buttonLabel="+ Add a category" placeholder="e.g. Packaging" onAdd={onAdd} />
+      <AddCategoryInput onAdd={onAdd} />
     </div>
   );
 }

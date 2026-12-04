@@ -54,7 +54,7 @@ const guides: GuideItem[] = [
   {
     id: "ai-assistant",
     title: "Using the AI assistant",
-    text: "What it can answer, and where its numbers come from.",
+    text: "What it can answer, and where its numbers come from, Ask and Compare.",
     tone: "violet",
     icon: <Sparkles className={iconClass} />,
     content: [
