@@ -5,7 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { User } from '../users/user.Entity.js';
 import { Sale } from '../sales/entities/sale.entity.js';
-import { Expense } from '../expenses/expense.entity.js';
+import { Expense } from '../expenses/entities/expense.entity.js';
 import { StockMovement } from '../stock-movement/entities/stock-movement.entity.js';
 import { statSync } from 'fs';
 import { Product } from '../product/entities/product.entity.js';
