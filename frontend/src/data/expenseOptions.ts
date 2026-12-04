@@ -18,6 +18,20 @@ export const defaultCostCenters: CostCenter[] = [
   { id: "online", name: "Online sales" },
 ];
 
+export const expenseAccountOptions: ChoiceOption[] = [
+  { value: "6131", label: "Rent" },
+  { value: "6125", label: "Water & electricity" },
+  { value: "6145", label: "Phone & internet" },
+  { value: "6142", label: "Transport & delivery" },
+  { value: "6144", label: "Advertising" },
+  { value: "6133", label: "Repairs & maintenance" },
+  { value: "6134", label: "Insurance" },
+  { value: "6147", label: "Bank fees" },
+  { value: "617", label: "Staff" },
+  { value: "6583", label: "Fines & penalties" },
+  { value: "618", label: "Other" },
+];
+
 export const purchaseKindOptions: ChoiceOption[] = [
   { value: "expense", label: "An expense (rent, bills, services...)" },
   { value: "equipment", label: "Equipment (kept more than 1 year)" },
