@@ -2,17 +2,19 @@
 
 import { useState } from "react";
 import type { ChangeEvent } from "react";
-import { expenseAccountOptions } from "@/data/expenseOptions";
+import { costBehaviorOptions, expenseAccountOptions, vatRateOptions } from "@/data/expenseOptions";
 import ChoiceGroup from "@/components/expenses/ChoiceGroup";
 
 type AddCategoryInputProps = {
-  onAdd: (name: string, accountCode: string) => void;
+  onAdd: (name: string, accountCode: string, vatRate: number, behavior: string) => void;
 };
 
 export default function AddCategoryInput({ onAdd }: AddCategoryInputProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState("");
   const [accountCode, setAccountCode] = useState("618");
+  const [vatRate, setVatRate] = useState("20");
+  const [behavior, setBehavior] = useState("variable");
 
   function handleOpen() {
     setIsOpen(true);
@@ -21,6 +23,8 @@ export default function AddCategoryInput({ onAdd }: AddCategoryInputProps) {
   function handleCancel() {
     setName("");
     setAccountCode("618");
+    setVatRate("20");
+    setBehavior("variable");
     setIsOpen(false);
   }
 
@@ -32,12 +36,20 @@ export default function AddCategoryInput({ onAdd }: AddCategoryInputProps) {
     setAccountCode(value);
   }
 
+  function handleVatRateSelect(value: string) {
+    setVatRate(value);
+  }
+
+  function handleBehaviorSelect(value: string) {
+    setBehavior(value);
+  }
+
   function handleAdd() {
     const cleanName = name.trim();
     if (cleanName === "") {
       return;
     }
-    onAdd(cleanName, accountCode);
+    onAdd(cleanName, accountCode, Number(vatRate), behavior);
     handleCancel();
   }
 
@@ -68,6 +80,10 @@ export default function AddCategoryInput({ onAdd }: AddCategoryInputProps) {
         selectedValue={accountCode}
         onSelect={handleAccountSelect}
       />
+      <p className="text-xs text-slate-500">Usual VAT rate?</p>
+      <ChoiceGroup options={vatRateOptions} selectedValue={vatRate} onSelect={handleVatRateSelect} />
+      <p className="text-xs text-slate-500">Fixed or variable?</p>
+      <ChoiceGroup options={costBehaviorOptions} selectedValue={behavior} onSelect={handleBehaviorSelect} />
       <div className="flex gap-2 pt-1">
         <button
           type="button"

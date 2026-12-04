@@ -1,47 +1,89 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ApiExpense, Expense } from "@/types/expense";
-import { getApiBase } from "@/utils/api";
-import { toExpense } from "@/lib/expenseHelpers";
+import type { Expense } from "@/types/expense";
+import { getToday } from "@/lib/expenseHelpers";
+import { EXPENSES_PAGE_SIZE, fetchExpensePage } from "@/lib/expenseApi";
 import ExpenseForm from "@/components/expenses/ExpenseForm";
 import ExpenseList from "@/components/expenses/ExpenseList";
+import ExpenseFilters from "@/components/expenses/ExpenseFilters";
 
 export default function ExpenseManager() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+  const [month, setMonth] = useState(getToday().slice(0, 7));
+  const [unpaidOnly, setUnpaidOnly] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   useEffect(() => {
-    async function loadExpenses() {
+    async function loadFirstPage() {
+      setIsLoading(true);
+      setLoadError("");
       try {
-        const response = await fetch(`${getApiBase()}/expenses`, {
-          credentials: "include",
-        });
-        if (!response.ok) {
-          setLoadError("Could not load your expenses.");
-          return;
-        }
-        const data: ApiExpense[] = await response.json();
-        setExpenses(data.map(toExpense));
+        const firstPage = await fetchExpensePage(month, unpaidOnly, 1);
+        setExpenses(firstPage);
+        setPage(1);
+        setHasMore(firstPage.length === EXPENSES_PAGE_SIZE);
       } catch {
-        setLoadError("The server is not reachable.");
+        setLoadError("Could not load your expenses.");
       } finally {
         setIsLoading(false);
       }
     }
 
-    loadExpenses();
-  }, []);
+    loadFirstPage();
+    // NEW CONCEPT: useEffect dependencies — the effect runs again every time month or unpaidOnly changes.
+  }, [month, unpaidOnly]);
+
+  async function handleLoadMore() {
+    if (!hasMore || isLoadingMore) {
+      return;
+    }
+    setIsLoadingMore(true);
+    try {
+      const nextPage = await fetchExpensePage(month, unpaidOnly, page + 1);
+      setExpenses([...expenses, ...nextPage]);
+      setPage(page + 1);
+      setHasMore(nextPage.length === EXPENSES_PAGE_SIZE);
+    } catch {
+      setLoadError("Could not load more expenses.");
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }
+
+  function handleMonthChange(newMonth: string) {
+    setMonth(newMonth);
+  }
+
+  function handleUnpaidOnlyChange(newUnpaidOnly: boolean) {
+    setUnpaidOnly(newUnpaidOnly);
+  }
+
+  function isShownInList(expense: Expense) {
+    const sameMonth = month === "" || expense.date.slice(0, 7) === month;
+    const matchesStatus = !unpaidOnly || expense.paymentStatus === "unpaid";
+    return sameMonth && matchesStatus;
+  }
 
   function handleSave(savedExpense: Expense) {
     if (editingExpense !== null) {
-      setExpenses(expenses.map((expense) => (expense.id === savedExpense.id ? savedExpense : expense)));
+      const others = expenses.filter((expense) => expense.id !== savedExpense.id);
+      if (isShownInList(savedExpense)) {
+        setExpenses(expenses.map((expense) => (expense.id === savedExpense.id ? savedExpense : expense)));
+      } else {
+        setExpenses(others);
+      }
       setEditingExpense(null);
       return;
     }
-    setExpenses([savedExpense, ...expenses]);
+    if (isShownInList(savedExpense)) {
+      setExpenses([savedExpense, ...expenses]);
+    }
   }
 
   function handleEdit(expense: Expense) {
@@ -61,7 +103,11 @@ export default function ExpenseManager() {
   }
 
   function handlePaid(updated: Expense) {
-    setExpenses(expenses.map((expense) => (expense.id === updated.id ? updated : expense)));
+    if (isShownInList(updated)) {
+      setExpenses(expenses.map((expense) => (expense.id === updated.id ? updated : expense)));
+    } else {
+      setExpenses(expenses.filter((expense) => expense.id !== updated.id));
+    }
   }
 
   return (
@@ -73,14 +119,24 @@ export default function ExpenseManager() {
         onSave={handleSave}
         onCancelEdit={handleCancelEdit}
       />
-      <ExpenseList
-        expenses={expenses}
-        isLoading={isLoading}
-        loadError={loadError}
-        onPaid={handlePaid}
-        onDeleted={handleDeleted}
-        onEdit={handleEdit}
-      />
+      <div className="space-y-3">
+        <ExpenseFilters
+          month={month}
+          unpaidOnly={unpaidOnly}
+          onMonthChange={handleMonthChange}
+          onUnpaidOnlyChange={handleUnpaidOnlyChange}
+        />
+        <ExpenseList
+          expenses={expenses}
+          isLoading={isLoading}
+          loadError={loadError}
+          onPaid={handlePaid}
+          onDeleted={handleDeleted}
+          onEdit={handleEdit}
+          isLoadingMore={isLoadingMore}
+          onReachEnd={handleLoadMore}
+        />
+      </div>
     </div>
   );
 }
