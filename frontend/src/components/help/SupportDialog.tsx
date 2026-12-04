@@ -42,10 +42,13 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
 
     if (subject.trim().length < 3)
       next.subject = "Subject must be at least 3 characters.";
+    else if (subject.trim().length > 150)
+      next.subject = "Subject must be at most 150 characters.";
 
     if (message.trim().length < 10)
       next.message = "Message must be at least 10 characters.";
-
+    else if (message.trim().length > 5000)
+      next.message = "Message must be at most 5000 characters.";
     setErrors(next);
     setApiError("");
 
@@ -73,7 +76,7 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
       }).format(new Date(savedTicket.created_at));
 
       const newTicket: Ticket = {
-        id: String(savedTicket.id),
+        id: `#TK-${savedTicket.id}`,
         subject: savedTicket.subject,
         priority: savedTicket.priority,
         message: savedTicket.message,
