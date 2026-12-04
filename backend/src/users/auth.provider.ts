@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, InternalServerErrorException } from "@nestjs/common";
+import { Injectable, BadRequestException, InternalServerErrorException, ConflictException, UnauthorizedException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "./user.Entity.js";
 import { JwtService } from "@nestjs/jwt";
@@ -6,11 +6,20 @@ import { RegisterDto } from "./dto/register.dto.js";
 import { LoginDto } from "./dto/login.dto.js";
 import { Repository } from "typeorm";
 import * as bcrypt from 'bcrypt'
-import { JWTpayloadtypes, AccessToken } from '../utils/types.js'
+import { JWTpayloadtypes, AccessToken, GoogleOAuthContext } from '../utils/types.js'
 import { MailService } from "../mail/mail.service.js";
 import { randomBytes } from "node:crypto";
 import { ConfigService } from "@nestjs/config";
 import { ResetPasswordDto } from "./dto/reset-passwod.dto.js";
+import { userType } from "../utils/enums.js";
+import { EmployeeService } from "../employee/employee.service.js";
+// import { use } from "passport";
+
+export interface GoogleUser {
+    googleId: string,
+    email: string,
+    fullName: string,
+}
 
 @Injectable()
 export class AuthProvider {
@@ -18,10 +27,11 @@ export class AuthProvider {
         @InjectRepository(User) private readonly usersRepository : Repository<User>,
         private readonly jwtService : JwtService,
         private readonly mailService: MailService,
-        private readonly config: ConfigService
+        private readonly config: ConfigService,
+        private readonly employeeService: EmployeeService,
         ) {}
 
-     public async Register (registerdto : RegisterDto){
+        public async Register (registerdto : RegisterDto){
     
             const {email , password, FullName} = registerdto;
             const UserfromDb = await this.usersRepository.findOne({ where : {email} });
@@ -51,9 +61,15 @@ export class AuthProvider {
     
         public async Login(loginDto : LoginDto) {
             const {email, password} = loginDto;
+
             const user = await this.usersRepository.findOne({ where: {email}});
-            if (!user) throw new BadRequestException("invalid password or email");
+
+
+            if (!user || !user.password) throw new BadRequestException("invalid password or email");
+
+            
             const isPasswordMatch = await bcrypt.compare(password, user.password);
+
             if (!isPasswordMatch) throw new BadRequestException("invalid password or email");
     
             if (!user.isAccountVerified){
@@ -68,6 +84,7 @@ export class AuthProvider {
                 const link = this.generateLink(user.id, verificationToken!);
                 await this.mailService.sendVerificationEmailtemplate(email, link);
 
+
                 return { message: "Verification token has been sent to your email, please verify your email address" };
             }
 
@@ -77,6 +94,69 @@ export class AuthProvider {
 
             // return {accessToken};
             return {user, accessToken};
+        }
+
+
+        async validadeGoogleUser(googleUser: GoogleUser, context: GoogleOAuthContext): Promise<User> {
+            
+            if (context.flow === "invitation") {
+                return this.employeeService.acceptGoogleInvitation(
+                    googleUser, 
+                    context.invitationId,
+                );
+            }
+
+            if (context.flow !== "normal") {
+                throw new UnauthorizedException("invalid authentication context");
+            }
+                        
+            const user = await this.findByGoogleId(googleUser.googleId);
+            if (user) {
+                return user;
+            }
+
+            const existingUser = await this.usersRepository.findOne({where: {
+                email: googleUser.email,
+            }})
+
+            if (existingUser) {
+                throw new ConflictException("please sign in to you existing account to link google");
+            }
+
+            if (!googleUser.fullName?.trim()) {
+                throw new BadRequestException("Full name is required to complete your profile");
+            }
+
+            return this.createGoogleUser(googleUser);
+        }
+
+        async generetGoogleToken(user: User) {
+            const payload : JWTpayloadtypes = {
+                id: user.id,
+                usertype: user.role,
+            }
+            const accessToken = await this.generatJWT(payload);
+            
+            return { accessToken }
+        }
+
+        async findByGoogleId(googleId: string) {
+            return this.usersRepository.findOne({where: { googleId }})
+        }
+
+        async createGoogleUser(data: GoogleUser) {
+            const user = this.usersRepository.create({
+                FullName: data.fullName,
+                email: data.email,
+                googleId: data.googleId,
+                password: null,
+                isAccountVerified: true,
+
+                role: userType.ADMIN,
+                organization_id: null,
+            })
+
+            return this.usersRepository.save(user);
         }
 
         /**

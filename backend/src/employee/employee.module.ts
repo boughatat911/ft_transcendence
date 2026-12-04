@@ -11,7 +11,7 @@ import { PermissionsModule } from '../permissions/permissions.module.js';
 @Module({
   controllers: [EmployeeController],
   providers: [EmployeeService],
-  // exports: [EmployeeService],
+  exports: [EmployeeService],
   imports: [
     MailModule,
     PermissionsModule,

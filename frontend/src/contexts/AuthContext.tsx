@@ -19,6 +19,22 @@ export function AuthProvider({ children } : { children: React.ReactNode }) {
     const [hasOrg, setHasOrg] = useState<boolean | null>(null);
     const [authUser, setAuthUser] = useState<any | null>(null);
 
+
+    const logout = async () => {
+        const res = await apiCall("/api/users/auth/logout", {
+            method: "POST",
+            credentials: "include",
+        })
+
+        if (!res.ok) {
+            throw new Error("logout failed");
+        }
+
+        setAuthUser(null);
+        setIsLoggedIn(false);
+        setHasOrg(null);
+    }
+
     const values = {
         isLoggedIn,
         authUser,
@@ -26,7 +42,8 @@ export function AuthProvider({ children } : { children: React.ReactNode }) {
         setAuthUser,
         isAuthLoaded,
         hasOrg,
-        setHasOrg
+        setHasOrg,
+        logout
     }
 
     useEffect(() => {

@@ -1,5 +1,6 @@
 "use client"
 
+import { useApiCall } from "@/lib/APICall";
 import Link from "next/link";
 import { SubmitEvent, useState } from "react";
 
@@ -12,6 +13,8 @@ export default function ForgotPasswordForm() {
     const [submitted, setSubmitted] = useState(false);
     const [loading, setLoading] = useState(false);
 
+     const apiCall = useApiCall();
+
     async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
         setError("");
@@ -22,7 +25,7 @@ export default function ForgotPasswordForm() {
         }
 
         try {
-            const response = await fetch("/api/users/forgot-password", {
+            const response = await apiCall("/api/users/forgot-password", {
                 method: "POST",
                 headers: {
                     "Content-type": "application/json",
