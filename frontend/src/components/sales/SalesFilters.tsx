@@ -3,8 +3,8 @@
 import { Search, X, RotateCw } from "lucide-react";
 import FilterTabs from "./FilterTabs";
 
-type Option = {
-  value: string;
+export type Option = {
+  value: string | number;
   label: string;
 };
 
@@ -42,7 +42,6 @@ export default function SalesFilters({
   return (
     <div className="rounded-[14px] border border-slate-200 bg-white shadow-card overflow-hidden">
       <div className="flex flex-wrap items-center gap-2.5 p-3.5 sm:px-4.5 border-b border-slate-100">
-        {/* Search box */}
         <div className="relative flex-1 min-w-[200px] max-w-[280px]">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 pointer-events-none" />
           <input
@@ -64,7 +63,6 @@ export default function SalesFilters({
           )}
         </div>
 
-        {/* Employee dropdown */}
         <select
           value={selectedEmployee}
           onChange={(e) => onEmployeeChange(e.target.value)}
@@ -72,13 +70,12 @@ export default function SalesFilters({
           aria-label="Filter by employee"
         >
           {employeeOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>
+            <option key={String(opt.value)} value={String(opt.value)}>
               {opt.label}
             </option>
           ))}
         </select>
 
-        {/* Payment method dropdown */}
         <select
           value={selectedPayment}
           onChange={(e) => onPaymentChange(e.target.value)}
@@ -86,13 +83,12 @@ export default function SalesFilters({
           aria-label="Filter by payment method"
         >
           {paymentMethodOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>
+            <option key={String(opt.value)} value={String(opt.value)}>
               {opt.label}
             </option>
           ))}
         </select>
 
-        {/* Status Tabs */}
         <div className="w-full sm:w-auto sm:ml-auto">
           <FilterTabs
             tabs={statusTabItems}
