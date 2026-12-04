@@ -1,14 +1,22 @@
 import type { Expense } from "@/types/expense";
 import MarkAsPaidForm from "@/components/expenses/MarkAsPaidForm";
+import DeleteExpenseButton from "@/components/expenses/DeleteExpenseButton";
 
 type ExpenseListProps = {
   expenses: Expense[];
   isLoading: boolean;
   loadError: string;
   onPaid: (updated: Expense) => void;
+  onDeleted: (id: string) => void;
 };
 
-export default function ExpenseList({ expenses, isLoading, loadError, onPaid }: ExpenseListProps) {
+export default function ExpenseList({
+  expenses,
+  isLoading,
+  loadError,
+  onPaid,
+  onDeleted,
+}: ExpenseListProps) {
   return (
     <div className="rounded-[14px] border border-slate-200 bg-white p-5 shadow-card">
       <h3 className="text-[15px] font-semibold text-slate-900">Expenses entered</h3>
@@ -57,7 +65,10 @@ export default function ExpenseList({ expenses, isLoading, loadError, onPaid }: 
               </div>
             </div>
 
-            {expense.paymentStatus === "unpaid" && <MarkAsPaidForm expense={expense} onPaid={onPaid} />}
+            <div className="flex flex-wrap items-start gap-4">
+              {expense.paymentStatus === "unpaid" && <MarkAsPaidForm expense={expense} onPaid={onPaid} />}
+              <DeleteExpenseButton expense={expense} onDeleted={onDeleted} />
+            </div>
 
             {expense.chargeType === "excluded" && (
               <p className="text-xs text-slate-400">Not counted in activity costs</p>

@@ -155,6 +155,18 @@ export class ExpensesService {
     });
   }
 
+  async remove(id: number, organizationId: number) {
+    const expense = await this.expensesRepository.findOneBy({
+      id: id,
+      organizationId: organizationId,
+    });
+    if (expense === null) {
+      throw new NotFoundException('This expense does not exist');
+    }
+
+    await this.expensesRepository.remove(expense);
+  }
+
   async markAsPaid(id: number, dto: PayExpenseDto, organizationId: number) {
     const expense = await this.expensesRepository.findOne({
       where: { id: id, organizationId: organizationId },
