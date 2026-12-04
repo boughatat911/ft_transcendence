@@ -1,5 +1,6 @@
 "use client";
 
+import { useApiCall } from "@/lib/APICall";
 import { useState, SubmitEvent } from "react"
 
 
@@ -21,6 +22,8 @@ export default function InviteEmployeeModal({
 
     if (!isOpen) return null;
 
+     const apiCall = useApiCall();
+
     async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
         setError("");
@@ -38,7 +41,7 @@ export default function InviteEmployeeModal({
 
         try {
 
-            const response = await fetch("/api/employee/invite", {
+            const response = await apiCall("/api/employee/invite", {
                 method: "POST",
                 credentials: "include",
                 headers: {

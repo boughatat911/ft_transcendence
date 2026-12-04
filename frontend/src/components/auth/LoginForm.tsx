@@ -6,6 +6,7 @@ import { type SubmitEvent, useState } from "react";
 import SocialLogin from "./SocialLogin";
 import { useContext } from "react";
 import { AuthContext } from "@/contexts/AuthContext";
+import { useApiCall } from "@/lib/APICall";
 
 
 
@@ -18,6 +19,7 @@ export default function LoginForm() {
     const [password, setPassword] = useState("");
     const [remembermMe, setrememberMe] = useState(true);
 
+     const apiCall = useApiCall();
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -30,7 +32,7 @@ export default function LoginForm() {
 
         try {
 
-            const response = await fetch("/api/users/auth/login", {
+            const response = await apiCall("/api/users/auth/login", {
                 method: "POST",
                 headers: {
                     "Content-type": "application/json",
