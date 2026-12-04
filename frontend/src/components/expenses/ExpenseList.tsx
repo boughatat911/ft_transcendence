@@ -2,17 +2,23 @@ import type { Expense } from "@/types/expense";
 
 type ExpenseListProps = {
   expenses: Expense[];
+  isLoading: boolean;
+  loadError: string;
 };
 
-export default function ExpenseList({ expenses }: ExpenseListProps) {
+export default function ExpenseList({ expenses, isLoading, loadError }: ExpenseListProps) {
   return (
     <div className="rounded-[14px] border border-slate-200 bg-white p-5 shadow-card">
       <h3 className="text-[15px] font-semibold text-slate-900">Expenses entered</h3>
       <p className="mb-4 text-xs text-slate-500">
-        Not saved yet: they disappear when you refresh the page.
+        Saved in your account, newest first.
       </p>
 
-      {expenses.length === 0 && (
+      {isLoading && <p className="text-[13px] text-slate-500">Loading your expenses...</p>}
+
+      {loadError !== "" && <p className="text-[13px] text-red-600">{loadError}</p>}
+
+      {!isLoading && loadError === "" && expenses.length === 0 && (
         <p className="text-[13px] text-slate-500">No expenses yet. Fill the form to add one.</p>
       )}
 
