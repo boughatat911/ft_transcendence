@@ -1,9 +1,10 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ExpensesService } from './expenses.service.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { CreateCostCenterDto } from './dto/create-cost-center.dto.js';
 import { PayExpenseDto } from './dto/pay-expense.dto.js';
+import { ListExpensesQueryDto } from './dto/list-expenses-query.dto.js';
 import { UsersService } from '../users/users.service.js';
 import { AuthGuard } from '../users/Guards/auth.guards.js';
 import { CurrentUser } from '../users/Decorator/current-user.decorator.js';
@@ -52,10 +53,10 @@ export class ExpensesController {
   }
 
   @Get()
-  async findAll(@CurrentUser() user: JWTpayloadtypes) {
+  async findAll(@Query() query: ListExpensesQueryDto, @CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
-    return this.expensesService.findAll(organizationId);
+    return this.expensesService.findAll(organizationId, query);
   }
 
   @Patch(':id')

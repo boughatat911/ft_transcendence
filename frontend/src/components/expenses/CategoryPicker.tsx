@@ -6,7 +6,7 @@ type CategoryPickerProps = {
   categories: ExpenseCategory[];
   selectedId: string;
   onSelect: (category: ExpenseCategory) => void;
-  onAdd: (name: string, accountCode: string) => void;
+  onAdd: (name: string, accountCode: string, vatRate: number, behavior: string) => void;
 };
 
 export default function CategoryPicker({

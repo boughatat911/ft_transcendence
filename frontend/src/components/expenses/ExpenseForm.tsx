@@ -153,7 +153,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
     setCostBehavior(category.defaultBehavior);
   }
 
-  async function handleAddCategory(name: string, accountCode: string) {
+  async function handleAddCategory(name: string, accountCode: string, vatRate: number, behavior: string) {
     try {
       // NEW CONCEPT: fetch with method "POST" — sends data to the backend; body is the data turned into JSON text.
       const response = await fetch(`${getApiBase()}/expenses/categories`, {
@@ -163,8 +163,8 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
         body: JSON.stringify({
           name: name,
           accountCode: accountCode,
-          defaultVatRate: 20,
-          defaultBehavior: "variable",
+          defaultVatRate: vatRate,
+          defaultBehavior: behavior,
         }),
       });
       if (response.status === 409) {
