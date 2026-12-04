@@ -85,7 +85,7 @@ export function getEmptyFormValues(): ExpenseFormValues {
     usefulLife: "5",
     amountHT: "",
     vatRate: "20",
-    vatDeductible: "yes",
+    vatDeductible: "",
     date: getToday(),
     paymentStatus: "paid",
     paymentMethod: "cash",

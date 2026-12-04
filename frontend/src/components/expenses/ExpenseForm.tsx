@@ -329,6 +329,10 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
       showError("Enter an amount greater than 0.");
       return;
     }
+    if (vatDeductible === "") {
+      showError("Say if you can recover this VAT.");
+      return;
+    }
     if (paymentStatus === "unpaid" && dueDate === "") {
       showError("Choose the date you must pay before.");
       return;
@@ -448,6 +452,8 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
         <p className="text-[13px] text-slate-600">
           VAT: {previewVat} MAD · <span className="font-semibold">Total TTC: {previewTTC} MAD</span>
         </p>
+        <p className="text-xs text-slate-500">Can you recover this VAT? (deductible)</p>
+        <ChoiceGroup options={yesNoOptions} selectedValue={vatDeductible} onSelect={handleVatDeductibleSelect} />
       </FormSection>
 
       <FormSection title="When?">
@@ -529,14 +535,6 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                 onChange={handleNoteChange}
                 placeholder="Note (e.g. Rent November)"
                 className={inputClass}
-              />
-            </div>
-            <div className="space-y-2">
-              <p className="text-xs text-slate-500">Can you recover this VAT? (deductible)</p>
-              <ChoiceGroup
-                options={yesNoOptions}
-                selectedValue={vatDeductible}
-                onSelect={handleVatDeductibleSelect}
               />
             </div>
           </div>
