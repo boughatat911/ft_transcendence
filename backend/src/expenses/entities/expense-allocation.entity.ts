@@ -12,7 +12,7 @@ export class ExpenseAllocation {
   @Column({ name: 'expense_id', type: 'int' })
   expenseId: number;
 
-  @ManyToOne(() => Expense, (expense) => expense.allocations, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Expense, (expense) => expense.allocations, { onDelete: 'CASCADE', orphanedRowAction: 'delete' })
   @JoinColumn({ name: 'expense_id' })
   expense: Relation<Expense>;
 

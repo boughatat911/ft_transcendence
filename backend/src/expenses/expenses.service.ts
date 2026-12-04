@@ -190,6 +190,48 @@ export class ExpensesService {
   }
 
   async create(dto: CreateExpenseDto, organizationId: number) {
+    const fields = await this.buildExpenseFields(dto, organizationId);
+
+    const expense = this.expensesRepository.create({
+      ...fields,
+      organizationId: organizationId,
+    });
+
+    return this.expensesRepository.save(expense);
+  }
+
+  async update(id: number, dto: CreateExpenseDto, organizationId: number) {
+    const existing = await this.expensesRepository.findOneBy({
+      id: id,
+      organizationId: organizationId,
+    });
+    if (existing === null) {
+      throw new NotFoundException('This expense does not exist');
+    }
+
+    const fields = await this.buildExpenseFields(dto, organizationId);
+
+    const wasPaid = existing.paymentStatus === PaymentStatus.PAID;
+    const keepOldPaidAt = wasPaid && fields.paidAt !== null && existing.paidAt !== null && existing.paidAt >= dto.date;
+    if (keepOldPaidAt) {
+      fields.paidAt = existing.paidAt;
+    }
+
+    const expense = this.expensesRepository.create({
+      ...fields,
+      id: existing.id,
+      organizationId: organizationId,
+    });
+
+    await this.expensesRepository.save(expense);
+
+    return this.expensesRepository.findOne({
+      where: { id: existing.id },
+      relations: { allocations: true },
+    });
+  }
+
+  private async buildExpenseFields(dto: CreateExpenseDto, organizationId: number) {
     let categoryId: number | null = null;
     let categoryName = '';
     let accountCode = '';
@@ -219,7 +261,10 @@ export class ExpensesService {
     const costAmount = dto.vatDeductible ? dto.amountHT : amountTTC;
     const isUnpaid = dto.paymentStatus === PaymentStatus.UNPAID;
     const dueDate = isUnpaid ? dto.dueDate : null;
-    const paidAt = isUnpaid ? null : dto.date;
+    let paidAt: string | null = null;
+    if (!isUnpaid) {
+      paidAt = dto.date;
+    }
     const costBehavior = dto.isEquipment ? CostBehavior.FIXED : dto.costBehavior;
     const allocations = this.buildAllocations(dto, costAmount);
 
@@ -234,8 +279,7 @@ export class ExpensesService {
       allocation.costCenterName = costCenter.name;
     }
 
-    const expense = this.expensesRepository.create({
-      organizationId: organizationId,
+    return {
       date: dto.date,
       receiptNumber: dto.receiptNumber || null,
       supplier: dto.supplier || null,
@@ -258,9 +302,7 @@ export class ExpensesService {
       costBehavior: costBehavior,
       chargeType: dto.chargeType,
       allocations: allocations,
-    });
-
-    return this.expensesRepository.save(expense);
+    };
   }
 
   private buildAllocations(dto: CreateExpenseDto, costAmount: number): AllocationToSave[] {
