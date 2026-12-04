@@ -89,7 +89,7 @@ function SettingsPageInner() {
             subtitle="Manage your business profile, team, and preferences."
           >
             <div className="flex items-center gap-2">
-              {active !== "business" && active !== "account" && active !== "team" && (
+              {active !== "business" && active !== "account" && active !== "team" && active !== "security" && (
                 <button
                   type="button"
                   onClick={handleSaveOther}
