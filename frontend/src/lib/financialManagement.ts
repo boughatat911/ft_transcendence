@@ -9,7 +9,7 @@ import type {
   SupplierDebt,
 } from "@/types/accounting";
 import { paymentMethodOptions } from "@/data/expenseOptions";
-import { roundMoney } from "@/lib/expenseHelpers";
+import { getPaymentDate, roundMoney } from "@/lib/expenseHelpers";
 import { getMonthLabel } from "@/lib/generalAccounting";
 
 function getLabel(expense: Expense): string {
@@ -90,7 +90,7 @@ export function buildPayments(expenses: Expense[]): CashPayment[] {
   const paid = expenses.filter((expense) => expense.paymentStatus === "paid");
   return paid.map((expense) => ({
     id: expense.id,
-    date: expense.date,
+    date: getPaymentDate(expense),
     label: getLabel(expense),
     method: expense.paymentMethod,
     amount: expense.amountTTC,
@@ -122,7 +122,7 @@ export function buildMonthlyCashOut(expenses: Expense[]): MonthlyCashOut[] {
 
   for (const expense of expenses) {
     const isPaid = expense.paymentStatus === "paid";
-    const month = isPaid ? expense.date.slice(0, 7) : expense.dueDate.slice(0, 7);
+    const month = isPaid ? getPaymentDate(expense).slice(0, 7) : expense.dueDate.slice(0, 7);
 
     let row = months.find((item) => item.month === month);
     if (!row) {
