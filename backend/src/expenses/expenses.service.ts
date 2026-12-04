@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
 import { Expense } from './entities/expense.entity.js';
@@ -7,6 +7,7 @@ import { CostCenter } from './entities/cost-center.entity.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { CreateCostCenterDto } from './dto/create-cost-center.dto.js';
+import { PayExpenseDto } from './dto/pay-expense.dto.js';
 import { ChargeType, CostBehavior, PaymentStatus } from './expense.enums.js';
 import { defaultCategories } from './default-categories.js';
 import { equipmentAccounts, expenseAccounts } from './chart-of-accounts.js';
@@ -154,6 +155,28 @@ export class ExpensesService {
     });
   }
 
+  async markAsPaid(id: number, dto: PayExpenseDto, organizationId: number) {
+    const expense = await this.expensesRepository.findOne({
+      where: { id: id, organizationId: organizationId },
+      relations: { allocations: true },
+    });
+    if (expense === null) {
+      throw new NotFoundException('This expense does not exist');
+    }
+    if (expense.paymentStatus === PaymentStatus.PAID) {
+      throw new ConflictException('This expense is already paid');
+    }
+    if (dto.paidAt < expense.date) {
+      throw new BadRequestException('The payment date cannot be before the expense date');
+    }
+
+    expense.paymentStatus = PaymentStatus.PAID;
+    expense.paymentMethod = dto.paymentMethod;
+    expense.paidAt = dto.paidAt;
+
+    return this.expensesRepository.save(expense);
+  }
+
   async create(dto: CreateExpenseDto, organizationId: number) {
     let categoryId: number | null = null;
     let categoryName = '';
@@ -184,6 +207,7 @@ export class ExpensesService {
     const costAmount = dto.vatDeductible ? dto.amountHT : amountTTC;
     const isUnpaid = dto.paymentStatus === PaymentStatus.UNPAID;
     const dueDate = isUnpaid ? dto.dueDate : null;
+    const paidAt = isUnpaid ? null : dto.date;
     const costBehavior = dto.isEquipment ? CostBehavior.FIXED : dto.costBehavior;
     const allocations = this.buildAllocations(dto, costAmount);
 
@@ -218,6 +242,7 @@ export class ExpensesService {
       paymentStatus: dto.paymentStatus,
       paymentMethod: dto.paymentMethod,
       dueDate: dueDate,
+      paidAt: paidAt,
       costBehavior: costBehavior,
       chargeType: dto.chargeType,
       allocations: allocations,

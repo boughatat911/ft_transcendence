@@ -76,6 +76,9 @@ export class Expense {
   @Column({ name: 'due_date', type: 'date', nullable: true })
   dueDate: string | null;
 
+  @Column({ name: 'paid_at', type: 'date', nullable: true })
+  paidAt: string | null;
+
   @Column({ name: 'cost_behavior', type: 'enum', enum: CostBehavior, enumName: 'expense_cost_behavior' })
   costBehavior: CostBehavior;
 
