@@ -1,0 +1,104 @@
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { ExpensesService } from './expenses.service.js';
+import { CreateExpenseDto } from './dto/create-expense.dto.js';
+import { CreateCategoryDto } from './dto/create-category.dto.js';
+import { CreateCostCenterDto } from './dto/create-cost-center.dto.js';
+import { PayExpenseDto } from './dto/pay-expense.dto.js';
+import { ListExpensesQueryDto } from './dto/list-expenses-query.dto.js';
+import { UsersService } from '../users/users.service.js';
+import { AuthGuard } from '../users/Guards/auth.guards.js';
+import { CurrentUser } from '../users/Decorator/current-user.decorator.js';
+import type { JWTpayloadtypes } from '../utils/types.js';
+
+@Controller('expenses')
+@UseGuards(AuthGuard)
+export class ExpensesController {
+  constructor(
+    private readonly expensesService: ExpensesService,
+    private readonly usersService: UsersService,
+  ) {}
+
+  @Get('categories')
+  async findCategories(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.expensesService.findCategories(organizationId);
+  }
+
+  @Post('categories')
+  async createCategory(
+    @Body() dto: CreateCategoryDto,
+    @CurrentUser() user: JWTpayloadtypes,
+  ) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.expensesService.createCategory(dto, organizationId);
+  }
+
+  @Get('cost-centers')
+  async findCostCenters(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.expensesService.findCostCenters(organizationId);
+  }
+
+  @Post('cost-centers')
+  async createCostCenter(
+    @Body() dto: CreateCostCenterDto,
+    @CurrentUser() user: JWTpayloadtypes,
+  ) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.expensesService.createCostCenter(dto, organizationId);
+  }
+
+  @Get()
+  async findAll(@Query() query: ListExpensesQueryDto, @CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.expensesService.findAll(organizationId, query);
+  }
+
+  @Patch(':id')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CreateExpenseDto,
+    @CurrentUser() user: JWTpayloadtypes,
+  ) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.expensesService.update(id, dto, organizationId);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JWTpayloadtypes,
+  ) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    await this.expensesService.remove(id, organizationId);
+  }
+
+  @Patch(':id/pay')
+  async markAsPaid(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: PayExpenseDto,
+    @CurrentUser() user: JWTpayloadtypes,
+  ) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.expensesService.markAsPaid(id, dto, organizationId);
+  }
+
+  @Post()
+  async create(
+    @Body() dto: CreateExpenseDto,
+    @CurrentUser() user: JWTpayloadtypes,
+  ) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.expensesService.create(dto, organizationId);
+  }
+}

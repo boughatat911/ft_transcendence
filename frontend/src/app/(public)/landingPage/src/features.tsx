@@ -55,7 +55,7 @@ const features = [
   {
     title: "Spanish, French or English",
     description:
-      "Switch language anytime. Arabic gets a true right-to-left layout, not a mirrored afterthought.",
+      "Switch language anytime. Spanish, French, and English are supported.",
     icon: Globe,
     iconColor: "#0c0cc6",
     iconBg: "bg-[#00008B]/20",

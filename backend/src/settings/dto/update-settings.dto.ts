@@ -1,4 +1,4 @@
-import { IsBoolean, IsNumber, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
+import { IsBoolean, IsNumber, IsOptional, IsString, Matches, MaxLength, MinLength } from "class-validator";
 
 export class UpdateSettingsDto {
     @IsOptional()
@@ -13,6 +13,7 @@ export class UpdateSettingsDto {
 
     @IsOptional()
     @IsString()
+    @Matches(/^(\+212\d{9})?$/, { message: "Phone must be empty or in the format +212XXXXXXXXX" })
     phone?: string;
 
     @IsOptional()
@@ -27,14 +28,6 @@ export class UpdateSettingsDto {
     @IsOptional()
     @IsString()
     language?: string;
-
-    @IsOptional()
-    @IsBoolean()
-    rtl?: boolean;
-
-    @IsOptional()
-    @IsString()
-    dateFormat?: string;
 
     @IsOptional()
     @IsBoolean()

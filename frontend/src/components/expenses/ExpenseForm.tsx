@@ -1,13 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import type { CostCenter, Expense, ExpenseCategory, SplitPercentages } from "@/types/expense";
+import type { ApiCostCenter, ApiExpenseCategory, CostCenter, Expense, ExpenseCategory, SplitPercentages } from "@/types/expense";
+import { getApiBase } from "@/utils/api";
 import {
   costBehaviorOptions,
   defaultCategories,
-  defaultCostCenters,
-  equipmentTypeOptions,
   paymentMethodOptions,
   paymentStatusOptions,
   purchaseKindOptions,
@@ -15,11 +14,14 @@ import {
   yesNoOptions,
 } from "@/data/expenseOptions";
 import {
-  buildAllocations,
+  buildAllocationInputs,
   getSplitTotal,
   getToday,
+  getEmptyFormValues,
+  getFormValuesFromExpense,
   getVatAmount,
   roundMoney,
+  toExpense,
 } from "@/lib/expenseHelpers";
 import FormSection from "@/components/expenses/FormSection";
 import CategoryPicker from "@/components/expenses/CategoryPicker";
@@ -28,45 +30,113 @@ import EquipmentFields from "@/components/expenses/EquipmentFields";
 import CostAllocationFields from "@/components/expenses/CostAllocationFields";
 
 type ExpenseFormProps = {
+  editingExpense: Expense | null;
   onSave: (expense: Expense) => void;
+  onCancelEdit: () => void;
 };
 
 const inputClass =
   "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13.5px] " +
   "focus:border-indigo-400 focus:outline-none";
 
-export default function ExpenseForm({ onSave }: ExpenseFormProps) {
-  const [categories, setCategories] = useState(defaultCategories);
-  const [costCenters, setCostCenters] = useState<CostCenter[]>(defaultCostCenters);
+function getCategoryIcon(name: string) {
+  for (const category of defaultCategories) {
+    if (category.name === name) {
+      return category.icon;
+    }
+  }
+  return "🏷️";
+}
 
-  const [purchaseKind, setPurchaseKind] = useState("expense");
-  const [categoryId, setCategoryId] = useState("");
-  const [equipmentType, setEquipmentType] = useState("2355");
-  const [usefulLife, setUsefulLife] = useState("5");
+export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: ExpenseFormProps) {
+  const isEditing = editingExpense !== null;
+  const start = isEditing ? getFormValuesFromExpense(editingExpense) : getEmptyFormValues();
 
-  const [amountHT, setAmountHT] = useState("");
-  const [vatRate, setVatRate] = useState("20");
-  const [vatDeductible, setVatDeductible] = useState("yes");
+  const [categories, setCategories] = useState<ExpenseCategory[]>([]);
+  const [costCenters, setCostCenters] = useState<CostCenter[]>([]);
 
-  const [date, setDate] = useState(getToday());
-  const [paymentStatus, setPaymentStatus] = useState("paid");
-  const [paymentMethod, setPaymentMethod] = useState("cash");
-  const [dueDate, setDueDate] = useState("");
-  const [costBehavior, setCostBehavior] = useState("variable");
+  const [purchaseKind, setPurchaseKind] = useState(start.purchaseKind);
+  const [categoryId, setCategoryId] = useState(start.categoryId);
+  const [equipmentType, setEquipmentType] = useState(start.equipmentType);
+  const [usefulLife, setUsefulLife] = useState(start.usefulLife);
 
-  const [chargeType, setChargeType] = useState("direct");
-  const [directCenterId, setDirectCenterId] = useState("");
-  const [percentages, setPercentages] = useState<SplitPercentages>({});
+  const [amountHT, setAmountHT] = useState(start.amountHT);
+  const [vatRate, setVatRate] = useState(start.vatRate);
+  const [vatDeductible, setVatDeductible] = useState(start.vatDeductible);
 
-  const [receiptNumber, setReceiptNumber] = useState("");
-  const [supplier, setSupplier] = useState("");
-  const [note, setNote] = useState("");
+  const [date, setDate] = useState(start.date);
+  const [paymentStatus, setPaymentStatus] = useState(start.paymentStatus);
+  const [paymentMethod, setPaymentMethod] = useState(start.paymentMethod);
+  const [dueDate, setDueDate] = useState(start.dueDate);
+  const [costBehavior, setCostBehavior] = useState(start.costBehavior);
 
-  const [showDetails, setShowDetails] = useState(false);
+  const [chargeType, setChargeType] = useState(start.chargeType);
+  const [directCenterId, setDirectCenterId] = useState(start.directCenterId);
+  const [percentages, setPercentages] = useState<SplitPercentages>(start.percentages);
+
+  const [receiptNumber, setReceiptNumber] = useState(start.receiptNumber);
+  const [supplier, setSupplier] = useState(start.supplier);
+  const [note, setNote] = useState(start.note);
+
+  const [showDetails, setShowDetails] = useState(start.receiptNumber !== "" || start.supplier !== "" || start.note !== "");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
+  // NEW CONCEPT: useEffect — runs code after the form appears on screen; the empty [] means "only once".
+  useEffect(() => {
+    async function loadCategories() {
+      try {
+        // NEW CONCEPT: fetch with credentials "include" — asks the backend and sends the login cookie with the request.
+        const response = await fetch(`${getApiBase()}/expenses/categories`, {
+          credentials: "include",
+        });
+        if (!response.ok) {
+          setErrorMessage("Could not load your categories.");
+          return;
+        }
+        const data: ApiExpenseCategory[] = await response.json();
+        const loaded = data.map((category) => ({
+          ...category,
+          id: String(category.id),
+          icon: getCategoryIcon(category.name),
+        }));
+        setCategories(loaded);
+      } catch {
+        setErrorMessage("The server is not reachable.");
+      }
+    }
+
+    async function loadCostCenters() {
+      try {
+        const response = await fetch(`${getApiBase()}/expenses/cost-centers`, {
+          credentials: "include",
+        });
+        if (!response.ok) {
+          setErrorMessage("Could not load your activities.");
+          return;
+        }
+        const data: ApiCostCenter[] = await response.json();
+        const loaded = data.map((center) => ({
+          id: String(center.id),
+          name: center.name,
+        }));
+        setCostCenters(loaded);
+      } catch {
+        setErrorMessage("The server is not reachable.");
+      }
+    }
+
+    loadCategories();
+    loadCostCenters();
+  }, []);
 
   const isEquipment = purchaseKind === "equipment";
+
+  let saveLabel = isEditing ? "Save changes" : "Save expense";
+  if (isSaving) {
+    saveLabel = "Saving...";
+  }
   const previewVat = getVatAmount(Number(amountHT), Number(vatRate));
   const previewTTC = roundMoney(Number(amountHT) + previewVat);
   const previewCost = vatDeductible === "yes" ? Number(amountHT) : previewTTC;
@@ -83,17 +153,40 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
     setCostBehavior(category.defaultBehavior);
   }
 
-  function handleAddCategory(name: string) {
-    const newCategory: ExpenseCategory = {
-      id: `custom-${Date.now()}`,
-      name: name,
-      icon: "🏷️",
-      accountCode: "618",
-      defaultVatRate: 20,
-      defaultBehavior: "variable",
-    };
-    setCategories([...categories, newCategory]);
-    handleCategorySelect(newCategory);
+  async function handleAddCategory(name: string, accountCode: string, vatRate: number, behavior: string) {
+    try {
+      // NEW CONCEPT: fetch with method "POST" — sends data to the backend; body is the data turned into JSON text.
+      const response = await fetch(`${getApiBase()}/expenses/categories`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name,
+          accountCode: accountCode,
+          defaultVatRate: vatRate,
+          defaultBehavior: behavior,
+        }),
+      });
+      if (response.status === 409) {
+        showError("This category already exists.");
+        return;
+      }
+      if (!response.ok) {
+        showError("Could not add the category.");
+        return;
+      }
+      const saved: ApiExpenseCategory = await response.json();
+      const newCategory: ExpenseCategory = {
+        ...saved,
+        id: String(saved.id),
+        icon: getCategoryIcon(saved.name),
+      };
+      setCategories([...categories, newCategory]);
+      handleCategorySelect(newCategory);
+      setErrorMessage("");
+    } catch {
+      showError("The server is not reachable.");
+    }
   }
 
   function handleEquipmentTypeSelect(value: string) {
@@ -148,9 +241,29 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
     setPercentages({ ...percentages, [centerId]: value });
   }
 
-  function handleAddCenter(name: string) {
-    const newCenter: CostCenter = { id: `center-${Date.now()}`, name: name };
-    setCostCenters([...costCenters, newCenter]);
+  async function handleAddCenter(name: string) {
+    try {
+      const response = await fetch(`${getApiBase()}/expenses/cost-centers`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name }),
+      });
+      if (response.status === 409) {
+        showError("This activity already exists.");
+        return;
+      }
+      if (!response.ok) {
+        showError("Could not add the activity.");
+        return;
+      }
+      const saved: ApiCostCenter = await response.json();
+      const newCenter: CostCenter = { id: String(saved.id), name: saved.name };
+      setCostCenters([...costCenters, newCenter]);
+      setErrorMessage("");
+    } catch {
+      showError("The server is not reachable.");
+    }
   }
 
   function handleReceiptNumberChange(e: ChangeEvent<HTMLInputElement>) {
@@ -196,11 +309,10 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
     setErrorMessage("");
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     const category = categories.find((item) => item.id === categoryId);
-    const equipmentOption = equipmentTypeOptions.find((item) => item.value === equipmentType);
     const amount = Number(amountHT);
     const years = Number(usefulLife);
     const splitTotal = getSplitTotal(percentages, costCenters);
@@ -230,49 +342,49 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
       return;
     }
 
-    let categoryName = "Equipment";
-    let accountCode = equipmentType;
-    if (isEquipment && equipmentOption) {
-      categoryName = equipmentOption.label;
+    setIsSaving(true);
+    try {
+      const url = isEditing ? `${getApiBase()}/expenses/${editingExpense.id}` : `${getApiBase()}/expenses`;
+      const response = await fetch(url, {
+        method: isEditing ? "PATCH" : "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          date: date,
+          receiptNumber: receiptNumber,
+          supplier: supplier,
+          note: note,
+          isEquipment: isEquipment,
+          categoryId: isEquipment ? undefined : Number(categoryId),
+          equipmentAccountCode: isEquipment ? equipmentType : undefined,
+          usefulLifeYears: isEquipment ? years : 0,
+          amountHT: amount,
+          vatRate: Number(vatRate),
+          vatDeductible: vatDeductible === "yes",
+          paymentStatus: paymentStatus,
+          paymentMethod: paymentMethod,
+          dueDate: paymentStatus === "unpaid" ? dueDate : undefined,
+          costBehavior: costBehavior,
+          chargeType: chargeType,
+          allocations: buildAllocationInputs(chargeType, directCenterId, percentages, costCenters),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        // NEW CONCEPT: Array.isArray — true when the value is a list; the backend sends one message or a list of messages.
+        const message = Array.isArray(data.message) ? data.message[0] : data.message;
+        showError(message || "Could not save the expense.");
+        return;
+      }
+      const saved = toExpense(data);
+      onSave(saved);
+      resetForm();
+      setSuccessMessage(`${isEditing ? "Updated" : "Saved"}: ${saved.categoryName} — ${saved.amountTTC} MAD`);
+    } catch {
+      showError("The server is not reachable.");
+    } finally {
+      setIsSaving(false);
     }
-    if (!isEquipment && category) {
-      categoryName = category.name;
-      accountCode = category.accountCode;
-    }
-
-    const rate = Number(vatRate);
-    const vatAmount = getVatAmount(amount, rate);
-    const amountTTC = roundMoney(amount + vatAmount);
-    const isVatDeductible = vatDeductible === "yes";
-    const costAmount = isVatDeductible ? amount : amountTTC;
-
-    const newExpense: Expense = {
-      id: `exp-${Date.now()}`,
-      date: date,
-      receiptNumber: receiptNumber,
-      supplier: supplier,
-      note: note,
-      isEquipment: isEquipment,
-      usefulLifeYears: isEquipment ? years : 0,
-      categoryName: categoryName,
-      accountCode: accountCode,
-      amountHT: amount,
-      vatRate: rate,
-      vatAmount: vatAmount,
-      amountTTC: amountTTC,
-      vatDeductible: isVatDeductible,
-      costAmount: costAmount,
-      paymentStatus: paymentStatus,
-      paymentMethod: paymentMethod,
-      dueDate: paymentStatus === "unpaid" ? dueDate : date,
-      costBehavior: isEquipment ? "fixed" : costBehavior,
-      chargeType: chargeType,
-      allocations: buildAllocations(chargeType, directCenterId, percentages, costCenters, costAmount),
-    };
-
-    onSave(newExpense);
-    resetForm();
-    setSuccessMessage(`Saved: ${newExpense.categoryName} — ${newExpense.amountTTC} MAD`);
   }
 
   return (
@@ -280,7 +392,20 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
       onSubmit={handleSubmit}
       className="space-y-6 rounded-[14px] border border-slate-200 bg-white p-5 shadow-card"
     >
-      <h3 className="text-[15px] font-semibold text-slate-900">Add an expense</h3>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-[15px] font-semibold text-slate-900">
+          {isEditing ? "Edit expense" : "Add an expense"}
+        </h3>
+        {isEditing && (
+          <button
+            type="button"
+            onClick={onCancelEdit}
+            className="text-[13px] font-medium text-slate-500 hover:text-slate-900"
+          >
+            Cancel edit
+          </button>
+        )}
+      </div>
 
       <FormSection title="What did you pay for?">
         <ChoiceGroup
@@ -424,9 +549,10 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
       )}
       <button
         type="submit"
-        className="h-10 w-full rounded-lg bg-indigo-600 text-[13.5px] font-semibold text-white hover:bg-indigo-700"
+        disabled={isSaving}
+        className="h-10 w-full rounded-lg bg-indigo-600 text-[13.5px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
       >
-        Save expense
+        {saveLabel}
       </button>
     </form>
   );

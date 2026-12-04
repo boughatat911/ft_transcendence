@@ -92,6 +92,11 @@ body {
 
 }
 
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -414,6 +419,7 @@ img {
 
 .sidebar.collapsed .sidebar-section-label {
   opacity: 0;
+  padding: 8px 12px 4px 12px;
 }
 
 /* Navigation Items */
@@ -900,13 +906,41 @@ img {
   }
 }
 
-@media (max-width: 768px) {
+/* Keep topbar elements visible on smaller screens - just make them responsive */
+@media (max-width: 1024px) {
   .topbar-search {
-    display: none;
+    display: flex;
+    width: 180px;
+    max-width: 180px;
   }
 
   .topbar-lang-switcher {
-    display: none;
+    display: flex;
+  }
+
+  .topbar-right {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topbar-icon-btn,
+  .topbar-user-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .topbar-user-btn {
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .topbar-lang-btn {
+    padding: 2px 6px;
+    font-size: 0.65rem;
   }
 
   .main-content {
@@ -916,6 +950,18 @@ img {
   .page-header {
     flex-direction: column;
     gap: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar-search {
+    width: 140px;
+    max-width: 140px;
+  }
+
+  .topbar-lang-btn {
+    padding: 1px 4px;
+    font-size: 0.6rem;
   }
 }
 

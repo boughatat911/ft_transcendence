@@ -33,7 +33,10 @@ export class PurchasesService {
             throw new ForbiddenException("Organization not found for this user");
         }
         const org = await this.dataSource.getRepository(Organization).findOne({ where: { id: user.organization_id } });
-        return { user, orgId: user.organization_id as number, org: org || ({} as Organization) };
+        if (!org) {
+            throw new NotFoundException("Organization not found");
+        }
+        return { user, orgId: user.organization_id as number, org };
     }
 
     private getSupplierInitials(name: string): string {

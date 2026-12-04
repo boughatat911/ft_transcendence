@@ -13,7 +13,6 @@ export function pendingSale(): CreateSaleInput | null {
         }
         return input;
     } catch {
-        // Do not silently discard a payment whose server result is unknown.
         throw new Error(
             'Cannot read the saved payment. Enable browser session storage and reload. If the problem continues, reconcile the last sale in Sales history before clearing browser data.'
         );

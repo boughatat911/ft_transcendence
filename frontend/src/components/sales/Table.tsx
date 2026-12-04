@@ -35,7 +35,6 @@ export default function Table({
   const startIndex = (currentPage - 1) * pageSize + 1;
   const endIndex = Math.min(startIndex + orders.length - 1, totalOrders);
 
-  // Generate page numbers to display
   const getPageNumbers = () => {
     const pages: (number | string)[] = [];
     if (totalPages <= 5) {
@@ -60,7 +59,6 @@ export default function Table({
 
   return (
     <div className={`w-full ${className}`}>
-      {/* Reusing shadcn Table primitives */}
       <ShadcnTable className="border-collapse text-[13px] text-left">
         <TableHeader className="border-b border-slate-200 bg-slate-50">
           <TableRow className="border-b border-slate-200 hover:bg-transparent">
@@ -173,7 +171,6 @@ export default function Table({
         </TableBody>
       </ShadcnTable>
 
-      {/* Pager */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-[18px] py-3 text-[12.5px] text-slate-500">
         <span>
           {orders.length > 0 ? (
