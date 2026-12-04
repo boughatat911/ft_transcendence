@@ -34,6 +34,12 @@ export default function PurchaseDetailsDialog({ purchase, onClose }: Props) {
             </DialogHeader>
 
             <div className="space-y-3 text-[13px] py-1">
+              {purchase.product && (
+                <div className="flex justify-between py-1 border-b border-slate-100">
+                  <span className="text-slate-500">Product</span>
+                  <span className="font-semibold text-slate-800">{purchase.product}</span>
+                </div>
+              )}
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">Supplier</span>
                 <span className="font-semibold text-slate-800">{purchase.supplier}</span>
