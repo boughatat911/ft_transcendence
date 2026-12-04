@@ -58,6 +58,17 @@ export class ExpensesController {
     return this.expensesService.findAll(organizationId);
   }
 
+  @Patch(':id')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CreateExpenseDto,
+    @CurrentUser() user: JWTpayloadtypes,
+  ) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.expensesService.update(id, dto, organizationId);
+  }
+
   @Delete(':id')
   @HttpCode(204)
   async remove(
