@@ -7,7 +7,7 @@ import StatisticCard from "@/components/sales/StatisticCard";
 
 import {
   Download,
-
+  RefreshCw,
 } from "lucide-react";
 
 
@@ -27,6 +27,9 @@ import EmptyState from "@/components/dashboard/NoProducts";
 import Tabs from "@/components/dashboard/Tabs";
 import { Range } from "@/components/dashboard/Range";
 import { buttons, buttons2, Stats } from "@/data/dashboard";
+import { useApiCall } from "@/lib/APICall";
+import { Activity } from "@/types/accounting";
+import { refresh } from "next/dist/server/web/spec-extension/revalidate";
 
 
 const chartConfig = {
@@ -74,7 +77,32 @@ export default function DashboardPage() {
     bestSellingProducts: [],
     salesTransactions: 0,
   };
+  const apiCall = useApiCall();
+  const [actvity, setActivity] = useState({} as Activity[]);
+  const [refresh, setRefresh] = useState(false);
 
+  useEffect(() => {
+    async function getActivity() {
+      const response = await apiCall(
+        "http://localhost:5000/recent-activities",
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-type": "application/json",
+          },
+        },
+      );
+      const activities: Activity[] = await response.json();
+      setActivity(activities);
+      setRefresh(false);
+    }
+    getActivity();
+
+  }, [refresh]);
+
+
+  console.log("activity ", actvity);
   const [data, setData] = useState(d1);
 
   const cont = useContext(AuthContext);
@@ -275,6 +303,7 @@ export default function DashboardPage() {
           </div>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+
           <div className="col-span-1 lg:col-span-3 p-3 bg-white shadow-sm border border-slate-200 rounded-lg ">
             <div className="flex justify-between items-center">
               <div className="">
@@ -310,8 +339,32 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="flex-1 col-span-1 lg:col-span-2 p-3 bg-white shadow-sm border border-slate-200 rounded-lg">
-            <h4 className="text-lg font-semibold">Recent Activity</h4>
-            <p className="text-xs text-muted-foreground">Latest updates and actions</p>
+            <div className="flex justify-between items-center">
+              <div className="">
+                <h4 className="text-lg font-semibold">Recent Activity</h4>
+                <p className="text-xs text-muted-foreground">Latest updates and actions</p>
+              </div>
+              <div className="">
+                <RefreshCw
+                  color="#9063e1" />
+              </div>
+            </div>
+            <div className="mt-4">
+              <ul className="divide-y divide-slate-200">
+                {actvity && actvity.length > 0 ? actvity.map((item) => (
+                  <li key={item.id} className="py-2 flex flex-col items-stretch">
+                    <div className="w-full flex justify-between items-center px-2 py-1 rounded-md">
+                      <span className="text-sm">
+                        {item.user.FullName === user.FullName ? "You " : item.user.FullName + " "}
+                        {item.description}</span>
+                      <span className="text-sm text-muted-foreground">
+                        {new Date(item.created_at).toLocaleString()}
+                      </span>
+                    </div>
+                  </li>
+                )) : <p className="text-sm text-muted-foreground">No recent activities found.</p>}
+              </ul>
+            </div>
           </div>
         </div>
       </div>
