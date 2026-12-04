@@ -143,6 +143,13 @@ export class ExpensesService {
     }
   }
 
+  private assertOpenMonth(date: string): void {
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    if (date.slice(0, 7) !== currentMonth) {
+      throw new ConflictException('This expense belongs to a closed month');
+    }
+  }
+
   private isDuplicate(error: unknown): boolean {
     return (
       error instanceof QueryFailedError &&
@@ -188,6 +195,7 @@ export class ExpensesService {
     if (expense === null) {
       throw new NotFoundException('This expense does not exist');
     }
+    this.assertOpenMonth(expense.date);
 
     await this.expensesRepository.remove(expense);
   }
@@ -233,6 +241,8 @@ export class ExpensesService {
     if (existing === null) {
       throw new NotFoundException('This expense does not exist');
     }
+    this.assertOpenMonth(existing.date);
+    this.assertOpenMonth(dto.date);
 
     const fields = await this.buildExpenseFields(dto, organizationId);
 
