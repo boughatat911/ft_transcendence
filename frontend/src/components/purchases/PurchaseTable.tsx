@@ -78,13 +78,24 @@ export default function PurchaseTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-          {purchases.length > 0 ? (purchases.map((p) => (
+          {purchases.length > 0 ? (purchases.map((p) => {
+            const arr = p.supplier.split(' ');
+            const useName = arr[0][0] + (arr[1]?.[0] || '');
+
+            return (
               <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
                 <td className="px-4 py-3 font-semibold text-indigo-600">{p.id}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700">{p.initials}</div>
-                    {p.supplier}
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700">
+                      {useName.toUpperCase()}
+                    </div>
+                    <div>
+                      <div className="font-medium text-slate-900">{p.supplier}</div>
+                      {p.product && (
+                        <div className="text-xs text-slate-500">{p.product}</div>
+                      )}
+                    </div>
                   </div>
                 </td>
                 <td className="px-4 py-3 text-slate-500">{p.date}</td>
@@ -96,7 +107,6 @@ export default function PurchaseTable({
                   {p.status !== "Paid" && (
                     <button type="button" className="flex items-center gap-2 justify-center rounded-full bg-green-100 p-2 text-green-700 hover:bg-green-200" onClick={() => onUpdateStatus(p.id, "Paid")}>
                         <CreditCardCheck className="h-4 w-4"/>
-                        <span className="font-bold">Mark Paid</span>
                     </button>
                   )}
                     <button
@@ -110,7 +120,8 @@ export default function PurchaseTable({
                   </div>
                 </td>
               </tr>
-            ))) : (
+            );
+            })) : (
               <tr>
                 <td colSpan={7} className="px-4 py-12 text-center">
                   <div className="flex flex-col items-center gap-2">
