@@ -14,6 +14,8 @@ import ReferenceManager from './ReferenceManager';
 import type { Category, Filters, Product, ProductPage, InventoryStats } from './types';
 import { buttonClass, errorMessage, inputClass, Notice, panelClass, primaryClass, statusNames } from './ui';
 import BulkEditProductsDialog from './BulkEditProductsDialog';
+import AccessDenied from '@/components/shared/AccessDenied';
+import { ApiError } from '@/lib/api/client';
 
 const initialFilters: Filters = {
     search: '',
@@ -44,6 +46,7 @@ export default function InventoryClient() {
     const [exportError, setExportError] = useState('');
     const [selectedIds, setSelectedIds] = useState<number[]>([]);
     const [showBulkEdit, setShowBulkEdit] = useState(false);
+    const [accessDenied, setAccessDenied] = useState(false);
 
     async function handleExport(format: 'csv' | 'json') {
         if (exporting) return;
@@ -65,6 +68,7 @@ export default function InventoryClient() {
         async function load() {
             setLoading(true);
             setError('');
+            setAccessDenied(false);
             setSelectedIds([]);
             try {
                 const [result, stats, categories] = await Promise.all([
@@ -81,7 +85,13 @@ export default function InventoryClient() {
                     if (page > Math.max(1, result.meta.total_pages)) setPage(Math.max(1, result.meta.total_pages));
                 }
             } catch (error) {
-                if (!cancelled) setError(errorMessage(error));
+                if (!cancelled) {
+                    if (error instanceof ApiError && error.status === 403) {
+                        setAccessDenied(true);
+                    } else {
+                        setError(errorMessage(error));
+                    }
+                }
             } finally {
                 if (!cancelled) setLoading(false);
             }
@@ -120,6 +130,9 @@ export default function InventoryClient() {
         setSelectedIds((current) =>
             current.includes(productId) ? current.filter((id) => id !== productId) : [...current, productId]
         );
+    }
+    if (!loading && accessDenied) {
+        return <AccessDenied message="You don't have permission to view Inventory." />;
     }
     return (
         <div className="space-y-5">
