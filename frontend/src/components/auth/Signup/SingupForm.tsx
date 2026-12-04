@@ -1,5 +1,6 @@
 "use client"
 
+import { useApiCall } from "@/lib/APICall";
 import { useRouter } from "next/navigation";
 import { SubmitEvent, useState } from "react";
 
@@ -20,6 +21,7 @@ export default function SingupForm() {
     const [success, setSuccess] = useState("");
     const [accepteTerms, setaccepteTerms] = useState(false);
 
+     const apiCall = useApiCall();
 
     const inputStyle =
         "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[#5048E4] focus:ring-2 focus:ring-indigo-100";
@@ -46,7 +48,7 @@ export default function SingupForm() {
         setLoanding(true);
 
         try {
-            const response = await fetch("/api/users/auth/register", {
+            const response = await apiCall("/api/users/auth/register", {
                 method: "POST",
                 headers: {
                     "content-type": "application/json",

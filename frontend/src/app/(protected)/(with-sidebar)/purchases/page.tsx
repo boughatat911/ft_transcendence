@@ -202,6 +202,7 @@ export default function PurchasesPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           supplier: newPur.supplier,
+          product: newPur.product,
           items: newPur.items,
           total: newPur.total,
           status: newPur.status.toLowerCase(),

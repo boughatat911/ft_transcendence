@@ -21,6 +21,24 @@ type Props = {
   onViewDetails: (purchase: Purchase) => void;
 };
 
+const getPageNumbers = (totalPages: number, currentPage: number) => {
+  const pages: (number | string)[] = [];
+  if (totalPages <= 5) {
+    for (let i = 1; i <= totalPages; i++) pages.push(i);
+  } else {
+    pages.push(1);
+    if (currentPage > 3) pages.push("…");
+    const start = Math.max(2, currentPage - 1);
+    const end = Math.min(totalPages - 1, currentPage + 1);
+    for (let i = start; i <= end; i++) {
+      if (!pages.includes(i)) pages.push(i);
+    }
+    if (currentPage < totalPages - 2) pages.push("…");
+    if (!pages.includes(totalPages)) pages.push(totalPages);
+  }
+  return pages;
+};
+
 export default function PurchaseTable({
   purchases,
   totalPurchases,
@@ -78,13 +96,24 @@ export default function PurchaseTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-          {purchases.length > 0 ? (purchases.map((p) => (
+          {purchases.length > 0 ? (purchases.map((p) => {
+            const arr = p.supplier.split(' ');
+            const useName = arr[0][0] + (arr[1]?.[0] || '');
+
+            return (
               <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
                 <td className="px-4 py-3 font-semibold text-indigo-600">{p.id}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700">{p.initials}</div>
-                    {p.supplier}
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-700">
+                      {useName.toUpperCase()}
+                    </div>
+                    <div>
+                      <div className="font-medium text-slate-900">{p.supplier}</div>
+                      {p.product && (
+                        <div className="text-xs text-slate-500">{p.product}</div>
+                      )}
+                    </div>
                   </div>
                 </td>
                 <td className="px-4 py-3 text-slate-500">{p.date}</td>
@@ -96,7 +125,6 @@ export default function PurchaseTable({
                   {p.status !== "Paid" && (
                     <button type="button" className="flex items-center gap-2 justify-center rounded-full bg-green-100 p-2 text-green-700 hover:bg-green-200" onClick={() => onUpdateStatus(p.id, "Paid")}>
                         <CreditCardCheck className="h-4 w-4"/>
-                        <span className="font-bold">Mark Paid</span>
                     </button>
                   )}
                     <button
@@ -110,7 +138,8 @@ export default function PurchaseTable({
                   </div>
                 </td>
               </tr>
-            ))) : (
+            );
+            })) : (
               <tr>
                 <td colSpan={7} className="px-4 py-12 text-center">
                   <div className="flex flex-col items-center gap-2">
@@ -147,20 +176,33 @@ export default function PurchaseTable({
             <ChevronLeft className="h-4 w-4" />
           </button>
 
-          {[...Array(totalPages)].map((_, i) => (
-            <button
-              key={i + 1}
-              type="button"
-              onClick={() => onPageChange(i + 1)}
-              className={`flex h-[30px] w-[30px] items-center justify-center rounded-[7px] border text-[12.5px] font-semibold cursor-pointer transition-colors ${
-                currentPage === i + 1
-                  ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm"
-              }`}
-            >
-              {i + 1}
-            </button>
-          ))}
+          {getPageNumbers(totalPages, currentPage).map((page, idx) => {
+            if (page === "…") {
+              return (
+                <span key={`ellipsis-${idx}`} className="flex h-[30px] w-[30px] items-center justify-center text-slate-400">
+                  …
+                </span>
+              );
+            }
+
+            const pageNum = Number(page);
+            const isActive = pageNum === currentPage;
+
+            return (
+              <button
+                key={pageNum}
+                type="button"
+                onClick={() => onPageChange(pageNum)}
+                className={`flex h-[30px] w-[30px] items-center justify-center rounded-[7px] border text-[12.5px] font-semibold cursor-pointer transition-colors ${
+                  isActive
+                    ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm"
+                }`}
+              >
+                {pageNum}
+              </button>
+            );
+          })}
 
           <button
             type="button"
