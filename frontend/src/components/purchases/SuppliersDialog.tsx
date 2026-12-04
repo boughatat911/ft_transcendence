@@ -36,6 +36,10 @@ export default function SuppliersDialog({ open, onClose, suppliers, onAddSupplie
       setError("Supplier name must be at least 2 characters.");
       return;
     }
+    if (trimmed.length > 50) {
+      setError("Supplier name must be at most 50 characters.");
+      return;
+    }
     if (supplierList.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
       setError("Supplier already exists.");
       return;
@@ -88,7 +92,6 @@ export default function SuppliersDialog({ open, onClose, suppliers, onAddSupplie
                 }}
                 placeholder="Supplier company name..."
                 className="h-9 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-[13px] outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
-                maxLength={50}
               />
               <button
                 type="submit"

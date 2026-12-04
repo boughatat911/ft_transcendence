@@ -51,6 +51,9 @@ export class Purchase {
     @Column({ type: "int", default: 1 })
     items_count: number;
 
+    @Column({ type: "varchar", length: 100, nullable: true })
+    product: string | null;
+
     @Column({ type: "date", nullable: true })
     due_date: Date | null;
 

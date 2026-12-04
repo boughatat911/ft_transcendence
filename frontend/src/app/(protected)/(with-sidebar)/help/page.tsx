@@ -153,21 +153,21 @@ export default function HelpPage() {
                 key={t.id}
                 className="flex flex-col justify-between gap-3 p-4 hover:bg-slate-50/50 sm:flex-row sm:items-center sm:px-5"
               >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[13.5px] font-semibold text-indigo-600">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex items-start gap-2">
+                    <span className="shrink-0 text-[13.5px] font-semibold text-indigo-600">
                       {t.id}
                     </span>
-                    <span className="text-[13.5px] font-medium text-slate-900">
+                    <span className="min-w-0 break-words text-[13.5px] font-medium text-slate-900">
                       {t.subject}
                     </span>
                     {t.priority === "high" && (
-                      <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10.5px] font-semibold text-red-600">
+                      <span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-[10.5px] font-semibold text-red-600">
                         Urgent
                       </span>
                     )}
                   </div>
-                  <p className="line-clamp-1 text-xs text-slate-500">
+                  <p className="whitespace-pre-wrap break-words text-xs text-slate-500">
                     {t.message}
                   </p>
                 </div>

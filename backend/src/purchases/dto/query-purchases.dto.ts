@@ -34,7 +34,7 @@ export class CreateSupplierDto {
     @Transform(trim)
     @IsString()
     @MinLength(2, { message: "Supplier name must be at least 2 characters" })
-    @MaxLength(200, { message: "Supplier name must be at most 200 characters" })
+    @MaxLength(50, { message: "Supplier name must be at most 50 characters" })
     name: string;
 
     @Transform(trim)
