@@ -17,6 +17,7 @@ import { Organization } from "../organization/entities/organization.entity.js";
 import { ConflictException } from "@nestjs/common";
 import { StockMovement, StockMovementType, } from '../stock-movement/entities/stock-movement.entity.js';
 import { createHash } from 'node:crypto';
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js'; // Import the Activity entity
 
 const AVATAR_COLORS = ["green", "sky", "amber", "indigo"] as const;
 
@@ -37,8 +38,10 @@ export class SalesService {
         private readonly customerRepo: Repository<Customer>,
         @InjectRepository(Product)
         private readonly productRepo: Repository<Product>,
+        @InjectRepository(Activity)
+        private readonly activityRepo: Repository<Activity>,
         private readonly dataSource: DataSource,
-    ) {}
+    ) { }
 
     private async getUserWithOrg(userId: number): Promise<{ user: User; orgId: number; org: Organization }> {
         const user = await this.userRepo.findOne({ where: { id: userId } });
@@ -55,11 +58,11 @@ export class SalesService {
     private getEmployeeVisuals(name: string, id: number) {
         const initials = name
             ? name
-                  .split(" ")
-                  .filter(Boolean)
-                  .slice(0, 2)
-                  .map((n) => n[0].toUpperCase())
-                  .join("")
+                .split(" ")
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((n) => n[0].toUpperCase())
+                .join("")
             : "ST";
         const color = AVATAR_COLORS[id % AVATAR_COLORS.length];
         return { initials, color };
@@ -270,313 +273,330 @@ export class SalesService {
 
     async createSale(dto: CreateSaleDto, userId: number) {
         const { user, orgId, org } = await this.getUserWithOrg(userId);
-		return this.dataSource.transaction(async (manager) => {
-			const saleRepo = manager.getRepository(Sale);
-			const saleItemRepo = manager.getRepository(SaleItem);
-			const paymentRepo = manager.getRepository(Payment);
-			const productRepo = manager.getRepository(Product);
-			const customerRepo = manager.getRepository(Customer);
-			const sessionRepo = manager.getRepository(CaisseSession);
-			const stockMovementRepo = manager.getRepository(StockMovement);
+        return this.dataSource.transaction(async (manager) => {
+            const saleRepo = manager.getRepository(Sale);
+            const saleItemRepo = manager.getRepository(SaleItem);
+            const paymentRepo = manager.getRepository(Payment);
+            const productRepo = manager.getRepository(Product);
+            const customerRepo = manager.getRepository(Customer);
+            const sessionRepo = manager.getRepository(CaisseSession);
+            const stockMovementRepo = manager.getRepository(StockMovement);
 
-        const items = dto.items || [];
-        if (items.length === 0) {
-            throw new BadRequestException("At least one item is required");
-        }
-		const productIds = new Set<number>();
+            const items = dto.items || [];
+            if (items.length === 0) {
+                throw new BadRequestException("At least one item is required");
+            }
+            const productIds = new Set<number>();
 
-		for (const item of items) {
-		if (productIds.has(item.product_id)) {
-			throw new BadRequestException(
-			`Product ${item.product_id} appears more than once`,
-			);
-		}
-			productIds.add(item.product_id);
-		}
-		const requestId = dto.request_id.toLowerCase();
+            for (const item of items) {
+                if (productIds.has(item.product_id)) {
+                    throw new BadRequestException(
+                        `Product ${item.product_id} appears more than once`,
+                    );
+                }
+                productIds.add(item.product_id);
+            }
+            const requestId = dto.request_id.toLowerCase();
 
-		const requestFingerprint = createHash('sha256')
-		  .update(
-			JSON.stringify({
-			  user_id: user.id,
-			  caisse_session_id: dto.caisse_session_id,
-			  customer_id: dto.customer_id ?? null,
-			  payment_method: dto.payment_method,
-			  payment_amount_cents: Math.round(dto.payment_amount * 100),
-			  discount_cents: Math.round((dto.discount ?? 0) * 100),
-			  items: [...items]
-				.sort((a, b) => a.product_id - b.product_id)
-				.map((item) => ({
-				  product_id: item.product_id,
-				  quantity: item.quantity,
-				})),
-			}),
-		  )
-		  .digest('hex');
+            const requestFingerprint = createHash('sha256')
+                .update(
+                    JSON.stringify({
+                        user_id: user.id,
+                        caisse_session_id: dto.caisse_session_id,
+                        customer_id: dto.customer_id ?? null,
+                        payment_method: dto.payment_method,
+                        payment_amount_cents: Math.round(dto.payment_amount * 100),
+                        discount_cents: Math.round((dto.discount ?? 0) * 100),
+                        items: [...items]
+                            .sort((a, b) => a.product_id - b.product_id)
+                            .map((item) => ({
+                                product_id: item.product_id,
+                                quantity: item.quantity,
+                            })),
+                    }),
+                )
+                .digest('hex');
 
-        // Previously checkout continued directly to customer/session validation.
-        // Retry lookup must happen first, including after the session has closed.
-        if (requestId) {
-            await manager.query(
-                'SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))',
-                ['sellerflow:checkout', `${orgId}:${requestId}`],
-            );
+            // Previously checkout continued directly to customer/session validation.
+            // Retry lookup must happen first, including after the session has closed.
+            if (requestId) {
+                await manager.query(
+                    'SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))',
+                    ['sellerflow:checkout', `${orgId}:${requestId}`],
+                );
 
-            const existingSale = await saleRepo.findOne({
+                const existingSale = await saleRepo.findOne({
+                    where: {
+                        organization_id: orgId,
+                        request_id: requestId,
+                    },
+                });
+
+                if (existingSale) {
+                    if (existingSale.request_fingerprint !== requestFingerprint) {
+                        throw new ConflictException(
+                            'This request ID was already used for a different payment',
+                        );
+                    }
+
+                    if (!existingSale.checkout_result) {
+                        throw new Error('Saved checkout result is missing');
+                    }
+
+                    return existingSale.checkout_result;
+                }
+            }
+
+            let customerId: number | null = null;
+            let customerNameCache = "Walk-in customer";
+
+            if (dto.customer_id) {
+                const customer = await customerRepo.findOne({
+                    where: { id: dto.customer_id, organization_id: orgId },
+                });
+                if (customer) {
+                    customerId = customer.id;
+                    customerNameCache = customer.name;
+                }
+            }
+
+            const caisseSessionId = dto.caisse_session_id;
+            // const session = await this.dataSource
+            // .getRepository(CaisseSession)
+            // .findOne({
+            // 	where: {
+            // 	id: caisseSessionId,
+            // 	organization_id: orgId,
+            // 	},
+            // });
+            const session = await sessionRepo.findOne({
                 where: {
+                    id: caisseSessionId,
                     organization_id: orgId,
-                    request_id: requestId,
                 },
+                lock: { mode: 'pessimistic_write' },
             });
 
-            if (existingSale) {
-                if (existingSale.request_fingerprint !== requestFingerprint) {
-                    throw new ConflictException(
-                        'This request ID was already used for a different payment',
+            if (!session) {
+                throw new NotFoundException("Caisse session not found");
+            }
+
+            if (!session.is_active) {
+                throw new ConflictException("Caisse session is closed");
+            }
+            const paymentMethod = dto.payment_method;
+            const status = SaleStatus.PAID;
+            const discount = dto.discount || 0;
+            let subtotal = 0;
+            const saleItemsData = [];
+            const sortedItems = [...items].sort(
+                (a, b) => a.product_id - b.product_id,
+            );
+
+            let productsName: string = "";
+            for (const item of sortedItems) {
+                const product = await productRepo
+                    .createQueryBuilder('product')
+                    .innerJoin('product.inventory', 'inventory')
+                    .where('product.id = :productId', {
+                        productId: item.product_id,
+                    })
+                    .andWhere('inventory.organization_id = :orgId', {
+                        orgId,
+                    })
+                    .setLock('pessimistic_write', undefined, ['product'])
+                    .getOne();
+
+                if (!product) {
+                    throw new BadRequestException(
+                        `Product ${item.product_id} not found`,
                     );
                 }
 
-                if (!existingSale.checkout_result) {
-                    throw new Error('Saved checkout result is missing');
+                productsName += product.name + ", ";
+                if (product.stock_quantity < item.quantity) {
+                    throw new BadRequestException(
+                        `Insufficient stock for ${product.name}`,
+                    );
+                }
+                const unitPrice = Number(product.selling_price);
+                subtotal += unitPrice * item.quantity;
+
+                saleItemsData.push({
+                    product_id: product.id,
+                    product_name_cache: product.name,
+                    quantity: item.quantity,
+                    unit_price: unitPrice,
+                });
+            }
+
+            // const total = Number((subtotal - discount).toFixed(2));
+            const subtotalCents = Math.round(subtotal * 100);
+            const discountCents = Math.round(discount * 100);
+
+            if (discountCents > subtotalCents) {
+                throw new BadRequestException(
+                    'Discount cannot exceed subtotal',
+                );
+            }
+
+            const total = (subtotalCents - discountCents) / 100;
+            const paymentAmount = Number(dto.payment_amount.toFixed(2));
+
+            if (paymentMethod === PaymentMethod.CASH && paymentAmount < total) {
+                throw new BadRequestException('Cash payment is less than the total');
+            }
+            if (paymentMethod === PaymentMethod.TPE && paymentAmount !== total) {
+                throw new BadRequestException('TPE payment must equal the total');
+            }
+
+            const orderNumber = `SO-${orgId}-${Date.now().toString().slice(-6)}${Math.floor(100 + Math.random() * 900)}`;
+
+            const sale = saleRepo.create({
+                request_id: requestId,
+                request_fingerprint: requestFingerprint,
+                order_number: orderNumber,
+                organization_id: orgId,
+                user_id: user.id,
+                customer_id: customerId,
+                customer_name_cache: customerNameCache,
+                caisse_session_id: caisseSessionId,
+                status,
+                payment_method: paymentMethod,
+                subtotal: subtotal.toFixed(2),
+                discount: discount.toFixed(2),
+                total: total.toFixed(2),
+            } as DeepPartial<Sale>);
+
+            const saved = await saleRepo.save(sale);
+            const savedSale = Array.isArray(saved) ? saved[0] : saved;
+
+            const saleItems = saleItemsData.map((item) =>
+                saleItemRepo.create({
+                    sale_id: savedSale.id,
+                    ...item,
+                }),
+            );
+            await saleItemRepo.save(saleItems);
+
+            await paymentRepo.save(
+                paymentRepo.create({
+                    sale_id: savedSale.id,
+                    method: paymentMethod,
+                    amount: paymentAmount,
+                }),
+            );
+
+            // Update product stock quantities
+            for (const item of saleItemsData) {
+                const product = await productRepo.findOne({
+                    where: {
+                        id: item.product_id,
+                        inventory: {
+                            organization_id: orgId,
+                        },
+                    },
+                });
+                // if (product) {
+                //     product.stock_quantity -= item.quantity;
+                //     await productRepo.save(product);
+                // }
+                if (!product) {
+                    throw new NotFoundException(
+                        `Product ${item.product_id} not found`,
+                    );
                 }
 
-                return existingSale.checkout_result;
+                product.stock_quantity -= item.quantity;
+                await productRepo.save(product);
+
+                const movement = stockMovementRepo.create({
+                    product_id: product.id,
+                    user_id: user.id,
+                    type: StockMovementType.SALE,
+                    quantity: item.quantity,
+                    reference_id: String(savedSale.id),
+                    note: `Sale ${savedSale.order_number}`,
+                });
+
+                await stockMovementRepo.save(movement);
             }
-        }
 
-        let customerId: number | null = null;
-        let customerNameCache = "Walk-in customer";
-
-        if (dto.customer_id) {
-            const customer = await customerRepo.findOne({
-                where: { id: dto.customer_id, organization_id: orgId },
-            });
-            if (customer) {
-                customerId = customer.id;
-                customerNameCache = customer.name;
-            }
-        }
-
-        const caisseSessionId = dto.caisse_session_id;
-		// const session = await this.dataSource
-		// .getRepository(CaisseSession)
-		// .findOne({
-		// 	where: {
-		// 	id: caisseSessionId,
-		// 	organization_id: orgId,
-		// 	},
-		// });
-		const session = await sessionRepo.findOne({
-			where: {
-			  id: caisseSessionId,
-			  organization_id: orgId,
-			},
-			lock: { mode: 'pessimistic_write' },
-		  });
-
-		if (!session) {
-		throw new NotFoundException("Caisse session not found");
-		}
-
-		if (!session.is_active) {
-		throw new ConflictException("Caisse session is closed");
-		}
-        const paymentMethod = dto.payment_method;
-        const status = SaleStatus.PAID;
-        const discount = dto.discount || 0;
-        let subtotal = 0;
-        const saleItemsData = [];
-		const sortedItems = [...items].sort(
-			(a, b) => a.product_id - b.product_id,
-		  );
-		  
-		  for (const item of sortedItems) {
-            const product = await productRepo
-				.createQueryBuilder('product')
-				.innerJoin('product.inventory', 'inventory')
-				.where('product.id = :productId', {
-				productId: item.product_id,
-				})
-				.andWhere('inventory.organization_id = :orgId', {
-				orgId,
-				})
-				.setLock('pessimistic_write', undefined, ['product'])
-				.getOne();
-
-			if (!product) {
-				throw new BadRequestException(
-				`Product ${item.product_id} not found`,
-				);
-			}
-
-			if (product.stock_quantity < item.quantity) {
-				throw new BadRequestException(
-				`Insufficient stock for ${product.name}`,
-				);
-			}
-            const unitPrice = Number(product.selling_price);
-            subtotal += unitPrice * item.quantity;
-
-            saleItemsData.push({
-                product_id: product.id,
-                product_name_cache: product.name,
-                quantity: item.quantity,
-                unit_price: unitPrice,
-            });
-        }
-
-        // const total = Number((subtotal - discount).toFixed(2));
-		const subtotalCents = Math.round(subtotal * 100);
-		const discountCents = Math.round(discount * 100);
-
-		if (discountCents > subtotalCents) {
-			throw new BadRequestException(
-				'Discount cannot exceed subtotal',
-			);
-		}
-
-		const total = (subtotalCents - discountCents) / 100;
-        const paymentAmount = Number(dto.payment_amount.toFixed(2));
-
-        if (paymentMethod === PaymentMethod.CASH && paymentAmount < total) {
-            throw new BadRequestException('Cash payment is less than the total');
-        }
-        if (paymentMethod === PaymentMethod.TPE && paymentAmount !== total) {
-            throw new BadRequestException('TPE payment must equal the total');
-        }
-
-        const orderNumber = `SO-${orgId}-${Date.now().toString().slice(-6)}${Math.floor(100 + Math.random() * 900)}`;
-
-        const sale = saleRepo.create({
-            request_id: requestId,
-            request_fingerprint: requestFingerprint,
-            order_number: orderNumber,
-            organization_id: orgId,
-            user_id: user.id,
-            customer_id: customerId,
-            customer_name_cache: customerNameCache,
-            caisse_session_id: caisseSessionId,
-            status,
-            payment_method: paymentMethod,
-            subtotal: subtotal.toFixed(2),
-            discount: discount.toFixed(2),
-            total: total.toFixed(2),
-        } as DeepPartial<Sale>);
-
-        const saved = await saleRepo.save(sale);
-        const savedSale = Array.isArray(saved) ? saved[0] : saved;
-
-        const saleItems = saleItemsData.map((item) =>
-            saleItemRepo.create({
-                sale_id: savedSale.id,
-                ...item,
-            }),
-        );
-        await saleItemRepo.save(saleItems);
-
-        await paymentRepo.save(
-              paymentRepo.create({
-                sale_id: savedSale.id,
-                method: paymentMethod,
-                amount: paymentAmount,
-            }),
-        );
-
-        // Update product stock quantities
-        for (const item of saleItemsData) {
-            const product = await productRepo.findOne({
-				where: {
-				  id: item.product_id,
-				  inventory: {
-					organization_id: orgId,
-				  },
-				},
-			  });
-            // if (product) {
-            //     product.stock_quantity -= item.quantity;
-            //     await productRepo.save(product);
+            // Update caisse session balance for cash payments
+            // if (paymentMethod === PaymentMethod.CASH) {
+            //     const session = await sessionRepo.findOne({
+            // 		where: {
+            // 		  id: caisseSessionId,
+            // 		  organization_id: orgId,
+            // 		},
+            // 		lock: { mode: 'pessimistic_write' },
+            // 	  });
+            //     if (session) {
+            //         session.expected_balance = Number(session.expected_balance) + total;
+            //         await sessionRepo.save(session);
+            //     }
             // }
-			if (!product) {
-				throw new NotFoundException(
-				  `Product ${item.product_id} not found`,
-				);
-			  }
-			  
-			  product.stock_quantity -= item.quantity;
-			  await productRepo.save(product);
-			  
-			  const movement = stockMovementRepo.create({
-				product_id: product.id,
-				user_id: user.id,
-				type: StockMovementType.SALE,
-				quantity: item.quantity,
-				reference_id: String(savedSale.id),
-				note: `Sale ${savedSale.order_number}`,
-			  });
-			  
-			  await stockMovementRepo.save(movement);
-        }
+            // Update caisse session balance for cash payments
+            if (paymentMethod === PaymentMethod.CASH) {
+                session.expected_balance =
+                    Number(session.expected_balance) + total;
 
-        // Update caisse session balance for cash payments
-        // if (paymentMethod === PaymentMethod.CASH) {
-        //     const session = await sessionRepo.findOne({
-		// 		where: {
-		// 		  id: caisseSessionId,
-		// 		  organization_id: orgId,
-		// 		},
-		// 		lock: { mode: 'pessimistic_write' },
-		// 	  });
-        //     if (session) {
-        //         session.expected_balance = Number(session.expected_balance) + total;
-        //         await sessionRepo.save(session);
-        //     }
-        // }
-		// Update caisse session balance for cash payments
-		if (paymentMethod === PaymentMethod.CASH) {
-			session.expected_balance =
-			  Number(session.expected_balance) + total;
-		  
-			await sessionRepo.save(session);
-		  }
+                await sessionRepo.save(session);
+            }
 
-        // Old direct return: return {
-        // Keep the response until it is saved in the same checkout transaction.
-        const checkoutResult = {
-            // id: savedSale.order_number,
-            // dbId: savedSale.id,
-			id: savedSale.id,
-			dbId: savedSale.id,
-			receipt_number: savedSale.order_number,
-			payment_method: paymentMethod,
-			payment_amount: paymentAmount,
-			change:
-			paymentMethod === PaymentMethod.CASH
-				? (Math.round(paymentAmount * 100) - Math.round(total * 100)) / 100
-				: 0,
-            customer: customerNameCache,
-            date: savedSale.created_at.toISOString(),
-            employee: {
-                id: user.id,
-                name: user.FullName,
-                initials: this.getEmployeeVisuals(user.FullName || "Staff", user.id).initials,
-                color: this.getEmployeeVisuals(user.FullName || "Staff", user.id).color,
-            },
-            payment: paymentMethod.charAt(0).toUpperCase() + paymentMethod.slice(1),
-            total,
-            subtotal,
-            discount,
-            status: savedSale.status,
-            currency: org.currency || "MAD",
-            itemsCount: items.length,
-        };
+            // Old direct return: return {
+            // Keep the response until it is saved in the same checkout transaction.
+            const checkoutResult = {
+                // id: savedSale.order_number,
+                // dbId: savedSale.id,
+                id: savedSale.id,
+                dbId: savedSale.id,
+                receipt_number: savedSale.order_number,
+                payment_method: paymentMethod,
+                payment_amount: paymentAmount,
+                change:
+                    paymentMethod === PaymentMethod.CASH
+                        ? (Math.round(paymentAmount * 100) - Math.round(total * 100)) / 100
+                        : 0,
+                customer: customerNameCache,
+                date: savedSale.created_at.toISOString(),
+                employee: {
+                    id: user.id,
+                    name: user.FullName,
+                    initials: this.getEmployeeVisuals(user.FullName || "Staff", user.id).initials,
+                    color: this.getEmployeeVisuals(user.FullName || "Staff", user.id).color,
+                },
+                payment: paymentMethod.charAt(0).toUpperCase() + paymentMethod.slice(1),
+                total,
+                subtotal,
+                discount,
+                status: savedSale.status,
+                currency: org.currency || "MAD",
+                itemsCount: items.length,
+            };
 
-        savedSale.checkout_result = checkoutResult;
-        await saleRepo.save(savedSale);
+            savedSale.checkout_result = checkoutResult;
+            await saleRepo.save(savedSale);
+            await this.activityRepo.save(
+                this.activityRepo.create({
+                    organization_id: orgId,
+                    user_id: user.id,
+                    type: 'sale',
+                    description: `Sold ${productsName.slice(0, -2)} for ${total.toFixed(2)} ${org.currency || "MAD"}`,
+                    metadata: {
+                        saleId: savedSale.id,
+                        orderNumber: savedSale.order_number,
+                        total: savedSale.total,
+                        paymentMethod: savedSale.payment_method,
+                        customerId: savedSale.customer_id,
+                    },
+                }),
+            );
 
-        return checkoutResult;
-	});
+            return checkoutResult;
+        });
     }
-	
+
 
     /**
      * Refund a sale.
@@ -603,9 +623,9 @@ export class SalesService {
             const sale = await saleRepo.findOne({
                 where: isNumeric
                     ? [
-                          { id: Number(orderIdentifier), organization_id: orgId },
-                          { order_number: orderIdentifier, organization_id: orgId },
-                      ]
+                        { id: Number(orderIdentifier), organization_id: orgId },
+                        { order_number: orderIdentifier, organization_id: orgId },
+                    ]
                     : [{ order_number: orderIdentifier, organization_id: orgId }],
                 lock: { mode: 'pessimistic_write' },
             });
@@ -633,8 +653,8 @@ export class SalesService {
                 freeSale
                     ? 0
                     : dto.amount === undefined
-                      ? remainingCents
-                      : Math.round(dto.amount * 100);
+                        ? remainingCents
+                        : Math.round(dto.amount * 100);
 
             const minCents = freeSale ? 0 : 1;
             if (requestedCents < minCents || requestedCents > remainingCents) {
