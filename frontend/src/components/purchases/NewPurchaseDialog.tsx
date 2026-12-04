@@ -27,30 +27,45 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
   const [items, setItems] = useState("4");
   const [total, setTotal] = useState("");
   const [status, setStatus] = useState<"Paid" | "Pending">("Pending");
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Partial<Record<"supplier" | "items" | "total", string>>>({});
   const [success, setSuccess] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const newErrors: Record<string, string> = {};
 
+    const supplierTrimmed = supplier.trim();
+    if (supplierTrimmed.length === 0) {
+      newErrors.supplier = "Supplier name is required.";
+    } else if (supplierTrimmed.length > 150) {
+      newErrors.supplier = "Supplier name must be at most 150 characters.";
+    }
+
     const numItems = Number(items);
-    if (!Number.isInteger(numItems) || numItems <= 0) {
-      newErrors.items = "Items count must be a positive whole number.";
+    if (!Number.isInteger(numItems)) {
+      newErrors.items = "Items count must be a whole number.";
+    } else if (numItems < 1) {
+      newErrors.items = "Items count must be at least 1.";
+    } else if (numItems > 10000) {
+      newErrors.items = "Items count is too large.";
     }
 
     const numTotal = Number(total);
-    if (!Number.isFinite(numTotal) || numTotal <= 0) {
-      newErrors.total = "Total amount must be greater than 0.";
+    if (!Number.isFinite(numTotal)) {
+      newErrors.total = "Total must be a valid number.";
+    } else if (numTotal < 0.01) {
+      newErrors.total = "Total amount must be at least 0.01 MAD.";
+    } else if (numTotal > 999999999999.99) {
+      newErrors.total = "Total amount is too large.";
     }
 
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length === 0) {
-      const initials = supplier.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
+      const initials = supplierTrimmed.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
       const newPurchase: Purchase = {
         id: `#PO-${Math.floor(1000 + Math.random() * 9000)}`,
-        supplier,
+        supplier: supplierTrimmed,
         initials,
         date: "Today",
         items: numItems,
@@ -111,13 +126,17 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
               <label className="mb-1 block text-xs font-semibold text-slate-700">Supplier</label>
               <select
                 value={supplier}
-                onChange={(e) => setSupplier(e.target.value)}
+                onChange={(e) => {
+                  setSupplier(e.target.value);
+                  if (errors.supplier) setErrors(p => ({ ...p, supplier: "" }));
+                }}
                 className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
               >
                 {supplierList.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
               </select>
+              {errors.supplier && <p className="mt-1 text-xs text-red-600">{errors.supplier}</p>}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
