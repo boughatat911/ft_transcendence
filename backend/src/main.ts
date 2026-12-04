@@ -2,8 +2,10 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
+import session from 'express-session'
 
 import { AppModule } from './app.module.js';
+import { ConfigService } from '@nestjs/config';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -13,7 +15,13 @@ async function bootstrap() {
     credentials: true,
   });
 
-  app.use(cookieParser());
+  app.use(cookieParser(),
+  session({
+      secret: app.get(ConfigService).getOrThrow<string>('SESSION_SECRET'),
+      resave: false,
+      saveUninitialized: false,
+    })
+);
   // Bounded bulk product imports can exceed Express's default 100 KB.
   app.useBodyParser('json', { limit: '2mb' });
 
