@@ -17,6 +17,8 @@ import {
   buildAllocationInputs,
   getSplitTotal,
   getToday,
+  getEmptyFormValues,
+  getFormValuesFromExpense,
   getVatAmount,
   roundMoney,
   toExpense,
@@ -28,7 +30,9 @@ import EquipmentFields from "@/components/expenses/EquipmentFields";
 import CostAllocationFields from "@/components/expenses/CostAllocationFields";
 
 type ExpenseFormProps = {
+  editingExpense: Expense | null;
   onSave: (expense: Expense) => void;
+  onCancelEdit: () => void;
 };
 
 const inputClass =
@@ -44,34 +48,37 @@ function getCategoryIcon(name: string) {
   return "🏷️";
 }
 
-export default function ExpenseForm({ onSave }: ExpenseFormProps) {
+export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: ExpenseFormProps) {
+  const isEditing = editingExpense !== null;
+  const start = isEditing ? getFormValuesFromExpense(editingExpense) : getEmptyFormValues();
+
   const [categories, setCategories] = useState<ExpenseCategory[]>([]);
   const [costCenters, setCostCenters] = useState<CostCenter[]>([]);
 
-  const [purchaseKind, setPurchaseKind] = useState("expense");
-  const [categoryId, setCategoryId] = useState("");
-  const [equipmentType, setEquipmentType] = useState("2355");
-  const [usefulLife, setUsefulLife] = useState("5");
+  const [purchaseKind, setPurchaseKind] = useState(start.purchaseKind);
+  const [categoryId, setCategoryId] = useState(start.categoryId);
+  const [equipmentType, setEquipmentType] = useState(start.equipmentType);
+  const [usefulLife, setUsefulLife] = useState(start.usefulLife);
 
-  const [amountHT, setAmountHT] = useState("");
-  const [vatRate, setVatRate] = useState("20");
-  const [vatDeductible, setVatDeductible] = useState("yes");
+  const [amountHT, setAmountHT] = useState(start.amountHT);
+  const [vatRate, setVatRate] = useState(start.vatRate);
+  const [vatDeductible, setVatDeductible] = useState(start.vatDeductible);
 
-  const [date, setDate] = useState(getToday());
-  const [paymentStatus, setPaymentStatus] = useState("paid");
-  const [paymentMethod, setPaymentMethod] = useState("cash");
-  const [dueDate, setDueDate] = useState("");
-  const [costBehavior, setCostBehavior] = useState("variable");
+  const [date, setDate] = useState(start.date);
+  const [paymentStatus, setPaymentStatus] = useState(start.paymentStatus);
+  const [paymentMethod, setPaymentMethod] = useState(start.paymentMethod);
+  const [dueDate, setDueDate] = useState(start.dueDate);
+  const [costBehavior, setCostBehavior] = useState(start.costBehavior);
 
-  const [chargeType, setChargeType] = useState("direct");
-  const [directCenterId, setDirectCenterId] = useState("");
-  const [percentages, setPercentages] = useState<SplitPercentages>({});
+  const [chargeType, setChargeType] = useState(start.chargeType);
+  const [directCenterId, setDirectCenterId] = useState(start.directCenterId);
+  const [percentages, setPercentages] = useState<SplitPercentages>(start.percentages);
 
-  const [receiptNumber, setReceiptNumber] = useState("");
-  const [supplier, setSupplier] = useState("");
-  const [note, setNote] = useState("");
+  const [receiptNumber, setReceiptNumber] = useState(start.receiptNumber);
+  const [supplier, setSupplier] = useState(start.supplier);
+  const [note, setNote] = useState(start.note);
 
-  const [showDetails, setShowDetails] = useState(false);
+  const [showDetails, setShowDetails] = useState(start.receiptNumber !== "" || start.supplier !== "" || start.note !== "");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -125,6 +132,11 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
   }, []);
 
   const isEquipment = purchaseKind === "equipment";
+
+  let saveLabel = isEditing ? "Save changes" : "Save expense";
+  if (isSaving) {
+    saveLabel = "Saving...";
+  }
   const previewVat = getVatAmount(Number(amountHT), Number(vatRate));
   const previewTTC = roundMoney(Number(amountHT) + previewVat);
   const previewCost = vatDeductible === "yes" ? Number(amountHT) : previewTTC;
@@ -332,8 +344,9 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
 
     setIsSaving(true);
     try {
-      const response = await fetch(`${getApiBase()}/expenses`, {
-        method: "POST",
+      const url = isEditing ? `${getApiBase()}/expenses/${editingExpense.id}` : `${getApiBase()}/expenses`;
+      const response = await fetch(url, {
+        method: isEditing ? "PATCH" : "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -366,7 +379,7 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
       const saved = toExpense(data);
       onSave(saved);
       resetForm();
-      setSuccessMessage(`Saved: ${saved.categoryName} — ${saved.amountTTC} MAD`);
+      setSuccessMessage(`${isEditing ? "Updated" : "Saved"}: ${saved.categoryName} — ${saved.amountTTC} MAD`);
     } catch {
       showError("The server is not reachable.");
     } finally {
@@ -379,7 +392,20 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
       onSubmit={handleSubmit}
       className="space-y-6 rounded-[14px] border border-slate-200 bg-white p-5 shadow-card"
     >
-      <h3 className="text-[15px] font-semibold text-slate-900">Add an expense</h3>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-[15px] font-semibold text-slate-900">
+          {isEditing ? "Edit expense" : "Add an expense"}
+        </h3>
+        {isEditing && (
+          <button
+            type="button"
+            onClick={onCancelEdit}
+            className="text-[13px] font-medium text-slate-500 hover:text-slate-900"
+          >
+            Cancel edit
+          </button>
+        )}
+      </div>
 
       <FormSection title="What did you pay for?">
         <ChoiceGroup
@@ -526,7 +552,7 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
         disabled={isSaving}
         className="h-10 w-full rounded-lg bg-indigo-600 text-[13.5px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
       >
-        {isSaving ? "Saving..." : "Save expense"}
+        {saveLabel}
       </button>
     </form>
   );

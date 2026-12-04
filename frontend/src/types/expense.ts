@@ -43,6 +43,7 @@ export type Expense = {
 
   isEquipment: boolean;
   usefulLifeYears: number;
+  categoryId?: string;
   categoryName: string;
   accountCode: string;
 
@@ -83,6 +84,7 @@ export type ApiExpense = {
   note: string | null;
   isEquipment: boolean;
   usefulLifeYears: number;
+  categoryId: number | null;
   categoryName: string;
   accountCode: string;
   amountHT: number;
@@ -103,4 +105,25 @@ export type ApiExpense = {
 export type AllocationInput = {
   costCenterId: number;
   percentage: number;
+};
+
+export type ExpenseFormValues = {
+  purchaseKind: string;
+  categoryId: string;
+  equipmentType: string;
+  usefulLife: string;
+  amountHT: string;
+  vatRate: string;
+  vatDeductible: string;
+  date: string;
+  paymentStatus: string;
+  paymentMethod: string;
+  dueDate: string;
+  costBehavior: string;
+  chargeType: string;
+  directCenterId: string;
+  percentages: SplitPercentages;
+  receiptNumber: string;
+  supplier: string;
+  note: string;
 };
