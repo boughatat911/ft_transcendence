@@ -51,7 +51,7 @@ vi.mock('../src/sales/entities/payment.entity.js', () => ({
 vi.mock('../src/caisse/entities/caisse-session.entity.js', () => ({
   CaisseSession: class CaisseSession {},
 }));
-vi.mock('../src/expenses/expense.entity.js', () => ({
+vi.mock('../src/expenses/entities/expense.entity.js', () => ({
   Expense: class Expense {},
 }));
 vi.mock('../src/users/users.service.js', () => ({
@@ -69,10 +69,8 @@ import { SalesService } from '../src/sales/sales.service.js';
 import { SalesController } from '../src/sales/sales.controller.js';
 import { StockMovementService } from '../src/stock-movement/stock-movement.service.js';
 import { StockMovementController } from '../src/stock-movement/stock-movement.controller.js';
-import {
-  ExpensesService,
-  ExpensesController,
-} from '../src/expenses/expenses.module.js';
+import { ExpensesService } from '../src/expenses/expenses.service.js';
+import { ExpensesController } from '../src/expenses/expenses.controller.js';
 import { AuthGuard } from '../src/users/Guards/auth.guards.js';
 import { PaymentMethod } from '../src/sales/payment-method.js';
 import { StockMovementType } from '../src/stock-movement/entities/stock-movement.entity.js';
@@ -84,7 +82,9 @@ import type { Organization } from '../src/organization/entities/organization.ent
 import type { Supplier } from '../src/purchase/entities/supplier.entity.js';
 import type { Purchase } from '../src/purchase/entities/purchase.entity.js';
 import type { Sale } from '../src/sales/entities/sale.entity.js';
-import type { Expense } from '../src/expenses/expense.entity.js';
+import type { Expense } from '../src/expenses/entities/expense.entity.js';
+import type { ExpenseCategory } from '../src/expenses/entities/expense-category.entity.js';
+import type { CostCenter } from '../src/expenses/entities/cost-center.entity.js';
 
 function builder() {
   return {
@@ -352,11 +352,15 @@ describe('sales', () => {
 describe('expenses', () => {
   it('returns only the current organization expenses', async () => {
     const repo = repository();
-    repo.find.mockResolvedValue([{ data: { note: 'local' } }]);
-    const service = new ExpensesService(repo as unknown as Repository<Expense>);
-    await expect(service.findAll(2)).resolves.toEqual([{ note: 'local' }]);
+    repo.find.mockResolvedValue([{ id: 1, organizationId: 2, note: 'local' }]);
+    const service = new ExpensesService(
+      repo as unknown as Repository<Expense>,
+      repository() as unknown as Repository<ExpenseCategory>,
+      repository() as unknown as Repository<CostCenter>,
+    );
+    await expect(service.findAll(2, {})).resolves.toEqual([{ id: 1, organizationId: 2, note: 'local' }]);
     expect(repo.find).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { organization_id: 2 } }),
+      expect.objectContaining({ where: { organizationId: 2 } }),
     );
   });
 });

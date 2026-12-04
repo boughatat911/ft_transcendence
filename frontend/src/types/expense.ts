@@ -7,6 +7,14 @@ export type ExpenseCategory = {
   defaultBehavior: string;
 };
 
+export type ApiExpenseCategory = {
+  id: number;
+  name: string;
+  accountCode: string;
+  defaultVatRate: number;
+  defaultBehavior: string;
+};
+
 export type ChoiceOption = {
   value: string;
   label: string;
@@ -35,6 +43,7 @@ export type Expense = {
 
   isEquipment: boolean;
   usefulLifeYears: number;
+  categoryId?: string;
   categoryName: string;
   accountCode: string;
 
@@ -48,8 +57,73 @@ export type Expense = {
   paymentStatus: string;
   paymentMethod: string;
   dueDate: string;
+  paidAt?: string;
   costBehavior: string;
 
   chargeType: string;
   allocations: Allocation[];
+};
+
+export type ApiCostCenter = {
+  id: number;
+  name: string;
+};
+
+export type ApiAllocation = {
+  costCenterId: number;
+  costCenterName: string;
+  percentage: number;
+  amount: number;
+};
+
+export type ApiExpense = {
+  id: number;
+  date: string;
+  receiptNumber: string | null;
+  supplier: string | null;
+  note: string | null;
+  isEquipment: boolean;
+  usefulLifeYears: number;
+  categoryId: number | null;
+  categoryName: string;
+  accountCode: string;
+  amountHT: number;
+  vatRate: number;
+  vatAmount: number;
+  amountTTC: number;
+  vatDeductible: boolean;
+  costAmount: number;
+  paymentStatus: string;
+  paymentMethod: string;
+  dueDate: string | null;
+  paidAt: string | null;
+  costBehavior: string;
+  chargeType: string;
+  allocations: ApiAllocation[];
+};
+
+export type AllocationInput = {
+  costCenterId: number;
+  percentage: number;
+};
+
+export type ExpenseFormValues = {
+  purchaseKind: string;
+  categoryId: string;
+  equipmentType: string;
+  usefulLife: string;
+  amountHT: string;
+  vatRate: string;
+  vatDeductible: string;
+  date: string;
+  paymentStatus: string;
+  paymentMethod: string;
+  dueDate: string;
+  costBehavior: string;
+  chargeType: string;
+  directCenterId: string;
+  percentages: SplitPercentages;
+  receiptNumber: string;
+  supplier: string;
+  note: string;
 };
