@@ -246,13 +246,12 @@ export default function ChatArea() {
         }
     }
 
-    let headerr;
 
     return (
         <div className="flex h-full  max-h-[calc(100vh-140px)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div
                 ref={scrollRef}
-                className="min-h-0 h-full space-y-2 overflow-y-auto p-5 "
+                className="min-h-0 h-full  space-y-2 overflow-y-auto p-5 "
             >
                 {messages.map((message) => {
                     const isUser = message.role === "user";
@@ -325,21 +324,25 @@ export default function ChatArea() {
 
             </div>
 
-            <div className="w-full  flex justify-center mb-10 bg-transparent">
+            <div className="w-full flex justify-center px-4 pb-2">
                 <form
                     onSubmit={handleSendMessage}
-                    className={"relative border-slate-200 w-3/4 p-2 bg-[#5844ea]/2 border-t pt-3 border rounded-[100]" + (imagePreview ? " pb-2" : "")}
+                    className={
+                        "relative w-full max-w-3xl rounded-4xl border border-slate-300 bg-white shadow-sm " +
+                        (imagePreview ? "pb-2" : "")
+                    }
                 >
                     <ShineBorder
-                        shineColor="#4B0082"
+                        shineColor="#5744eb"
                         borderWidth={1}
                     />
+
                     {imagePreview && (
-                        <div className="relative w-fit left-15">
+                        <div className="relative w-fit p-3">
                             <img
                                 src={imagePreview}
                                 alt="Selected image"
-                                className="w-24 h-24 object-cover rounded-lg"
+                                className="h-20 w-20 rounded-xl object-cover"
                             />
 
                             <button
@@ -349,15 +352,19 @@ export default function ChatArea() {
                                     setImagePreview(null);
                                     setSelectedImage(null);
                                 }}
-                                className="absolute top-2 right-2 rounded-full text-white bg-red-500 p-1"
+                                className="absolute right-1 top-1 rounded-full bg-red-500 p-1 text-white"
                             >
                                 <X size={14} />
                             </button>
                         </div>
                     )}
-                    <div className="flex items-center gap-3 p-5">
 
-                        <label htmlFor="FileAttachement">
+                    <div className="flex items-center gap-3 px-3 py-2">
+
+                        <label
+                            htmlFor="FileAttachement"
+                            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-indigo-600"
+                        >
                             <Paperclip size={20} />
                         </label>
 
@@ -375,18 +382,19 @@ export default function ChatArea() {
                                 }
                             }}
                         />
+
                         <input
                             type="text"
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             placeholder="Ask your business assistant..."
-                            className="h-12 flex-1 rounded-lg border border-slate-400 px-4 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                            className="h-11 min-w-0 flex-1 border-0 bg-transparent px-2 text-sm outline-none focus:ring-0"
                         />
 
                         <button
                             type="submit"
                             disabled={(!input.trim() && selectedImage === null) || isTyping}
-                            className="h-12 rounded-lg bg-indigo-600 px-6 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex h-10 shrink-0 items-center justify-center rounded-full bg-indigo-600 px-5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             Send
                         </button>
