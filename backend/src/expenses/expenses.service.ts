@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryFailedError, Repository } from 'typeorm';
+import { Between, QueryFailedError, Repository } from 'typeorm';
+import type { FindOptionsWhere } from 'typeorm';
 import { Expense } from './entities/expense.entity.js';
 import { ExpenseCategory } from './entities/expense-category.entity.js';
 import { CostCenter } from './entities/cost-center.entity.js';
@@ -8,6 +9,7 @@ import { CreateExpenseDto } from './dto/create-expense.dto.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { CreateCostCenterDto } from './dto/create-cost-center.dto.js';
 import { PayExpenseDto } from './dto/pay-expense.dto.js';
+import { ListExpensesQueryDto } from './dto/list-expenses-query.dto.js';
 import { ChargeType, CostBehavior, PaymentStatus } from './expense.enums.js';
 import { defaultCategories } from './default-categories.js';
 import { equipmentAccounts, expenseAccounts } from './chart-of-accounts.js';
@@ -18,6 +20,7 @@ type PostgresError = {
 };
 
 const UNIQUE_VIOLATION = '23505';
+const EXPENSES_PAGE_SIZE = 20;
 
 type AllocationToSave = {
   costCenterId: number;
@@ -147,11 +150,33 @@ export class ExpensesService {
     );
   }
 
-  findAll(organizationId: number) {
+  findAll(organizationId: number, query: ListExpensesQueryDto) {
+    const where: FindOptionsWhere<Expense> = { organizationId: organizationId };
+
+    if (query.month) {
+      const year = Number(query.month.slice(0, 4));
+      const month = Number(query.month.slice(5, 7));
+      const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+      where.date = Between(`${query.month}-01`, `${query.month}-${String(lastDay).padStart(2, '0')}`);
+    }
+
+    if (query.status === 'unpaid') {
+      where.paymentStatus = PaymentStatus.UNPAID;
+    }
+
+    let take: number | undefined = undefined;
+    let skip: number | undefined = undefined;
+    if (query.page) {
+      take = EXPENSES_PAGE_SIZE;
+      skip = (query.page - 1) * EXPENSES_PAGE_SIZE;
+    }
+
     return this.expensesRepository.find({
-      where: { organizationId: organizationId },
+      where: where,
       relations: { allocations: true },
       order: { date: 'DESC', id: 'DESC' },
+      take: take,
+      skip: skip,
     });
   }
 
