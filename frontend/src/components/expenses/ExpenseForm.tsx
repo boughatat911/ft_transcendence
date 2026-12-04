@@ -120,17 +120,40 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
     setCostBehavior(category.defaultBehavior);
   }
 
-  function handleAddCategory(name: string) {
-    const newCategory: ExpenseCategory = {
-      id: `custom-${Date.now()}`,
-      name: name,
-      icon: "🏷️",
-      accountCode: "618",
-      defaultVatRate: 20,
-      defaultBehavior: "variable",
-    };
-    setCategories([...categories, newCategory]);
-    handleCategorySelect(newCategory);
+  async function handleAddCategory(name: string, accountCode: string) {
+    try {
+      // NEW CONCEPT: fetch with method "POST" — sends data to the backend; body is the data turned into JSON text.
+      const response = await fetch(`${getApiBase()}/expenses/categories`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name,
+          accountCode: accountCode,
+          defaultVatRate: 20,
+          defaultBehavior: "variable",
+        }),
+      });
+      if (response.status === 409) {
+        showError("This category already exists.");
+        return;
+      }
+      if (!response.ok) {
+        showError("Could not add the category.");
+        return;
+      }
+      const saved: ApiExpenseCategory = await response.json();
+      const newCategory: ExpenseCategory = {
+        ...saved,
+        id: String(saved.id),
+        icon: getCategoryIcon(saved.name),
+      };
+      setCategories([...categories, newCategory]);
+      handleCategorySelect(newCategory);
+      setErrorMessage("");
+    } catch {
+      showError("The server is not reachable.");
+    }
   }
 
   function handleEquipmentTypeSelect(value: string) {
