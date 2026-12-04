@@ -8,7 +8,7 @@ import type {
   SelectOption,
 } from "@/types/accounting";
 import { chartOfAccounts, depreciationLinks } from "@/data/chartOfAccounts";
-import { roundMoney } from "@/lib/expenseHelpers";
+import { getPaymentDate, roundMoney } from "@/lib/expenseHelpers";
 
 export function getAccountName(code: string): string {
   const account = chartOfAccounts.find((item) => item.code === code);
@@ -67,7 +67,7 @@ function buildPurchaseEntry(expense: Expense): JournalEntry {
 function buildPaymentEntry(expense: Expense): JournalEntry {
   return {
     id: `${expense.id}-payment`,
-    date: expense.date,
+    date: getPaymentDate(expense),
     reference: expense.receiptNumber,
     label: `Payment — ${getEntryLabel(expense)}`,
     lines: [
