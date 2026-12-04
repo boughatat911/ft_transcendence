@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards, Req, Put, Delete, Param, ParseIntPipe, Res, UnauthorizedException } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards, Req, Put, Delete, Param, ParseIntPipe, Res, UnauthorizedException, Redirect } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
 import { UsersService } from './users.service.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -15,6 +15,7 @@ import { ResetPasswordDto } from './dto/reset-passwod.dto.js';
 import { GoogleAuthGuard } from './googleAuth/google-auth.guard.js';
 import { AuthProvider, GoogleUser } from './auth.provider.js';
 import { User } from './user.Entity.js';
+import { ConfigService } from '@nestjs/config';
 
 
 export interface GoogleAuthenticateRequest extends Request{
@@ -29,7 +30,8 @@ export interface GoogleAuthenticateRequest extends Request{
 export class UsersController {
     constructor (
         private readonly userservice : UsersService,
-        private readonly authprovider: AuthProvider
+        private readonly authprovider: AuthProvider,
+        private readonly configService: ConfigService
     ) {}
     
     @Post("/auth/register")
@@ -86,11 +88,15 @@ export class UsersController {
     }
 
     @Get("verify-email/:id/:verificationToken")
+    @Redirect()
     public verifyEmail(
         @Param('id', ParseIntPipe) id: number,
         @Param('verificationToken') verificationToken: string 
     ) {
-        return this.userservice.VerifyEmail(id, verificationToken);
+        const loginUrl = this.configService.getOrThrow<string>("CLIENT_DOMAIN") + '/signin'
+        this.userservice.VerifyEmail(id, verificationToken);
+        
+        return { url: loginUrl, statusCode: 302 };
     }
 
     // POST: ~/users/forgot-password
@@ -154,7 +160,7 @@ export class UsersController {
 
     @Post("auth/logout")
     logout(@Res({passthrough: true}) res: Response) {
-        res.clearCookie('access_token');
+        res.clearCookie('accessToken');
         return {
             message: "Logged out successfully"
         };

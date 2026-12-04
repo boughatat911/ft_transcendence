@@ -1,5 +1,6 @@
 "use client"
 
+import { useApiCall } from "@/lib/APICall";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation"
 import { useState, SubmitEvent } from "react";
@@ -21,6 +22,7 @@ export default function ResetPasswordForm() {
     const [loading, setLoading] = useState(false);
     const [submitted, SetSubmitted] = useState(false);
 
+     const apiCall = useApiCall();
 
     async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
 
@@ -49,7 +51,7 @@ export default function ResetPasswordForm() {
         setLoading(true);
 
         try {
-            const response = await fetch("/api/users/reset-password",
+            const response = await apiCall("/api/users/reset-password",
                 {
                     method: "POST",
                     headers: {
