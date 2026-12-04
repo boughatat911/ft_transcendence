@@ -61,6 +61,7 @@ export function toExpense(saved: ApiExpense): Expense {
     supplier: saved.supplier || "",
     note: saved.note || "",
     dueDate: saved.dueDate || saved.date,
+    paidAt: saved.paidAt || "",
     allocations: saved.allocations.map((allocation) => ({
       ...allocation,
       costCenterId: String(allocation.costCenterId),

@@ -38,10 +38,14 @@ export default function ExpenseManager() {
     setExpenses([newExpense, ...expenses]);
   }
 
+  function handlePaid(updated: Expense) {
+    setExpenses(expenses.map((expense) => (expense.id === updated.id ? updated : expense)));
+  }
+
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[1fr_380px]">
       <ExpenseForm onSave={handleSave} />
-      <ExpenseList expenses={expenses} isLoading={isLoading} loadError={loadError} />
+      <ExpenseList expenses={expenses} isLoading={isLoading} loadError={loadError} onPaid={handlePaid} />
     </div>
   );
 }
