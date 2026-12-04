@@ -4,6 +4,7 @@ export type Purchase = {
   id: string;
   dbId: number;
   supplier: string;
+  product: string;
   initials: string;
   date: string;
   items: number;
@@ -49,6 +50,7 @@ export type CreateSupplierInput = {
 
 export type CreatePurchaseInput = {
   supplier: string;
+  product: string;
   items: number;
   total: number;
   status?: string;

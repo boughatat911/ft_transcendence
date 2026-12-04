@@ -1,10 +1,15 @@
-import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Min } from "class-validator";
+import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Min, MaxLength } from "class-validator";
 import { PurchaseStatus } from "../../utils/enums.js";
 
 export class CreatePurchaseDto {
     @IsString()
     @IsNotEmpty({ message: "Supplier name is required" })
     supplier: string;
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(100, { message: "Product name must be at most 100 characters" })
+    product: string;
 
     @IsNumber()
     @Min(1)
