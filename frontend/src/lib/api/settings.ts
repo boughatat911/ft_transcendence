@@ -8,8 +8,6 @@ export type SettingsData = {
   address?: string;
   currency: string;
   language: string;
-  rtl: boolean;
-  dateFormat: string;
   notifyLowStock: boolean;
   notifyDailyCaisse: boolean;
   notifyRefunds: boolean;

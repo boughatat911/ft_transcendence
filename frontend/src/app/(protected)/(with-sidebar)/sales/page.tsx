@@ -18,6 +18,11 @@ import { getApiBase, authFetch } from "@/utils/api";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import { useToast } from "@/components/ui/ToastProvider";
 
+export type EmployeeOption = {
+  value: string | number;
+  label: string;
+};
+
 const pageSize = 5;
 
 const dateRangeOptions = [
@@ -39,6 +44,7 @@ export default function SalesPage() {
   const [totalOrders, setTotalOrders] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [employeeOptions, setEmployeeOptions] = useState<EmployeeOption[]>([{ value: "all", label: "All employees" }]);
 
   const statusTabItems = [
     { value: "All", label: "All" },
@@ -120,6 +126,9 @@ export default function SalesPage() {
   };
 
   const handleRefundOrder = async (orderId: string) => {
+    if (!window.confirm("Are you sure you want to refund?"))
+      return;
+
     try {
       const apiBase = getApiBase();
       const res = await authFetch(`${apiBase}/sales/${encodeURIComponent(orderId)}/refund`, {
@@ -149,6 +158,29 @@ export default function SalesPage() {
   useEffect(() => {
     fetchOrders();
   }, [fetchOrders]);
+
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        const apiBase = getApiBase();
+        const res = await authFetch(`${apiBase}/employee`);
+        if (res.ok) {
+          const data = await res.json();
+          const options: EmployeeOption[] = [{ value: "all", label: "All employees" }];
+          if (Array.isArray(data)) {
+            data.forEach((emp: { id: number; FullName?: string; name?: string }) => {
+              const name = emp.FullName || emp.name || "Unknown";
+              options.push({ value: emp.id, label: name });
+            });
+          }
+          setEmployeeOptions(options);
+        }
+      } catch (err) {
+        console.warn("Could not load employees from backend:", err);
+      }
+    };
+    fetchEmployees();
+  }, []);
 
   const attachStatIcon = (title: string) => {
     switch (title.toLowerCase()) {
@@ -196,10 +228,8 @@ export default function SalesPage() {
         </div>
       </PageHead>
 
-      {/* KPI Cards Grid */}
       {stats.length > 0 && <SalesStats stats={stats} />}
 
-      {/* Filters and Table Container */}
       <div className="space-y-4">
         <SalesFilters
           searchQuery={searchQuery}
@@ -209,9 +239,7 @@ export default function SalesPage() {
             setSelectedEmployee(val);
             setCurrentPage(1);
           }}
-          employeeOptions={[
-            { value: "all", label: "All employees" },
-          ]}
+          employeeOptions={employeeOptions}
           selectedPayment={selectedPayment}
           onPaymentChange={(val) => {
             setSelectedPayment(val);
@@ -260,7 +288,6 @@ export default function SalesPage() {
         )}
       </div>
 
-      {/* Order Details Dialog */}
       <OrderDetailsDialog
         order={activeOrder}
         onClose={() => setActiveOrder(null)}
