@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import type { ApiExpenseCategory, CostCenter, Expense, ExpenseCategory, SplitPercentages } from "@/types/expense";
+import type { ApiCostCenter, ApiExpenseCategory, CostCenter, Expense, ExpenseCategory, SplitPercentages } from "@/types/expense";
 import { getApiBase } from "@/utils/api";
 import {
   costBehaviorOptions,
   defaultCategories,
-  defaultCostCenters,
   equipmentTypeOptions,
   paymentMethodOptions,
   paymentStatusOptions,
@@ -47,7 +46,7 @@ function getCategoryIcon(name: string) {
 
 export default function ExpenseForm({ onSave }: ExpenseFormProps) {
   const [categories, setCategories] = useState<ExpenseCategory[]>([]);
-  const [costCenters, setCostCenters] = useState<CostCenter[]>(defaultCostCenters);
+  const [costCenters, setCostCenters] = useState<CostCenter[]>([]);
 
   const [purchaseKind, setPurchaseKind] = useState("expense");
   const [categoryId, setCategoryId] = useState("");
@@ -100,7 +99,28 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
       }
     }
 
+    async function loadCostCenters() {
+      try {
+        const response = await fetch(`${getApiBase()}/expenses/cost-centers`, {
+          credentials: "include",
+        });
+        if (!response.ok) {
+          setErrorMessage("Could not load your activities.");
+          return;
+        }
+        const data: ApiCostCenter[] = await response.json();
+        const loaded = data.map((center) => ({
+          id: String(center.id),
+          name: center.name,
+        }));
+        setCostCenters(loaded);
+      } catch {
+        setErrorMessage("The server is not reachable.");
+      }
+    }
+
     loadCategories();
+    loadCostCenters();
   }, []);
 
   const isEquipment = purchaseKind === "equipment";
@@ -208,9 +228,29 @@ export default function ExpenseForm({ onSave }: ExpenseFormProps) {
     setPercentages({ ...percentages, [centerId]: value });
   }
 
-  function handleAddCenter(name: string) {
-    const newCenter: CostCenter = { id: `center-${Date.now()}`, name: name };
-    setCostCenters([...costCenters, newCenter]);
+  async function handleAddCenter(name: string) {
+    try {
+      const response = await fetch(`${getApiBase()}/expenses/cost-centers`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name }),
+      });
+      if (response.status === 409) {
+        showError("This activity already exists.");
+        return;
+      }
+      if (!response.ok) {
+        showError("Could not add the activity.");
+        return;
+      }
+      const saved: ApiCostCenter = await response.json();
+      const newCenter: CostCenter = { id: String(saved.id), name: saved.name };
+      setCostCenters([...costCenters, newCenter]);
+      setErrorMessage("");
+    } catch {
+      showError("The server is not reachable.");
+    }
   }
 
   function handleReceiptNumberChange(e: ChangeEvent<HTMLInputElement>) {
