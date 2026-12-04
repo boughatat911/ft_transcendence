@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { type FormEvent, useState } from "react";
+import SocialLogin from "@/components/auth/SocialLogin";
 
 
 export default function AccepteInvitationPage() {
 
-    const route = useRouter();
 
     const searchParam = useSearchParams();
 
@@ -98,7 +98,7 @@ export default function AccepteInvitationPage() {
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#5048E4] text-xl font-bold text-white">
                         S
                     </div>
-                    <span className="ext-xl font-bold text-[#141827]">
+                    <span className="text-xl font-bold text-[#141827]">
                         SellerFlow
                     </span>
                 </div>
@@ -138,6 +138,7 @@ export default function AccepteInvitationPage() {
                             </Link>
                         </div>
                     ) : (
+                        <>
                         <form
                             onSubmit={handleSubmit}
                             className="mt-7 space-y-5"
@@ -223,6 +224,16 @@ export default function AccepteInvitationPage() {
                                     "Accept invitation"}
                             </button>
                         </form>
+
+                        <div className="mt-5">
+                            <SocialLogin invitationtoken={token} />
+
+                            <p className="mt-3 text-center text-xs text-slate-500">
+                                use the Google account associated
+                                with your invitation email.
+                            </p>
+                        </div>
+                        </>
                     )}
 
                     {!success && (
