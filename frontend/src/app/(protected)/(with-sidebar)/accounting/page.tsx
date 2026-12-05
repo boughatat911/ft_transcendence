@@ -19,7 +19,7 @@ export default function AccountingPage() {
       </div>
 
       <OpeningBalanceGate isHomePage={true}>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {accountingSections.map((section) => (
             <SectionCard key={section.id} section={section} />
           ))}

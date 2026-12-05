@@ -45,6 +45,12 @@ export const capitalAccounts = {
   company: { code: '1111', name: 'Share capital' },
 };
 
+// CGNC stock accounts (inventaire intermittent: stock is counted, then recorded).
+export const stockAccounts = {
+  goodsInStock: { code: '3111', name: 'Goods in stock' },
+  changeInStock: { code: '6114', name: 'Change in stock of goods' },
+};
+
 // CGNC accounts used by the journal for expenses and equipment.
 export const expenseJournalAccounts = {
   vatRecoverableOnAssets: { code: '34551', name: 'Recoverable VAT on fixed assets' },

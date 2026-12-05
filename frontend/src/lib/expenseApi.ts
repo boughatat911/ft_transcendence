@@ -1,5 +1,13 @@
 import type { ApiExpense, Expense } from "@/types/expense";
-import type { CostSummary, FinancialSummary, FixedAsset, JournalEntry, OpeningBalance } from "@/types/accounting";
+import type {
+  CostSummary,
+  FinancialSummary,
+  FixedAsset,
+  InventoryValue,
+  JournalEntry,
+  OpeningBalance,
+  StockCount,
+} from "@/types/accounting";
 import { getApiBase } from "@/utils/api";
 import { toExpense } from "@/lib/expenseHelpers";
 
@@ -102,5 +110,33 @@ export async function fetchCostSummary(): Promise<CostSummary> {
     throw new Error("Could not load your cost summary.");
   }
   const data: CostSummary = await response.json();
+  return data;
+}
+
+export async function fetchStockCounts(): Promise<StockCount[]> {
+  const response = await fetch(`${getApiBase()}/expenses/accounting/stock-counts`, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Could not load your stock counts.");
+  }
+  const data: StockCount[] = await response.json();
+  return data;
+}
+
+export async function fetchStockEntries(): Promise<JournalEntry[]> {
+  const response = await fetch(`${getApiBase()}/expenses/accounting/stock-entries`, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Could not load your stock entries.");
+  }
+  const data: JournalEntry[] = await response.json();
+  return data;
+}
+
+// Today's stock value from the inventory module (units left × purchase price).
+export async function fetchInventoryValue(): Promise<InventoryValue> {
+  const response = await fetch(`${getApiBase()}/expenses/accounting/inventory-value`, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Could not load your inventory value.");
+  }
+  const data: InventoryValue = await response.json();
   return data;
 }
