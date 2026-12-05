@@ -32,6 +32,9 @@ export class SaleItem {
     @Column({ type: "decimal", precision: 12, scale: 2 })
     unit_price: number;
 
+    @Column({ type: "smallint", nullable: true })
+    vat_rate: number | null;
+
     @CreateDateColumn({ type: "timestamp", default: () => CURRENT_TIMESTAMP })
     created_at: Date;
 

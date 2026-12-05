@@ -36,6 +36,9 @@ export class Product {
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   selling_price: string;
 
+  @Column({ type: 'smallint', default: 20 })
+  vat_rate: number;
+
   @Column({ type: 'integer', default: 0 })
   stock_quantity: number;
 

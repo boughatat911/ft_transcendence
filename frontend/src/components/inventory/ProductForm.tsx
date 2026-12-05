@@ -30,6 +30,7 @@ export default function ProductForm({
     category: product?.category_id ? String(product.category_id) : "",
     purchase: product?.purchase_price ?? "",
     selling: product?.selling_price ?? "",
+    vat: String(product?.vat_rate ?? 20),
     stock: String(product?.stock_quantity ?? 0),
     minimum: String(product?.minimum_stock ?? 0),
   });
@@ -79,6 +80,7 @@ export default function ProductForm({
           category_id: form.category ? Number(form.category) : null,
           purchase_price: Number(form.purchase),
           selling_price: Number(form.selling),
+          vat_rate: Number(form.vat),
           minimum_stock: Number(form.minimum),
           ...(!product && { stock_quantity: Number(form.stock) }),
         },
@@ -149,6 +151,21 @@ export default function ProductForm({
                 />
               </label>
             ))}
+            <label htmlFor="product-vat" className="text-sm font-medium">
+              VAT rate (included in selling price)
+              <select
+                id="product-vat"
+                value={form.vat}
+                onChange={(event) => update("vat", event.target.value)}
+                className={inputClass}
+              >
+                <option value="20">20%</option>
+                <option value="14">14%</option>
+                <option value="10">10%</option>
+                <option value="7">7%</option>
+                <option value="0">0% (no VAT)</option>
+              </select>
+            </label>
             {!product && (
               <label className="text-sm font-medium">
                 Opening stock

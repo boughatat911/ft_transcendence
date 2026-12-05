@@ -8,9 +8,10 @@ import { PurchaseStatus } from '../utils/enums.js';
 import { ChartAccount, tradeAccounts } from './chart-of-accounts.js';
 import { JournalEntry, credit, debit, toDay } from './journal.js';
 
-// TEMPORARY RULES until sales store VAT, payment method and payment date:
-// 1. Sale prices include 20% VAT.
-// 2. A sale is paid on its sale date.
+// Sales: each sale line keeps the VAT rate of its product (copied at checkout).
+// A discount on the whole sale is spread over the lines in proportion to their amounts.
+// Older sale lines saved without a rate use 20%. A sale is paid at the cash register,
+// so it is paid on its sale date.
 // Purchases now store their VAT rate, payment method and payment date. For older purchases
 // saved without them, the same fallbacks are used: 20% VAT (recoverable), paid by bank, on the purchase date.
 // If the purchase VAT is not recoverable, it is part of the cost: 6111 gets the amount with VAT.
@@ -20,6 +21,43 @@ function splitTTC(amountTTC: number, vatRate: number = ASSUMED_VAT_RATE) {
   const amountHT = Math.round(((amountTTC * 100) / (100 + vatRate)) * 100) / 100;
   const vatAmount = Math.round((amountTTC - amountHT) * 100) / 100;
   return { amountHT: amountHT, vatAmount: vatAmount, amountTTC: amountTTC };
+}
+
+// Splits a sale total (with VAT, after discount) into amount without VAT + VAT, line by line.
+function splitSale(sale: Sale) {
+  const total = Number(sale.total);
+  const items = sale.items || [];
+  let gross = 0;
+  for (const item of items) {
+    gross = gross + Number(item.unit_price) * item.quantity;
+  }
+  if (gross <= 0) {
+    return splitTTC(total);
+  }
+
+  const discountFactor = total / gross;
+  let amountHT = 0;
+  for (const item of items) {
+    const lineTTC = Number(item.unit_price) * item.quantity * discountFactor;
+    const rate = item.vat_rate ?? ASSUMED_VAT_RATE;
+    amountHT = amountHT + (lineTTC * 100) / (100 + rate);
+  }
+  amountHT = Math.round(amountHT * 100) / 100;
+  const vatAmount = Math.round((total - amountHT) * 100) / 100;
+  return { amountHT: amountHT, vatAmount: vatAmount, amountTTC: total };
+}
+
+// A refund takes back the same share of VAT as the sale it comes from.
+function splitRefund(refund: Refund) {
+  const refundTTC = Number(refund.amount);
+  const saleAmounts = splitSale(refund.sale);
+  if (saleAmounts.amountTTC <= 0) {
+    return splitTTC(refundTTC);
+  }
+  const share = refundTTC / saleAmounts.amountTTC;
+  const amountHT = Math.round(saleAmounts.amountHT * share * 100) / 100;
+  const vatAmount = Math.round((refundTTC - amountHT) * 100) / 100;
+  return { amountHT: amountHT, vatAmount: vatAmount, amountTTC: refundTTC };
 }
 
 function getMoneyAccount(salePaymentMethod: string): ChartAccount {
@@ -45,6 +83,7 @@ export class AccountingTradesService {
 
     const sales = await this.salesRepository.find({
       where: { organization_id: organizationId },
+      relations: { items: true },
     });
     for (const sale of sales) {
       entries.push(...this.buildSaleEntries(sale));
@@ -52,7 +91,7 @@ export class AccountingTradesService {
 
     const refunds = await this.refundsRepository.find({
       where: { sale: { organization_id: organizationId } },
-      relations: { sale: true },
+      relations: { sale: { items: true } },
     });
     for (const refund of refunds) {
       entries.push(this.buildRefundEntry(refund));
@@ -76,7 +115,7 @@ export class AccountingTradesService {
   // Sale: D 3421 Customers (TTC) / C 7111 Sales (HT) / C 4455 VAT charged.
   // Payment received: D 5161 Cash or 5141 Bank / C 3421 Customers.
   private buildSaleEntries(sale: Sale): JournalEntry[] {
-    const amounts = splitTTC(Number(sale.total));
+    const amounts = splitSale(sale);
     const date = toDay(sale.created_at);
     const moneyAccount = getMoneyAccount(sale.payment_method);
 
@@ -90,7 +129,7 @@ export class AccountingTradesService {
           debit(tradeAccounts.customers, amounts.amountTTC),
           credit(tradeAccounts.salesOfGoods, amounts.amountHT),
           credit(tradeAccounts.vatCharged, amounts.vatAmount),
-        ],
+        ].filter((line) => line.debit > 0 || line.credit > 0),
       },
       {
         id: `sale-${sale.id}-payment`,
@@ -107,7 +146,7 @@ export class AccountingTradesService {
 
   // Refund: D 7111 Sales (HT) / D 4455 VAT charged / C 5161 Cash or 5141 Bank (TTC).
   private buildRefundEntry(refund: Refund): JournalEntry {
-    const amounts = splitTTC(Number(refund.amount));
+    const amounts = splitRefund(refund);
 
     return {
       id: `refund-${refund.id}`,
@@ -118,7 +157,7 @@ export class AccountingTradesService {
         debit(tradeAccounts.salesOfGoods, amounts.amountHT),
         debit(tradeAccounts.vatCharged, amounts.vatAmount),
         credit(getMoneyAccount(refund.sale.payment_method), amounts.amountTTC),
-      ],
+      ].filter((line) => line.debit > 0 || line.credit > 0),
     };
   }
 
