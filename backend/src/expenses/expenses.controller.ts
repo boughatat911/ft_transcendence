@@ -56,6 +56,13 @@ export class ExpensesController {
     return this.openingBalanceService.findOne(organizationId);
   }
 
+  @Get('accounting/opening-entries')
+  async findOpeningEntries(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.openingBalanceService.findOpeningEntries(organizationId);
+  }
+
   @Post('accounting/opening-balance')
   async createOpeningBalance(@Body() dto: CreateOpeningBalanceDto, @CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
