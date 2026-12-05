@@ -5,6 +5,7 @@ import { ChargeType, CostBehavior, PaymentMethod, PaymentStatus } from '../expen
 import { decimalTransformer } from '../decimal.transformer.js';
 import { ExpenseAllocation } from './expense-allocation.entity.js';
 import { ExpenseCategory } from './expense-category.entity.js';
+import { Supplier } from '../../inventory/entities/supplier.entity.js';
 
 @Entity({ name: 'expenses' })
 export class Expense {
@@ -26,6 +27,13 @@ export class Expense {
 
   @Column({ type: 'varchar' ,length: 100,nullable: true })
   supplier: string | null;
+
+  @Column({ name: 'supplier_id', type: 'int', nullable: true })
+  supplierId: number | null;
+
+  @ManyToOne(() => Supplier, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'supplier_id' })
+  supplierRecord: Relation<Supplier> | null;
 
   @Column({name: 'note', type: 'text', nullable: true})
   note: string | null;
