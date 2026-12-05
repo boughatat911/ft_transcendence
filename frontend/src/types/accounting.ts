@@ -192,3 +192,57 @@ export type InventoryValue = {
   productCount: number;
   value: number;
 };
+
+export type ReportLine = {
+  code: string;
+  label: string;
+  amount: number;
+};
+
+export type CpcReport = {
+  year: number;
+  isProvisional: boolean;
+  stockNote: string;
+  operatingIncome: ReportLine[];
+  operatingIncomeTotal: number;
+  operatingExpenses: ReportLine[];
+  operatingExpensesTotal: number;
+  operatingResult: number;
+  financialIncome: number;
+  financialExpenses: number;
+  financialResult: number;
+  nonCurrentIncome: number;
+  nonCurrentExpenses: number;
+  nonCurrentResult: number;
+  netResult: number;
+};
+
+export type BilanFixedAsset = {
+  code: string;
+  label: string;
+  gross: number;
+  depreciation: number;
+  net: number;
+};
+
+export type BilanReport = {
+  year: number;
+  date: string;
+  isProvisional: boolean;
+  stockNote: string;
+  fixedAssets: BilanFixedAsset[];
+  fixedAssetsTotal: number;
+  currentAssets: ReportLine[];
+  currentAssetsTotal: number;
+  cashAssets: ReportLine[];
+  cashAssetsTotal: number;
+  assetsTotal: number;
+  equity: ReportLine[];
+  equityTotal: number;
+  currentLiabilities: ReportLine[];
+  currentLiabilitiesTotal: number;
+  cashLiabilities: ReportLine[];
+  cashLiabilitiesTotal: number;
+  liabilitiesTotal: number;
+  isBalanced: boolean;
+};

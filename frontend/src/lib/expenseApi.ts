@@ -1,6 +1,8 @@
 import type { ApiExpense, Expense } from "@/types/expense";
 import type {
+  BilanReport,
   CostSummary,
+  CpcReport,
   FinancialSummary,
   FixedAsset,
   InventoryValue,
@@ -138,5 +140,32 @@ export async function fetchInventoryValue(): Promise<InventoryValue> {
     throw new Error("Could not load your inventory value.");
   }
   const data: InventoryValue = await response.json();
+  return data;
+}
+
+export async function fetchStatementYears(): Promise<number[]> {
+  const response = await fetch(`${getApiBase()}/expenses/accounting/statement-years`, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Could not load your accounting years.");
+  }
+  const data: number[] = await response.json();
+  return data;
+}
+
+export async function fetchCpc(year: number): Promise<CpcReport> {
+  const response = await fetch(`${getApiBase()}/expenses/accounting/cpc?year=${year}`, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Could not load the CPC.");
+  }
+  const data: CpcReport = await response.json();
+  return data;
+}
+
+export async function fetchBilan(year: number): Promise<BilanReport> {
+  const response = await fetch(`${getApiBase()}/expenses/accounting/bilan?year=${year}`, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Could not load the Bilan.");
+  }
+  const data: BilanReport = await response.json();
   return data;
 }
