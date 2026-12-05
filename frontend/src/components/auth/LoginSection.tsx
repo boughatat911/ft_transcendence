@@ -8,7 +8,7 @@ export default function LoginSection() {
 
     return (
         <section className="auth-left">
-            <div className="absolute top-0 left-0 w-30 ">
+            <div className="absolute top-0 left-0 w-fit ">
                 <Logo collapsed={false} theme="light" />
             </div>
             <div className="auth-card">
