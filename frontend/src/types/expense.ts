@@ -38,6 +38,7 @@ export type Expense = {
   id: string;
   date: string;
   receiptNumber: string;
+  supplierId?: string;
   supplier: string;
   note: string;
 
@@ -64,6 +65,16 @@ export type Expense = {
   allocations: Allocation[];
 };
 
+export type ApiSupplier = {
+  id: number;
+  name: string;
+};
+
+export type Supplier = {
+  id: string;
+  name: string;
+};
+
 export type ApiCostCenter = {
   id: number;
   name: string;
@@ -80,6 +91,7 @@ export type ApiExpense = {
   id: number;
   date: string;
   receiptNumber: string | null;
+  supplierId: number | null;
   supplier: string | null;
   note: string | null;
   isEquipment: boolean;
@@ -124,6 +136,6 @@ export type ExpenseFormValues = {
   directCenterId: string;
   percentages: SplitPercentages;
   receiptNumber: string;
-  supplier: string;
+  supplierId: string;
   note: string;
 };

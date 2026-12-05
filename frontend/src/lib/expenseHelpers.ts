@@ -65,6 +65,7 @@ export function toExpense(saved: ApiExpense): Expense {
     ...saved,
     id: String(saved.id),
     receiptNumber: saved.receiptNumber || "",
+    supplierId: saved.supplierId === null ? "" : String(saved.supplierId),
     supplier: saved.supplier || "",
     note: saved.note || "",
     categoryId: saved.categoryId === null ? "" : String(saved.categoryId),
@@ -95,7 +96,7 @@ export function getEmptyFormValues(): ExpenseFormValues {
     directCenterId: "",
     percentages: {},
     receiptNumber: "",
-    supplier: "",
+    supplierId: "",
     note: "",
   };
 }
@@ -128,7 +129,7 @@ export function getFormValuesFromExpense(expense: Expense): ExpenseFormValues {
     directCenterId: directCenterId,
     percentages: expense.chargeType === "indirect" ? percentages : {},
     receiptNumber: expense.receiptNumber,
-    supplier: expense.supplier,
+    supplierId: expense.supplierId || "",
     note: expense.note,
   };
 }
