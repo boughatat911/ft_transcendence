@@ -422,6 +422,7 @@ export class SalesService {
                 product_name_cache: product.name,
                 quantity: item.quantity,
                 unit_price: unitPrice,
+                vat_rate: product.vat_rate,
             });
         }
 

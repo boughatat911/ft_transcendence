@@ -39,6 +39,11 @@ export class PurchasesController {
         return this.purchasesService.getSuppliers(payload.id);
     }
 
+    @Get("products")
+    getProducts(@CurrentUser() payload: JWTpayloadtypes) {
+        return this.purchasesService.getProducts(payload.id);
+    }
+
     @Post("suppliers")
     addSupplier(
         @Body() dto: CreateSupplierDto,
