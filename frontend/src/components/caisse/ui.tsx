@@ -55,7 +55,7 @@ export function MoneyInput({
                 value={value}
                 onChange={(event) => {
                     const next = event.target.value.replace(',', '.');
-                    if (/^\d*(\.\d{0,2})?$/.test(next)) onChange(next);
+                    if (/^\d{0,8}(\.\d{0,2})?$/.test(next)) onChange(next);
                 }}
                 placeholder="0.00"
                 className={inputClass}
