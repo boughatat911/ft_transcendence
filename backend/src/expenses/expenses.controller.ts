@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ExpensesService } from './expenses.service.js';
 import { AccountingTradesService } from './accounting-trades.service.js';
+import { AccountingExpensesService } from './accounting-expenses.service.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { CreateCostCenterDto } from './dto/create-cost-center.dto.js';
@@ -18,6 +19,7 @@ export class ExpensesController {
     private readonly expensesService: ExpensesService,
     private readonly usersService: UsersService,
     private readonly accountingTradesService: AccountingTradesService,
+    private readonly accountingExpensesService: AccountingExpensesService,
   ) {}
 
   @Get('categories')
@@ -35,6 +37,13 @@ export class ExpensesController {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
     return this.expensesService.createCategory(dto, organizationId);
+  }
+
+  @Get('accounting/expense-entries')
+  async findExpenseEntries(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingExpensesService.findExpenseEntries(organizationId);
   }
 
   @Get('accounting/trade-entries')

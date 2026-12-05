@@ -38,3 +38,31 @@ export const tradeAccounts = {
   purchasesOfGoods: { code: '6111', name: 'Purchases of goods for resale' },
   salesOfGoods: { code: '7111', name: 'Sales of goods in Morocco' },
 };
+
+// CGNC accounts used by the journal for expenses and equipment.
+export const expenseJournalAccounts = {
+  vatRecoverableOnAssets: { code: '34551', name: 'Recoverable VAT on fixed assets' },
+  salariesPayable: { code: '4432', name: 'Salaries payable' },
+  assetSuppliers: { code: '4481', name: 'Fixed asset suppliers' },
+};
+
+export function findChartAccount(code: string): ChartAccount {
+  const all = [...expenseAccounts, ...equipmentAccounts];
+  const found = all.find((account) => account.code === code);
+  if (found) {
+    return found;
+  }
+  return { code: code, name: 'Unknown account' };
+}
+
+// Depreciation: D 6193 each year / C the 28xxx account linked to the asset.
+export const depreciationExpenseAccount: ChartAccount = { code: '6193', name: 'Depreciation expense' };
+
+export const accumulatedDepreciationAccounts: Record<string, ChartAccount> = {
+  '2332': { code: '28332', name: 'Accumulated depreciation – tools and equipment' },
+  '2340': { code: '28340', name: 'Accumulated depreciation – vehicles' },
+  '2351': { code: '28351', name: 'Accumulated depreciation – office furniture' },
+  '2352': { code: '28352', name: 'Accumulated depreciation – office equipment' },
+  '2355': { code: '28355', name: 'Accumulated depreciation – IT equipment' },
+  '2356': { code: '28356', name: 'Accumulated depreciation – fixtures and fittings' },
+};
