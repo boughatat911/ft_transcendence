@@ -10,6 +10,7 @@ import {
   IsString,
   MaxLength,
   Min,
+  Max,
   ValidateNested,
 } from 'class-validator';
 import { PaymentMethod } from '../payment-method.js';
@@ -55,6 +56,9 @@ export class CreateSaleDto {
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
+  @Max(99_999_999.99, {
+    message: 'Maximum amount is 99 999 999.99 MAD.',
+  })
   payment_amount: number;
 
   @Type(() => Number)
@@ -65,13 +69,13 @@ export class CreateSaleDto {
 }
 
 export class RefundSaleDto {
-    @IsOptional()
-    @IsNumber({ maxDecimalPlaces: 2 })
-    @Min(0.01)
-    amount?: number;
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0.01)
+  amount?: number;
 
-    @IsOptional()
-    @IsString()
-    @MaxLength(255)
-    reason?: string;
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  reason?: string;
 }
