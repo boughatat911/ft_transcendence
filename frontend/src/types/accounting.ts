@@ -17,11 +17,6 @@ export type Account = {
   name: string;
 };
 
-export type DepreciationLink = {
-  assetCode: string;
-  depreciationCode: string;
-};
-
 export type JournalLine = {
   accountCode: string;
   accountName: string;
@@ -54,11 +49,6 @@ export type LedgerAccount = {
   totalDebit: number;
   totalCredit: number;
   balance: number;
-};
-
-export type DepreciationYear = {
-  year: number;
-  amount: number;
 };
 
 export type FixedAsset = {

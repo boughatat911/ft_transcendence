@@ -1,19 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Expense } from "@/types/expense";
-import type { JournalEntry } from "@/types/accounting";
-import { fetchAllExpenses, fetchExpenseEntries, fetchTradeEntries } from "@/lib/expenseApi";
+import type { FixedAsset, JournalEntry } from "@/types/accounting";
+import { fetchExpenseEntries, fetchFixedAssets, fetchTradeEntries } from "@/lib/expenseApi";
 import { getToday } from "@/lib/expenseHelpers";
-import {
-  buildFixedAssets,
-  getDefaultPeriod,
-  getPeriodOptions,
-} from "@/lib/generalAccounting";
+import { getDefaultPeriod, getPeriodOptions } from "@/lib/generalAccounting";
 import GeneralAccountingView from "@/components/accounting/general/GeneralAccountingView";
 
 export default function GeneralAccountingLoader() {
-  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [fixedAssets, setFixedAssets] = useState<FixedAsset[]>([]);
   const [expenseEntries, setExpenseEntries] = useState<JournalEntry[]>([]);
   const [tradeEntries, setTradeEntries] = useState<JournalEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -22,10 +17,10 @@ export default function GeneralAccountingLoader() {
   useEffect(() => {
     async function loadExpenses() {
       try {
-        const allExpenses = await fetchAllExpenses();
         const allExpenseEntries = await fetchExpenseEntries();
         const allTradeEntries = await fetchTradeEntries();
-        setExpenses(allExpenses);
+        const allFixedAssets = await fetchFixedAssets();
+        setFixedAssets(allFixedAssets);
         setExpenseEntries(allExpenseEntries);
         setTradeEntries(allTradeEntries);
       } catch {
@@ -48,7 +43,6 @@ export default function GeneralAccountingLoader() {
   const today = getToday();
   const entries = [...expenseEntries, ...tradeEntries];
   entries.sort((a, b) => a.date.localeCompare(b.date));
-  const fixedAssets = buildFixedAssets(expenses, today);
   const periodOptions = getPeriodOptions(entries.map((entry) => entry.date));
 
   return (
