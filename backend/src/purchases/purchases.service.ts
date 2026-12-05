@@ -10,6 +10,8 @@ import { QueryPurchasesDto, CreateSupplierDto } from "./dto/query-purchases.dto.
 import { CreatePurchaseDto, UpdatePurchaseStatusDto } from "./dto/create-purchase.dto.js";
 import { PurchaseStatus, SaleStatus } from "../utils/enums.js";
 import { Organization } from "../organization/entities/organization.entity.js";
+import { Activity } from "../recent-activities/entities/recent-activity.entity.js";
+
 
 @Injectable()
 export class PurchasesService {
@@ -20,12 +22,14 @@ export class PurchasesService {
         private readonly purchaseItemRepo: Repository<PurchaseItem>,
         @InjectRepository(Supplier)
         private readonly supplierRepo: Repository<Supplier>,
+        @InjectRepository(Activity)
+        private readonly activityRepo: Repository<Activity>,
         @InjectRepository(User)
         private readonly userRepo: Repository<User>,
         @InjectRepository(Sale)
         private readonly saleRepo: Repository<Sale>,
         private readonly dataSource: DataSource,
-    ) {}
+    ) { }
 
     private async getUserWithOrg(userId: number): Promise<{ user: User; orgId: number; org: Organization }> {
         const user = await this.userRepo.findOne({ where: { id: userId } });
@@ -300,6 +304,15 @@ export class PurchasesService {
         });
 
         const saved = await this.supplierRepo.save(supplier);
+        await this.activityRepo.save(
+            this.activityRepo.create({
+                organization_id: orgId,
+                user_id: userId,
+                type: "supplier_added",
+                description: `added a supplier with name "${name}"`,
+                metadata: { supplierId: saved.id },
+            }),
+        );
         return { message: `Supplier "${name}" added successfully`, supplier: saved };
     }
 
@@ -336,7 +349,15 @@ export class PurchasesService {
         });
 
         const saved = await this.purchaseRepo.save(purchase);
-
+        await this.activityRepo.save(
+            this.activityRepo.create({
+                organization_id: orgId,
+                user_id: userId,
+                type: "purchase_created",
+                description: `created a purchase for the product "${purchase.product || "N/A"}" from supplier "${supplier.name}"`,
+                metadata: { purchaseId: saved.id },
+            }),
+        );
         return {
             id: saved.purchase_order_number,
             dbId: saved.id,
@@ -366,6 +387,15 @@ export class PurchasesService {
         purchase.status = status;
         await this.purchaseRepo.save(purchase);
 
+        await this.activityRepo.save(
+            this.activityRepo.create({
+                organization_id: orgId,
+                user_id: userId,
+                type: "purchase_status_updated",
+                description: `updated status of purchase order "${purchase.purchase_order_number}" to "${status}"`,
+                metadata: { purchaseId: purchase.id, newStatus: status },
+            }),
+        );
         return {
             message: `Purchase order marked as ${status}`,
             purchase,

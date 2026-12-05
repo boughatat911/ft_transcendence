@@ -63,7 +63,7 @@ export class RecentActivitiesService {
       order: {
         created_at: 'DESC',
       },
-      take: 10,
+
     });
 
   }
