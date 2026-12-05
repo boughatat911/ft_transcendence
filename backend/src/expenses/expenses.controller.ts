@@ -1,5 +1,14 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ExpensesService } from './expenses.service.js';
+import { AccountingTradesService } from './accounting-trades.service.js';
+import { AccountingExpensesService } from './accounting-expenses.service.js';
+import { OpeningBalanceService } from './opening-balance.service.js';
+import { AccountingFinancialService } from './accounting-financial.service.js';
+import { AccountingCostService } from './accounting-cost.service.js';
+import { StockCountService } from './stock-count.service.js';
+import { AccountingStatementsService } from './accounting-statements.service.js';
+import { CreateStockCountDto } from './dto/create-stock-count.dto.js';
+import { CreateOpeningBalanceDto } from './dto/create-opening-balance.dto.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { CreateCostCenterDto } from './dto/create-cost-center.dto.js';
@@ -16,6 +25,13 @@ export class ExpensesController {
   constructor(
     private readonly expensesService: ExpensesService,
     private readonly usersService: UsersService,
+    private readonly accountingTradesService: AccountingTradesService,
+    private readonly accountingExpensesService: AccountingExpensesService,
+    private readonly openingBalanceService: OpeningBalanceService,
+    private readonly accountingFinancialService: AccountingFinancialService,
+    private readonly accountingCostService: AccountingCostService,
+    private readonly stockCountService: StockCountService,
+    private readonly accountingStatementsService: AccountingStatementsService,
   ) {}
 
   @Get('categories')
@@ -33,6 +49,126 @@ export class ExpensesController {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
     return this.expensesService.createCategory(dto, organizationId);
+  }
+
+  @Get('accounting/expense-entries')
+  async findExpenseEntries(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingExpensesService.findExpenseEntries(organizationId);
+  }
+
+  @Get('accounting/opening-balance')
+  async findOpeningBalance(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.openingBalanceService.findOne(organizationId);
+  }
+
+  @Get('accounting/statement-years')
+  async findStatementYears(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingStatementsService.findYears(organizationId);
+  }
+
+  @Get('accounting/cpc')
+  async findCpc(@Query('year', ParseIntPipe) year: number, @CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingStatementsService.findCpc(organizationId, year);
+  }
+
+  @Get('accounting/bilan')
+  async findBilan(@Query('year', ParseIntPipe) year: number, @CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingStatementsService.findBilan(organizationId, year);
+  }
+
+  @Get('accounting/stock-counts')
+  async findStockCounts(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.stockCountService.findAll(organizationId);
+  }
+
+  @Post('accounting/stock-counts')
+  async createStockCount(@Body() dto: CreateStockCountDto, @CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.stockCountService.create(dto, organizationId);
+  }
+
+  @Get('accounting/inventory-value')
+  async findInventoryValue(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.stockCountService.findInventoryValue(organizationId);
+  }
+
+  @Get('accounting/stock-entries')
+  async findStockEntries(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.stockCountService.findStockEntries(organizationId);
+  }
+
+  @Get('accounting/cost-summary')
+  async findCostSummary(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingCostService.findCostSummary(organizationId);
+  }
+
+  // period: "2026-12" (month), "2026" (year) or empty (all time)
+  @Get('accounting/break-even')
+  async findBreakEven(@Query('period') period: string | undefined, @CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingFinancialService.findBreakEven(organizationId, period || '');
+  }
+
+  @Get('accounting/financial-summary')
+  async findFinancialSummary(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingFinancialService.findFinancialSummary(organizationId);
+  }
+
+  @Get('accounting/opening-entries')
+  async findOpeningEntries(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.openingBalanceService.findOpeningEntries(organizationId);
+  }
+
+  @Post('accounting/opening-balance')
+  async createOpeningBalance(@Body() dto: CreateOpeningBalanceDto, @CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.openingBalanceService.create(dto, organizationId);
+  }
+
+  @Get('accounting/fixed-assets')
+  async findFixedAssets(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingExpensesService.findFixedAssets(organizationId);
+  }
+
+  @Get('accounting/trade-entries')
+  async findTradeEntries(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingTradesService.findTradeEntries(organizationId);
+  }
+
+  @Get('suppliers')
+  async findSuppliers(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.expensesService.findSuppliers(organizationId);
   }
 
   @Get('cost-centers')
