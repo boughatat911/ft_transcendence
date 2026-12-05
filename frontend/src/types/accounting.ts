@@ -173,3 +173,10 @@ export type OpeningBalance = {
   cashAmount: number;
   bankAmount: number;
 };
+
+export type FinancialSummary = {
+  debts: Debt[];
+  supplierDebts: SupplierDebt[];
+  payments: CashPayment[];
+  monthlyCashOut: MonthlyCashOut[];
+};
