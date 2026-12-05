@@ -5,6 +5,7 @@ import type { FindOptionsWhere } from 'typeorm';
 import { Expense } from './entities/expense.entity.js';
 import { ExpenseCategory } from './entities/expense-category.entity.js';
 import { CostCenter } from './entities/cost-center.entity.js';
+import { Supplier } from '../inventory/entities/supplier.entity.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { CreateCostCenterDto } from './dto/create-cost-center.dto.js';
@@ -38,6 +39,8 @@ export class ExpensesService {
     private readonly categoriesRepository: Repository<ExpenseCategory>,
     @InjectRepository(CostCenter)
     private readonly costCentersRepository: Repository<CostCenter>,
+    @InjectRepository(Supplier)
+    private readonly suppliersRepository: Repository<Supplier>,
   ) {}
 
   async findCategories(organizationId: number) {
@@ -148,6 +151,14 @@ export class ExpensesService {
     if (date.slice(0, 7) !== currentMonth) {
       throw new ConflictException('This expense belongs to a closed month');
     }
+  }
+
+  findSuppliers(organizationId: number) {
+    return this.suppliersRepository.find({
+      select: { id: true, name: true },
+      where: { organization_id: organizationId },
+      order: { name: 'ASC' },
+    });
   }
 
   private isDuplicate(error: unknown): boolean {
@@ -291,6 +302,20 @@ export class ExpensesService {
       accountCode = category.accountCode;
     }
 
+    let supplierId: number | null = null;
+    let supplierName: string | null = null;
+    if (dto.supplierId) {
+      const supplier = await this.suppliersRepository.findOneBy({
+        id: dto.supplierId,
+        organization_id: organizationId,
+      });
+      if (supplier === null) {
+        throw new BadRequestException('This supplier does not exist');
+      }
+      supplierId = supplier.id;
+      supplierName = supplier.name;
+    }
+
     const vatAmount = Math.round(dto.amountHT * dto.vatRate) / 100;
     const amountTTC = Math.round((dto.amountHT + vatAmount) * 100) / 100;
     const costAmount = dto.vatDeductible ? dto.amountHT : amountTTC;
@@ -317,7 +342,8 @@ export class ExpensesService {
     return {
       date: dto.date,
       receiptNumber: dto.receiptNumber || null,
-      supplier: dto.supplier || null,
+      supplierId: supplierId,
+      supplier: supplierName,
       note: dto.note || null,
       categoryId: categoryId,
       categoryName: categoryName,

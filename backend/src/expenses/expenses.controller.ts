@@ -35,6 +35,13 @@ export class ExpensesController {
     return this.expensesService.createCategory(dto, organizationId);
   }
 
+  @Get('suppliers')
+  async findSuppliers(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.expensesService.findSuppliers(organizationId);
+  }
+
   @Get('cost-centers')
   async findCostCenters(@CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
