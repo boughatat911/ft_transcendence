@@ -43,17 +43,9 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-
-
 const itr = Inter({
   subsets: ["latin"],
 });
-
-
-
-
-
-
 
 export default function DashboardPage() {
   const [st, setst] = useState("revenue");
@@ -98,11 +90,14 @@ export default function DashboardPage() {
       setRefresh(false);
     }
     getActivity();
+    const interval = setInterval(getActivity, 5000);
+    console.log("here");
+    return () => clearInterval(interval);
 
   }, [refresh]);
 
 
-  console.log("activity ", actvity);
+  // console.log("activity ", actvity);
   const [data, setData] = useState(d1);
 
   const cont = useContext(AuthContext);
@@ -124,10 +119,9 @@ export default function DashboardPage() {
         console.error(error);
       }
     }
-    console.log("fetched");
     getData();
   }, [d]);
-  console.log(data, user);
+  // console.log(data, user);
   const firstname: string = (user.FullName.split(' '))[0];
   const realDAta = firstname.at(0)?.toUpperCase() + firstname.slice(1);
   const chartValues = data.profitchart.map((item) =>
@@ -137,6 +131,13 @@ export default function DashboardPage() {
   const maxValue = Math.max(...chartValues, 0);
   const yAxisMax = maxValue === 0 ? 10 : maxValue * 1.15;
   // const chartData: chartData[] = data.profitchart
+
+
+  // id: number;
+  // name: string;
+  // stock_quantity: number;
+  // minimum_stock: number;
+  const lowStockProducts = [{ id: -1, name: "product's name", stock_quantity: 0, minimum_stock: 0 }, ...data.lowStock.array];
   return (
     <>
       <div className={"page-header " + itr}>
@@ -144,14 +145,6 @@ export default function DashboardPage() {
           <div>
             <h1>Good evening {realDAta}</h1>
             <p>Here's what's happening with your business today.</p>
-          </div>
-          <div className="flex sm:justify-between gap-4 items-center justify-end">
-            <button
-              className="w-20 rounded-sm h-9 sm:w-23 sm:h-8 text-sm sm:text-md bg-white shadow-sm border border-slate-200 transition ease-out duration-500 hover:bg-[#eee] flex items-center justify-center gap-1 sm:gap-2"
-            >
-              <Download size={14} />
-              Export
-            </button>
           </div>
         </div>
       </div>
@@ -183,7 +176,7 @@ export default function DashboardPage() {
           ))}
         </div>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-          <div className="col-span-1 md:col-span-3 p-3 bg-white shadow-sm border border-slate-200 rounded-lg">
+          <div className="col-span-2 md:col-span-3 p-3 bg-white shadow-sm border border-slate-200 rounded-lg">
             <div className="flex justify-between items-center">
               <div>
                 <h4 className="text-lg font-semibold">Sales Overview</h4>
@@ -276,7 +269,7 @@ export default function DashboardPage() {
               </ChartContainer>
             </div>
           </div>
-          <div className="col-span-1 lg:col-span-2 p-3 bg-white shadow-sm border border-slate-200 rounded-lg ">
+          <div className="col-span-2 lg:col-span-2 p-3 bg-white shadow-sm border border-slate-200 rounded-lg ">
             <div className="flex justify-between items-center">
               <div className="">
                 <h4 className="text-lg font-semibold">best selling products</h4>
@@ -309,7 +302,7 @@ export default function DashboardPage() {
               <div className="">
                 <h4 className="text-lg font-semibold">Low Stock</h4>
                 <p className="text-xs text-muted-foreground">
-                  {data.lowStock.array.length.toString() + " "} products below minimum
+                  {lowStockProducts.length.toString() + " "} products below minimum
                 </p>
               </div>
               <div className="text-xs  font-semibold">
@@ -318,20 +311,22 @@ export default function DashboardPage() {
             </div>
             <div className="mt-4">
               <ul className="divide-y divide-slate-200">
-                {data.lowStock.array.map((item) => (
+                {lowStockProducts.map((item) => (
                   <li key={item.id} className="py-2 flex flex-col items-stretch">
                     <div className="w-full flex justify-between items-center px-2 py-1 rounded-md">
                       <span className="text-sm">{item.name}</span>
                       <span className="text-sm text-muted-foreground">
-                        {item.stock_quantity}/{item.minimum_stock}
+                        {item.id !== -1 ? `${item.stock_quantity}/${item.minimum_stock}` : "stock / minimum".toUpperCase()}
                       </span>
                     </div>
 
                     <div className="w-full">
-                      <Range
-                        stock={item.stock_quantity}
-                        maxStock={item.minimum_stock}
-                      />
+                      {item.id !== -1 && (
+                        <Range
+                          stock={item.stock_quantity}
+                          maxStock={item.minimum_stock}
+                        />
+                      )}
                     </div>
                   </li>
                 ))}
@@ -345,13 +340,18 @@ export default function DashboardPage() {
                 <p className="text-xs text-muted-foreground">Latest updates and actions</p>
               </div>
               <div className="">
-                <RefreshCw
-                  color="#9063e1" />
+                <button
+                  onClick={() => setRefresh(true)}
+                  className="cursor-pointer rounded-md p-1 transition ease-out duration-500 hover:bg-[#eee] flex items-center justify-center gap-1 sm:gap-2"
+                >
+                  <RefreshCw
+                    color="#9063e1" />
+                </button>
               </div>
             </div>
             <div className="mt-4">
               <ul className="divide-y divide-slate-200">
-                {actvity && actvity.length > 0 ? actvity.map((item) => (
+                {actvity && actvity.length > 0 ? actvity.slice(0, 4).map((item) => (
                   <li key={item.id} className="py-2 flex flex-col items-stretch">
                     <div className="w-full flex justify-between items-center px-2 py-1 rounded-md">
                       <span className="text-sm">
