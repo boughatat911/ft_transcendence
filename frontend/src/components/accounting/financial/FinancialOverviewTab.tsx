@@ -7,6 +7,7 @@ import DebtList from "@/components/accounting/financial/DebtList";
 type FinancialOverviewTabProps = {
   overdueTotal: number;
   dueSoonTotal: number;
+  moneyIn: number;
   paidOut: number;
   fixedCosts: number;
   upcomingDebts: Debt[];
@@ -15,13 +16,14 @@ type FinancialOverviewTabProps = {
 export default function FinancialOverviewTab({
   overdueTotal,
   dueSoonTotal,
+  moneyIn,
   paidOut,
   fixedCosts,
   upcomingDebts,
 }: FinancialOverviewTabProps) {
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <StatCard
           title="Late payments"
           value={formatMoney(overdueTotal)}
@@ -31,6 +33,11 @@ export default function FinancialOverviewTab({
           title="To pay in the next 30 days"
           value={formatMoney(dueSoonTotal)}
           hint="Unpaid bills coming due"
+        />
+        <StatCard
+          title="Money in this period"
+          value={formatMoney(moneyIn)}
+          hint="Paid by customers, VAT included, refunds taken off"
         />
         <StatCard
           title="Money out this period"
