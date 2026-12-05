@@ -1,4 +1,4 @@
-import { IsBoolean, IsEnum, IsIn, IsNotEmpty, IsNumber, IsOptional, IsString, Min, MaxLength } from "class-validator";
+import { IsBoolean, IsEnum, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Min, MaxLength } from "class-validator";
 import { PurchaseStatus } from "../../utils/enums.js";
 
 export class CreatePurchaseDto {
@@ -10,6 +10,11 @@ export class CreatePurchaseDto {
     @IsString()
     @MaxLength(100, { message: "Product name must be at most 100 characters" })
     product: string;
+
+    @IsOptional()
+    @IsInt()
+    @Min(1)
+    productId?: number;
 
     @IsNumber()
     @Min(1)

@@ -108,7 +108,7 @@ export default function ProductForm({ product, categories, onSaved, onClose }: P
                         </label>
                         {(
                             [
-                                ['purchase', 'Purchase price (MAD)'],
+                                ['purchase', 'Purchase price without VAT (MAD)'],
                                 ['selling', 'Selling price (MAD)']
                             ] as const
                         ).map(([key, label]) => (

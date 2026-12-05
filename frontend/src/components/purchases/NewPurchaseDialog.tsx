@@ -12,14 +12,17 @@ import {
 } from "@/components/ui/dialog";
 import type { Purchase } from "./types";
 
+type StockProduct = { id: number; name: string; stock: number };
+
 type Props = {
   open: boolean;
   onClose: () => void;
   onAddPurchase: (purchase: Purchase) => void;
   suppliers: string[];
+  products: StockProduct[];
 };
 
-export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppliers }: Props) {
+export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppliers, products }: Props) {
   const [supplier, setSupplier] = useState(() => {
     const validSuppliers = suppliers.filter(s => s !== "All suppliers");
     return validSuppliers[0] || "";
@@ -46,11 +49,9 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
       newErrors.supplier = "Supplier name must be at most 150 characters.";
     }
 
-    const productTrimmed = product.trim();
-    if (productTrimmed.length === 0) {
-      newErrors.product = "Product name is required.";
-    } else if (productTrimmed.length > 100) {
-      newErrors.product = "Product name must be at most 100 characters.";
+    const chosenProduct = products.find((p) => String(p.id) === product);
+    if (!chosenProduct) {
+      newErrors.product = "Choose a product from your inventory.";
     }
 
     const numItems = Number(items);
@@ -77,12 +78,13 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
 
     setErrors(newErrors);
 
-    if (Object.keys(newErrors).length === 0) {
+    if (Object.keys(newErrors).length === 0 && chosenProduct) {
       const initials = supplierTrimmed.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
       const newPurchase: Purchase = {
         id: `#PO-${Math.floor(1000 + Math.random() * 9000)}`,
         supplier: supplierTrimmed,
-        product: productTrimmed,
+        product: chosenProduct.name,
+        productId: chosenProduct.id,
         initials,
         date: "Today",
         items: numItems,
@@ -168,16 +170,22 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">Product</label>
-              <input
-                type="text"
+              <select
                 value={product}
                 onChange={(e) => {
                   setProduct(e.target.value);
                   if (errors.product) setErrors(p => ({ ...p, product: "" }));
                 }}
-                placeholder="e.g. Office supplies, Electronics, etc."
-                className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
-              />
+                className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
+              >
+                <option value="">Choose a product...</option>
+                {products.map((p) => (
+                  <option key={p.id} value={String(p.id)}>{p.name} (in stock: {p.stock})</option>
+                ))}
+              </select>
+              {products.length === 0 && (
+                <p className="mt-1 text-xs text-slate-500">No products yet: add the product in Inventory first.</p>
+              )}
               {errors.product && <p className="mt-1 text-xs text-red-600">{errors.product}</p>}
             </div>
 
