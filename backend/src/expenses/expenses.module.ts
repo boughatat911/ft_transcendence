@@ -8,15 +8,17 @@ import { Supplier } from '../inventory/entities/supplier.entity.js';
 import { Sale } from '../sales/entities/sale.entity.js';
 import { Refund } from '../sales/entities/refund.entity.js';
 import { Purchase } from '../purchases/entities/purchase.entity.js';
+import { OpeningBalance } from './entities/opening-balance.entity.js';
 import { ExpensesService } from './expenses.service.js';
 import { ExpensesController } from './expenses.controller.js';
 import { AccountingTradesService } from './accounting-trades.service.js';
 import { AccountingExpensesService } from './accounting-expenses.service.js';
+import { OpeningBalanceService } from './opening-balance.service.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Expense, ExpenseAllocation, ExpenseCategory, CostCenter, Supplier, Sale, Refund, Purchase])],
+  imports: [TypeOrmModule.forFeature([Expense, ExpenseAllocation, ExpenseCategory, CostCenter, Supplier, Sale, Refund, Purchase, OpeningBalance])],
   controllers: [ExpensesController],
-  providers: [ExpensesService, AccountingTradesService, AccountingExpensesService],
+  providers: [ExpensesService, AccountingTradesService, AccountingExpensesService, OpeningBalanceService],
 })
 
 export class ExpensesModule {}

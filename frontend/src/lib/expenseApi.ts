@@ -1,5 +1,5 @@
 import type { ApiExpense, Expense } from "@/types/expense";
-import type { FixedAsset, JournalEntry } from "@/types/accounting";
+import type { FixedAsset, JournalEntry, OpeningBalance } from "@/types/accounting";
 import { getApiBase } from "@/utils/api";
 import { toExpense } from "@/lib/expenseHelpers";
 
@@ -59,5 +59,20 @@ export async function fetchFixedAssets(): Promise<FixedAsset[]> {
     throw new Error("Could not load your equipment.");
   }
   const data: FixedAsset[] = await response.json();
+  return data;
+}
+
+// Returns null when the shop has not entered its starting balances yet.
+export async function fetchOpeningBalance(): Promise<OpeningBalance | null> {
+  const response = await fetch(`${getApiBase()}/expenses/accounting/opening-balance`, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Could not load your starting balances.");
+  }
+  // NEW CONCEPT: response.text() — reads the raw answer; the server sends an empty body when there is no row yet.
+  const text = await response.text();
+  if (text === "") {
+    return null;
+  }
+  const data: OpeningBalance = JSON.parse(text);
   return data;
 }
