@@ -180,3 +180,15 @@ export type CostSummary = {
   costLines: CostLine[];
   excludedCharges: ExcludedCharge[];
 };
+
+export type StockCount = {
+  id: number;
+  countDate: string;
+  stockValue: number;
+};
+
+export type InventoryValue = {
+  date: string;
+  productCount: number;
+  value: number;
+};
