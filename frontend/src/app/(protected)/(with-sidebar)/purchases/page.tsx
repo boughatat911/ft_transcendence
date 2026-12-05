@@ -206,6 +206,10 @@ export default function PurchasesPage() {
           items: newPur.items,
           total: newPur.total,
           status: newPur.status.toLowerCase(),
+          vatRate: newPur.vatRate,
+          vatDeductible: newPur.vatDeductible,
+          paymentMethod: newPur.paymentMethod,
+          dueDate: newPur.dueDate,
         }),
       });
 

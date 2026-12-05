@@ -7,6 +7,10 @@ export type Purchase = {
   items: number;
   total: number;
   status: "Paid" | "Pending";
+  vatRate?: number;
+  vatDeductible?: boolean;
+  paymentMethod?: string;
+  dueDate?: string;
 };
 
 export type TopSupplier = {

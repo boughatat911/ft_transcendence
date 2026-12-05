@@ -333,6 +333,10 @@ export class PurchasesService {
             total: dto.total,
             items_count: dto.items,
             due_date: dto.dueDate ? new Date(dto.dueDate) : null,
+            vat_rate: dto.vatRate ?? null,
+            vat_deductible: dto.vatDeductible ?? null,
+            payment_method: dto.paymentMethod ?? null,
+            paid_at: dto.status === PurchaseStatus.PAID ? new Date() : null,
         });
 
         const saved = await this.purchaseRepo.save(purchase);
@@ -364,6 +368,12 @@ export class PurchasesService {
         if (!purchase) throw new NotFoundException(`Purchase order ${orderIdentifier} not found`);
 
         purchase.status = status;
+        if (status === PurchaseStatus.PAID && !purchase.paid_at) {
+            purchase.paid_at = new Date();
+        }
+        if (status !== PurchaseStatus.PAID) {
+            purchase.paid_at = null;
+        }
         await this.purchaseRepo.save(purchase);
 
         return {
