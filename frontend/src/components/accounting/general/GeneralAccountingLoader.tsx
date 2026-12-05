@@ -3,11 +3,10 @@
 import { useEffect, useState } from "react";
 import type { Expense } from "@/types/expense";
 import type { JournalEntry } from "@/types/accounting";
-import { fetchAllExpenses, fetchTradeEntries } from "@/lib/expenseApi";
+import { fetchAllExpenses, fetchExpenseEntries, fetchTradeEntries } from "@/lib/expenseApi";
 import { getToday } from "@/lib/expenseHelpers";
 import {
   buildFixedAssets,
-  buildJournalEntries,
   getDefaultPeriod,
   getPeriodOptions,
 } from "@/lib/generalAccounting";
@@ -15,6 +14,7 @@ import GeneralAccountingView from "@/components/accounting/general/GeneralAccoun
 
 export default function GeneralAccountingLoader() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [expenseEntries, setExpenseEntries] = useState<JournalEntry[]>([]);
   const [tradeEntries, setTradeEntries] = useState<JournalEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -23,8 +23,10 @@ export default function GeneralAccountingLoader() {
     async function loadExpenses() {
       try {
         const allExpenses = await fetchAllExpenses();
+        const allExpenseEntries = await fetchExpenseEntries();
         const allTradeEntries = await fetchTradeEntries();
         setExpenses(allExpenses);
+        setExpenseEntries(allExpenseEntries);
         setTradeEntries(allTradeEntries);
       } catch {
         setLoadError("Could not load your expenses.");
@@ -44,7 +46,6 @@ export default function GeneralAccountingLoader() {
   }
 
   const today = getToday();
-  const expenseEntries = buildJournalEntries(expenses, today);
   const entries = [...expenseEntries, ...tradeEntries];
   entries.sort((a, b) => a.date.localeCompare(b.date));
   const fixedAssets = buildFixedAssets(expenses, today);

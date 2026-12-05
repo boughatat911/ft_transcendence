@@ -6,6 +6,7 @@ import { Refund } from '../sales/entities/refund.entity.js';
 import { Purchase } from '../purchases/entities/purchase.entity.js';
 import { PurchaseStatus } from '../utils/enums.js';
 import { ChartAccount, tradeAccounts } from './chart-of-accounts.js';
+import { JournalEntry, credit, debit, toDay } from './journal.js';
 
 // TEMPORARY RULES until sales and purchases store VAT, payment method and payment date:
 // 1. Prices include 20% VAT.
@@ -14,40 +15,10 @@ import { ChartAccount, tradeAccounts } from './chart-of-accounts.js';
 // 4. A purchase is paid by bank transfer.
 const ASSUMED_VAT_RATE = 20;
 
-type JournalLine = {
-  accountCode: string;
-  accountName: string;
-  debit: number;
-  credit: number;
-};
-
-type JournalEntry = {
-  id: string;
-  date: string;
-  reference: string;
-  label: string;
-  lines: JournalLine[];
-};
-
-function toDay(value: Date | string): string {
-  if (value instanceof Date) {
-    return value.toISOString().slice(0, 10);
-  }
-  return String(value).slice(0, 10);
-}
-
 function splitTTC(amountTTC: number) {
   const amountHT = Math.round(((amountTTC * 100) / (100 + ASSUMED_VAT_RATE)) * 100) / 100;
   const vatAmount = Math.round((amountTTC - amountHT) * 100) / 100;
   return { amountHT: amountHT, vatAmount: vatAmount, amountTTC: amountTTC };
-}
-
-function debit(account: ChartAccount, amount: number): JournalLine {
-  return { accountCode: account.code, accountName: account.name, debit: amount, credit: 0 };
-}
-
-function credit(account: ChartAccount, amount: number): JournalLine {
-  return { accountCode: account.code, accountName: account.name, debit: 0, credit: amount };
 }
 
 function getMoneyAccount(salePaymentMethod: string): ChartAccount {

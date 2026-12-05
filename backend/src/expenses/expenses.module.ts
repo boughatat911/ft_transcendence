@@ -11,11 +11,12 @@ import { Purchase } from '../purchases/entities/purchase.entity.js';
 import { ExpensesService } from './expenses.service.js';
 import { ExpensesController } from './expenses.controller.js';
 import { AccountingTradesService } from './accounting-trades.service.js';
+import { AccountingExpensesService } from './accounting-expenses.service.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Expense, ExpenseAllocation, ExpenseCategory, CostCenter, Supplier, Sale, Refund, Purchase])],
   controllers: [ExpensesController],
-  providers: [ExpensesService, AccountingTradesService],
+  providers: [ExpensesService, AccountingTradesService, AccountingExpensesService],
 })
 
 export class ExpensesModule {}

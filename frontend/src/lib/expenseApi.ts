@@ -43,3 +43,12 @@ export async function fetchTradeEntries(): Promise<JournalEntry[]> {
   const data: JournalEntry[] = await response.json();
   return data;
 }
+
+export async function fetchExpenseEntries(): Promise<JournalEntry[]> {
+  const response = await fetch(`${getApiBase()}/expenses/accounting/expense-entries`, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Could not load your accounting entries.");
+  }
+  const data: JournalEntry[] = await response.json();
+  return data;
+}
