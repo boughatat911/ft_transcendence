@@ -25,3 +25,16 @@ export const equipmentAccounts: ChartAccount[] = [
   { code: '2355', name: 'IT equipment' },
   { code: '2356', name: 'Fixtures and fittings' },
 ];
+
+// CGNC accounts used by the journal for sales, purchases of goods and payments.
+// Fixed by law: never chosen by the user.
+export const tradeAccounts = {
+  customers: { code: '3421', name: 'Customers' },
+  vatRecoverable: { code: '34552', name: 'Recoverable VAT on expenses' },
+  suppliers: { code: '4411', name: 'Suppliers' },
+  vatCharged: { code: '4455', name: 'VAT charged on sales' },
+  bank: { code: '5141', name: 'Bank' },
+  cash: { code: '5161', name: 'Cash' },
+  purchasesOfGoods: { code: '6111', name: 'Purchases of goods for resale' },
+  salesOfGoods: { code: '7111', name: 'Sales of goods in Morocco' },
+};

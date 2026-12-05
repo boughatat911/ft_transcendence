@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { Expense } from "@/types/expense";
-import { fetchAllExpenses } from "@/lib/expenseApi";
+import type { JournalEntry } from "@/types/accounting";
+import { fetchAllExpenses, fetchTradeEntries } from "@/lib/expenseApi";
 import { getToday } from "@/lib/expenseHelpers";
 import {
   buildFixedAssets,
@@ -14,6 +15,7 @@ import GeneralAccountingView from "@/components/accounting/general/GeneralAccoun
 
 export default function GeneralAccountingLoader() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [tradeEntries, setTradeEntries] = useState<JournalEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
@@ -21,7 +23,9 @@ export default function GeneralAccountingLoader() {
     async function loadExpenses() {
       try {
         const allExpenses = await fetchAllExpenses();
+        const allTradeEntries = await fetchTradeEntries();
         setExpenses(allExpenses);
+        setTradeEntries(allTradeEntries);
       } catch {
         setLoadError("Could not load your expenses.");
       } finally {
@@ -40,7 +44,9 @@ export default function GeneralAccountingLoader() {
   }
 
   const today = getToday();
-  const entries = buildJournalEntries(expenses, today);
+  const expenseEntries = buildJournalEntries(expenses, today);
+  const entries = [...expenseEntries, ...tradeEntries];
+  entries.sort((a, b) => a.date.localeCompare(b.date));
   const fixedAssets = buildFixedAssets(expenses, today);
   const periodOptions = getPeriodOptions(entries.map((entry) => entry.date));
 
