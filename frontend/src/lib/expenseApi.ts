@@ -1,5 +1,5 @@
 import type { ApiExpense, Expense } from "@/types/expense";
-import type { FixedAsset, JournalEntry, OpeningBalance } from "@/types/accounting";
+import type { FinancialSummary, FixedAsset, JournalEntry, OpeningBalance } from "@/types/accounting";
 import { getApiBase } from "@/utils/api";
 import { toExpense } from "@/lib/expenseHelpers";
 
@@ -83,5 +83,15 @@ export async function fetchOpeningEntries(): Promise<JournalEntry[]> {
     throw new Error("Could not load your opening entry.");
   }
   const data: JournalEntry[] = await response.json();
+  return data;
+}
+
+// The server only sends the month ("2026-12"); the readable label is added on the page.
+export async function fetchFinancialSummary(): Promise<FinancialSummary> {
+  const response = await fetch(`${getApiBase()}/expenses/accounting/financial-summary`, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Could not load your financial summary.");
+  }
+  const data: FinancialSummary = await response.json();
   return data;
 }
