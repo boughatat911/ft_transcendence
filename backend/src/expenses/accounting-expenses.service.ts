@@ -113,6 +113,45 @@ export class AccountingExpensesService {
     return entries;
   }
 
+  // The fixed-assets table: each equipment with its depreciation up to today.
+  async findFixedAssets(organizationId: number) {
+    const equipment = await this.expensesRepository.find({
+      where: { organizationId: organizationId, isEquipment: true },
+      order: { date: 'ASC' },
+    });
+
+    const today = new Date().toISOString().slice(0, 10);
+    const currentYear = Number(today.slice(0, 4));
+
+    return equipment.map((expense) => {
+      const schedule = getDepreciationSchedule(expense);
+
+      let thisYearDepreciation = 0;
+      let accumulated = 0;
+      for (const item of schedule) {
+        if (item.year === currentYear) {
+          thisYearDepreciation = item.amount;
+        }
+        if (`${item.year}-12-31` <= today) {
+          accumulated = accumulated + item.amount;
+        }
+      }
+
+      return {
+        id: String(expense.id),
+        name: getLabel(expense),
+        accountCode: expense.accountCode,
+        purchaseDate: toDay(expense.date),
+        cost: expense.costAmount,
+        usefulLifeYears: expense.usefulLifeYears,
+        yearlyDepreciation: roundMoney(expense.costAmount / expense.usefulLifeYears),
+        thisYearDepreciation: thisYearDepreciation,
+        accumulatedDepreciation: roundMoney(accumulated),
+        netValue: roundMoney(expense.costAmount - accumulated),
+      };
+    });
+  }
+
   // Expense: D expense or equipment account (cost) / D VAT recoverable (if deductible) / C debt account (TTC).
   private buildPurchaseEntry(expense: Expense): JournalEntry {
     const lines: JournalLine[] = [debit(findChartAccount(expense.accountCode), expense.costAmount)];

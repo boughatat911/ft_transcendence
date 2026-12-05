@@ -1,4 +1,4 @@
-import type { Account, DepreciationLink } from "@/types/accounting";
+import type { Account } from "@/types/accounting";
 
 export const chartOfAccounts: Account[] = [
   { code: "2332", name: "Tools and equipment" },
@@ -32,13 +32,4 @@ export const chartOfAccounts: Account[] = [
   { code: "618", name: "Other operating expenses" },
   { code: "6193", name: "Depreciation expense" },
   { code: "6583", name: "Fines and penalties" },
-];
-
-export const depreciationLinks: DepreciationLink[] = [
-  { assetCode: "2332", depreciationCode: "28332" },
-  { assetCode: "2340", depreciationCode: "28340" },
-  { assetCode: "2351", depreciationCode: "28351" },
-  { assetCode: "2352", depreciationCode: "28352" },
-  { assetCode: "2355", depreciationCode: "28355" },
-  { assetCode: "2356", depreciationCode: "28356" },
 ];
