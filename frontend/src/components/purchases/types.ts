@@ -7,6 +7,7 @@ export type Purchase = {
   items: number;
   total: number;
   status: "Paid" | "Pending";
+  productId?: number;
   vatRate?: number;
   vatDeductible?: boolean;
   paymentMethod?: string;
