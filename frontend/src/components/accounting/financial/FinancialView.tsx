@@ -102,6 +102,7 @@ export default function FinancialView({
           variableGroups={groupCostsByAccount(periodLines, "variable")}
           fixedCosts={fixedCosts}
           variableCosts={variableCosts}
+          period={period}
         />
       )}
     </div>

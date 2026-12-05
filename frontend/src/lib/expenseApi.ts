@@ -1,6 +1,7 @@
 import type { ApiExpense, Expense } from "@/types/expense";
 import type {
   BilanReport,
+  BreakEven,
   CostSummary,
   CpcReport,
   FinancialSummary,
@@ -167,5 +168,17 @@ export async function fetchBilan(year: number): Promise<BilanReport> {
     throw new Error("Could not load the Bilan.");
   }
   const data: BilanReport = await response.json();
+  return data;
+}
+
+// period: "2026-12" (a month), "2026" (a year) or "" (all time)
+export async function fetchBreakEven(period: string): Promise<BreakEven> {
+  const response = await fetch(`${getApiBase()}/expenses/accounting/break-even?period=${period}`, {
+    credentials: "include",
+  });
+  if (!response.ok) {
+    throw new Error("Could not load the break-even point.");
+  }
+  const data: BreakEven = await response.json();
   return data;
 }
