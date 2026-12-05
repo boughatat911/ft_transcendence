@@ -6,14 +6,14 @@ import Logo from "../logo/logo";
 import { useApiCall } from "@/lib/APICall";
 
 const validatePhoneField = (phoneValue: string): string | undefined => {
-    const trimmed = phoneValue.trim();
-    if (trimmed.length === 0) return undefined;
-    if (trimmed.length !== 13) return "Enter a valid phone number, example: +212XXXXXXXXX";
-    const regionPhone = trimmed.slice(0, 4);
-    const numbers = trimmed.slice(4, trimmed.length);
-    if (regionPhone !== "+212" || !/^\d{9}$/.test(numbers)) return "Enter a valid phone number, example: +212XXXXXXXXX";
-    return undefined;
-  };
+  const trimmed = phoneValue.trim();
+  if (trimmed.length === 0) return undefined;
+  if (trimmed.length !== 13) return "Enter a valid phone number, example: +212XXXXXXXXX";
+  const regionPhone = trimmed.slice(0, 4);
+  const numbers = trimmed.slice(4, trimmed.length);
+  if (regionPhone !== "+212" || !/^\d{9}$/.test(numbers)) return "Enter a valid phone number, example: +212XXXXXXXXX";
+  return undefined;
+};
 
 
 export default function CreateOrganizationPage() {
@@ -38,7 +38,7 @@ export default function CreateOrganizationPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-   const apiCall = useApiCall();
+  const apiCall = useApiCall();
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const { name, value } = e.target;
@@ -69,9 +69,9 @@ export default function CreateOrganizationPage() {
     }
 
     const phoneError = validatePhoneField(phoneNumber);
-      if (phoneError) {
-        setError(phoneError);
-        return;
+    if (phoneError) {
+      setError(phoneError);
+      return;
     }
 
     setLoading(true);
@@ -125,7 +125,6 @@ export default function CreateOrganizationPage() {
 
     <main className="min-h-screen bg-[#F8F9FC] px-4 py-10">
       <div className="mx-auto w-full max-w-xl">
-        {/* Header */}
         <div className="mb-8 text-center">
           <Logo collapsed={false} theme="light" />
 
@@ -139,7 +138,6 @@ export default function CreateOrganizationPage() {
           </p>
         </div>
 
-        {/* Form card */}
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-7">
             <h2 className="text-lg font-semibold text-[#141827]">

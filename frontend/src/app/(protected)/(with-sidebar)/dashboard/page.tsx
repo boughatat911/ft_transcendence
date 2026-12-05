@@ -6,7 +6,6 @@ import { PackagePlus } from "lucide-react";
 import StatisticCard from "@/components/sales/StatisticCard";
 
 import {
-  Download,
   RefreshCw,
 } from "lucide-react";
 
@@ -21,14 +20,13 @@ import {
 import { AuthContext } from "@/contexts/AuthContext";
 import { FilterTabsProps } from "@/components/sales/FilterTabs";
 import Link from "next/link";
-import { Data } from "@/types/dashboard";
+import { Data, Activity } from "@/types/dashboard";
 import PieActiveArc from "@/components/dashboard/CircularGraph";
 import EmptyState from "@/components/dashboard/NoProducts";
 import Tabs from "@/components/dashboard/Tabs";
 import { Range } from "@/components/dashboard/Range";
 import { buttons, buttons2, Stats } from "@/data/dashboard";
 import { useApiCall } from "@/lib/APICall";
-import { Activity } from "@/types/accounting";
 import { refresh } from "next/dist/server/web/spec-extension/revalidate";
 
 
@@ -46,6 +44,24 @@ const chartConfig = {
 const itr = Inter({
   subsets: ["latin"],
 });
+
+const getRelativeTime = (date: string) => {
+  const now = new Date();
+  const createdAt = new Date(date);
+
+  const diff = Math.floor((now.getTime() - createdAt.getTime()) / 1000);
+
+  if (diff < 60) return "Just now";
+
+  const minutes = Math.floor(diff / 60);
+  if (minutes < 60) return `${minutes} minutes ago`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hours ago`;
+
+  const days = Math.floor(hours / 24);
+  return `${days} days ago`;
+};
 
 export default function DashboardPage() {
   const [st, setst] = useState("revenue");
@@ -137,7 +153,7 @@ export default function DashboardPage() {
   // name: string;
   // stock_quantity: number;
   // minimum_stock: number;
-  const lowStockProducts = [{ id: -1, name: "product's name", stock_quantity: 0, minimum_stock: 0 }, ...data.lowStock.array];
+  const lowStockProducts = [{ id: -1, name: "Product's Name", stock_quantity: 0, minimum_stock: 0 }, ...data.lowStock.array];
   return (
     <>
       <div className={"page-header " + itr}>
@@ -272,9 +288,9 @@ export default function DashboardPage() {
           <div className="col-span-2 lg:col-span-2 p-3 bg-white shadow-sm border border-slate-200 rounded-lg ">
             <div className="flex justify-between items-center">
               <div className="">
-                <h4 className="text-lg font-semibold">best selling products</h4>
+                <h4 className="text-lg font-semibold">Best selling products</h4>
                 <p className="text-xs text-muted-foreground">
-                  best selling products in your inventory
+                  Best selling products in your inventory
                 </p>
               </div>
               <div className="text-xs  font-semibold">
@@ -330,6 +346,7 @@ export default function DashboardPage() {
                     </div>
                   </li>
                 ))}
+
               </ul>
             </div>
           </div>
@@ -358,11 +375,19 @@ export default function DashboardPage() {
                         {item.user.FullName === user.FullName ? "You " : item.user.FullName + " "}
                         {item.description}</span>
                       <span className="text-sm text-muted-foreground">
-                        {new Date(item.created_at).toLocaleString()}
+                        {getRelativeTime(item.created_at)}
                       </span>
                     </div>
                   </li>
                 )) : <p className="text-sm text-muted-foreground">No recent activities found.</p>}
+                <li className="py-2 flex flex-col items-stretch flex items-center justify-center">
+                  <Link
+                    href={'/recentActivities'}
+                    className="font-semibold text-[#9063e7] flex items-center justify-center"
+                  >
+                    Show more
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
