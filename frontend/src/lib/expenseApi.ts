@@ -1,4 +1,5 @@
 import type { ApiExpense, Expense } from "@/types/expense";
+import type { JournalEntry } from "@/types/accounting";
 import { getApiBase } from "@/utils/api";
 import { toExpense } from "@/lib/expenseHelpers";
 
@@ -32,4 +33,13 @@ export async function fetchAllExpenses(): Promise<Expense[]> {
   }
   const data: ApiExpense[] = await response.json();
   return data.map(toExpense);
+}
+
+export async function fetchTradeEntries(): Promise<JournalEntry[]> {
+  const response = await fetch(`${getApiBase()}/expenses/accounting/trade-entries`, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Could not load your sales and purchases.");
+  }
+  const data: JournalEntry[] = await response.json();
+  return data;
 }
