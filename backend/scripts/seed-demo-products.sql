@@ -2,7 +2,7 @@
 -- Set the ID below to the signed-in user's organization_id before running.
 -- Re-running adds only missing demo products and their opening stock movements.
 BEGIN;
-SET LOCAL seed.organization_id = '1';
+SET LOCAL seed.organization_id = '2';
 
 LOCK TABLE organizations, inventory, categories, products, stock_movements IN SHARE ROW EXCLUSIVE MODE;
 
