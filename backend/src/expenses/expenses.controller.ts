@@ -5,6 +5,8 @@ import { AccountingExpensesService } from './accounting-expenses.service.js';
 import { OpeningBalanceService } from './opening-balance.service.js';
 import { AccountingFinancialService } from './accounting-financial.service.js';
 import { AccountingCostService } from './accounting-cost.service.js';
+import { StockCountService } from './stock-count.service.js';
+import { CreateStockCountDto } from './dto/create-stock-count.dto.js';
 import { CreateOpeningBalanceDto } from './dto/create-opening-balance.dto.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
@@ -27,6 +29,7 @@ export class ExpensesController {
     private readonly openingBalanceService: OpeningBalanceService,
     private readonly accountingFinancialService: AccountingFinancialService,
     private readonly accountingCostService: AccountingCostService,
+    private readonly stockCountService: StockCountService,
   ) {}
 
   @Get('categories')
@@ -58,6 +61,34 @@ export class ExpensesController {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
     return this.openingBalanceService.findOne(organizationId);
+  }
+
+  @Get('accounting/stock-counts')
+  async findStockCounts(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.stockCountService.findAll(organizationId);
+  }
+
+  @Post('accounting/stock-counts')
+  async createStockCount(@Body() dto: CreateStockCountDto, @CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.stockCountService.create(dto, organizationId);
+  }
+
+  @Get('accounting/inventory-value')
+  async findInventoryValue(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.stockCountService.findInventoryValue(organizationId);
+  }
+
+  @Get('accounting/stock-entries')
+  async findStockEntries(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.stockCountService.findStockEntries(organizationId);
   }
 
   @Get('accounting/cost-summary')
