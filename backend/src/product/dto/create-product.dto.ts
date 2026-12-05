@@ -1,4 +1,5 @@
 import {
+  IsIn,
   IsString,
   IsNotEmpty,
   IsInt,
@@ -34,6 +35,11 @@ export class CreateProductDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   selling_price: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsIn([0, 7, 10, 14, 20], { message: 'VAT rate must be 0, 7, 10, 14 or 20' })
+  vat_rate?: number;
 
   @IsOptional()
   @Type(() => Number)
