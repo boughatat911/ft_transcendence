@@ -6,6 +6,7 @@ import { OpeningBalanceService } from './opening-balance.service.js';
 import { AccountingFinancialService } from './accounting-financial.service.js';
 import { AccountingCostService } from './accounting-cost.service.js';
 import { StockCountService } from './stock-count.service.js';
+import { AccountingStatementsService } from './accounting-statements.service.js';
 import { CreateStockCountDto } from './dto/create-stock-count.dto.js';
 import { CreateOpeningBalanceDto } from './dto/create-opening-balance.dto.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
@@ -30,6 +31,7 @@ export class ExpensesController {
     private readonly accountingFinancialService: AccountingFinancialService,
     private readonly accountingCostService: AccountingCostService,
     private readonly stockCountService: StockCountService,
+    private readonly accountingStatementsService: AccountingStatementsService,
   ) {}
 
   @Get('categories')
@@ -61,6 +63,27 @@ export class ExpensesController {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
     return this.openingBalanceService.findOne(organizationId);
+  }
+
+  @Get('accounting/statement-years')
+  async findStatementYears(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingStatementsService.findYears(organizationId);
+  }
+
+  @Get('accounting/cpc')
+  async findCpc(@Query('year', ParseIntPipe) year: number, @CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingStatementsService.findCpc(organizationId, year);
+  }
+
+  @Get('accounting/bilan')
+  async findBilan(@Query('year', ParseIntPipe) year: number, @CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingStatementsService.findBilan(organizationId, year);
   }
 
   @Get('accounting/stock-counts')
