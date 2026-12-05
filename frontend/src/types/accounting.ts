@@ -12,11 +12,6 @@ export type SelectOption = {
   label: string;
 };
 
-export type Account = {
-  code: string;
-  name: string;
-};
-
 export type JournalLine = {
   accountCode: string;
   accountName: string;
@@ -179,4 +174,9 @@ export type FinancialSummary = {
   supplierDebts: SupplierDebt[];
   payments: CashPayment[];
   monthlyCashOut: MonthlyCashOut[];
+};
+
+export type CostSummary = {
+  costLines: CostLine[];
+  excludedCharges: ExcludedCharge[];
 };

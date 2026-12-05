@@ -4,6 +4,7 @@ import { AccountingTradesService } from './accounting-trades.service.js';
 import { AccountingExpensesService } from './accounting-expenses.service.js';
 import { OpeningBalanceService } from './opening-balance.service.js';
 import { AccountingFinancialService } from './accounting-financial.service.js';
+import { AccountingCostService } from './accounting-cost.service.js';
 import { CreateOpeningBalanceDto } from './dto/create-opening-balance.dto.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
@@ -25,6 +26,7 @@ export class ExpensesController {
     private readonly accountingExpensesService: AccountingExpensesService,
     private readonly openingBalanceService: OpeningBalanceService,
     private readonly accountingFinancialService: AccountingFinancialService,
+    private readonly accountingCostService: AccountingCostService,
   ) {}
 
   @Get('categories')
@@ -56,6 +58,13 @@ export class ExpensesController {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
     return this.openingBalanceService.findOne(organizationId);
+  }
+
+  @Get('accounting/cost-summary')
+  async findCostSummary(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingCostService.findCostSummary(organizationId);
   }
 
   @Get('accounting/financial-summary')
