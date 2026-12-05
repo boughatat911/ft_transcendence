@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Expense } from './entities/expense.entity.js';
 import { PaymentStatus } from './expense.enums.js';
 import { toDay } from './journal.js';
+import type { JournalEntry } from './journal.js';
 import { AccountingCostService } from './accounting-cost.service.js';
 import { AccountingTradesService } from './accounting-trades.service.js';
 import { tradeAccounts } from './chart-of-accounts.js';
@@ -139,12 +140,61 @@ export class AccountingFinancialService {
     const today = new Date().toISOString().slice(0, 10);
 
     const debts = this.buildDebts(expenses, today);
+    const tradeEntries = await this.accountingTradesService.findTradeEntries(organizationId);
     return {
       debts: debts,
       supplierDebts: this.buildSupplierDebts(debts),
       payments: this.buildPayments(expenses),
       monthlyCashOut: this.buildMonthlyCashOut(expenses),
+      receipts: this.buildReceipts(tradeEntries),
+      customersOwe: this.sumCustomerDebts(tradeEntries),
     };
+  }
+
+  // Money in from sales: each "payment received" puts money in cash (5161) or bank (5141);
+  // each refund takes it back out (shown as a negative amount).
+  private buildReceipts(tradeEntries: JournalEntry[]) {
+    const receipts: { id: string; date: string; reference: string; label: string; method: string; amount: number }[] =
+      [];
+
+    for (const entry of tradeEntries) {
+      const isSalePayment = entry.id.startsWith('sale-') && entry.id.endsWith('-payment');
+      const isRefund = entry.id.startsWith('refund-');
+      if (!isSalePayment && !isRefund) {
+        continue;
+      }
+      for (const line of entry.lines) {
+        const isCash = line.accountCode === tradeAccounts.cash.code;
+        const isBank = line.accountCode === tradeAccounts.bank.code;
+        if (!isCash && !isBank) {
+          continue;
+        }
+        receipts.push({
+          id: entry.id,
+          date: entry.date,
+          reference: entry.reference,
+          label: entry.label,
+          method: isCash ? 'cash' : 'bank',
+          amount: roundMoney(line.debit - line.credit),
+        });
+      }
+    }
+
+    receipts.sort((a, b) => a.date.localeCompare(b.date));
+    return receipts;
+  }
+
+  // What customers still owe: the balance of account 3421 (sales not paid yet).
+  private sumCustomerDebts(tradeEntries: JournalEntry[]): number {
+    let total = 0;
+    for (const entry of tradeEntries) {
+      for (const line of entry.lines) {
+        if (line.accountCode === tradeAccounts.customers.code) {
+          total = total + line.debit - line.credit;
+        }
+      }
+    }
+    return roundMoney(total);
   }
 
   private buildDebts(expenses: Expense[], today: string) {

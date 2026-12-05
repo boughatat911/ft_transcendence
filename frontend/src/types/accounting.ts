@@ -169,7 +169,18 @@ export type OpeningBalance = {
   bankAmount: number;
 };
 
+export type Receipt = {
+  id: string;
+  date: string;
+  reference: string;
+  label: string;
+  method: string;
+  amount: number;
+};
+
 export type FinancialSummary = {
+  receipts: Receipt[];
+  customersOwe: number;
   debts: Debt[];
   supplierDebts: SupplierDebt[];
   payments: CashPayment[];
