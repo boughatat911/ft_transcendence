@@ -6,6 +6,7 @@ import type {
   CostLine,
   Debt,
   MonthlyCashOut,
+  Receipt,
   SelectOption,
   SupplierDebt,
 } from "@/types/accounting";
@@ -22,12 +23,15 @@ import PeriodSelect from "@/components/accounting/PeriodSelect";
 import FinancialOverviewTab from "@/components/accounting/financial/FinancialOverviewTab";
 import DebtsTab from "@/components/accounting/financial/DebtsTab";
 import CashOutTab from "@/components/accounting/financial/CashOutTab";
+import MoneyInTab from "@/components/accounting/financial/MoneyInTab";
 import CostStructureTab from "@/components/accounting/financial/CostStructureTab";
 
 type FinancialViewProps = {
   debts: Debt[];
   supplierDebts: SupplierDebt[];
   payments: CashPayment[];
+  receipts: Receipt[];
+  customersOwe: number;
   monthlyCashOut: MonthlyCashOut[];
   costLines: CostLine[];
   periodOptions: SelectOption[];
@@ -36,6 +40,7 @@ type FinancialViewProps = {
 
 const tabs: SelectOption[] = [
   { value: "overview", label: "Overview" },
+  { value: "money-in", label: "Money in" },
   { value: "debts", label: "Supplier debts" },
   { value: "cash-out", label: "Money out" },
   { value: "structure", label: "Cost structure" },
@@ -45,6 +50,8 @@ export default function FinancialView({
   debts,
   supplierDebts,
   payments,
+  receipts,
+  customersOwe,
   monthlyCashOut,
   costLines,
   periodOptions,
@@ -67,6 +74,8 @@ export default function FinancialView({
   const periodPayments = payments.filter((payment) => isInPeriod(payment.date, period));
   const periodLines = costLines.filter((line) => isInPeriod(line.date, period));
   const paidOut = sumPayments(periodPayments);
+  const periodReceipts = receipts.filter((receipt) => isInPeriod(receipt.date, period));
+  const moneyIn = sumPayments(periodReceipts);
   const fixedCosts = sumCostLines(periodLines.filter((line) => line.behavior === "fixed"));
   const variableCosts = sumCostLines(periodLines.filter((line) => line.behavior === "variable"));
 
@@ -83,10 +92,14 @@ export default function FinancialView({
         <FinancialOverviewTab
           overdueTotal={sumDebts(overdueDebts)}
           dueSoonTotal={sumDebts(dueSoonDebts)}
+          moneyIn={moneyIn}
           paidOut={paidOut}
           fixedCosts={fixedCosts}
           upcomingDebts={debts.slice(0, 5)}
         />
+      )}
+      {activeTab === "money-in" && (
+        <MoneyInTab receipts={periodReceipts} moneyIn={moneyIn} customersOwe={customersOwe} />
       )}
       {activeTab === "debts" && <DebtsTab debts={debts} supplierDebts={supplierDebts} />}
       {activeTab === "cash-out" && (
@@ -102,6 +115,7 @@ export default function FinancialView({
           variableGroups={groupCostsByAccount(periodLines, "variable")}
           fixedCosts={fixedCosts}
           variableCosts={variableCosts}
+          period={period}
         />
       )}
     </div>

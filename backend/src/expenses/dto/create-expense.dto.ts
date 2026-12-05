@@ -14,9 +14,9 @@ export class CreateExpenseDto {
   receiptNumber?: string;
 
   @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  supplier?: string;
+  @IsInt()
+  @Min(1)
+  supplierId?: number;
 
   @IsOptional()
   @IsString()
