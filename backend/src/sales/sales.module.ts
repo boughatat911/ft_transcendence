@@ -13,10 +13,13 @@ import { User } from '../users/user.Entity.js';
 import { SalesController } from './sales.controller.js';
 import { SalesService } from './sales.service.js';
 import { Activity } from '../recent-activities/entities/recent-activity.entity.js'; // Import the Activity entity
+import { PermissionsModule } from '../permissions/permissions.module.js';
+
 
 @Module({
   imports: [
     UsersModule,
+    PermissionsModule,
     TypeOrmModule.forFeature([
       Sale,
       SaleItem,
