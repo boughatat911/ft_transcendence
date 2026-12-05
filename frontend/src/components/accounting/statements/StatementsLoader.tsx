@@ -2,30 +2,32 @@
 
 import { useEffect, useState } from "react"; // package
 import type { InventoryValue, StockCount } from "@/types/accounting"; // local file
-import { fetchInventoryValue, fetchStockCounts } from "@/lib/expenseApi"; // local file
-import StockCountForm from "@/components/accounting/statements/StockCountForm"; // local file
-import StockCountList from "@/components/accounting/statements/StockCountList"; // local file
+import { fetchInventoryValue, fetchStatementYears, fetchStockCounts } from "@/lib/expenseApi"; // local file
+import StatementsView from "@/components/accounting/statements/StatementsView"; // local file
 
 export default function StatementsLoader() {
   const [stockCounts, setStockCounts] = useState<StockCount[]>([]);
   const [inventoryValue, setInventoryValue] = useState<InventoryValue | null>(null);
+  const [years, setYears] = useState<number[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
-    async function loadStockCounts() {
+    async function loadStatements() {
       try {
         const allCounts = await fetchStockCounts();
         const todayValue = await fetchInventoryValue();
+        const allYears = await fetchStatementYears();
         setStockCounts(allCounts);
         setInventoryValue(todayValue);
+        setYears(allYears);
       } catch {
-        setLoadError("Could not load your stock counts.");
+        setLoadError("Could not load your annual statements.");
       } finally {
         setIsLoading(false);
       }
     }
-    loadStockCounts();
+    loadStatements();
   }, []);
 
   function handleSaved(saved: StockCount) {
@@ -36,7 +38,7 @@ export default function StatementsLoader() {
   }
 
   if (isLoading) {
-    return <p className="text-[13px] text-slate-500">Loading your stock counts...</p>;
+    return <p className="text-[13px] text-slate-500">Loading your annual statements...</p>;
   }
 
   if (loadError !== "" || inventoryValue === null) {
@@ -44,9 +46,11 @@ export default function StatementsLoader() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-      <StockCountForm inventoryValue={inventoryValue} onSaved={handleSaved} />
-      <StockCountList stockCounts={stockCounts} />
-    </div>
+    <StatementsView
+      stockCounts={stockCounts}
+      inventoryValue={inventoryValue}
+      years={years}
+      onStockCountSaved={handleSaved}
+    />
   );
 }

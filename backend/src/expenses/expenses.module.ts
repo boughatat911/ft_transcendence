@@ -19,11 +19,12 @@ import { OpeningBalanceService } from './opening-balance.service.js';
 import { AccountingFinancialService } from './accounting-financial.service.js';
 import { AccountingCostService } from './accounting-cost.service.js';
 import { StockCountService } from './stock-count.service.js';
+import { AccountingStatementsService } from './accounting-statements.service.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Expense, ExpenseAllocation, ExpenseCategory, CostCenter, Supplier, Sale, Refund, Purchase, OpeningBalance, StockCount, Product])],
   controllers: [ExpensesController],
-  providers: [ExpensesService, AccountingTradesService, AccountingExpensesService, OpeningBalanceService, AccountingFinancialService, AccountingCostService, StockCountService],
+  providers: [ExpensesService, AccountingTradesService, AccountingExpensesService, OpeningBalanceService, AccountingFinancialService, AccountingCostService, StockCountService, AccountingStatementsService],
 })
 
 export class ExpensesModule {}
