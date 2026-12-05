@@ -42,7 +42,11 @@ export default function FinancialLoader() {
 
   const monthlyCashOut = summary.monthlyCashOut.map((row) => ({ ...row, label: getMonthLabel(row.month) }));
 
-  const dates = [...payments.map((payment) => payment.date), ...costLines.map((line) => line.date)];
+  const dates = [
+    ...payments.map((payment) => payment.date),
+    ...summary.receipts.map((receipt) => receipt.date),
+    ...costLines.map((line) => line.date),
+  ];
   const periodOptions = getPeriodOptions(dates);
 
   return (
@@ -50,6 +54,8 @@ export default function FinancialLoader() {
       debts={summary.debts}
       supplierDebts={summary.supplierDebts}
       payments={payments}
+      receipts={summary.receipts}
+      customersOwe={summary.customersOwe}
       monthlyCashOut={monthlyCashOut}
       costLines={costLines}
       periodOptions={periodOptions}
