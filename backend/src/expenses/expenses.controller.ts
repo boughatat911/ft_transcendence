@@ -121,6 +121,14 @@ export class ExpensesController {
     return this.accountingCostService.findCostSummary(organizationId);
   }
 
+  // period: "2026-12" (month), "2026" (year) or empty (all time)
+  @Get('accounting/break-even')
+  async findBreakEven(@Query('period') period: string | undefined, @CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingFinancialService.findBreakEven(organizationId, period || '');
+  }
+
   @Get('accounting/financial-summary')
   async findFinancialSummary(@CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);

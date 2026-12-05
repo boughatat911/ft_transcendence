@@ -246,3 +246,16 @@ export type BilanReport = {
   liabilitiesTotal: number;
   isBalanced: boolean;
 };
+
+export type BreakEven = {
+  period: string;
+  sales: number;
+  goodsPurchases: number;
+  variableExpenses: number;
+  variableCosts: number;
+  margin: number;
+  marginRate: number;
+  fixedCosts: number;
+  breakEvenSales: number;
+  isReached: boolean;
+};

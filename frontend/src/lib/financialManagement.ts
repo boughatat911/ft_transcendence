@@ -54,10 +54,3 @@ export function groupCostsByAccount(lines: CostLine[], behavior: string): CostGr
   groups.sort((a, b) => b.amount - a.amount);
   return groups;
 }
-
-export function getBreakEvenSales(fixedCosts: number, marginRate: number): number {
-  if (marginRate <= 0) {
-    return 0;
-  }
-  return roundMoney(fixedCosts / (marginRate / 100));
-}
