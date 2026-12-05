@@ -39,6 +39,12 @@ export const tradeAccounts = {
   salesOfGoods: { code: '7111', name: 'Sales of goods in Morocco' },
 };
 
+// CGNC capital accounts: the owner's money put into the shop at the start.
+export const capitalAccounts = {
+  soleOwner: { code: '1117', name: 'Individual capital' },
+  company: { code: '1111', name: 'Share capital' },
+};
+
 // CGNC accounts used by the journal for expenses and equipment.
 export const expenseJournalAccounts = {
   vatRecoverableOnAssets: { code: '34551', name: 'Recoverable VAT on fixed assets' },
