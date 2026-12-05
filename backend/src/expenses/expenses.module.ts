@@ -15,11 +15,12 @@ import { AccountingTradesService } from './accounting-trades.service.js';
 import { AccountingExpensesService } from './accounting-expenses.service.js';
 import { OpeningBalanceService } from './opening-balance.service.js';
 import { AccountingFinancialService } from './accounting-financial.service.js';
+import { AccountingCostService } from './accounting-cost.service.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Expense, ExpenseAllocation, ExpenseCategory, CostCenter, Supplier, Sale, Refund, Purchase, OpeningBalance])],
   controllers: [ExpensesController],
-  providers: [ExpensesService, AccountingTradesService, AccountingExpensesService, OpeningBalanceService, AccountingFinancialService],
+  providers: [ExpensesService, AccountingTradesService, AccountingExpensesService, OpeningBalanceService, AccountingFinancialService, AccountingCostService],
 })
 
 export class ExpensesModule {}
