@@ -25,3 +25,56 @@ export const equipmentAccounts: ChartAccount[] = [
   { code: '2355', name: 'IT equipment' },
   { code: '2356', name: 'Fixtures and fittings' },
 ];
+
+// CGNC accounts used by the journal for sales, purchases of goods and payments.
+// Fixed by law: never chosen by the user.
+export const tradeAccounts = {
+  customers: { code: '3421', name: 'Customers' },
+  vatRecoverable: { code: '34552', name: 'Recoverable VAT on expenses' },
+  suppliers: { code: '4411', name: 'Suppliers' },
+  vatCharged: { code: '4455', name: 'VAT charged on sales' },
+  bank: { code: '5141', name: 'Bank' },
+  cash: { code: '5161', name: 'Cash' },
+  purchasesOfGoods: { code: '6111', name: 'Purchases of goods for resale' },
+  salesOfGoods: { code: '7111', name: 'Sales of goods in Morocco' },
+};
+
+// CGNC capital accounts: the owner's money put into the shop at the start.
+export const capitalAccounts = {
+  soleOwner: { code: '1117', name: 'Individual capital' },
+  company: { code: '1111', name: 'Share capital' },
+};
+
+// CGNC stock accounts (inventaire intermittent: stock is counted, then recorded).
+export const stockAccounts = {
+  goodsInStock: { code: '3111', name: 'Goods in stock' },
+  changeInStock: { code: '6114', name: 'Change in stock of goods' },
+};
+
+// CGNC accounts used by the journal for expenses and equipment.
+export const expenseJournalAccounts = {
+  vatRecoverableOnAssets: { code: '34551', name: 'Recoverable VAT on fixed assets' },
+  salariesPayable: { code: '4432', name: 'Salaries payable' },
+  assetSuppliers: { code: '4481', name: 'Fixed asset suppliers' },
+};
+
+export function findChartAccount(code: string): ChartAccount {
+  const all = [...expenseAccounts, ...equipmentAccounts];
+  const found = all.find((account) => account.code === code);
+  if (found) {
+    return found;
+  }
+  return { code: code, name: 'Unknown account' };
+}
+
+// Depreciation: D 6193 each year / C the 28xxx account linked to the asset.
+export const depreciationExpenseAccount: ChartAccount = { code: '6193', name: 'Depreciation expense' };
+
+export const accumulatedDepreciationAccounts: Record<string, ChartAccount> = {
+  '2332': { code: '28332', name: 'Accumulated depreciation – tools and equipment' },
+  '2340': { code: '28340', name: 'Accumulated depreciation – vehicles' },
+  '2351': { code: '28351', name: 'Accumulated depreciation – office furniture' },
+  '2352': { code: '28352', name: 'Accumulated depreciation – office equipment' },
+  '2355': { code: '28355', name: 'Accumulated depreciation – IT equipment' },
+  '2356': { code: '28356', name: 'Accumulated depreciation – fixtures and fittings' },
+};
