@@ -2,14 +2,16 @@
 
 import { useEffect, useState } from "react";
 import type { Expense } from "@/types/expense";
-import { fetchAllExpenses } from "@/lib/expenseApi";
+import type { JournalEntry } from "@/types/accounting";
+import { fetchAllExpenses, fetchExpenseEntries } from "@/lib/expenseApi";
 import { getToday } from "@/lib/expenseHelpers";
-import { buildJournalEntries, getDefaultPeriod, getPeriodOptions } from "@/lib/generalAccounting";
+import { getDefaultPeriod, getPeriodOptions } from "@/lib/generalAccounting";
 import { buildCostLines, buildExcludedCharges } from "@/lib/costAccounting";
 import CostAccountingView from "@/components/accounting/cost/CostAccountingView";
 
 export default function CostAccountingLoader() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [entries, setEntries] = useState<JournalEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
@@ -17,7 +19,9 @@ export default function CostAccountingLoader() {
     async function loadExpenses() {
       try {
         const allExpenses = await fetchAllExpenses();
+        const allEntries = await fetchExpenseEntries();
         setExpenses(allExpenses);
+        setEntries(allEntries);
       } catch {
         setLoadError("Could not load your expenses.");
       } finally {
@@ -36,7 +40,6 @@ export default function CostAccountingLoader() {
   }
 
   const today = getToday();
-  const entries = buildJournalEntries(expenses, today);
   const costLines = buildCostLines(expenses, today);
   const excludedCharges = buildExcludedCharges(expenses);
 
