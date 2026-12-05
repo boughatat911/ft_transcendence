@@ -27,6 +27,7 @@ export default function PurchasesPage() {
   const [filter, setFilter] = useState("all");
   const [supplier, setSupplier] = useState("All suppliers");
   const [supplierOptions, setSupplierOptions] = useState<string[]>([]);
+  const [productOptions, setProductOptions] = useState<{ id: number; name: string; stock: number }[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [activePurchase, setActivePurchase] = useState<Purchase | null>(null);
   const [purchases, setPurchases] = useState<Purchase[]>([]);
@@ -108,6 +109,21 @@ export default function PurchasesPage() {
       }
     } catch (err) {
       console.warn("Could not load suppliers:", err);
+    }
+  }, []);
+
+  const fetchProducts = useCallback(async () => {
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/purchases/products`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setProductOptions(data);
+        }
+      }
+    } catch (err) {
+      console.warn("Could not load products:", err);
     }
   }, []);
 
@@ -206,6 +222,11 @@ export default function PurchasesPage() {
           items: newPur.items,
           total: newPur.total,
           status: newPur.status.toLowerCase(),
+          productId: newPur.productId,
+          vatRate: newPur.vatRate,
+          vatDeductible: newPur.vatDeductible,
+          paymentMethod: newPur.paymentMethod,
+          dueDate: newPur.dueDate,
         }),
       });
 
@@ -214,6 +235,7 @@ export default function PurchasesPage() {
         await fetchStats();
         await fetchChart();
         await fetchTopSuppliers();
+        await fetchProducts();
         toast("New purchase order created successfully", "success");
         return;
       }
@@ -227,7 +249,8 @@ export default function PurchasesPage() {
     fetchChart();
     fetchTopSuppliers();
     fetchSuppliers();
-  }, [fetchStats, fetchChart, fetchTopSuppliers, fetchSuppliers]);
+    fetchProducts();
+  }, [fetchStats, fetchChart, fetchTopSuppliers, fetchSuppliers, fetchProducts]);
 
   useEffect(() => {
     fetchPurchases();
@@ -298,6 +321,7 @@ export default function PurchasesPage() {
         onClose={() => setIsNewPurchaseOpen(false)}
         onAddPurchase={handleAddPurchase}
         suppliers={supplierOptions}
+        products={productOptions}
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
