@@ -15,6 +15,8 @@ import Cart from './Cart';
 import SaleSummary from './SaleSummary';
 import { buttonClass, money, Notice, panelClass, primaryClass } from './ui';
 import type { CaisseSession, Product, CartItem, SaleResult } from './types';
+import { ApiError } from '@/lib/api/client';
+import AccessDenied from '@/components/shared/AccessDenied';
 
 export default function CaisseClient() {
     const [session, setSession] = useState<CaisseSession | null>(null);
@@ -27,6 +29,7 @@ export default function CaisseClient() {
     const [refreshError, setRefreshError] = useState('');
     const [paymentPending, setPaymentPending] = useState(false);
     const [reload, setReload] = useState(0);
+    const [accessDenied, setAccessDenied] = useState(false);
     const subtotalCents = cart.reduce(
         (sum, item) => sum + Math.round(Number(item.product.selling_price) * 100) * item.quantity,
         0
@@ -56,9 +59,16 @@ export default function CaisseClient() {
                     setSession(active);
                     setPaymentPending(pending);
                     setError('');
+                    setAccessDenied(false);
                 }
             } catch (error) {
-                if (!cancelled) setError(error instanceof Error ? error.message : 'Unable to load the caisse session.');
+                if (!cancelled) {
+                    if (error instanceof ApiError && error.status === 403) {
+                        setAccessDenied(true);
+                    } else {
+                        setError(error instanceof Error ? error.message : 'Unable to load the caisse session.');
+                    }
+                }
             } finally {
                 if (!cancelled) setLoading(false);
             }
@@ -148,9 +158,12 @@ export default function CaisseClient() {
     }
 
     const locked = busy || paymentPending;
+    if (!loading && accessDenied) {
+        return <AccessDenied message="You don't have permission to view Caisse." />;
+    }
     return (
         <div className="space-y-5">
-            <PageHead title="Caisse" >
+            <PageHead title="Caisse">
                 <Link href="/sales" className={buttonClass}>
                     Sales history
                 </Link>
