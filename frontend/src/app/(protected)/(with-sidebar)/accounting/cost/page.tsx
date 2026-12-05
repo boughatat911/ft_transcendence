@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { costSection } from "@/data/accountingSections";
 import SectionPageHeader from "@/components/accounting/SectionPageHeader";
 import CostAccountingLoader from "@/components/accounting/cost/CostAccountingLoader";
+import OpeningBalanceGate from "@/components/accounting/OpeningBalanceGate";
 
 export const metadata: Metadata = {
   title: "Cost accounting — SellerFlow",
@@ -14,7 +15,9 @@ export default function CostAccountingPage() {
   return (
     <>
       <SectionPageHeader section={costSection} />
-      <CostAccountingLoader />
+      <OpeningBalanceGate isHomePage={false}>
+        <CostAccountingLoader />
+      </OpeningBalanceGate>
     </>
   );
 }

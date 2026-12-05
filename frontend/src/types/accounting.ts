@@ -165,3 +165,11 @@ export type CostGroup = {
   accountName: string;
   amount: number;
 };
+
+export type OpeningBalance = {
+  id: number;
+  legalForm: "sole_owner" | "company";
+  startDate: string;
+  cashAmount: number;
+  bankAmount: number;
+};
