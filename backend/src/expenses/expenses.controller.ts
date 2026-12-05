@@ -2,6 +2,8 @@ import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Po
 import { ExpensesService } from './expenses.service.js';
 import { AccountingTradesService } from './accounting-trades.service.js';
 import { AccountingExpensesService } from './accounting-expenses.service.js';
+import { OpeningBalanceService } from './opening-balance.service.js';
+import { CreateOpeningBalanceDto } from './dto/create-opening-balance.dto.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { CreateCostCenterDto } from './dto/create-cost-center.dto.js';
@@ -20,6 +22,7 @@ export class ExpensesController {
     private readonly usersService: UsersService,
     private readonly accountingTradesService: AccountingTradesService,
     private readonly accountingExpensesService: AccountingExpensesService,
+    private readonly openingBalanceService: OpeningBalanceService,
   ) {}
 
   @Get('categories')
@@ -44,6 +47,20 @@ export class ExpensesController {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
     return this.accountingExpensesService.findExpenseEntries(organizationId);
+  }
+
+  @Get('accounting/opening-balance')
+  async findOpeningBalance(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.openingBalanceService.findOne(organizationId);
+  }
+
+  @Post('accounting/opening-balance')
+  async createOpeningBalance(@Body() dto: CreateOpeningBalanceDto, @CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.openingBalanceService.create(dto, organizationId);
   }
 
   @Get('accounting/fixed-assets')
