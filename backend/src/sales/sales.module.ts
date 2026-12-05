@@ -12,10 +12,13 @@ import { Customer } from '../inventory/entities/customer.entity.js';
 import { User } from '../users/user.Entity.js';
 import { SalesController } from './sales.controller.js';
 import { SalesService } from './sales.service.js';
+import { PermissionsModule } from '../permissions/permissions.module.js';
+
 
 @Module({
   imports: [
     UsersModule,
+	PermissionsModule,
     TypeOrmModule.forFeature([
       Sale,
       SaleItem,
