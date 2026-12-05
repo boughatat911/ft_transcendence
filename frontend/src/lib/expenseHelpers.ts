@@ -133,10 +133,3 @@ export function getFormValuesFromExpense(expense: Expense): ExpenseFormValues {
     note: expense.note,
   };
 }
-
-export function getPaymentDate(expense: Expense): string {
-  if (expense.paidAt) {
-    return expense.paidAt;
-  }
-  return expense.date;
-}
