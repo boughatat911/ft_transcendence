@@ -27,6 +27,7 @@ import {
   StockMovement,
   StockMovementType,
 } from '../stock-movement/entities/stock-movement.entity.js';
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js';
 
 @Injectable()
 export class ProductService {
@@ -37,9 +38,11 @@ export class ProductService {
     private readonly inventoryRepository: Repository<Inventory>,
     @InjectRepository(Category)
     private readonly categoryRepository: Repository<Category>,
+    @InjectRepository(Activity)
+    private readonly activityRepo: Repository<Activity>,
     private readonly dataSource: DataSource,
     private readonly inventoryService: InventoryService,
-  ) {}
+  ) { }
   async getExportRows(organizationId: number) {
     const products = await this.productRepository.find({
       where: {
@@ -353,7 +356,7 @@ export class ProductService {
     }
     return product;
   }
-  async create(dto: CreateProductDto, organizationId: number) {
+  async create(dto: CreateProductDto, organizationId: number, userId: number) {
     const inventory = await this.inventoryService.getCurrent(organizationId);
     if (dto.inventory_id !== undefined && dto.inventory_id !== inventory.id) {
       throw new NotFoundException('Inventory not found for this organization');
@@ -369,6 +372,15 @@ export class ProductService {
       stock_quantity: dto.stock_quantity ?? 0,
       minimum_stock: dto.minimum_stock ?? 0,
     });
+    await this.activityRepo.save(
+      this.activityRepo.create({
+        organization_id: organizationId,
+        user_id: userId ?? null,
+        type: 'product_created',
+        description: `created product "${dto.name}"`,
+        metadata: { productId: product.id },
+      }),
+    );
 
     return this.productRepository.save(product);
   }
@@ -393,7 +405,7 @@ export class ProductService {
       throw new NotFoundException('Category not found');
   }
 
-  async update(id: number, dto: UpdateProductDto, organizationId: number) {
+  async update(id: number, dto: UpdateProductDto, organizationId: number, userId: number) {
     await this.findOne(id, organizationId);
     await this.checkReferences(dto, organizationId);
     const { purchase_price, selling_price, ...fields } = dto;
@@ -408,6 +420,15 @@ export class ProductService {
     };
     if (Object.keys(changes).length)
       await this.productRepository.update(id, changes);
+    this.activityRepo.save(
+      this.activityRepo.create({
+        organization_id: organizationId,
+        user_id: userId ?? null,
+        type: 'product_update',
+        description: `updated product "${dto.name}"`,
+        metadata: { productId: id },
+      }),
+    );
     return this.findOne(id, organizationId);
   }
 
