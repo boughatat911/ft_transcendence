@@ -1,16 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Expense } from "@/types/expense";
-import type { FinancialSummary } from "@/types/accounting";
-import { fetchAllExpenses, fetchFinancialSummary } from "@/lib/expenseApi";
+import type { CostLine, FinancialSummary } from "@/types/accounting";
+import { fetchCostSummary, fetchFinancialSummary } from "@/lib/expenseApi";
 import { getToday } from "@/lib/expenseHelpers";
 import { getDefaultPeriod, getMonthLabel, getPeriodOptions } from "@/lib/generalAccounting";
-import { buildCostLines } from "@/lib/costAccounting";
 import FinancialView from "@/components/accounting/financial/FinancialView";
 
 export default function FinancialLoader() {
-  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [costLines, setCostLines] = useState<CostLine[]>([]);
   const [summary, setSummary] = useState<FinancialSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -18,10 +16,10 @@ export default function FinancialLoader() {
   useEffect(() => {
     async function loadExpenses() {
       try {
-        const allExpenses = await fetchAllExpenses();
         const financialSummary = await fetchFinancialSummary();
-        setExpenses(allExpenses);
+        const costSummary = await fetchCostSummary();
         setSummary(financialSummary);
+        setCostLines(costSummary.costLines);
       } catch {
         setLoadError("Could not load your expenses.");
       } finally {
@@ -41,7 +39,6 @@ export default function FinancialLoader() {
 
   const today = getToday();
   const payments = summary.payments;
-  const costLines = buildCostLines(expenses, today);
 
   const monthlyCashOut = summary.monthlyCashOut.map((row) => ({ ...row, label: getMonthLabel(row.month) }));
 

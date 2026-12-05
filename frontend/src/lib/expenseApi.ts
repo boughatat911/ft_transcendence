@@ -1,5 +1,5 @@
 import type { ApiExpense, Expense } from "@/types/expense";
-import type { FinancialSummary, FixedAsset, JournalEntry, OpeningBalance } from "@/types/accounting";
+import type { CostSummary, FinancialSummary, FixedAsset, JournalEntry, OpeningBalance } from "@/types/accounting";
 import { getApiBase } from "@/utils/api";
 import { toExpense } from "@/lib/expenseHelpers";
 
@@ -93,5 +93,14 @@ export async function fetchFinancialSummary(): Promise<FinancialSummary> {
     throw new Error("Could not load your financial summary.");
   }
   const data: FinancialSummary = await response.json();
+  return data;
+}
+
+export async function fetchCostSummary(): Promise<CostSummary> {
+  const response = await fetch(`${getApiBase()}/expenses/accounting/cost-summary`, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Could not load your cost summary.");
+  }
+  const data: CostSummary = await response.json();
   return data;
 }
