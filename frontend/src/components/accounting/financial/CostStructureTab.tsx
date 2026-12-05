@@ -3,13 +3,14 @@ import { formatMoney } from "@/lib/format";
 import { roundMoney } from "@/lib/expenseHelpers";
 import ReportPanel from "@/components/accounting/ReportPanel";
 import CostGroupList from "@/components/accounting/financial/CostGroupList";
-import BreakEvenSimulator from "@/components/accounting/financial/BreakEvenSimulator";
+import BreakEvenPanel from "@/components/accounting/financial/BreakEvenPanel";
 
 type CostStructureTabProps = {
   fixedGroups: CostGroup[];
   variableGroups: CostGroup[];
   fixedCosts: number;
   variableCosts: number;
+  period: string;
 };
 
 export default function CostStructureTab({
@@ -17,6 +18,7 @@ export default function CostStructureTab({
   variableGroups,
   fixedCosts,
   variableCosts,
+  period,
 }: CostStructureTabProps) {
   const totalCosts = roundMoney(fixedCosts + variableCosts);
   const fixedShare = totalCosts > 0 ? Math.round((fixedCosts / totalCosts) * 100) : 0;
@@ -64,7 +66,7 @@ export default function CostStructureTab({
         />
       </div>
 
-      <BreakEvenSimulator fixedCosts={fixedCosts} />
+      <BreakEvenPanel key={period} period={period} />
     </div>
   );
 }

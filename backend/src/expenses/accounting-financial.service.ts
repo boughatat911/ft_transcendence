@@ -1,9 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Expense } from './entities/expense.entity.js';
 import { PaymentStatus } from './expense.enums.js';
 import { toDay } from './journal.js';
+import { AccountingCostService } from './accounting-cost.service.js';
+import { AccountingTradesService } from './accounting-trades.service.js';
+import { tradeAccounts } from './chart-of-accounts.js';
 
 // The Financial page: what the shop still owes (debts) and the money already paid out.
 // Built from expenses only for now; sales and purchases come in a later step.
@@ -57,7 +60,77 @@ export class AccountingFinancialService {
   constructor(
     @InjectRepository(Expense)
     private readonly expensesRepository: Repository<Expense>,
+    private readonly accountingCostService: AccountingCostService,
+    private readonly accountingTradesService: AccountingTradesService,
   ) {}
+
+  // Break-even point for a period ("2026-12" = a month, "2026" = a year, "" = all time):
+  // - sales: sales of goods without VAT (account 7111, refunds already taken off)
+  // - variable costs: purchases of goods (6111) + expenses marked "variable"
+  // - fixed costs: expenses marked "fixed" + monthly depreciation of equipment
+  // - margin rate = (sales − variable costs) ÷ sales
+  // - break-even sales = fixed costs ÷ margin rate
+  async findBreakEven(organizationId: number, period: string) {
+    if (!/^(\d{4}(-\d{2})?)?$/.test(period)) {
+      throw new BadRequestException('The period must look like 2026-12, 2026, or be empty');
+    }
+
+    let sales = 0;
+    let goodsPurchases = 0;
+    const tradeEntries = await this.accountingTradesService.findTradeEntries(organizationId);
+    for (const entry of tradeEntries) {
+      if (!entry.date.startsWith(period)) {
+        continue;
+      }
+      for (const line of entry.lines) {
+        if (line.accountCode === tradeAccounts.salesOfGoods.code) {
+          sales = sales + line.credit - line.debit;
+        }
+        if (line.accountCode === tradeAccounts.purchasesOfGoods.code) {
+          goodsPurchases = goodsPurchases + line.debit - line.credit;
+        }
+      }
+    }
+
+    let fixedCosts = 0;
+    let variableExpenses = 0;
+    const costSummary = await this.accountingCostService.findCostSummary(organizationId);
+    for (const line of costSummary.costLines) {
+      if (!line.date.startsWith(period)) {
+        continue;
+      }
+      if (line.behavior === 'fixed') {
+        fixedCosts = fixedCosts + line.amount;
+      } else {
+        variableExpenses = variableExpenses + line.amount;
+      }
+    }
+
+    sales = roundMoney(sales);
+    const variableCosts = roundMoney(goodsPurchases + variableExpenses);
+    const margin = roundMoney(sales - variableCosts);
+
+    // No sales, or variable costs eat all the sales: there is no break-even to compute.
+    let marginRate = 0;
+    let breakEvenSales = 0;
+    if (sales > 0 && margin > 0) {
+      marginRate = Math.round((margin / sales) * 1000) / 10;
+      breakEvenSales = roundMoney(fixedCosts / (margin / sales));
+    }
+
+    return {
+      period: period,
+      sales: sales,
+      goodsPurchases: roundMoney(goodsPurchases),
+      variableExpenses: roundMoney(variableExpenses),
+      variableCosts: variableCosts,
+      margin: margin,
+      marginRate: marginRate,
+      fixedCosts: roundMoney(fixedCosts),
+      breakEvenSales: breakEvenSales,
+      isReached: marginRate > 0 && sales >= breakEvenSales,
+    };
+  }
 
   async findFinancialSummary(organizationId: number) {
     const expenses = await this.expensesRepository.find({
