@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, DataSource } from "typeorm";
+import { Repository, DataSource, EntityManager } from "typeorm";
 import { Purchase } from "./entities/purchase.entity.js";
 import { PurchaseItem } from "./entities/purchase-item.entity.js";
 import { Supplier } from "../inventory/entities/supplier.entity.js";
@@ -10,6 +10,8 @@ import { QueryPurchasesDto, CreateSupplierDto } from "./dto/query-purchases.dto.
 import { CreatePurchaseDto, UpdatePurchaseStatusDto } from "./dto/create-purchase.dto.js";
 import { PurchaseStatus, SaleStatus } from "../utils/enums.js";
 import { Organization } from "../organization/entities/organization.entity.js";
+import { Product } from "../product/entities/product.entity.js";
+import { StockMovement, StockMovementType } from "../stock-movement/entities/stock-movement.entity.js";
 
 @Injectable()
 export class PurchasesService {
@@ -303,8 +305,85 @@ export class PurchasesService {
         return { message: `Supplier "${name}" added successfully`, supplier: saved };
     }
 
+    async getProducts(userId: number) {
+        const { orgId } = await this.getUserWithOrg(userId);
+        const products = await this.dataSource.getRepository(Product).find({
+            where: { inventory: { organization_id: orgId } },
+            order: { name: "ASC" },
+        });
+        return products.map((p) => ({ id: p.id, name: p.name, stock: p.stock_quantity }));
+    }
+
+    private getUnitCost(dto: CreatePurchaseDto) {
+        const total = Number(dto.total);
+        const rate = dto.vatRate ?? 20;
+        const cost = dto.vatDeductible === false ? total : (total * 100) / (100 + rate);
+        return Math.round((cost / dto.items) * 100) / 100;
+    }
+
+    private async addPurchaseStock(manager: EntityManager, purchase: Purchase, product: Product, quantity: number, unitCost: number, userId: number) {
+        const oldQuantity = Math.max(product.stock_quantity, 0);
+        const oldValue = oldQuantity * Number(product.purchase_price);
+        const averageCost = (oldValue + quantity * unitCost) / (oldQuantity + quantity);
+        product.purchase_price = String(Math.round(averageCost * 100) / 100);
+        product.stock_quantity = product.stock_quantity + quantity;
+        await manager.getRepository(Product).save(product);
+        await manager.getRepository(StockMovement).save(
+            manager.getRepository(StockMovement).create({
+                product_id: product.id,
+                user_id: userId,
+                type: StockMovementType.PURCHASE,
+                quantity: quantity,
+                reference_id: String(purchase.id),
+                note: `Purchase ${purchase.purchase_order_number}`,
+            }),
+        );
+    }
+
+    private async removePurchaseStock(manager: EntityManager, purchase: Purchase, userId: number) {
+        const lines = await manager.getRepository(PurchaseItem).find({ where: { purchase_id: purchase.id } });
+        for (const line of lines) {
+            if (!line.product_id) continue;
+            const product = await manager.getRepository(Product).findOne({ where: { id: line.product_id } });
+            if (!product) continue;
+            if (product.stock_quantity < line.quantity) {
+                throw new BadRequestException(`Cannot cancel: some units of ${product.name} were already sold`);
+            }
+            product.stock_quantity = product.stock_quantity - line.quantity;
+            await manager.getRepository(Product).save(product);
+            await manager.getRepository(StockMovement).save(
+                manager.getRepository(StockMovement).create({
+                    product_id: product.id,
+                    user_id: userId,
+                    type: StockMovementType.ADJUSTMENT,
+                    quantity: -line.quantity,
+                    reference_id: String(purchase.id),
+                    note: `Purchase ${purchase.purchase_order_number} cancelled`,
+                }),
+            );
+        }
+    }
+
+    private async readdPurchaseStock(manager: EntityManager, purchase: Purchase, userId: number) {
+        const lines = await manager.getRepository(PurchaseItem).find({ where: { purchase_id: purchase.id } });
+        for (const line of lines) {
+            if (!line.product_id) continue;
+            const product = await manager.getRepository(Product).findOne({ where: { id: line.product_id } });
+            if (!product) continue;
+            await this.addPurchaseStock(manager, purchase, product, line.quantity, Number(line.unit_cost), userId);
+        }
+    }
+
     async createPurchase(dto: CreatePurchaseDto, userId: number) {
         const { user, orgId } = await this.getUserWithOrg(userId);
+
+        let stockProduct: Product | null = null;
+        if (dto.productId !== undefined) {
+            stockProduct = await this.dataSource.getRepository(Product).findOne({
+                where: { id: dto.productId, inventory: { organization_id: orgId } },
+            });
+            if (!stockProduct) throw new NotFoundException("Product not found in your inventory");
+        }
 
         const supName = dto.supplier.trim();
         let supplier = await this.supplierRepo.findOne({
@@ -327,7 +406,7 @@ export class PurchasesService {
             supplier_id: supplier.id,
             supplier_name_cache: supplier.name,
             user_id: user.id,
-            product: dto.product?.trim() || null,
+            product: stockProduct ? stockProduct.name : dto.product?.trim() || null,
             status: dto.status || PurchaseStatus.PENDING,
             subtotal: dto.total,
             total: dto.total,
@@ -339,7 +418,25 @@ export class PurchasesService {
             paid_at: dto.status === PurchaseStatus.PAID ? new Date() : null,
         });
 
-        const saved = await this.purchaseRepo.save(purchase);
+        const saved = await this.dataSource.transaction(async (manager) => {
+            const savedPurchase = await manager.getRepository(Purchase).save(purchase);
+            if (stockProduct) {
+                const unitCost = this.getUnitCost(dto);
+                await manager.getRepository(PurchaseItem).save(
+                    manager.getRepository(PurchaseItem).create({
+                        purchase_id: savedPurchase.id,
+                        product_id: stockProduct.id,
+                        product_name_cache: stockProduct.name,
+                        quantity: dto.items,
+                        unit_cost: unitCost,
+                    }),
+                );
+                if (savedPurchase.status !== PurchaseStatus.CANCELLED) {
+                    await this.addPurchaseStock(manager, savedPurchase, stockProduct, dto.items, unitCost, user.id);
+                }
+            }
+            return savedPurchase;
+        });
 
         return {
             id: saved.purchase_order_number,
@@ -367,6 +464,7 @@ export class PurchasesService {
 
         if (!purchase) throw new NotFoundException(`Purchase order ${orderIdentifier} not found`);
 
+        const oldStatus = purchase.status;
         purchase.status = status;
         if (status === PurchaseStatus.PAID && !purchase.paid_at) {
             purchase.paid_at = new Date();
@@ -374,7 +472,15 @@ export class PurchasesService {
         if (status !== PurchaseStatus.PAID) {
             purchase.paid_at = null;
         }
-        await this.purchaseRepo.save(purchase);
+        await this.dataSource.transaction(async (manager) => {
+            if (status === PurchaseStatus.CANCELLED && oldStatus !== PurchaseStatus.CANCELLED) {
+                await this.removePurchaseStock(manager, purchase, userId);
+            }
+            if (oldStatus === PurchaseStatus.CANCELLED && status !== PurchaseStatus.CANCELLED) {
+                await this.readdPurchaseStock(manager, purchase, userId);
+            }
+            await manager.getRepository(Purchase).save(purchase);
+        });
 
         return {
             message: `Purchase order marked as ${status}`,
