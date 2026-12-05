@@ -76,3 +76,12 @@ export async function fetchOpeningBalance(): Promise<OpeningBalance | null> {
   const data: OpeningBalance = JSON.parse(text);
   return data;
 }
+
+export async function fetchOpeningEntries(): Promise<JournalEntry[]> {
+  const response = await fetch(`${getApiBase()}/expenses/accounting/opening-entries`, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Could not load your opening entry.");
+  }
+  const data: JournalEntry[] = await response.json();
+  return data;
+}
