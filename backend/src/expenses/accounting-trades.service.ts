@@ -8,15 +8,16 @@ import { PurchaseStatus } from '../utils/enums.js';
 import { ChartAccount, tradeAccounts } from './chart-of-accounts.js';
 import { JournalEntry, credit, debit, toDay } from './journal.js';
 
-// TEMPORARY RULES until sales and purchases store VAT, payment method and payment date:
-// 1. Prices include 20% VAT.
+// TEMPORARY RULES until sales store VAT, payment method and payment date:
+// 1. Sale prices include 20% VAT.
 // 2. A sale is paid on its sale date.
-// 3. A paid purchase is paid on its purchase date.
-// 4. A purchase is paid by bank transfer.
+// Purchases now store their VAT rate, payment method and payment date. For older purchases
+// saved without them, the same fallbacks are used: 20% VAT (recoverable), paid by bank, on the purchase date.
+// If the purchase VAT is not recoverable, it is part of the cost: 6111 gets the amount with VAT.
 const ASSUMED_VAT_RATE = 20;
 
-function splitTTC(amountTTC: number) {
-  const amountHT = Math.round(((amountTTC * 100) / (100 + ASSUMED_VAT_RATE)) * 100) / 100;
+function splitTTC(amountTTC: number, vatRate: number = ASSUMED_VAT_RATE) {
+  const amountHT = Math.round(((amountTTC * 100) / (100 + vatRate)) * 100) / 100;
   const vatAmount = Math.round((amountTTC - amountHT) * 100) / 100;
   return { amountHT: amountHT, vatAmount: vatAmount, amountTTC: amountTTC };
 }
@@ -123,9 +124,27 @@ export class AccountingTradesService {
 
   // Purchase: D 6111 Purchases of goods (HT) / D 34552 Recoverable VAT / C 4411 Suppliers (TTC).
   // Payment: D 4411 Suppliers / C 5141 Bank.
+  private buildPurchaseLines(amounts: { amountHT: number; vatAmount: number; amountTTC: number }, isDeductible: boolean) {
+    if (!isDeductible) {
+      return [
+        debit(tradeAccounts.purchasesOfGoods, amounts.amountTTC),
+        credit(tradeAccounts.suppliers, amounts.amountTTC),
+      ];
+    }
+    const lines = [
+      debit(tradeAccounts.purchasesOfGoods, amounts.amountHT),
+      debit(tradeAccounts.vatRecoverable, amounts.vatAmount),
+      credit(tradeAccounts.suppliers, amounts.amountTTC),
+    ];
+    return lines.filter((line) => line.debit > 0 || line.credit > 0);
+  }
+
   private buildPurchaseEntries(purchase: Purchase): JournalEntry[] {
-    const amounts = splitTTC(Number(purchase.total));
+    const vatRate = purchase.vat_rate ?? ASSUMED_VAT_RATE;
+    const amounts = splitTTC(Number(purchase.total), vatRate);
     const date = toDay(purchase.created_at);
+    const paymentDate = purchase.paid_at ? toDay(purchase.paid_at) : date;
+    const moneyAccount = getMoneyAccount(purchase.payment_method ?? 'transfer');
     const supplierName = purchase.supplier?.name || purchase.supplier_name_cache || 'Unknown supplier';
 
     const entries: JournalEntry[] = [
@@ -134,23 +153,19 @@ export class AccountingTradesService {
         date: date,
         reference: purchase.purchase_order_number,
         label: `Purchase of goods — ${supplierName}`,
-        lines: [
-          debit(tradeAccounts.purchasesOfGoods, amounts.amountHT),
-          debit(tradeAccounts.vatRecoverable, amounts.vatAmount),
-          credit(tradeAccounts.suppliers, amounts.amountTTC),
-        ],
+        lines: this.buildPurchaseLines(amounts, purchase.vat_deductible !== false),
       },
     ];
 
     if (purchase.status === PurchaseStatus.PAID) {
       entries.push({
         id: `purchase-${purchase.id}-payment`,
-        date: date,
+        date: paymentDate,
         reference: purchase.purchase_order_number,
         label: `Payment — ${supplierName}`,
         lines: [
           debit(tradeAccounts.suppliers, amounts.amountTTC),
-          credit(tradeAccounts.bank, amounts.amountTTC),
+          credit(moneyAccount, amounts.amountTTC),
         ],
       });
     }

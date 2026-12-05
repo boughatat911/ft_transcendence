@@ -28,7 +28,11 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
   const [items, setItems] = useState("4");
   const [total, setTotal] = useState("");
   const [status, setStatus] = useState<"Paid" | "Pending">("Pending");
-  const [errors, setErrors] = useState<Partial<Record<"supplier" | "product" | "items" | "total", string>>>({});
+  const [vatRate, setVatRate] = useState("20");
+  const [vatDeductible, setVatDeductible] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("transfer");
+  const [dueDate, setDueDate] = useState("");
+  const [errors, setErrors] = useState<Partial<Record<"supplier" | "product" | "items" | "total" | "vatDeductible", string>>>({});
   const [success, setSuccess] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -67,6 +71,10 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
       newErrors.total = "Total amount is too large.";
     }
 
+    if (vatRate !== "0" && vatDeductible === "") {
+      newErrors.vatDeductible = "Say if you can recover this VAT.";
+    }
+
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length === 0) {
@@ -80,6 +88,10 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
         items: numItems,
         total: numTotal,
         status,
+        vatRate: Number(vatRate),
+        vatDeductible: vatRate !== "0" ? vatDeductible === "yes" : undefined,
+        paymentMethod,
+        dueDate: status === "Pending" && dueDate !== "" ? dueDate : undefined,
       };
 
       onAddPurchase(newPurchase);
@@ -93,6 +105,10 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
     setItems("4");
     setTotal("");
     setStatus("Pending");
+    setVatRate("20");
+    setVatDeductible("");
+    setPaymentMethod("transfer");
+    setDueDate("");
     setErrors({});
     setSuccess(false);
     onClose();
@@ -209,6 +225,70 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
                 <option value="Paid">Paid</option>
               </select>
             </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">VAT rate (included in total)</label>
+                <select
+                  value={vatRate}
+                  onChange={(e) => setVatRate(e.target.value)}
+                  className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
+                >
+                  <option value="20">20%</option>
+                  <option value="14">14%</option>
+                  <option value="10">10%</option>
+                  <option value="7">7%</option>
+                  <option value="0">0% (no VAT)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  {status === "Paid" ? "Paid by" : "Will be paid by"}
+                </label>
+                <select
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
+                >
+                  <option value="transfer">Bank transfer</option>
+                  <option value="check">Check</option>
+                  <option value="card">Card</option>
+                  <option value="cash">Cash</option>
+                </select>
+              </div>
+            </div>
+
+            {vatRate !== "0" && (
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Can you recover this VAT?</label>
+                <select
+                  value={vatDeductible}
+                  onChange={(e) => {
+                    setVatDeductible(e.target.value);
+                    if (errors.vatDeductible) setErrors(p => ({ ...p, vatDeductible: "" }));
+                  }}
+                  className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
+                >
+                  <option value="">Choose...</option>
+                  <option value="yes">Yes (recoverable)</option>
+                  <option value="no">No (part of the cost)</option>
+                </select>
+                {errors.vatDeductible && <p className="mt-1 text-xs text-red-600">{errors.vatDeductible}</p>}
+              </div>
+            )}
+
+            {status === "Pending" && (
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Due date (optional)</label>
+                <input
+                  type="date"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
+                />
+              </div>
+            )}
 
             <DialogFooter className="pt-2">
               <button
