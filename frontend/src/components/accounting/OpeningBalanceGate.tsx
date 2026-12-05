@@ -1,0 +1,76 @@
+"use client";
+
+import { useEffect, useState } from "react"; // package
+import type { ReactNode } from "react"; // package
+import Link from "next/link"; // package
+import type { OpeningBalance } from "@/types/accounting"; // local file
+import { fetchOpeningBalance } from "@/lib/expenseApi"; // local file
+import { formatMoney } from "@/lib/format"; // local file
+import OpeningBalanceForm from "@/components/accounting/OpeningBalanceForm"; // local file
+
+type OpeningBalanceGateProps = {
+  isHomePage: boolean;
+  children: ReactNode;
+};
+
+// Shows the accounting only after the starting balances are set.
+// Home page: the form first. Section pages: a link back to the home page.
+export default function OpeningBalanceGate({ isHomePage, children }: OpeningBalanceGateProps) {
+  const [openingBalance, setOpeningBalance] = useState<OpeningBalance | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    async function loadOpeningBalance() {
+      try {
+        const saved = await fetchOpeningBalance();
+        setOpeningBalance(saved);
+      } catch {
+        setLoadError("Could not load your starting balances.");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadOpeningBalance();
+  }, []);
+
+  function handleSaved(saved: OpeningBalance) {
+    setOpeningBalance(saved);
+  }
+
+  if (isLoading) {
+    return <p className="text-[13px] text-slate-500">Loading your accounting...</p>;
+  }
+
+  if (loadError !== "") {
+    return <p className="text-[13px] text-red-600">{loadError}</p>;
+  }
+
+  if (openingBalance === null) {
+    if (isHomePage) {
+      return <OpeningBalanceForm onSaved={handleSaved} />;
+    }
+    return (
+      <p className="text-[13px] text-slate-600">
+        Set your starting balances first.{" "}
+        <Link href="/accounting" className="font-medium text-indigo-600 hover:underline">
+          Go to Accounting →
+        </Link>
+      </p>
+    );
+  }
+
+  const legalFormLabel = openingBalance.legalForm === "company" ? "Company" : "Sole owner";
+
+  return (
+    <>
+      {children}
+      {isHomePage && (
+        <p className="mt-6 rounded-lg border border-slate-200 bg-white px-4 py-3 text-[13px] text-slate-600">
+          Starting balances on {openingBalance.startDate} · {legalFormLabel} · Cash{" "}
+          {formatMoney(openingBalance.cashAmount)} · Bank {formatMoney(openingBalance.bankAmount)}
+        </p>
+      )}
+    </>
+  );
+}

@@ -27,4 +27,18 @@ export const financialSection: AccountingSection = {
   imageAlt: "A cash flow chart, a calendar with a due date and a stack of coins",
 };
 
-export const accountingSections: AccountingSection[] = [generalSection, costSection, financialSection];
+export const statementsSection: AccountingSection = {
+  id: "statements",
+  title: "Annual statements",
+  description: "Stock counts, then the official CPC and Bilan of each year.",
+  href: "/accounting/statements",
+  image: "/accounting/statements.svg",
+  imageAlt: "A balance sheet with two equal columns and a box of counted goods",
+};
+
+export const accountingSections: AccountingSection[] = [
+  generalSection,
+  costSection,
+  financialSection,
+  statementsSection,
+];
