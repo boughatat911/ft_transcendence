@@ -33,7 +33,16 @@ export default function LedgerTab({ accounts }: LedgerTabProps) {
               </p>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-[13px]">
+              {/* NEW CONCEPT: table-fixed + <colgroup> — every account table uses the same column widths, so the columns line up. */}
+              <table className="w-full min-w-[720px] table-fixed text-[13px]">
+                <colgroup>
+                  <col className="w-28" />
+                  <col className="w-40" />
+                  <col />
+                  <col className="w-32" />
+                  <col className="w-32" />
+                  <col className="w-36" />
+                </colgroup>
                 <thead>
                   <tr>
                     <th className={headClass}>Date</th>
@@ -48,8 +57,8 @@ export default function LedgerTab({ accounts }: LedgerTabProps) {
                   {account.lines.map((line) => (
                     <tr key={line.id}>
                       <td className={`${cellClass} whitespace-nowrap`}>{line.date}</td>
-                      <td className={`${cellClass} text-slate-500`}>{line.reference}</td>
-                      <td className={cellClass}>{line.label}</td>
+                      <td className={`${cellClass} truncate text-slate-500`} title={line.reference}>{line.reference}</td>
+                      <td className={`${cellClass} truncate`} title={line.label}>{line.label}</td>
                       <td className={cellRightClass}>{line.debit > 0 && formatNumber(line.debit)}</td>
                       <td className={cellRightClass}>{line.credit > 0 && formatNumber(line.credit)}</td>
                       <td className={cellRightClass}>{formatBalance(line.balance)}</td>

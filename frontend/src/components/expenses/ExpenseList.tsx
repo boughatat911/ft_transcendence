@@ -1,5 +1,6 @@
 import type { UIEvent } from "react";
 import type { Expense } from "@/types/expense";
+import { getToday } from "@/lib/expenseHelpers";
 import MarkAsPaidForm from "@/components/expenses/MarkAsPaidForm";
 import DeleteExpenseButton from "@/components/expenses/DeleteExpenseButton";
 import EditExpenseButton from "@/components/expenses/EditExpenseButton";
@@ -25,6 +26,8 @@ export default function ExpenseList({
   isLoadingMore,
   onReachEnd,
 }: ExpenseListProps) {
+  const currentMonth = getToday().slice(0, 7);
+
   function handleScroll(e: UIEvent<HTMLDivElement>) {
     // NEW CONCEPT: scroll measurements — scrollTop (how far down) + clientHeight (visible height) close to scrollHeight (full height) means "at the bottom".
     const box = e.currentTarget;
@@ -103,8 +106,15 @@ export default function ExpenseList({
                 {expense.paymentStatus === "unpaid" && (
                   <MarkAsPaidForm expense={expense} onPaid={onPaid} />
                 )}
-                <EditExpenseButton expense={expense} onEdit={onEdit} />
-                <DeleteExpenseButton expense={expense} onDeleted={onDeleted} />
+                {expense.date.slice(0, 7) === currentMonth && (
+                  <>
+                    <EditExpenseButton expense={expense} onEdit={onEdit} />
+                    <DeleteExpenseButton expense={expense} onDeleted={onDeleted} />
+                  </>
+                )}
+                {expense.date.slice(0, 7) !== currentMonth && (
+                  <p className="text-xs text-slate-400">Closed month · locked</p>
+                )}
               </div>
 
               {expense.chargeType === "excluded" && (

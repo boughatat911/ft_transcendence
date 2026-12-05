@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import type { ApiCostCenter, ApiExpenseCategory, CostCenter, Expense, ExpenseCategory, SplitPercentages } from "@/types/expense";
+import type { ApiCostCenter, ApiExpenseCategory, ApiSupplier, CostCenter, Expense, ExpenseCategory, SplitPercentages, Supplier } from "@/types/expense";
 import { getApiBase } from "@/utils/api";
 import {
   costBehaviorOptions,
@@ -28,6 +28,7 @@ import CategoryPicker from "@/components/expenses/CategoryPicker";
 import ChoiceGroup from "@/components/expenses/ChoiceGroup";
 import EquipmentFields from "@/components/expenses/EquipmentFields";
 import CostAllocationFields from "@/components/expenses/CostAllocationFields";
+import AddOptionInput from "@/components/expenses/AddOptionInput";
 
 type ExpenseFormProps = {
   editingExpense: Expense | null;
@@ -75,10 +76,11 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
   const [percentages, setPercentages] = useState<SplitPercentages>(start.percentages);
 
   const [receiptNumber, setReceiptNumber] = useState(start.receiptNumber);
-  const [supplier, setSupplier] = useState(start.supplier);
+  const [supplierId, setSupplierId] = useState(start.supplierId);
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [note, setNote] = useState(start.note);
 
-  const [showDetails, setShowDetails] = useState(start.receiptNumber !== "" || start.supplier !== "" || start.note !== "");
+  const [showDetails, setShowDetails] = useState(start.receiptNumber !== "" || start.supplierId !== "" || start.note !== "");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -127,8 +129,29 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
       }
     }
 
+    async function loadSuppliers() {
+      try {
+        const response = await fetch(`${getApiBase()}/expenses/suppliers`, {
+          credentials: "include",
+        });
+        if (!response.ok) {
+          setErrorMessage("Could not load your suppliers.");
+          return;
+        }
+        const data: ApiSupplier[] = await response.json();
+        const loaded = data.map((supplier) => ({
+          id: String(supplier.id),
+          name: supplier.name,
+        }));
+        setSuppliers(loaded);
+      } catch {
+        setErrorMessage("The server is not reachable.");
+      }
+    }
+
     loadCategories();
     loadCostCenters();
+    loadSuppliers();
   }, []);
 
   const isEquipment = purchaseKind === "equipment";
@@ -266,12 +289,39 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
     }
   }
 
+  async function handleAddSupplier(name: string) {
+    try {
+      const response = await fetch(`${getApiBase()}/purchases/suppliers`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name }),
+      });
+      if (!response.ok) {
+        const problem = await response.json();
+        if (Array.isArray(problem.message)) {
+          showError(problem.message.join(" "));
+          return;
+        }
+        showError(problem.message || "Could not add the supplier.");
+        return;
+      }
+      const data: { supplier: ApiSupplier } = await response.json();
+      const newSupplier: Supplier = { id: String(data.supplier.id), name: data.supplier.name };
+      setSuppliers([...suppliers, newSupplier]);
+      setSupplierId(newSupplier.id);
+      setErrorMessage("");
+    } catch {
+      showError("The server is not reachable.");
+    }
+  }
+
   function handleReceiptNumberChange(e: ChangeEvent<HTMLInputElement>) {
     setReceiptNumber(e.target.value);
   }
 
-  function handleSupplierChange(e: ChangeEvent<HTMLInputElement>) {
-    setSupplier(e.target.value);
+  function handleSupplierChange(e: ChangeEvent<HTMLSelectElement>) {
+    setSupplierId(e.target.value);
   }
 
   function handleNoteChange(e: ChangeEvent<HTMLInputElement>) {
@@ -303,7 +353,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
     setChargeType("direct");
     setDirectCenterId("");
     setReceiptNumber("");
-    setSupplier("");
+    setSupplierId("");
     setNote("");
     setShowDetails(false);
     setErrorMessage("");
@@ -329,6 +379,10 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
       showError("Enter an amount greater than 0.");
       return;
     }
+    if (vatDeductible === "") {
+      showError("Say if you can recover this VAT.");
+      return;
+    }
     if (paymentStatus === "unpaid" && dueDate === "") {
       showError("Choose the date you must pay before.");
       return;
@@ -352,7 +406,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
         body: JSON.stringify({
           date: date,
           receiptNumber: receiptNumber,
-          supplier: supplier,
+          supplierId: supplierId === "" ? undefined : Number(supplierId),
           note: note,
           isEquipment: isEquipment,
           categoryId: isEquipment ? undefined : Number(categoryId),
@@ -448,6 +502,8 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
         <p className="text-[13px] text-slate-600">
           VAT: {previewVat} MAD · <span className="font-semibold">Total TTC: {previewTTC} MAD</span>
         </p>
+        <p className="text-xs text-slate-500">Can you recover this VAT? (deductible)</p>
+        <ChoiceGroup options={yesNoOptions} selectedValue={vatDeductible} onSelect={handleVatDeductibleSelect} />
       </FormSection>
 
       <FormSection title="When?">
@@ -516,27 +572,27 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                 placeholder="Receipt / invoice n°"
                 className={inputClass}
               />
-              <input
-                type="text"
-                value={supplier}
-                onChange={handleSupplierChange}
-                placeholder="Supplier (e.g. Lydec)"
-                className={inputClass}
-              />
+              <div className="space-y-2">
+                <select value={supplierId} onChange={handleSupplierChange} className={inputClass}>
+                  <option value="">No supplier</option>
+                  {suppliers.map((supplier) => (
+                    <option key={supplier.id} value={supplier.id}>
+                      {supplier.name}
+                    </option>
+                  ))}
+                </select>
+                <AddOptionInput
+                  buttonLabel="+ Add a supplier"
+                  placeholder="e.g. Lydec"
+                  onAdd={handleAddSupplier}
+                />
+              </div>
               <input
                 type="text"
                 value={note}
                 onChange={handleNoteChange}
                 placeholder="Note (e.g. Rent November)"
                 className={inputClass}
-              />
-            </div>
-            <div className="space-y-2">
-              <p className="text-xs text-slate-500">Can you recover this VAT? (deductible)</p>
-              <ChoiceGroup
-                options={yesNoOptions}
-                selectedValue={vatDeductible}
-                onSelect={handleVatDeductibleSelect}
               />
             </div>
           </div>

@@ -12,16 +12,6 @@ export type SelectOption = {
   label: string;
 };
 
-export type Account = {
-  code: string;
-  name: string;
-};
-
-export type DepreciationLink = {
-  assetCode: string;
-  depreciationCode: string;
-};
-
 export type JournalLine = {
   accountCode: string;
   accountName: string;
@@ -54,11 +44,6 @@ export type LedgerAccount = {
   totalDebit: number;
   totalCredit: number;
   balance: number;
-};
-
-export type DepreciationYear = {
-  year: number;
-  amount: number;
 };
 
 export type FixedAsset = {
@@ -174,4 +159,114 @@ export type CostGroup = {
   accountCode: string;
   accountName: string;
   amount: number;
+};
+
+export type OpeningBalance = {
+  id: number;
+  legalForm: "sole_owner" | "company";
+  startDate: string;
+  cashAmount: number;
+  bankAmount: number;
+};
+
+export type Receipt = {
+  id: string;
+  date: string;
+  reference: string;
+  label: string;
+  method: string;
+  amount: number;
+};
+
+export type FinancialSummary = {
+  receipts: Receipt[];
+  customersOwe: number;
+  debts: Debt[];
+  supplierDebts: SupplierDebt[];
+  payments: CashPayment[];
+  monthlyCashOut: MonthlyCashOut[];
+};
+
+export type CostSummary = {
+  costLines: CostLine[];
+  excludedCharges: ExcludedCharge[];
+};
+
+export type StockCount = {
+  id: number;
+  countDate: string;
+  stockValue: number;
+};
+
+export type InventoryValue = {
+  date: string;
+  productCount: number;
+  value: number;
+};
+
+export type ReportLine = {
+  code: string;
+  label: string;
+  amount: number;
+};
+
+export type CpcReport = {
+  year: number;
+  isProvisional: boolean;
+  stockNote: string;
+  operatingIncome: ReportLine[];
+  operatingIncomeTotal: number;
+  operatingExpenses: ReportLine[];
+  operatingExpensesTotal: number;
+  operatingResult: number;
+  financialIncome: number;
+  financialExpenses: number;
+  financialResult: number;
+  nonCurrentIncome: number;
+  nonCurrentExpenses: number;
+  nonCurrentResult: number;
+  netResult: number;
+};
+
+export type BilanFixedAsset = {
+  code: string;
+  label: string;
+  gross: number;
+  depreciation: number;
+  net: number;
+};
+
+export type BilanReport = {
+  year: number;
+  date: string;
+  isProvisional: boolean;
+  stockNote: string;
+  fixedAssets: BilanFixedAsset[];
+  fixedAssetsTotal: number;
+  currentAssets: ReportLine[];
+  currentAssetsTotal: number;
+  cashAssets: ReportLine[];
+  cashAssetsTotal: number;
+  assetsTotal: number;
+  equity: ReportLine[];
+  equityTotal: number;
+  currentLiabilities: ReportLine[];
+  currentLiabilitiesTotal: number;
+  cashLiabilities: ReportLine[];
+  cashLiabilitiesTotal: number;
+  liabilitiesTotal: number;
+  isBalanced: boolean;
+};
+
+export type BreakEven = {
+  period: string;
+  sales: number;
+  goodsPurchases: number;
+  variableExpenses: number;
+  variableCosts: number;
+  margin: number;
+  marginRate: number;
+  fixedCosts: number;
+  breakEvenSales: number;
+  isReached: boolean;
 };
