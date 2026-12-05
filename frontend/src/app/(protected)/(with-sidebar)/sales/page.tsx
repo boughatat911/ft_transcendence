@@ -17,6 +17,7 @@ import type { Order, SalesStat } from "@/components/sales/types";
 import { getApiBase, authFetch } from "@/utils/api";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import { useToast } from "@/components/ui/ToastProvider";
+import AccessDenied from "@/components/shared/AccessDenied";
 
 export type EmployeeOption = {
   value: string | number;
@@ -45,6 +46,7 @@ export default function SalesPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [employeeOptions, setEmployeeOptions] = useState<EmployeeOption[]>([{ value: "all", label: "All employees" }]);
+  const [accessDenied, setAccessDenied] = useState(false);
 
   const statusTabItems = [
     { value: "All", label: "All" },
@@ -89,7 +91,18 @@ export default function SalesPage() {
 
       const res = await authFetch(`${apiBase}/sales?${params.toString()}`);
 
+	  if (res.status === 403) {
+		setAccessDenied(true);
+		setOrders([]);
+		setStats([]);
+		setActiveOrder(null);
+		setTotalOrders(0);
+		setTotalPages(1);
+		return;
+	}
+
       if (res.ok) {
+		setAccessDenied(false);
         const data = await res.json();
         if (data && Array.isArray(data.orders)) {
           setOrders(data.orders);
@@ -194,7 +207,11 @@ export default function SalesPage() {
         return <ShoppingCart className="h-4 w-4 stroke-[1.9]" />;
     }
   };
-
+  if (accessDenied) {
+    return (
+        <AccessDenied message="You don't have permission to view Sales & Orders." />
+    );
+}
   return (
     <div className="space-y-[18px]">
       <PageHead

@@ -15,10 +15,12 @@ import { CloseCaisseSessionDto } from './dto/close-caisse-session.dto.js';
 import { AuthGuard } from '../users/Guards/auth.guards.js';
 import { CurrentUser } from '../users/Decorator/current-user.decorator.js';
 import type { JWTpayloadtypes } from '../utils/types.js';
-import { UseGuards } from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
+import { UseGuards } from '@nestjs/common';
+import { PermissionsGuard } from '../permissions/Guards/permissions.guard.js';
 
 @Controller('caisse')
+@UseGuards(AuthGuard)
 export class CaisseController {
   constructor(
     private readonly caisseService: CaisseService,
@@ -26,7 +28,7 @@ export class CaisseController {
   ) {}
 
   @Post('sessions')
-  @UseGuards(AuthGuard)
+  @UseGuards(PermissionsGuard('caisse', 'create'))
   async createCaisseSession(
     @Body() dto: OpenCaisseSessionDto,
     @CurrentUser() payload: JWTpayloadtypes,
@@ -58,7 +60,7 @@ export class CaisseController {
   // return this.caisseService.getActiveCaisseSession(organizationId);
   // }
   @Get('sessions/active')
-  @UseGuards(AuthGuard)
+  @UseGuards(PermissionsGuard('caisse', 'view'))
   async getActiveCaisseSession(
     @CurrentUser() payload: JWTpayloadtypes,
     @Res() response: Response,
@@ -85,7 +87,7 @@ export class CaisseController {
   //     return this.caisseService.closeCaisseSession(id, dto);
   //   }
   @Get('sessions/:id')
-  @UseGuards(AuthGuard)
+  @UseGuards(PermissionsGuard('caisse', 'view'))
   async getCaisseSessionById(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() payload: JWTpayloadtypes,
@@ -98,7 +100,7 @@ export class CaisseController {
   }
 
   @Patch('sessions/:id/close')
-  @UseGuards(AuthGuard)
+  @UseGuards(PermissionsGuard('caisse', 'edit'))
   async closeCaisseSession(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: CloseCaisseSessionDto,
