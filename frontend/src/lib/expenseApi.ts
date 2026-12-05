@@ -1,5 +1,5 @@
 import type { ApiExpense, Expense } from "@/types/expense";
-import type { JournalEntry } from "@/types/accounting";
+import type { FixedAsset, JournalEntry } from "@/types/accounting";
 import { getApiBase } from "@/utils/api";
 import { toExpense } from "@/lib/expenseHelpers";
 
@@ -50,5 +50,14 @@ export async function fetchExpenseEntries(): Promise<JournalEntry[]> {
     throw new Error("Could not load your accounting entries.");
   }
   const data: JournalEntry[] = await response.json();
+  return data;
+}
+
+export async function fetchFixedAssets(): Promise<FixedAsset[]> {
+  const response = await fetch(`${getApiBase()}/expenses/accounting/fixed-assets`, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Could not load your equipment.");
+  }
+  const data: FixedAsset[] = await response.json();
   return data;
 }

@@ -46,6 +46,13 @@ export class ExpensesController {
     return this.accountingExpensesService.findExpenseEntries(organizationId);
   }
 
+  @Get('accounting/fixed-assets')
+  async findFixedAssets(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingExpensesService.findFixedAssets(organizationId);
+  }
+
   @Get('accounting/trade-entries')
   async findTradeEntries(@CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
