@@ -366,6 +366,7 @@ export class ProductService {
       description: dto.description ?? null,
       purchase_price: String(dto.purchase_price),
       selling_price: String(dto.selling_price),
+      vat_rate: dto.vat_rate ?? 20,
       stock_quantity: dto.stock_quantity ?? 0,
       minimum_stock: dto.minimum_stock ?? 0,
     });

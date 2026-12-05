@@ -9,6 +9,7 @@ export type Product = {
     description: string | null;
     purchase_price: string;
     selling_price: string;
+    vat_rate?: number;
     stock_quantity: number;
     minimum_stock: number;
     inventory?: Warehouse;
@@ -20,6 +21,7 @@ export type ProductInput = {
     category_id: number | null;
     purchase_price: number;
     selling_price: number;
+    vat_rate: number;
     minimum_stock: number;
     stock_quantity?: number;
 };

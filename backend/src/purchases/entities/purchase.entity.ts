@@ -57,6 +57,18 @@ export class Purchase {
     @Column({ type: "date", nullable: true })
     due_date: Date | null;
 
+    @Column({ type: "smallint", nullable: true })
+    vat_rate: number | null;
+
+    @Column({ type: "boolean", nullable: true })
+    vat_deductible: boolean | null;
+
+    @Column({ type: "varchar", length: 20, nullable: true })
+    payment_method: string | null;
+
+    @Column({ type: "date", nullable: true })
+    paid_at: Date | null;
+
     @OneToMany(() => PurchaseItem, (item) => item.purchase, { cascade: true })
     items: Relation<PurchaseItem[]>;
 
