@@ -79,6 +79,25 @@ CREATE TABLE IF NOT EXISTS products (
   CONSTRAINT "FK_9a5f6868c96e0069e699f33e124" FOREIGN KEY ("category_id") REFERENCES "categories"("id") ON DELETE SET NULL ON UPDATE NO ACTION
 );
 
+CREATE TABLE IF NOT EXISTS activities (
+  "id" SERIAL NOT NULL,
+  "organization_id" integer NOT NULL,
+  "user_id" integer,
+  "type" character varying(50) NOT NULL,
+  "description" text NOT NULL,
+  "metadata" jsonb,
+  "created_at" TIMESTAMP NOT NULL DEFAULT now(),
+
+  CONSTRAINT "PK_activities" PRIMARY KEY ("id"),
+  CONSTRAINT "FK_activities_organization"
+    FOREIGN KEY ("organization_id")
+    REFERENCES "organizations"("id")
+    ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS "IDX_activities_organization_created"
+ON "activities" ("organization_id", "created_at" DESC);
+
 CREATE TABLE IF NOT EXISTS stock_movements (
   "id" SERIAL NOT NULL,
   "product_id" integer NOT NULL,
