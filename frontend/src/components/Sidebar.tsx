@@ -160,7 +160,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
         </nav>
 
         {/* User Footer */}
-        <div className="sidebar-footer">
+        {/* <div className="sidebar-footer">
           <Link className='sidebar-user' href="/profile" >
             <div className="sidebar-user-avatar">{useName}</div>
             <div className="sidebar-user-info">
@@ -168,7 +168,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
               <div className="sidebar-user-role">{authUser.role}</div>
             </div>
           </Link>
-        </div>
+        </div> */}
       </aside>
       <div
         className={`sidebar-overlay${collapsed ? ' visible' : ''}`}
