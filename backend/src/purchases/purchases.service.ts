@@ -31,7 +31,6 @@ export class PurchasesService {
         @InjectRepository(Sale)
         private readonly saleRepo: Repository<Sale>,
         private readonly dataSource: DataSource,
-    ) { }
         private readonly inventoryService: InventoryService,
     ) {}
 
