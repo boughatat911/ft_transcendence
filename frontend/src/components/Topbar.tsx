@@ -47,14 +47,14 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
           <Menu size={20} />
         </button>
 
-        <div className="topbar-search">
+        {/* <div className="topbar-search">
           <Search className="topbar-search-icon" />
           <input
             type="text"
             className="topbar-search-input"
             placeholder="Search products, orders, employees..."
           />
-        </div>
+        </div> */}
       </div>
 
       <div className="topbar-right ">
