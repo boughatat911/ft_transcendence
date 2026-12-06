@@ -1,3 +1,6 @@
+import { LucideIcon } from "lucide-react";
+
+
 export type LowStockProduct = {
     id: number;
     name: string;
@@ -33,8 +36,38 @@ export type Data = {
     profitchart: ProfitChartItem[];
     totalProducts: number;
     bestSellingProducts: bestSellingProduct[];
+    salesTransactions: number;
 };
 
 export interface PieActiveArcProps {
     datapassed: bestSellingProduct[];
 }
+
+
+export interface EmptyStateProps {
+    icon: LucideIcon;
+    title: string;
+    description: string;
+    actionLabel?: string;
+    href?: string;
+}
+
+export type Activity = {
+    id: number;
+    organization_id: number;
+    user_id: number | null;
+    user: {
+        id: number;
+        FullName: string;
+    } | null;
+    type: string;
+    description: string;
+    metadata: {
+        saleId?: number;
+        orderNumber?: string;
+        total?: number;
+        paymentMethod?: string;
+        customerId?: number | null;
+    } | null;
+    created_at: string;
+};

@@ -52,7 +52,7 @@ export class DashboardService {
     // const expenses = await this.getExpensesStats(value);
     const productsStock = await this.getLowStock(id);
     const totalProfit = await this.getProfit(Number(orgId));
-    const chartData7d = await this.getProfitChart7d(Number(orgId), value);
+    const chartData = await this.getProfitChart(Number(orgId), value);
     const totalProduct = await this.getTotalProducts(Number(orgId), value);
     const bestSellingProducts = await this.getBestSellingProduct(Number(orgId));
 
@@ -62,9 +62,14 @@ export class DashboardService {
       "sales": sales,
       "lowStock": productsStock,
       "totalProfit": totalProfit,
-      "profitchart": chartData7d,
+      "profitchart": chartData,
       "totalProducts": totalProduct,
       "bestSellingProducts": bestSellingProducts,
+      "salesTransactions": await this.salesRepo
+        .createQueryBuilder('sales')
+        .where('sales.organization_id = :orgId', { orgId: Number(orgId) })
+        .andWhere('sales.status = :status', { status: 'paid' })
+        .getCount(),
     };
   }
 
@@ -105,7 +110,7 @@ export class DashboardService {
     };
   }
 
-  private async getProfitChart7d(organizationId: number, stats: string) {
+  private async getProfitChart(organizationId: number, stats: string) {
     const periods: Record<string, number> = {
       week: 7,
       month: 30,
