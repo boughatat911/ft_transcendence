@@ -1,17 +1,9 @@
 import { useState } from "react";
 import SettingsCard from "./SettingsCard";
 import { EditableFormField } from "./FormField";
-import SelectField from "./SelectField";
 import { updateSettings as updateSettingsApi } from "@/lib/api/settings";
 import { useToast } from "@/components/ui/ToastProvider";
 import type { SettingsData, SettingsErrors } from "./settings";
-
-const businessTypes = [
-  { value: "cosmetics", label: "Cosmetics" },
-  { value: "clothing", label: "Clothing" },
-  { value: "electronics", label: "Electronics" },
-  { value: "other", label: "Other" },
-];
 
 type Props = {
   data: SettingsData;
@@ -19,19 +11,17 @@ type Props = {
   onChange: (changes: Partial<SettingsData>) => void;
 };
 
-export default function BusinessProfileForm({ data, errors, onChange }: Props) {
+export default function BusinessProfileForm({ data, onChange }: Props) {
   const { toast } = useToast();
 
   const [originalName, setOriginalName] = useState(data.businessName);
   const [originalPhone, setOriginalPhone] = useState(data.phone ?? "");
   const [originalAddress, setOriginalAddress] = useState(data.address ?? "");
-  const [originalBusinessType, setOriginalBusinessType] = useState(data.businessType || "");
 
   const [businessName, setBusinessName] = useState(originalName);
   const [phone, setPhone] = useState(originalPhone);
   const [address, setAddress] = useState(originalAddress);
 
-  const [businessType, setBusinessType] = useState(data.businessType || "");
   const [isSaving, setIsSaving] = useState(false);
   const [isEditing, setIsEditing] = useState<Record<string, boolean>>({});
 
@@ -78,7 +68,6 @@ export default function BusinessProfileForm({ data, errors, onChange }: Props) {
       setIsSaving(true);
       await updateSettingsApi({
         businessName,
-        businessType,
         phone,
         city: data.city,
         address,
@@ -91,13 +80,11 @@ export default function BusinessProfileForm({ data, errors, onChange }: Props) {
 
       onChange({
         businessName,
-        businessType,
         phone,
         address,
       });
 
       setOriginalName(businessName);
-      setOriginalBusinessType(businessType);
       setOriginalPhone(phone);
       setOriginalAddress(address);
 
@@ -112,7 +99,6 @@ export default function BusinessProfileForm({ data, errors, onChange }: Props) {
 
   const hasChanges =
     businessName !== originalName ||
-    businessType !== originalBusinessType ||
     phone !== originalPhone ||
     address !== originalAddress;
 
@@ -131,13 +117,6 @@ export default function BusinessProfileForm({ data, errors, onChange }: Props) {
           onConfirm={handleConfirm}
           onCancel={handleCancel}
           originalValue={originalName}
-        />
-
-        <SelectField
-          label="Business type"
-          value={businessType}
-          onChange={setBusinessType}
-          options={businessTypes}
         />
 
         <EditableFormField

@@ -36,14 +36,12 @@ export class SettingsService {
     async getSettings(userId: number) {
         const { user, org } = await this.getUserWithOrg(userId);
 
-        // Count team members
         const teamCount = await this.userRepo.count({
             where: { organization_id: org.id },
         });
 
         return {
             businessName: org.organization_name || "",
-            businessType: org.business_type || "cosmetics",
             phone: org.phoneNumber || "",
             city: org.city || "",
             address: org.address || "",
@@ -76,7 +74,6 @@ export class SettingsService {
             }
             org.organization_name = trimmed;
         }
-        if (dto.businessType !== undefined) org.business_type = dto.businessType.trim();
         if (dto.phone !== undefined) org.phoneNumber = dto.phone.trim();
         if (dto.city !== undefined) org.city = dto.city.trim();
         if (dto.address !== undefined) org.address = dto.address.trim();
