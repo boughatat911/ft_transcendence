@@ -2,7 +2,7 @@
 
 import { Inter } from "next/font/google";
 import { useContext, useEffect, useState } from "react";
-import { PackagePlus } from "lucide-react";
+import { Package, PackageCheck, PackagePlus, PackageQuestionMark, UserRound } from "lucide-react";
 import StatisticCard from "@/components/sales/StatisticCard";
 
 import {
@@ -153,6 +153,7 @@ export default function DashboardPage() {
   // name: string;
   // stock_quantity: number;
   // minimum_stock: number;
+  console.log(user);
   const lowStockProducts = [{ id: -1, name: "Product's Name", stock_quantity: 0, minimum_stock: 0 }, ...data.lowStock.array];
   return (
     <>
@@ -312,42 +313,64 @@ export default function DashboardPage() {
           </div>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-
-          <div className="col-span-1 lg:col-span-3 p-3 bg-white shadow-sm border border-slate-200 rounded-lg ">
-            <div className="flex justify-between items-center">
-              <div className="">
+          <div className="col-span-1 lg:col-span-3 flex flex-col rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+              <div>
                 <h4 className="text-lg font-semibold">Low Stock</h4>
                 <p className="text-xs text-muted-foreground">
-                  {lowStockProducts.length.toString() + " "} products below minimum
+                  {lowStockProducts.length - 1} products below minimum
                 </p>
               </div>
-              <div className="text-xs  font-semibold">
-                <Link href="./inventory" className="text-[#793deb]">View All</Link>
+
+              <div className="text-xs font-semibold">
+                <Link href="./inventory" className="text-[#793deb]">
+                  View All
+                </Link>
               </div>
             </div>
-            <div className="mt-4">
-              <ul className="divide-y divide-slate-200">
-                {lowStockProducts.map((item) => (
-                  <li key={item.id} className="py-2 flex flex-col items-stretch">
-                    <div className="w-full flex justify-between items-center px-2 py-1 rounded-md">
-                      <span className="text-sm">{item.name}</span>
-                      <span className="text-sm text-muted-foreground">
-                        {item.id !== -1 ? `${item.stock_quantity}/${item.minimum_stock}` : "stock / minimum".toUpperCase()}
-                      </span>
-                    </div>
 
-                    <div className="w-full">
-                      {item.id !== -1 && (
-                        <Range
-                          stock={item.stock_quantity}
-                          maxStock={item.minimum_stock}
-                        />
-                      )}
-                    </div>
-                  </li>
-                ))}
+            <div className="mt-4 flex-1 min-h-[220px]">
+              {lowStockProducts.length > 1 ? (
+                <ul className="divide-y divide-slate-200">
+                  {lowStockProducts.map((item) => (
+                    <li key={item.id} className="flex flex-col items-stretch py-2">
+                      <div className="flex w-full items-center justify-between rounded-md px-2 py-1">
+                        <span className="text-sm">{item.name}</span>
 
-              </ul>
+                        <span className="text-sm text-muted-foreground">
+                          {item.id !== -1
+                            ? `${item.stock_quantity}/${item.minimum_stock}`
+                            : "STOCK / MINIMUM"}
+                        </span>
+                      </div>
+
+                      <div className="w-full">
+                        {item.id !== -1 && (
+                          <Range
+                            stock={item.stock_quantity}
+                            maxStock={item.minimum_stock}
+                          />
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="flex h-full min-h-[220px] flex-col items-center justify-center text-center">
+                  <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                    <Package size={23} />
+                  </div>
+
+                  <h3 className="text-sm font-semibold text-slate-800">
+                    No products to show.
+                  </h3>
+
+                  <p className="mt-1 max-w-xs text-xs text-slate-500">
+                    Either you have no low stock products or you don't have permission to see this section.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
           <div className="flex-1 col-span-1 lg:col-span-2 p-3 bg-white shadow-sm border border-slate-200 rounded-lg">
@@ -372,7 +395,9 @@ export default function DashboardPage() {
                   <li key={item.id} className="py-2 flex flex-col items-stretch">
                     <div className="w-full flex justify-between items-center px-2 py-1 rounded-md">
                       <span className="text-sm">
-                        {item.user.FullName === user.FullName ? "You " : item.user.FullName + " "}
+                        {item.user?.FullName === user.FullName
+                          ? "You "
+                          : (item.user?.FullName ?? "Unknown user") + " "}
                         {item.description}</span>
                       <span className="text-sm text-muted-foreground">
                         {getRelativeTime(item.created_at)}
