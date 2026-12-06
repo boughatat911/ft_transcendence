@@ -9,15 +9,16 @@ import { ProductController } from './product.controller.js';
 import { ProductService } from './product.service.js';
 import { Inventory } from '../inventory/entities/inventory.entity.js';
 import { Category } from '../categories/entities/category.entity.js';
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js';
 
 @Module({
   imports: [
     InventoryModule,
     UsersModule,
-    TypeOrmModule.forFeature([Product, Inventory, Category, ProductImport]),
+    TypeOrmModule.forFeature([Product, Inventory, Activity, Category, ProductImport]),
   ],
   controllers: [ProductController],
   providers: [ProductService],
   exports: [ProductService],
 })
-export class ProductModule {}
+export class ProductModule { }

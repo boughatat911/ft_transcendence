@@ -1,11 +1,11 @@
 
 export type JWTpayloadtypes = {
-    id : number;
-    usertype : string;
+    id: number;
+    usertype: string;
 }
 
 export type AccessToken = {
-    accessToken : string;
+    accessToken: string;
 }
 
-export type GoogleOAuthContext = {flow: "normal"} | {flow: "invitation"; invitationId: number};
+export type GoogleOAuthContext = { flow: "normal" } | { flow: "invitation"; invitationId: number };

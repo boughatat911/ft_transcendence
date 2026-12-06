@@ -87,9 +87,11 @@ function HowItWorks() {
               Start free
             </Link>
 
-            <button className="rounded-lg border border-white/80 px-[clamp(1.5rem,2vw,2.5rem)] py-[clamp(0.8rem,1vw,1.2rem)] text-[clamp(0.85rem,1vw,1.2rem)] font-bold text-white/95 transition-transform duration-300 hover:scale-105">
+            <Link
+              href="/contactus"
+              className="rounded-lg border border-white/80 px-[clamp(1.5rem,2vw,2.5rem)] py-[clamp(0.8rem,1vw,1.2rem)] text-[clamp(0.85rem,1vw,1.2rem)] font-bold text-white/95 transition-transform duration-300 hover:scale-105">
               Talk to us
-            </button>
+            </Link>
           </div>
         </div>
 
