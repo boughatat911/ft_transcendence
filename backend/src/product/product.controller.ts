@@ -32,7 +32,7 @@ export class ProductController {
   constructor(
     private readonly productService: ProductService,
     private readonly usersService: UsersService,
-  ) {}
+  ) { }
 
   @Get()
   async findAll(
@@ -110,7 +110,7 @@ export class ProductController {
     const organizationId = await this.usersService.getOrganizationId(
       payload.id,
     );
-    return this.productService.create(dto, organizationId);
+    return this.productService.create(dto, organizationId, payload.id);
   }
 
   @Patch('bulk')
@@ -133,7 +133,7 @@ export class ProductController {
     const organizationId = await this.usersService.getOrganizationId(
       payload.id,
     );
-    return this.productService.update(id, dto, organizationId);
+    return this.productService.update(id, dto, organizationId, payload.id);
   }
 
   @Delete(':id')
