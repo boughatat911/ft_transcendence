@@ -373,17 +373,17 @@ export class ProductService {
       stock_quantity: dto.stock_quantity ?? 0,
       minimum_stock: dto.minimum_stock ?? 0,
     });
+    const saved = await this.productRepository.save(product);
     await this.activityRepo.save(
       this.activityRepo.create({
         organization_id: organizationId,
         user_id: userId ?? null,
         type: 'product_created',
-        description: `created product "${dto.name}"`,
-        metadata: { productId: product.id },
+        description: `created product "${saved.name}"`,
+        metadata: { productId: saved.id },
       }),
     );
-
-    return this.productRepository.save(product);
+    return saved;
   }
 
   private async checkReferences(dto: UpdateProductDto, organizationId: number) {
@@ -421,16 +421,17 @@ export class ProductService {
     };
     if (Object.keys(changes).length)
       await this.productRepository.update(id, changes);
-    this.activityRepo.save(
+    const updated = await this.findOne(id, organizationId);
+    await this.activityRepo.save(
       this.activityRepo.create({
         organization_id: organizationId,
         user_id: userId ?? null,
         type: 'product_update',
-        description: `updated product "${dto.name}"`,
+        description: `updated product "${updated.name}"`,
         metadata: { productId: id },
       }),
     );
-    return this.findOne(id, organizationId);
+    return updated;
   }
 
   async bulkUpdate(dto: BulkUpdateProductsDto, organizationId: number) {
