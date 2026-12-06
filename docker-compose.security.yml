@@ -5,18 +5,25 @@ services:
     cap_add: 
       - IPC_LOCK
     volumes:
-      - ./vault/config:/vault/config
+      - ./vault/config:/vault/config:ro
       - vault-data:/vault/file
       - ./vault/policies:/vault/policies:ro
+      - ./vault/tls:/vault/tls:ro
     environment:
-      - VAULT_ADDR=http://127.0.0.1:8200
+      - VAULT_ADDR=https://127.0.0.1:8200
+      - VAULT_CACERT=/vault/tls/vault.crt
     networks:
       - vault-net
   backend:
+    volumes:
+      - ./vault/tls/vault.crt:/vault-ca/vault.crt:ro
+    environment:
+       - NODE_EXTRA_CA_CERTS=/vault-ca/vault.crt
     networks:
       - default
       - vault-net
-    
+
+  
 
 volumes:
   vault-data:
