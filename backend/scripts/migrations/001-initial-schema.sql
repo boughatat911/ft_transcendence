@@ -31,7 +31,6 @@ END $$;
 CREATE TABLE IF NOT EXISTS organizations (
   "id" SERIAL NOT NULL,
   "name" character varying NOT NULL,
-  "business_type" character varying,
   "phone" character varying,
   "city" character varying,
   "address" character varying,

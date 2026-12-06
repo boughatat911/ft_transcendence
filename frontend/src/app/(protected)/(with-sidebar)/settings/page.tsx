@@ -56,7 +56,6 @@ function SettingsPageInner() {
     try {
       await updateSettingsApi({
         businessName: settings.businessName,
-        businessType: settings.businessType,
         phone: settings.phone,
         city: settings.city,
         address: settings.address,

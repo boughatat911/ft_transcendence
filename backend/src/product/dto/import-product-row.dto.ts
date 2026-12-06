@@ -28,6 +28,7 @@ export class ImportProductRowDto {
 
   @IsNumberString({ no_symbols: false })
   @Matches(/^\d{1,8}(\.\d{1,2})?$/)
+  @Matches(/[1-9]/, { message: 'Selling price must be at least 0.01' })
   selling_price: string;
 
   @IsInt()
