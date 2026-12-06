@@ -13,6 +13,7 @@ import { Inventory } from '../src/inventory/entities/inventory.entity.js';
 import { Product } from '../src/product/entities/product.entity.js';
 import { Purchase } from '../src/purchases/entities/purchase.entity.js';
 import { StockMovement } from '../src/stock-movement/entities/stock-movement.entity.js';
+import { Activity } from '../src/recent-activities/entities/recent-activity.entity.js';
 
 /**
  * Purchase of a product typed in the New Purchase Order form.
@@ -208,5 +209,25 @@ describe('purchases: new product typed in the form', () => {
       .post('/product')
       .send({ name: 'Free Thing', purchase_price: 5, selling_price: 0 })
       .expect(400);
+  });
+
+  it('logs product create and update activities with the real id and name', async () => {
+    const created = await as()
+      .post('/product')
+      .send({ name: 'Logged Lamp', purchase_price: 5, selling_price: 9 })
+      .expect(201);
+    await as()
+      .patch(`/product/${created.body.id}`)
+      .send({ selling_price: 10 })
+      .expect(200);
+    const rows = (
+      await db.getRepository(Activity).find({ order: { id: 'ASC' } })
+    ).filter((r) => r.metadata?.productId === created.body.id);
+    expect(rows.map((r: { type: string }) => r.type)).toEqual([
+      'product_created',
+      'product_update',
+    ]);
+    expect(rows[0].description).toBe('created product "Logged Lamp"');
+    expect(rows[1].description).toBe('updated product "Logged Lamp"');
   });
 });
