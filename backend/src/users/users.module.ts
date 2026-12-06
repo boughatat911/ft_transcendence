@@ -10,6 +10,7 @@ import { MailModule } from '../mail/mail.module.js';
 import { Googlestrategy } from './googleAuth/google.strategy.js';
 import { PassportModule } from '@nestjs/passport';
 import { EmployeeModule } from '../employee/employee.module.js';
+import { CloudinaryService } from './cloudinary/cloudinary.service.js';
 
 /**
  * UserService is the mainProvide, we can use it in externel 
@@ -19,9 +20,9 @@ import { EmployeeModule } from '../employee/employee.module.js';
 @Global()
 @Module({
   controllers: [UsersController],
-  providers: [UsersService, AuthProvider, Googlestrategy],
+  providers: [UsersService, AuthProvider, Googlestrategy, CloudinaryService],
   exports: [UsersService, TypeOrmModule],
-  imports : [
+  imports: [
     MailModule,
     EmployeeModule,
     TypeOrmModule.forFeature([User]),
@@ -38,4 +39,4 @@ import { EmployeeModule } from '../employee/employee.module.js';
     PassportModule.register({ session: false }) //// 
   ]
 })
-export class UsersModule {}
+export class UsersModule { }
