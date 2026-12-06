@@ -2,19 +2,13 @@
 
 import { Inter } from "next/font/google";
 import { useContext, useEffect, useState } from "react";
-
+import { Package, PackageCheck, PackagePlus, PackageQuestionMark, UserRound } from "lucide-react";
 import StatisticCard from "@/components/sales/StatisticCard";
 
 import {
-  Download,
-  DollarSign,
-  Briefcase,
-  TriangleExclamationPoint,
-  TrendingUp,
-  Package,
+  RefreshCw,
 } from "lucide-react";
 
-import { SalesStat } from "@/components/sales/types";
 
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -26,8 +20,14 @@ import {
 import { AuthContext } from "@/contexts/AuthContext";
 import { FilterTabsProps } from "@/components/sales/FilterTabs";
 import Link from "next/link";
-import { Data } from "@/types/dashboard";
+import { Data, Activity } from "@/types/dashboard";
 import PieActiveArc from "@/components/dashboard/CircularGraph";
+import EmptyState from "@/components/dashboard/NoProducts";
+import Tabs from "@/components/dashboard/Tabs";
+import { Range } from "@/components/dashboard/Range";
+import { buttons, buttons2, Stats } from "@/data/dashboard";
+import { useApiCall } from "@/lib/APICall";
+import { refresh } from "next/dist/server/web/spec-extension/revalidate";
 
 
 const chartConfig = {
@@ -41,170 +41,27 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-
-
 const itr = Inter({
   subsets: ["latin"],
 });
 
-const stats: SalesStat[] = [
-  {
-    title: "Revenue",
-    value: "12,450",
-    currency: "MAD",
-    foot: "vs previous period",
-    tone: "indigo",
-    stats: "12.5%",
-    trendDirection: "up",
-    icon: <DollarSign className="h-4 w-4 stroke-[1.9]" />,
-  },
-  {
-    title: "Sales Transactions",
-    value: "148",
-    foot: "vs previous period",
-    stats: "8.2%",
-    tone: "amber",
-    trendDirection: "up",
-    icon: <Briefcase className="h-4 w-4 stroke-[1.9]" />,
-  },
-  {
-    title: "Gross Profit",
-    value: "9,210",
-    currency: "MAD",
-    foot: "vs previous period",
-    tone: "emerald",
-    stats: "15.4%",
-    trendDirection: "up",
-    icon: <TrendingUp className="h-4 w-4 stroke-[1.9]" />,
-  },
-  {
-    title: "Total Products",
-    value: "0",
-    currency: "product",
-    foot: "Products in inventory",
-    tone: "indigo",
-    stats: "",
-    icon: <Package className="h-4 w-4 stroke-[1.9]" />,
-  },
-  {
-    title: "Low Stock",
-    value: "12",
-    currency: "products",
-    foot: "Needs attention",
-    tone: "red",
-    stats: "Action",
-    trendDirection: "down",
-    icon: <TriangleExclamationPoint className="h-4 w-4 stroke-[1.9]" />,
-  },
-];
+const getRelativeTime = (date: string) => {
+  const now = new Date();
+  const createdAt = new Date(date);
 
-const buttons = [
-  { value: "revenue", label: "revenue", count: 0 },
-  { value: "profit", label: "profit", count: 0 },
-  { value: "orders", label: "orders", count: 0 },
-];
+  const diff = Math.floor((now.getTime() - createdAt.getTime()) / 1000);
 
-const buttons2 = [
-  { value: "week", label: "7D", count: 0 },
-  { value: "month", label: "30D", count: 0 },
-  { value: "3-months", label: "90D", count: 0 },
-  { value: "year", label: "365D", count: 0 },
-];
+  if (diff < 60) return "Just now";
 
-function Range({ stock, maxStock }: { stock: number; maxStock: number }) {
-  const percentage = maxStock > 0
-    ? Math.min(Math.max((stock / maxStock) * 100, 0), 100)
-    : 0;
+  const minutes = Math.floor(diff / 60);
+  if (minutes < 60) return `${minutes} minutes ago`;
 
-  const color =
-    percentage <= 30 ? "bg-red-500" :
-      percentage <= 70 ? "bg-amber-400" :
-        "bg-green-500";
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hours ago`;
 
-  return (
-    <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-      <div
-        className={`h-full rounded-full transition-all duration-300 ${color}`}
-        style={{ width: `${percentage}%` }}
-      />
-    </div>
-  );
-}
-
-
-
-// function PieActiveArc({ datapassed }: PieActiveArcProps) {
-//   const colors = [
-//     "#5048E5",
-//     "#0a908a",
-//     "#F59E0B",
-//     "#e6147d",
-//     "#06B6D4",
-//   ];
-
-//   const chartData = datapassed.slice(0, 5).map((product, index) => ({
-//     id: product.productId,
-//     value: Number(product.quantitySold),
-//     label: product.productName,
-//     color: colors[index],
-//   }));
-
-//   return (
-//     <PieChart
-//       series={[
-//         {
-//           data: chartData,
-//           highlightScope: { fade: "global", highlight: "item" },
-//           faded: {
-//             innerRadius: 30,
-//             additionalRadius: -30,
-//             color: "gray",
-//           },
-//         },
-//       ]}
-//       height={200}
-//       width={200}
-//     />
-//   );
-// }
-
-function Fi({
-  tabs,
-  activeTab,
-  onChange,
-  className = "",
-}: FilterTabsProps) {
-  return (
-    <div
-      className={`flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-sm items-center justify-center ${className}`}
-    >
-      {tabs.map((tab) => {
-        const value = typeof tab === "string" ? tab : tab.value;
-        const label = typeof tab === "string" ? tab : tab.label;
-        const isActive = activeTab === value;
-
-        return (
-          <button
-            key={value}
-            type="button"
-            onClick={() => onChange(value)}
-            className={`
-              rounded-md px-2 py-2 text-sm font-medium
-              transition-all duration-200 ease-in-out
-              ${isActive
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-              }
-            `}
-          >
-            {label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
+  const days = Math.floor(hours / 24);
+  return `${days} days ago`;
+};
 
 export default function DashboardPage() {
   const [st, setst] = useState("revenue");
@@ -226,8 +83,37 @@ export default function DashboardPage() {
     ],
     totalProducts: 0,
     bestSellingProducts: [],
+    salesTransactions: 0,
   };
+  const apiCall = useApiCall();
+  const [actvity, setActivity] = useState({} as Activity[]);
+  const [refresh, setRefresh] = useState(false);
 
+  useEffect(() => {
+    async function getActivity() {
+      const response = await apiCall(
+        "http://localhost:5000/recent-activities",
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-type": "application/json",
+          },
+        },
+      );
+      const activities: Activity[] = await response.json();
+      setActivity(activities);
+      setRefresh(false);
+    }
+    getActivity();
+    const interval = setInterval(getActivity, 5000);
+    console.log("here");
+    return () => clearInterval(interval);
+
+  }, [refresh]);
+
+
+  // console.log("activity ", actvity);
   const [data, setData] = useState(d1);
 
   const cont = useContext(AuthContext);
@@ -249,13 +135,26 @@ export default function DashboardPage() {
         console.error(error);
       }
     }
-    console.log("fetched");
     getData();
   }, [d]);
-  console.log(data, user);
+  // console.log(data, user);
   const firstname: string = (user.FullName.split(' '))[0];
   const realDAta = firstname.at(0)?.toUpperCase() + firstname.slice(1);
+  const chartValues = data.profitchart.map((item) =>
+    Number(st === "revenue" ? item.revenue : item.profit)
+  );
+
+  const maxValue = Math.max(...chartValues, 0);
+  const yAxisMax = maxValue === 0 ? 10 : maxValue * 1.15;
   // const chartData: chartData[] = data.profitchart
+
+
+  // id: number;
+  // name: string;
+  // stock_quantity: number;
+  // minimum_stock: number;
+  console.log(user);
+  const lowStockProducts = [{ id: -1, name: "Product's Name", stock_quantity: 0, minimum_stock: 0 }, ...data.lowStock.array];
   return (
     <>
       <div className={"page-header " + itr}>
@@ -264,19 +163,11 @@ export default function DashboardPage() {
             <h1>Good evening {realDAta}</h1>
             <p>Here's what's happening with your business today.</p>
           </div>
-          <div className="flex sm:justify-between gap-4 items-center justify-end">
-            <button
-              className="w-20 rounded-sm h-9 sm:w-23 sm:h-8 text-sm sm:text-md bg-white shadow-sm border border-slate-200 transition ease-out duration-500 hover:bg-[#eee] flex items-center justify-center gap-1 sm:gap-2"
-            >
-              <Download size={14} />
-              Export
-            </button>
-          </div>
         </div>
       </div>
       <div className=" flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-          {stats.map((s) => (
+          {Stats.map((s) => (
             <StatisticCard
               key={s.title}
               title={s.title}
@@ -285,11 +176,12 @@ export default function DashboardPage() {
                   ? data.sales?.totalSales
                   : s.title === "Low Stock"
                     ? data.lowStock?.total
-                    : s.title === "Estimated Profit" ?
+                    : s.title === "Gross Profit" ?
                       data.totalProfit.profit
                       : s.title === "Total Products" ?
                         data.totalProducts
-                        : ""
+                        : s.title === "Sales Transactions" ?
+                          data.salesTransactions : ""
               }
               currency={s.currency}
               tone={s.tone}
@@ -301,7 +193,7 @@ export default function DashboardPage() {
           ))}
         </div>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-          <div className="col-span-1 md:col-span-3 p-3 bg-white shadow-sm border border-slate-200 rounded-lg">
+          <div className="col-span-2 md:col-span-3 p-3 bg-white shadow-sm border border-slate-200 rounded-lg">
             <div className="flex justify-between items-center">
               <div>
                 <h4 className="text-lg font-semibold">Sales Overview</h4>
@@ -311,7 +203,7 @@ export default function DashboardPage() {
               </div>
               <div className="flex flex-col xl:flex-row gap-2 items-end">
                 <div className="text-xs rounded w-50 flex items-center font-semibold">
-                  <Fi
+                  <Tabs
                     tabs={buttons}
                     activeTab={st}
                     onChange={setst}
@@ -319,7 +211,7 @@ export default function DashboardPage() {
                   />
                 </div>
                 <div className=" flex items-center  font-semibold text-xs">
-                  <Fi
+                  <Tabs
                     tabs={buttons2}
                     activeTab={d}
                     onChange={setD}
@@ -345,15 +237,15 @@ export default function DashboardPage() {
                     }
                   />
                   <YAxis
+                    domain={[0, yAxisMax]}
                     tickLine={false}
                     axisLine={false}
                     tickFormatter={(value) => {
-                      const maxValue = Math.max(
-                        ...data.profitchart.map((item) => item.revenue)
-                      );
+                      if (maxValue >= 1_000_000)
+                        return `${(value / 1_000_000).toFixed(1)}M`;
 
-                      if (maxValue >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-                      if (maxValue >= 1_000) return `${(value / 1_000).toFixed(1)}k`;
+                      if (maxValue >= 1_000)
+                        return `${(value / 1_000).toFixed(1)}k`;
 
                       return value.toString();
                     }}
@@ -364,7 +256,7 @@ export default function DashboardPage() {
                   />
                   {(st === "revenue") && (<Area
                     dataKey="revenue"
-                    type="natural"
+                    type="monotone"
                     fill="url(#fillRevenue)"
                     fillOpacity={0.4}
                     stroke="var(--color-revenue)"
@@ -373,7 +265,7 @@ export default function DashboardPage() {
                   {(st === "profit") && (
                     <Area
                       dataKey="profit"
-                      type="natural"
+                      type="monotone"
                       fill="url(#fillProfit)"
                       fillOpacity={0.2}
                       stroke="var(--color-profit)"
@@ -394,12 +286,12 @@ export default function DashboardPage() {
               </ChartContainer>
             </div>
           </div>
-          <div className="col-span-1 lg:col-span-2 p-3 bg-white shadow-sm border border-slate-200 rounded-lg ">
+          <div className="col-span-2 lg:col-span-2 p-3 bg-white shadow-sm border border-slate-200 rounded-lg ">
             <div className="flex justify-between items-center">
               <div className="">
-                <h4 className="text-lg font-semibold">best selling products</h4>
+                <h4 className="text-lg font-semibold">Best selling products</h4>
                 <p className="text-xs text-muted-foreground">
-                  best selling products in your inventory
+                  Best selling products in your inventory
                 </p>
               </div>
               <div className="text-xs  font-semibold">
@@ -407,48 +299,122 @@ export default function DashboardPage() {
               </div>
             </div>
             <div className="mt-4">
-              {<PieActiveArc datapassed={data.bestSellingProducts} />}
+              {
+                data.bestSellingProducts && data.bestSellingProducts.length > 0 ? <PieActiveArc datapassed={data.bestSellingProducts} /> :
+                  <EmptyState
+                    icon={PackagePlus}
+                    title="No products found"
+                    description="You haven't added any products yet. Start building your inventory."
+                    actionLabel="Add Product"
+                    href="/inventory"
+                  />
+              }
             </div>
           </div>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-          <div className="col-span-1 lg:col-span-3 p-3 bg-white shadow-sm border border-slate-200 rounded-lg ">
-            <div className="flex justify-between items-center">
-              <div className="">
+          <div className="col-span-1 lg:col-span-3 flex flex-col rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+              <div>
                 <h4 className="text-lg font-semibold">Low Stock</h4>
                 <p className="text-xs text-muted-foreground">
-                  {data.lowStock.array.length.toString() + " "} products below minimum
+                  {lowStockProducts.length - 1} products below minimum
                 </p>
               </div>
-              <div className="text-xs  font-semibold">
-                <Link href="./inventory" className="text-[#793deb]">View All</Link>
+
+              <div className="text-xs font-semibold">
+                <Link href="./inventory" className="text-[#793deb]">
+                  View All
+                </Link>
+              </div>
+            </div>
+
+            <div className="mt-4 flex-1 min-h-[220px]">
+              {lowStockProducts.length > 1 ? (
+                <ul className="divide-y divide-slate-200">
+                  {lowStockProducts.map((item) => (
+                    <li key={item.id} className="flex flex-col items-stretch py-2">
+                      <div className="flex w-full items-center justify-between rounded-md px-2 py-1">
+                        <span className="text-sm">{item.name}</span>
+
+                        <span className="text-sm text-muted-foreground">
+                          {item.id !== -1
+                            ? `${item.stock_quantity}/${item.minimum_stock}`
+                            : "STOCK / MINIMUM"}
+                        </span>
+                      </div>
+
+                      <div className="w-full">
+                        {item.id !== -1 && (
+                          <Range
+                            stock={item.stock_quantity}
+                            maxStock={item.minimum_stock}
+                          />
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="flex h-full min-h-[220px] flex-col items-center justify-center text-center">
+                  <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                    <Package size={23} />
+                  </div>
+
+                  <h3 className="text-sm font-semibold text-slate-800">
+                    No products to show.
+                  </h3>
+
+                  <p className="mt-1 max-w-xs text-xs text-slate-500">
+                    Either you have no low stock products or you don't have permission to see this section.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="flex-1 col-span-1 lg:col-span-2 p-3 bg-white shadow-sm border border-slate-200 rounded-lg">
+            <div className="flex justify-between items-center">
+              <div className="">
+                <h4 className="text-lg font-semibold">Recent Activity</h4>
+                <p className="text-xs text-muted-foreground">Latest updates and actions</p>
+              </div>
+              <div className="">
+                <button
+                  onClick={() => setRefresh(true)}
+                  className="cursor-pointer rounded-md p-1 transition ease-out duration-500 hover:bg-[#eee] flex items-center justify-center gap-1 sm:gap-2"
+                >
+                  <RefreshCw
+                    color="#9063e1" />
+                </button>
               </div>
             </div>
             <div className="mt-4">
               <ul className="divide-y divide-slate-200">
-                {data.lowStock.array.map((item) => (
+                {actvity && actvity.length > 0 ? actvity.slice(0, 4).map((item) => (
                   <li key={item.id} className="py-2 flex flex-col items-stretch">
                     <div className="w-full flex justify-between items-center px-2 py-1 rounded-md">
-                      <span className="text-sm">{item.name}</span>
+                      <span className="text-sm">
+                        {item.user?.FullName === user.FullName
+                          ? "You "
+                          : (item.user?.FullName ?? "Unknown user") + " "}
+                        {item.description}</span>
                       <span className="text-sm text-muted-foreground">
-                        {item.stock_quantity}/{item.minimum_stock}
+                        {getRelativeTime(item.created_at)}
                       </span>
                     </div>
-
-                    <div className="w-full">
-                      <Range
-                        stock={item.stock_quantity}
-                        maxStock={item.minimum_stock}
-                      />
-                    </div>
                   </li>
-                ))}
+                )) : <p className="text-sm text-muted-foreground">No recent activities found.</p>}
+                <li className="py-2 flex flex-col items-stretch flex items-center justify-center">
+                  <Link
+                    href={'/recentActivities'}
+                    className="font-semibold text-[#9063e7] flex items-center justify-center"
+                  >
+                    Show more
+                  </Link>
+                </li>
               </ul>
             </div>
-          </div>
-          <div className="flex-1 col-span-1 lg:col-span-2 p-3 bg-white shadow-sm border border-slate-200 rounded-lg">
-            <h4 className="text-lg font-semibold">Recent Activity</h4>
-            <p className="text-xs text-muted-foreground">Latest updates and actions</p>
           </div>
         </div>
       </div>

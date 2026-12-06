@@ -7,7 +7,7 @@ export default function SignupSection() {
 
     return (
         <section className="flex min-h-screen items-center justify-center bg-white px-6 py-12">
-            <div className="absolute top-0 left-0 w-30 ">
+            <div className="absolute top-0 left-0 w-fit ">
                 <Logo collapsed={false} theme="light" />
             </div>
             <div className="w-full max-w-sm ">

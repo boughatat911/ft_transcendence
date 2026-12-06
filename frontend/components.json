@@ -23,6 +23,8 @@
   "menuAccent": "subtle",
   "registries": {
     "@react-bits": "https://reactbits.dev/r/{name}.json",
-    "@loading-ui": "https://loading-ui.com/r/{name}.json"
+    "@loading-ui": "https://loading-ui.com/r/{name}.json",
+    "@glint-ui": "https://glint-ui-seven.vercel.app/r/{name}.json",
+    "@magicui": "https://magicui.design/r/{name}"
   }
 }
