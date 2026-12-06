@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function AIAssistantPage() {
   return (
-    <div className='w-full h-full '>
+    <div className="flex h-full min-h-0  flex-col overflow-hidden ">
       <ChatArea />
     </div>
   );

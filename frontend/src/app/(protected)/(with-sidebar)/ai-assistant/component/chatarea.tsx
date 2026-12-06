@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { PulsatingDots } from "@/components/ui/pulsating-dots";
 import { Paperclip, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import { ShineBorder } from "@/components/ui/shine-border"
+
 
 type Message = {
     id: number;
@@ -244,13 +246,12 @@ export default function ChatArea() {
         }
     }
 
-    let headerr;
 
     return (
-        <div className="flex h-full min-h-[400px] max-h-[75 0px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="flex h-full  max-h-[calc(100vh-140px)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div
                 ref={scrollRef}
-                className="min-h-0 flex-[1] space-y-2 max-h-160 overflow-y-auto p-5 "
+                className="min-h-0 h-full  space-y-2 overflow-y-auto p-5 "
             >
                 {messages.map((message) => {
                     const isUser = message.role === "user";
@@ -315,77 +316,91 @@ export default function ChatArea() {
                         </div>
                     );
                 })}
-
                 {isTyping && (
-                    <div className="w-fit max-w-[75%] rounded-2xl rounded-bl-sm bg-slate-100 px-3 py-2 text-sm leading-6 text-slate-700">
+                    <div className="w-fit rounded-2xl rounded-bl-sm bg-slate-100 px-3 py-2 text-sm ">
                         <PulsatingDots className="w-5 text-[#2563eb]" />
                     </div>
                 )}
 
             </div>
 
-            <form
-                onSubmit={handleSendMessage}
-                className="h-fit  border-slate-200  border-t pt-3 "
-            >
-                {imagePreview && (
-                    <div className="relative w-fit">
-                        <img
-                            src={imagePreview}
-                            alt="Selected image"
-                            className="w-24 h-24 object-cover rounded-lg"
+            <div className="w-full flex justify-center px-4 pb-2">
+                <form
+                    onSubmit={handleSendMessage}
+                    className={
+                        "relative w-full max-w-3xl rounded-4xl border border-slate-300 bg-white shadow-sm " +
+                        (imagePreview ? "pb-2" : "")
+                    }
+                >
+                    <ShineBorder
+                        shineColor="#5744eb"
+                        borderWidth={1}
+                    />
+
+                    {imagePreview && (
+                        <div className="relative w-fit p-3">
+                            <img
+                                src={imagePreview}
+                                alt="Selected image"
+                                className="h-20 w-20 rounded-xl object-cover"
+                            />
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    URL.revokeObjectURL(imagePreview);
+                                    setImagePreview(null);
+                                    setSelectedImage(null);
+                                }}
+                                className="absolute right-1 top-1 rounded-full bg-red-500 p-1 text-white"
+                            >
+                                <X size={14} />
+                            </button>
+                        </div>
+                    )}
+
+                    <div className="flex items-center gap-3 px-3 py-2">
+
+                        <label
+                            htmlFor="FileAttachement"
+                            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-indigo-600"
+                        >
+                            <Paperclip size={20} />
+                        </label>
+
+                        <input
+                            type="file"
+                            id="FileAttachement"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                                const file = e.target.files?.[0];
+
+                                if (file) {
+                                    setSelectedImage(file);
+                                    setImagePreview(URL.createObjectURL(file));
+                                }
+                            }}
+                        />
+
+                        <input
+                            type="text"
+                            value={input}
+                            onChange={(e) => setInput(e.target.value)}
+                            placeholder="Ask your business assistant..."
+                            className="h-11 min-w-0 flex-1 border-0 bg-transparent px-2 text-sm outline-none focus:ring-0"
                         />
 
                         <button
-                            type="button"
-                            onClick={() => {
-                                URL.revokeObjectURL(imagePreview);
-                                setImagePreview(null);
-                                setSelectedImage(null);
-                            }}
-                            className="absolute top-2 right-2 rounded-full text-white bg-red-500 p-1"
+                            type="submit"
+                            disabled={(!input.trim() && selectedImage === null) || isTyping}
+                            className="flex h-10 shrink-0 items-center justify-center rounded-full bg-indigo-600 px-5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            <X size={14} />
+                            Send
                         </button>
                     </div>
-                )}
-                <div className="flex items-center gap-3  p-4 ">
-
-                    <label htmlFor="FileAttachement">
-                        <Paperclip size={20} />
-                    </label>
-
-                    <input
-                        type="file"
-                        id="FileAttachement"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                            const file = e.target.files?.[0];
-
-                            if (file) {
-                                setSelectedImage(file);
-                                setImagePreview(URL.createObjectURL(file));
-                            }
-                        }}
-                    />
-                    <input
-                        type="text"
-                        value={input}
-                        onChange={(e) => setInput(e.target.value)}
-                        placeholder="Ask your business assistant..."
-                        className="h-12 flex-1 rounded-lg border border-slate-200 px-4 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                    />
-
-                    <button
-                        type="submit"
-                        disabled={(!input.trim() && selectedImage === null) || isTyping}
-                        className="h-12 rounded-lg bg-indigo-600 px-6 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                        Send
-                    </button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     );
 }

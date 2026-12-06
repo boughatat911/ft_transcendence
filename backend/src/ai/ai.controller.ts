@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
 import { AiService } from './ai.service.js';
 import { CreateAiDto } from './dto/create-ai.dto.js';
 
@@ -12,13 +12,15 @@ import {
 } from '@nestjs/common';
 
 import { FileInterceptor } from '@nestjs/platform-express';
+import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
 
 
-
+@UseGuards(ThrottlerGuard)
 @Controller('ai')
 export class AiController {
   constructor(private readonly aiService: AiService) { }
 
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('analyze-image')
   @UseInterceptors(
     FileInterceptor('image', {
@@ -57,6 +59,7 @@ export class AiController {
   }
 
 
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('stream')
   async stream(
     @Body() createAiDto: CreateAiDto,
