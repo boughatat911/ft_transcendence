@@ -4,6 +4,7 @@ import { EditableFormField } from "./FormField";
 import { updateSettings as updateSettingsApi } from "@/lib/api/settings";
 import { useToast } from "@/components/ui/ToastProvider";
 import type { SettingsData, SettingsErrors } from "./settings";
+import AccessDenied from "@/components/shared/AccessDenied";
 
 type Props = {
   data: SettingsData;
@@ -101,7 +102,8 @@ export default function BusinessProfileForm({ data, onChange }: Props) {
     businessName !== originalName ||
     phone !== originalPhone ||
     address !== originalAddress;
-
+  if ("admin" !== data.account.role)// short solution still can see data from console,
+    return (<AccessDenied message="You don't have permission to view Business Profile." />);
   return (
     <SettingsCard title="Business Profile" subtitle="Shown on receipts and reports">
       <div className="space-y-3.5">
