@@ -8,35 +8,35 @@ import { Organization } from "../organization/entities/organization.entity.js";
 import type { Relation } from "typeorm";
 
 
-@Entity({name : 'users'})
+@Entity({ name: 'users' })
 export class User {
 
     @PrimaryGeneratedColumn()
-    id : number;
-    
-    @Column({type : "varchar", length : 150, nullable : true})
-    FullName : string;
-    
-    @Column({type : "varchar", length : 250, unique : true})
-    email : string;
-    
-    @Column({type: "varchar", nullable: true})
+    id: number;
+
+    @Column({ type: "varchar", length: 150, nullable: true })
+    FullName: string;
+
+    @Column({ type: "varchar", length: 250, unique: true })
+    email: string;
+
+    @Column({ type: "varchar", nullable: true })
     @Exclude()
-    password : string | null;
+    password: string | null;
 
-    @Column({type: "varchar", nullable: true, unique: true})
-    googleId:string | null;
-    
-    @Column({type: "varchar", nullable: true})
-    phoneNumber : string;
-    
-    @Column({type : 'enum', enum : userType, default: userType.ADMIN})
-    role : userType;
+    @Column({ type: "varchar", nullable: true, unique: true })
+    googleId: string | null;
 
-    @Column({default : false})
-    isAccountVerified : boolean;
+    @Column({ type: "varchar", nullable: true })
+    phoneNumber: string;
 
-    @Column({nullable: true, default: null, type: 'varchar'})
+    @Column({ type: 'enum', enum: userType, default: userType.ADMIN })
+    role: userType;
+
+    @Column({ default: false })
+    isAccountVerified: boolean;
+
+    @Column({ nullable: true, default: null, type: 'varchar' })
     verificationToken: string | null;
 
     @Column({ type: "varchar", nullable: true, default: null })
@@ -49,13 +49,18 @@ export class User {
     @JoinColumn({ name: "organization_id" })
     organization: Relation<Organization>;
 
-    @Column({type: "timestamptz", nullable: true})
+    @Column({ type: "timestamptz", nullable: true })
     lastseen: Date | null;
 
-    @CreateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP})
-    createDat : Date;
-    
-    @UpdateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP, onUpdate : CURRENT_TIMESTAMP})
-    updateDat : Date;
+    @CreateDateColumn({ type: 'timestamp', default: () => CURRENT_TIMESTAMP })
+    createDat: Date;
 
+    @UpdateDateColumn({ type: 'timestamp', default: () => CURRENT_TIMESTAMP, onUpdate: CURRENT_TIMESTAMP })
+    updateDat: Date;
+
+    @Column({ type: 'varchar', nullable: true })
+    profile_picture: string | null;
+
+    @Column({ type: 'varchar', nullable: true })
+    profile_picture_public_id: string | null;
 }

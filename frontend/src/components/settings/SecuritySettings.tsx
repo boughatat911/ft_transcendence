@@ -1,88 +1,141 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useId } from "react";
 import SettingsCard from "./SettingsCard";
-import { EditableFormField } from "./FormField";
 import { useToast } from "@/components/ui/ToastProvider";
 import { changePassword } from "@/lib/api/settings";
-import { ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Check, X } from "lucide-react";
 
-type PasswordFieldKey = "currentPassword" | "newPassword" | "confirmPassword";
+function PasswordInput({
+  label,
+  value,
+  onChange,
+  placeholder,
+  error,
+  autoFocus,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+  error?: string;
+  autoFocus?: boolean;
+}) {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-slate-700">
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          type={visible ? "text" : "password"}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          maxLength={64}
+          autoFocus={autoFocus}
+          autoComplete="off"
+          aria-invalid={!!error}
+          className={`h-[38px] w-full rounded-lg border bg-white px-3 pr-9 text-[13.5px] outline-none transition-colors focus:ring-[3px] ${
+            error
+              ? "border-red-400 focus:ring-red-50"
+              : "border-slate-200 focus:border-indigo-600 focus:ring-indigo-50"
+          }`}
+        />
+        <button
+          type="button"
+          tabIndex={-1}
+          onClick={() => setVisible((v) => !v)}
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+          aria-label={visible ? "Hide password" : "Show password"}
+        >
+          {visible ? <EyeOff size={15} /> : <Eye size={15} />}
+        </button>
+      </div>
+      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+    </div>
+  );
+}
+
+const requirements = [
+  { label: "8+ characters", test: (p: string) => p.length >= 8 },
+  { label: "Uppercase (A-Z)", test: (p: string) => /[A-Z]/.test(p) },
+  { label: "Lowercase (a-z)", test: (p: string) => /[a-z]/.test(p) },
+  { label: "Number (0-9)", test: (p: string) => /\d/.test(p) },
+];
+
+function RequirementChecks({ password }: { password: string }) {
+  if (!password) return null;
+
+  return (
+    <div className="flex flex-wrap gap-x-3 gap-y-1">
+      {requirements.map((req) => {
+        const met = req.test(password);
+        return (
+          <span
+            key={req.label}
+            className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors ${
+              met ? "text-emerald-600" : "text-slate-400"
+            }`}
+          >
+            {met ? <Check size={12} /> : <X size={12} />}
+            {req.label}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function SecuritySettings() {
   const { toast } = useToast();
 
+  const [isOpen, setIsOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
   const [isSaving, setIsSaving] = useState(false);
-  const [isEditing, setIsEditing] = useState<Partial<Record<PasswordFieldKey, boolean>>>({});
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
 
-  const [errors, setErrors] = useState<Partial<Record<PasswordFieldKey, string>>>({});
-
-  const validatePassword = (pwd: string): string | undefined => {
-    if (!pwd) return "Password is required";
-    if (pwd.length < 8) return "Password must be at least 8 characters long";
-    if (!/[A-Z]/.test(pwd)) return "Password must contain at least one uppercase letter";
-    if (!/[a-z]/.test(pwd)) return "Password must contain at least one lowercase letter";
-    if (!/\d/.test(pwd)) return "Password must contain at least one number";
-    return undefined;
-  };
-
-  const validateCurrentPassword = (pwd: string): string | undefined => {
-    if (!pwd) return "Current password is required";
-    return undefined;
-  };
-
-  const handleEditToggle = (key: string) => {
-    const k = key as PasswordFieldKey;
-    setIsEditing((prev) => ({ ...prev, [k]: !prev[k] }));
-    setErrors((prev) => ({ ...prev, [k]: undefined }));
-  };
-
-  const handleCancel = (key: string) => {
-    const k = key as PasswordFieldKey;
-    if (k === "currentPassword") setCurrentPassword("");
-    else if (k === "newPassword") setNewPassword("");
-    else if (k === "confirmPassword") setConfirmPassword("");
-    setIsEditing((prev) => ({ ...prev, [k]: false }));
+  const reset = () => {
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
     setErrors({});
   };
 
-  const validateAll = (): boolean => {
-    const newPwdError = validatePassword(newPassword);
-    const confirmPwdError = newPassword !== confirmPassword ? "Passwords do not match" : undefined;
-    const currentPwdError = validateCurrentPassword(currentPassword);
-
-    setErrors({
-      currentPassword: currentPwdError,
-      newPassword: newPwdError,
-      confirmPassword: confirmPwdError,
-    });
-
-    return !newPwdError && !confirmPwdError && !currentPwdError;
+  const handleCancel = () => {
+    reset();
+    setIsOpen(false);
   };
 
-  const handleSavePassword = async () => {
-    if (!validateAll()) {
-      toast("Please fix validation errors before saving", "info");
-      return;
-    }
+  const validate = (): boolean => {
+    const errs: Record<string, string | undefined> = {};
+    if (!currentPassword) errs.currentPassword = "Current password is required";
+    if (!newPassword) errs.newPassword = "New password is required";
+    else if (newPassword.length < 8) errs.newPassword = "At least 8 characters";
+    else if (newPassword.length > 64) errs.newPassword = "Maximum 64 characters";
+    else if (!/[A-Z]/.test(newPassword)) errs.newPassword = "Needs an uppercase letter";
+    else if (!/[a-z]/.test(newPassword)) errs.newPassword = "Needs a lowercase letter";
+    else if (!/\d/.test(newPassword)) errs.newPassword = "Needs a number";
+    if (!confirmPassword) errs.confirmPassword = "Please confirm your password";
+    else if (newPassword !== confirmPassword) errs.confirmPassword = "Passwords don't match";
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
 
+  const handleSave = async () => {
+    if (!validate()) return;
     try {
       setIsSaving(true);
-      await changePassword({
-        currentPassword,
-        newPassword,
-      });
-
+      await changePassword({ currentPassword, newPassword });
       toast("Password changed successfully", "success");
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-      setIsEditing({});
-      setErrors({});
+      reset();
+      setIsOpen(false);
     } catch (error: any) {
       toast(error?.message || "Failed to change password", "error");
     } finally {
@@ -90,101 +143,82 @@ export default function SecuritySettings() {
     }
   };
 
-  const hasChanges = currentPassword !== "" || newPassword !== "" || confirmPassword !== "";
-  const canSave = hasChanges && Object.values(errors).every(e => !e);
+  const allRequirementsMet = requirements.every((r) => r.test(newPassword));
+  const passwordsMatch = newPassword === confirmPassword && confirmPassword !== "";
+  const canSave = currentPassword !== "" && allRequirementsMet && passwordsMatch;
 
   return (
     <SettingsCard title="Security & Access" subtitle="Password security and session authentication">
-      <div className="space-y-4">
-        {/* Two-Factor Authentication Section */}
-        <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-          <ShieldCheck className="h-5 w-5 text-indigo-600 shrink-0" />
-          <div>
-            <div className="text-xs font-semibold text-slate-800">
-              Two-Factor Authentication (2FA)
-            </div>
-            <div className="text-[11.5px] text-slate-500">
-              Protect your admin account with an authenticator app (Google Authenticator, Authy).
-            </div>
-          </div>
-        </div>
-
-        {/* Password Change Form */}
-        <div className="grid gap-3.5 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <EditableFormField
+      <div className="space-y-4 flex justify-center">
+        {!isOpen ? (
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 hover:border-slate-300 transition-colors"
+          >
+            <KeyRound size={14} className="text-slate-500" />
+            Change Password
+          </button>
+        ) : (
+          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3.5">
+            <PasswordInput
               label="Current Password"
               value={currentPassword}
-              onChange={setCurrentPassword}
-              placeholder="• • • • • • • •"
-              type="password"
+              onChange={(v) => { setCurrentPassword(v); setErrors((e) => ({ ...e, currentPassword: undefined })); }}
+              placeholder="Enter your current password"
               error={errors.currentPassword}
-              editKey="currentPassword"
-              isEditing={isEditing}
-              onEditToggle={handleEditToggle}
-              onConfirm={handleSavePassword}
-              onCancel={handleCancel}
-              originalValue={isEditing.currentPassword ? "" : "••••••••••••"}
+              autoFocus
             />
-          </div>
 
-          <div>
-            <EditableFormField
-              label="New Password"
-              value={newPassword}
-              onChange={setNewPassword}
-              placeholder="Enter new password"
-              type="password"
-              error={errors.newPassword}
-              editKey="newPassword"
-              isEditing={isEditing}
-              onEditToggle={handleEditToggle}
-              onConfirm={handleSavePassword}
-              onCancel={handleCancel}
-              originalValue=""
-            />
-          </div>
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="space-y-2">
+                <PasswordInput
+                  label="New Password"
+                  value={newPassword}
+                  onChange={(v) => { setNewPassword(v); setErrors((e) => ({ ...e, newPassword: undefined })); }}
+                  placeholder="Enter new password"
+                  error={errors.newPassword}
+                />
+                <RequirementChecks password={newPassword} />
+              </div>
+              <PasswordInput
+                label="Confirm New Password"
+                value={confirmPassword}
+                onChange={(v) => { setConfirmPassword(v); setErrors((e) => ({ ...e, confirmPassword: undefined })); }}
+                placeholder="Re-enter new password"
+                error={errors.confirmPassword}
+              />
+            </div>
 
-          <div>
-            <EditableFormField
-              label="Confirm New Password"
-              value={confirmPassword}
-              onChange={setConfirmPassword}
-              placeholder="Re-enter new password"
-              type="password"
-              error={errors.confirmPassword}
-              editKey="confirmPassword"
-              isEditing={isEditing}
-              onEditToggle={handleEditToggle}
-              onConfirm={handleSavePassword}
-              onCancel={handleCancel}
-              originalValue=""
-            />
-          </div>
-        </div>
+            {confirmPassword && (
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] font-medium ${
+                  passwordsMatch ? "text-emerald-600" : "text-red-500"
+                }`}
+              >
+                {passwordsMatch ? <Check size={12} /> : <X size={12} />}
+                {passwordsMatch ? "Passwords match" : "Passwords don't match"}
+              </span>
+            )}
 
-        {/* Password Requirements */}
-        <div className="text-xs text-slate-500 space-y-1">
-          <p>Password requirements:</p>
-          <ul className="list-disc list-inside space-y-1 ml-4">
-            <li>At least 8 characters</li>
-            <li>At least one uppercase letter (A-Z)</li>
-            <li>At least one lowercase letter (a-z)</li>
-            <li>At least one number (0-9)</li>
-          </ul>
-        </div>
-
-        {/* Save Button */}
-        {hasChanges && (
-          <div className="flex justify-end pt-3 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={handleSavePassword}
-              disabled={isSaving || !canSave}
-              className="inline-flex h-8 items-center justify-center rounded-lg bg-indigo-600 px-3 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50 transition-colors"
-            >
-              {isSaving ? "Saving..." : "Save Password"}
-            </button>
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+              <button
+                type="button"
+                onClick={handleCancel}
+                disabled={isSaving}
+                className="inline-flex h-8 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={isSaving || !canSave}
+                className="inline-flex h-8 items-center justify-center rounded-lg bg-indigo-600 px-3 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+              >
+                {isSaving ? "Saving..." : "Update Password"}
+              </button>
+            </div>
           </div>
         )}
       </div>

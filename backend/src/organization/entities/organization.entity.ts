@@ -40,9 +40,6 @@ export class Organization {
     @Column({ type: "boolean", default: false })
     notify_weekly_digest: boolean;
 
-    @Column({ type: "varchar", nullable: true })
-    business_type: string;
-
     @Column({ type: "int" })
     ownerUserId: number;
 

@@ -172,6 +172,10 @@ function validateRows(data: unknown): ImportProductRow[] {
       throw new Error(`Row ${rowNumber}: invalid price.`);
     }
 
+    if (Number(row.selling_price) < 0.01) {
+      throw new Error(`Row ${rowNumber}: selling price must be at least 0.01.`);
+    }
+
     for (const quantity of [row.stock_quantity, row.minimum_stock]) {
       if (
         !Number.isInteger(quantity) ||

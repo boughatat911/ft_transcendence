@@ -78,7 +78,6 @@ an organization.
   ----------------- ----------------------------------
   `id`              Unique ID of the organization
   `name`            Business name
-  `business_type`   Type of business
   `phone`           Business phone
   `city`            Business city
   `address`         Business address
@@ -95,7 +94,6 @@ Organization
 -------------------------
 id: 1
 name: Tech Store
-business_type: Electronics
 currency: MAD
 city: Khouribga
 ```
