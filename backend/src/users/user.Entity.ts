@@ -12,34 +12,39 @@ import type { Relation } from "typeorm";
 export class User {
 
     @PrimaryGeneratedColumn()
-    id: number;
-
-    @Column({ type: "varchar", length: 150, nullable: true })
-    FullName: string;
-
-    @Column({ type: "varchar", length: 250, unique: true })
-    email: string;
-
-    @Column({ type: "varchar", nullable: true })
+    id : number;
+    
+    @Column({type : "varchar", length : 150, nullable : true})
+    FullName : string;
+    
+    @Column({type : "varchar", length : 250, unique : true, nullable: true})
+    email : string | null;
+    
+    @Column({type: "varchar", nullable: true})
     @Exclude()
     password: string | null;
 
-    @Column({ type: "varchar", nullable: true, unique: true })
-    googleId: string | null;
+    @Column({type: "varchar", nullable: true, unique: true})
+    googleId:string | null;
+    
+    @Column({type: "varchar", nullable: true})
+    phoneNumber : string | null;
 
-    @Column({ type: "varchar", nullable: true })
-    phoneNumber: string;
-
-    @Column({ type: 'enum', enum: userType, default: userType.ADMIN })
-    role: userType;
+    @Column({type: "timestamptz", nullable: true, default: null})
+    removed_at: Date | null;
+    
+    @Column({type : 'enum', enum : userType, default: userType.ADMIN})
+    role : userType;
 
     @Column({ default: false })
     isAccountVerified: boolean;
 
-    @Column({ nullable: true, default: null, type: 'varchar' })
+    @Exclude()
+    @Column({nullable: true, default: null, type: 'varchar', select: false})
     verificationToken: string | null;
 
-    @Column({ type: "varchar", nullable: true, default: null })
+    @Exclude()
+    @Column({ type: "varchar", nullable: true, default: null, select: false })
     resetPasswordToken: string | null;
 
     @Column({ type: "int", nullable: true })

@@ -29,9 +29,9 @@ export class PermissionsController {
         role: userType,
     ) {
         const user = req[CURRENT_USER_KEY];
-        console.log("CURRENT_USER_KEY:", CURRENT_USER_KEY);
-        console.log("Authenticated user:", user);
-        console.log("User ID:", user?.id);
+        // console.log("CURRENT_USER_KEY:", CURRENT_USER_KEY);
+        // console.log("Authenticated user:", user);
+        // console.log("User ID:", user?.id);
         
         
         // console.log("Controller reached");

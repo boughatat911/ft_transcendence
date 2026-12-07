@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, HttpCode, ParseIntPipe } from '@nestjs/common';
 import { OrganizationService } from './organization.service.js';
 import { CreateOrganizationDto } from './dto/create-organization.dto.js';
 import { UpdateOrganizationDto } from './dto/update-organization.dto.js';
@@ -27,6 +27,12 @@ export class OrganizationController {
     return this.organizationService.findAll();
   }
 
+  @Get('deletable')
+  @UseGuards(AuthGuard)
+  findDeletableOrganization(@CurrentUser() paylod: JWTpayloadtypes) {
+    return this.organizationService.findDeletableOrganization(paylod.id);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.organizationService.findOne(+id);
@@ -38,7 +44,11 @@ export class OrganizationController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.organizationService.remove(+id);
+  @UseGuards(AuthGuard)
+  @HttpCode(204)
+  async remove(@Param('id', ParseIntPipe) id: number,
+         @CurrentUser() payload: JWTpayloadtypes,
+  ): Promise<void> {
+    await this.organizationService.remove(id, payload.id);
   }
 }

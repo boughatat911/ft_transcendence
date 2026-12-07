@@ -67,11 +67,12 @@ export default function EmployeeTable() {
   }
 
   async function removeEmployee(employeeId: number) {
+
     setDeletingId(employeeId);
     setDeleteError("");
 
     try {
-      const response = await apiCall(`http://localhost:5000/employee/${employeeId}`, {
+      const response = await apiCall(`/api/employee/${employeeId}`, {
         method: "DELETE",
         credentials: "include"
       });
