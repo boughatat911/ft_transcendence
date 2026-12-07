@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { CreditCard, Banknote } from 'lucide-react';
 import { createSale } from '@/lib/api/sales';
 import type { PaymentMethod, CartItem, SaleResult } from './types';
-import { buttonClass, money, MoneyInput, Notice, parseCents, primaryClass } from './ui';
+import { buttonClass, inputClass, money, MoneyInput, Notice, parseCents, primaryClass } from './ui';
 
 type Props = {
     sessionId: number;
@@ -17,6 +17,7 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPa
     const [method, setMethod] = useState<PaymentMethod>('cash');
     const [cashAmount, setCashAmount] = useState('');
     const [discount, setDiscount] = useState('');
+    const [customerName, setCustomerName] = useState('');
     const [saving, setSaving] = useState(false);
     const submitting = useRef(false);
     const [error, setError] = useState('');
@@ -42,7 +43,8 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPa
                 })),
                 discount: (discountCents ?? 0) / 100,
                 payment_method: method,
-                payment_amount: (method === 'cash' ? received! : due) / 100
+                payment_amount: (method === 'cash' ? received! : due) / 100,
+                ...(customerName.trim() ? { customer_name: customerName.trim() } : {}),
             });
             await onPaid(sale);
         } catch (error) {
@@ -57,6 +59,19 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPa
         <form onSubmit={submit} className="mt-5 border-t border-slate-100 pt-5">
             <fieldset disabled={saving} className="space-y-4">
                 <legend className="mb-4 text-base font-semibold">Payment</legend>
+                <label htmlFor="customer-name" className="block text-sm font-medium text-slate-700">
+                    Customer name (optional)
+                    <input
+                        id="customer-name"
+                        type="text"
+                        autoComplete="off"
+                        maxLength={150}
+                        value={customerName}
+                        onChange={(e) => setCustomerName(e.target.value)}
+                        placeholder="Walk-in customer"
+                        className={inputClass}
+                    />
+                </label>
                 <div className="flex justify-between text-sm text-slate-500">
                     <span>Subtotal</span>
                     <span>{money(totalCents / 100)}</span>
