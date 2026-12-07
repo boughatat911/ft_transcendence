@@ -198,6 +198,12 @@ export default function HelpPage() {
         onClose={() => setIsSupportOpen(false)}
         onAddTicket={handleAddTicket}
       />
+
+      <footer className="flex items-center justify-center gap-4 border-t border-slate-200 pt-5 text-xs text-slate-400">
+        <a href="/privacy" className="hover:text-indigo-600 transition-colors">Privacy Policy</a>
+        <span>·</span>
+        <a href="/terms" className="hover:text-indigo-600 transition-colors">Terms of Service</a>
+      </footer>
     </div>
   );
 }

@@ -111,6 +111,12 @@ function HowItWorks() {
             <a href="#howItworks" className={color}>
               How it works
             </a>
+            <Link href="/privacy" className={color}>
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className={color}>
+              Terms of Service
+            </Link>
           </div>
 
           <span className="text-[clamp(0.85rem,1vw,1.2rem)] font-bold text-white/80">
