@@ -48,7 +48,6 @@ Table organizations {
   id integer [pk, increment]
 
   name varchar [not null]
-  business_type varchar
   phone varchar
   city varchar
   address varchar

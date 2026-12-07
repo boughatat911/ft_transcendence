@@ -9,10 +9,6 @@ export class UpdateSettingsDto {
 
     @IsOptional()
     @IsString()
-    businessType?: string;
-
-    @IsOptional()
-    @IsString()
     @Matches(/^(\+212\d{9})?$/, { message: "Phone must be empty or in the format +212XXXXXXXXX" })
     phone?: string;
 
