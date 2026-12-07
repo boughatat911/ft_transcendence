@@ -9,9 +9,10 @@ import { UsersService } from '../users/users.service.js';
 
 
 @Controller('organization')
+@UseGuards(AuthGuard)
 export class OrganizationController {
-  constructor(private readonly organizationService: OrganizationService) {}
-  
+  constructor(private readonly organizationService: OrganizationService) { }
+
   @Post("create")
   @UseGuards(AuthGuard)
   create(
