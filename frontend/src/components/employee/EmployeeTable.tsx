@@ -7,6 +7,7 @@ import { Trash, Trash2, User } from "lucide-react";
 import Link from "next/link";
 import { useContext, useEffect, useMemo, useState } from "react"
 import { number } from "zod";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 
 // const { user } = useContext(AuthContext);
@@ -21,6 +22,7 @@ export default function EmployeeTable() {
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [deleteError, setDeleteError] = useState("");
+  const [removeTarget, setRemoveTarget] = useState<Employee | null>(null);
 
   const apiCall = useApiCall();
 
@@ -65,14 +67,12 @@ export default function EmployeeTable() {
   }
 
   async function removeEmployee(employeeId: number) {
-    const confirm = window.confirm("are your you want to remove this employee ?");
-    if (!confirm) return;
 
     setDeletingId(employeeId);
     setDeleteError("");
 
     try {
-      const response = await apiCall(`http://localhost:5000/employee/${employeeId}`, {
+      const response = await apiCall(`/api/employee/${employeeId}`, {
         method: "DELETE",
         credentials: "include"
       });
@@ -200,7 +200,7 @@ export default function EmployeeTable() {
                       title="Remove employee"
                       aria-label={`Remove ${employee.FullName}`}
                       disabled={deletingId !== null}
-                      onClick={() => removeEmployee(employee.id)}
+                      onClick={() => setRemoveTarget(employee)}
                       className="inline-flex items-center gap-2
                       rounded-lg px-3 py-2 text-sm font-medium
                       text-red-600 transition
@@ -228,6 +228,21 @@ export default function EmployeeTable() {
           </p>
         )}
       </div>
+
+      <ConfirmDialog
+        open={!!removeTarget}
+        title="Remove employee"
+        description={<>Are you sure you want to remove <strong>{removeTarget?.FullName}</strong>? This action cannot be undone.</>}
+        confirmLabel="Remove"
+        tone="red"
+        onConfirm={() => {
+          if (removeTarget) {
+            removeEmployee(removeTarget.id);
+            setRemoveTarget(null);
+          }
+        }}
+        onCancel={() => setRemoveTarget(null)}
+      />
     </section>
   )
 }

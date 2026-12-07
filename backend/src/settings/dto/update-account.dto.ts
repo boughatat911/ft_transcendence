@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsOptional, IsString, Matches, MinLength } from "class-validator";
+import { IsEmail, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, MinLength } from "class-validator";
 
 export class UpdateAccountDto {
     @IsOptional()
@@ -23,5 +23,6 @@ export class ChangePasswordDto {
 
     @IsString()
     @MinLength(8, { message: "New password must be at least 8 characters long." })
+    @MaxLength(64, { message: "New password must be at most 64 characters long." })
     newPassword: string;
 }
