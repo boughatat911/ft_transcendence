@@ -20,8 +20,8 @@ export default function InviteEmployeeModal({
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
     const apiCall = useApiCall();
-
     if (!isOpen) return null;
+
 
     async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
