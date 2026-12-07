@@ -1,11 +1,13 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
 import { CreateOrganizationDto } from './dto/create-organization.dto.js';
 import { UpdateOrganizationDto } from './dto/update-organization.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Organization } from './entities/organization.entity.js';
-import { Repository } from 'typeorm';
+import { Not, QueryFailedError, Repository } from 'typeorm';
 import { User } from '../users/user.Entity.js';
 import { NotFoundException } from '@nestjs/common';
+import { userType } from '../utils/enums.js';
+import { use } from 'passport';
 
 @Injectable()
 export class OrganizationService {
@@ -57,7 +59,79 @@ export class OrganizationService {
     return `This action updates a #${id} organization`;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} organization`;
+  async remove(organizationId: number, actorId: number): Promise<void> {
+    
+    try {
+      await this.organizationRepository.manager.transaction(async (manager) => {
+        const organizations = manager.getRepository(Organization);
+        const users = manager.getRepository(User);
+
+        const organization = await organizations.findOne({
+          where: {id: organizationId},
+          lock: {mode: "pessimistic_write"},
+        })
+
+        if (!organization) {
+          throw new NotFoundException("organization not found");
+        }
+
+        const actor = await users.findOne({
+          where: {id: actorId},
+          lock: {mode: "pessimistic_write"}
+        })
+
+        if (!actor || actor.removed_at || actor.role !== userType.ADMIN
+          || actor.organization_id !== organization.id || organization.ownerUserId !== actor.id
+        )
+        {
+          throw new ForbiddenException("Only the organization owner with the admin role can delete it");
+        }
+
+        await users.delete({
+          organization_id: organization.id,
+          id: Not(organization.ownerUserId)
+        })
+
+        await users.update(
+          {id: organization.ownerUserId ,organization_id: organization.id},
+          {organization_id: null},
+        );
+
+        await organizations.delete(organization.id);
+      })
+    } catch (error) {
+      if (error instanceof QueryFailedError &&
+        error.driverError?.code === "23503"
+      ) {
+        throw new ConflictException("This organization still has related records that prevent deletion.")
+      }
+      throw error;
+    }
+  }
+
+  async findDeletableOrganization(actorId: number) {
+    const actor = await this.userRepository.findOne({
+      where: {id: actorId}
+    })
+
+    if (!actor || actor.role !== userType.ADMIN
+      || actor.removed_at || actor.organization_id === null
+    )
+    {
+      return { organization: null }
+    }
+
+    const organization = await this.organizationRepository.findOne({
+      where: {
+        id : actor.organization_id,
+        ownerUserId: actor.id
+      },
+      select: {
+        id: true,
+        organization_name: true
+      }
+    })
+
+    return {organization};
   }
 }
