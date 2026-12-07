@@ -66,6 +66,11 @@ export class CreateSaleDto {
   @Min(1)
   @IsOptional()
   customer_id?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  customer_name?: string;
 }
 
 export class RefundSaleDto {
