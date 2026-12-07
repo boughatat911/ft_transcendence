@@ -7,6 +7,7 @@ services:
     volumes:
       - ./vault/config:/vault/config:ro
       - vault-data:/vault/file
+      - vault-logs:/vault/logs
       - ./vault/policies:/vault/policies:ro
       - ./vault/tls:/vault/tls:ro
     environment:
@@ -22,11 +23,11 @@ services:
     networks:
       - default
       - vault-net
-
   
 
 volumes:
   vault-data:
+  vault-logs:
 
 networks:
   vault-net:
