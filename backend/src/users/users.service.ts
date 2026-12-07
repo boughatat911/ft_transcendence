@@ -1,7 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException, } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import { User } from './user.Entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt'
@@ -10,6 +10,8 @@ import { updateUserDto } from './dto/update-user.dto.js';
 import { userType } from '../utils/enums.js';
 import { AuthProvider, GoogleUser } from './auth.provider.js';
 import { ResetPasswordDto } from './dto/reset-passwod.dto.js';
+import { archiveUser } from './archive-user.js';
+import { use } from 'passport';
 
 
 @Injectable()
@@ -50,7 +52,7 @@ export class UsersService {
     }
 
     public async getcurrentUser(id: number){
-        const user = await this.usersRepository.findOne({ where: { id }});
+        const user = await this.usersRepository.findOne({ where: { id, removed_at: IsNull() }});
         if (!user) throw new NotFoundException("user not found");
         return user;
     }
@@ -78,12 +80,17 @@ export class UsersService {
     }
 
     public async delete(id : number, payload: JWTpayloadtypes){
+        if (id !== payload.id) throw new ForbiddenException("you can only delete your own account");
         const user = await this.getcurrentUser(id);
-        if (user.id === payload.id || payload.usertype === userType.ADMIN){
-            await this.usersRepository.remove(user);
-            return {message : "user deleted seccesfully"}
-        }
-        throw new ForbiddenException("access denied ,you are not allowed");
+        if (user.role === userType.ADMIN) throw new ForbiddenException("owner cannot delete their account here");
+        await this.usersRepository.manager.transaction((m) => archiveUser(m, user));
+        return { message: "account deleted successfully" };
+
+        // if (user.id === payload.id || payload.usertype === userType.ADMIN){
+        //     await this.usersRepository.remove(user);
+        //     return {message : "user deleted seccesfully"}
+        // }
+        // throw new ForbiddenException("access denied ,you are not allowed");
     }
 
 

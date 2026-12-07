@@ -80,14 +80,14 @@ export default function EmployeeTable() {
   }
 
   async function removeEmployee(employeeId: number) {
-    const confirm = window.confirm("are your you want to remove this employee ?");
+    const confirm = window.confirm("Remove this employee? They lose access, but their sales and history are kept.");
     if (!confirm) return;
 
     setDeletingId(employeeId);
     setDeleteError("");
 
     try {
-      const response = await apiCall(`http://localhost:5000/employee/${employeeId}`, {
+      const response = await apiCall(`/api/employee/${employeeId}`, {
         method: "DELETE",
         credentials: "include"
       });

@@ -17,8 +17,8 @@ export class User {
     @Column({type : "varchar", length : 150, nullable : true})
     FullName : string;
     
-    @Column({type : "varchar", length : 250, unique : true})
-    email : string;
+    @Column({type : "varchar", length : 250, unique : true, nullable: true})
+    email : string | null;
     
     @Column({type: "varchar", nullable: true})
     @Exclude()
@@ -28,7 +28,10 @@ export class User {
     googleId:string | null;
     
     @Column({type: "varchar", nullable: true})
-    phoneNumber : string;
+    phoneNumber : string | null;
+
+    @Column({type: "timestamptz", nullable: true, default: null})
+    removed_at: Date | null;
     
     @Column({type : 'enum', enum : userType, default: userType.ADMIN})
     role : userType;
@@ -36,10 +39,12 @@ export class User {
     @Column({default : false})
     isAccountVerified : boolean;
 
-    @Column({nullable: true, default: null, type: 'varchar'})
+    @Exclude()
+    @Column({nullable: true, default: null, type: 'varchar', select: false})
     verificationToken: string | null;
 
-    @Column({ type: "varchar", nullable: true, default: null })
+    @Exclude()
+    @Column({ type: "varchar", nullable: true, default: null, select: false })
     resetPasswordToken: string | null;
 
     @Column({ type: "int", nullable: true })
