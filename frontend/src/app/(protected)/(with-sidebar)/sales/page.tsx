@@ -18,6 +18,7 @@ import { getApiBase, authFetch } from "@/utils/api";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import { useToast } from "@/components/ui/ToastProvider";
 import AccessDenied from "@/components/shared/AccessDenied";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 export type EmployeeOption = {
   value: string | number;
@@ -47,6 +48,7 @@ export default function SalesPage() {
   const [loading, setLoading] = useState(true);
   const [employeeOptions, setEmployeeOptions] = useState<EmployeeOption[]>([{ value: "all", label: "All employees" }]);
   const [accessDenied, setAccessDenied] = useState(false);
+  const [refundTarget, setRefundTarget] = useState<string | null>(null);
 
   const statusTabItems = [
     { value: "All", label: "All" },
@@ -139,9 +141,13 @@ export default function SalesPage() {
   };
 
   const handleRefundOrder = async (orderId: string) => {
-    if (!window.confirm("Are you sure you want to refund?"))
-      return;
+    setRefundTarget(orderId);
+  };
 
+  const executeRefund = async () => {
+    const orderId = refundTarget;
+    if (!orderId) return;
+    setRefundTarget(null);
     try {
       const apiBase = getApiBase();
       const res = await authFetch(`${apiBase}/sales/${encodeURIComponent(orderId)}/refund`, {
@@ -309,6 +315,16 @@ export default function SalesPage() {
         order={activeOrder}
         onClose={() => setActiveOrder(null)}
         onRefund={handleRefundOrder}
+      />
+
+      <ConfirmDialog
+        open={!!refundTarget}
+        title="Refund order"
+        description={<>Are you sure you want to refund order <strong>{refundTarget}</strong>? This action cannot be undone.</>}
+        confirmLabel="Refund"
+        tone="red"
+        onConfirm={executeRefund}
+        onCancel={() => setRefundTarget(null)}
       />
     </div>
   );

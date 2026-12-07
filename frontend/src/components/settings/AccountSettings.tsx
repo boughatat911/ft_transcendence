@@ -10,6 +10,7 @@ import { useContext } from "react";
 import { EditableFormField } from "./FormField";
 import { Camera, Trash2 } from "lucide-react";
 import { authFetch } from "@/utils/api";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 type AuthUser = {
   id: number;
@@ -33,6 +34,7 @@ export default function AccountSettings() {
   const [isUploading, setIsUploading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [avatarError, setAvatarError] = useState("");
+  const [showDeleteAvatar, setShowDeleteAvatar] = useState(false);
 
   const [originalName, setOriginalName] = useState(fullname);
   const [originalEmail, setOriginalEmail] = useState(authUser?.email ?? "");
@@ -99,7 +101,7 @@ export default function AccountSettings() {
   };
 
   const handleDeleteAvatar = async () => {
-    if (!window.confirm("Are you sure you want to delete your profile picture?")) return;
+    setShowDeleteAvatar(false);
     try {
       setIsDeleting(true);
       setAvatarError("");
@@ -239,7 +241,7 @@ export default function AccountSettings() {
             {(authContext?.authUser as any)?.profile_picture && (
               <button
                 type="button"
-                onClick={handleDeleteAvatar}
+                onClick={() => setShowDeleteAvatar(true)}
                 disabled={isDeleting}
                 className="mt-1 inline-flex items-center gap-1 text-[11px] text-red-500 hover:text-red-700 transition-colors disabled:opacity-50"
               >
@@ -322,6 +324,15 @@ export default function AccountSettings() {
           </div>
         )}
       </div>
+      <ConfirmDialog
+        open={showDeleteAvatar}
+        title="Delete profile picture"
+        description="Are you sure you want to delete your profile picture?"
+        confirmLabel="Delete"
+        tone="red"
+        onConfirm={handleDeleteAvatar}
+        onCancel={() => setShowDeleteAvatar(false)}
+      />
     </SettingsCard>
   );
 }
