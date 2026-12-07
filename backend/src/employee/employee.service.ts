@@ -3,7 +3,7 @@ import { InviteEmployeeDto } from './dto/invite-employee.dto.js';
 import { AcceptInvitationDto } from './dto/accept-invitation.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { invitation } from './entities/invitation.entity.js';
-import { Repository, DataSource } from 'typeorm';
+import { Repository, DataSource, IsNull } from 'typeorm';
 import { User } from '../users/user.Entity.js';
 import { userType } from '../utils/enums.js';
 import { createHash, randomBytes } from 'node:crypto';
@@ -11,6 +11,7 @@ import { ConfigService } from '@nestjs/config';
 import { MailService } from '../mail/mail.service.js';
 import * as bcrypt from 'bcrypt'
 import { GoogleUser } from '../users/auth.provider.js';
+import { archiveUser } from '../users/archive-user.js';
 
 @Injectable()
 export class EmployeeService {
@@ -149,30 +150,19 @@ export class EmployeeService {
 
     // console.log("Organization ID:", owner.organization_id);
 
-    const employee = await this.userRepository.find({
-      where: { organization_id: owner.organization_id },
-      select: {
-        id: true,
-        FullName: true,
-        email: true,
-        password: true,
-        googleId: true,
-        phoneNumber: true,
-        role: true,
-        isAccountVerified: true,
-        verificationToken: true,
-        resetPasswordToken: true,
-        organization_id: true,
-        lastseen: true,
-        createDat: true,
-        updateDat: true,
-        profile_picture: true,
-        profile_picture_public_id: true,
-      },
-      order: {
-        createDat: "ASC"
-      }
-    });
+    const employee = await this.userRepository.find({where: { organization_id: owner.organization_id, removed_at: IsNull() },
+    select: {
+      id: true,
+      FullName: true,
+      email: true,
+      role: true,
+      lastseen: true,
+      createDat: true,
+    },
+    order: {
+      createDat: "ASC"
+    }
+  });
 
     const now = Date.now();
     const onlineTreshold = 2 * 60 * 1000;
@@ -317,13 +307,12 @@ export class EmployeeService {
     if (ownerId === employeeId) {
       throw new BadRequestException("you cannot remove your own account");
     }
-
-    const employee = await this.userRepository.findOne({
-      where: {
-        id: employeeId,
-        organization_id: owner.organization_id
-      }
-    })
+    
+    const employee = await this.userRepository.findOne({where: {
+      id: employeeId,
+      organization_id: owner.organization_id,
+      removed_at: IsNull()
+    }})
 
     if (!employee) {
       throw new NotFoundException("employee not found");
@@ -333,7 +322,8 @@ export class EmployeeService {
       throw new ForbiddenException("you cannot remove an owner account");
     }
 
-    await this.userRepository.remove(employee);
+    // await this.userRepository.remove(employee);
+    await this.dataSource.transaction((manager) => archiveUser(manager, employee));
 
 
     return {
