@@ -14,6 +14,7 @@ import type { Purchase, TopSupplier, PurchaseStat } from "@/components/purchases
 import { getApiBase, authFetch } from "@/utils/api";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import { useToast } from "@/components/ui/ToastProvider";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 type ChartData = {
   months: string[];
@@ -44,6 +45,7 @@ export default function PurchasesPage() {
 
   const [isSuppliersOpen, setIsSuppliersOpen] = useState(false);
   const [isNewPurchaseOpen, setIsNewPurchaseOpen] = useState(false);
+  const [statusConfirm, setStatusConfirm] = useState<{ id: string; status: Purchase["status"] } | null>(null);
 
   const { toast } = useToast();
 
@@ -163,9 +165,13 @@ export default function PurchasesPage() {
   }, [filter, supplier, currentPage]);
 
   const updatePurchaseStatus = async (id: string, status: Purchase["status"]) => {
-    if (!window.confirm(`Are you sure you want to mark this purchase as ${status}?`))
-      return;
+    setStatusConfirm({ id, status });
+  };
 
+  const executeStatusUpdate = async () => {
+    if (!statusConfirm) return;
+    const { id, status } = statusConfirm;
+    setStatusConfirm(null);
     try {
       const apiBase = getApiBase();
       const res = await authFetch(
@@ -210,7 +216,7 @@ export default function PurchasesPage() {
     }
   };
 
-  const handleAddPurchase = async (newPur: Purchase) => {
+  const handleAddPurchase = async (newPur: Purchase): Promise<string | null> => {
     try {
       const apiBase = getApiBase();
       const res = await authFetch(`${apiBase}/purchases`, {
@@ -223,6 +229,7 @@ export default function PurchasesPage() {
           total: newPur.total,
           status: newPur.status.toLowerCase(),
           productId: newPur.productId,
+          sellingPrice: newPur.sellingPrice,
           vatRate: newPur.vatRate,
           vatDeductible: newPur.vatDeductible,
           paymentMethod: newPur.paymentMethod,
@@ -237,10 +244,14 @@ export default function PurchasesPage() {
         await fetchTopSuppliers();
         await fetchProducts();
         toast("New purchase order created successfully", "success");
-        return;
+        return null;
       }
+      const body = await res.json().catch(() => null);
+      const message = Array.isArray(body?.message) ? body.message.join(" ") : body?.message;
+      return typeof message === "string" && message ? message : "The purchase could not be created.";
     } catch (err) {
       console.warn("Could not create purchase on backend:", err);
+      return "Could not reach the server. Check your connection and try again.";
     }
   };
 
@@ -334,6 +345,16 @@ export default function PurchasesPage() {
         </div>
         <TopSuppliers suppliers={topSuppliers} />
       </div>
+
+      <ConfirmDialog
+        open={!!statusConfirm}
+        title={statusConfirm?.status === "Paid" ? "Mark as paid" : "Update status"}
+        description={<>Are you sure you want to mark this purchase as <strong>{statusConfirm?.status}</strong>?</>}
+        confirmLabel={statusConfirm?.status === "Paid" ? "Mark Paid" : "Confirm"}
+        tone={statusConfirm?.status === "Paid" ? "green" : "red"}
+        onConfirm={executeStatusUpdate}
+        onCancel={() => setStatusConfirm(null)}
+      />
     </div>
   );
 }

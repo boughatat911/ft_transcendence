@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import SettingsCard from "./SettingsCard";
 import { useSettings } from "./SettingsContext";
 import { updateAccount } from "@/lib/api/settings";
@@ -8,6 +8,9 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { AuthContext } from "@/contexts/AuthContext";
 import { useContext } from "react";
 import { EditableFormField } from "./FormField";
+import { Camera, Trash2 } from "lucide-react";
+import { authFetch } from "@/utils/api";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 type AuthUser = {
   id: number;
@@ -24,8 +27,14 @@ export default function AccountSettings() {
   const { toast } = useToast();
 
   const authUser = authContext?.authUser as AuthUser | null;
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fullname = authUser?.FullName ?? "User";
+
+  const [isUploading, setIsUploading] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [avatarError, setAvatarError] = useState("");
+  const [showDeleteAvatar, setShowDeleteAvatar] = useState(false);
 
   const [originalName, setOriginalName] = useState(fullname);
   const [originalEmail, setOriginalEmail] = useState(authUser?.email ?? "");
@@ -44,6 +53,76 @@ export default function AccountSettings() {
     .slice(0, 2)
     .map((part: string) => part[0].toUpperCase())
     .join("");
+
+  const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      setAvatarError("Only JPEG, PNG and WebP images are allowed.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarError("Image must be smaller than 5MB.");
+      event.target.value = "";
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      setAvatarError("");
+      const formData = new FormData();
+      formData.append("image", file);
+
+      const response = await authFetch("/users/profile-picture", {
+        method: "PATCH",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.message || "Failed to upload image.");
+      }
+
+      const data = await response.json();
+      authContext?.setAuthUser((prev: any) => ({
+        ...prev,
+        profile_picture: data.profile_picture,
+      }));
+      toast("Profile picture updated", "success");
+    } catch (error) {
+      setAvatarError(error instanceof Error ? error.message : "Upload failed.");
+    } finally {
+      setIsUploading(false);
+      event.target.value = "";
+    }
+  };
+
+  const handleDeleteAvatar = async () => {
+    setShowDeleteAvatar(false);
+    try {
+      setIsDeleting(true);
+      setAvatarError("");
+      const response = await authFetch("/users/profile-picture", {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.message || "Failed to delete image.");
+      }
+      authContext?.setAuthUser((prev: any) => ({
+        ...prev,
+        profile_picture: null,
+      }));
+      toast("Profile picture removed", "success");
+    } catch (error) {
+      setAvatarError(error instanceof Error ? error.message : "Delete failed.");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const handleEditToggle = (key: string) => {
     setIsEditing((prev) => ({ ...prev, [key]: true }));
@@ -125,17 +204,57 @@ export default function AccountSettings() {
       subtitle="Personal profile and login credentials"
     >
       <div className="space-y-4">
-        <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 font-semibold text-white text-sm shadow-sm">
-            {initials || "U"}
+        <div className="flex items-center gap-4 pb-4 border-b border-slate-100">
+          <div className="relative size-20 shrink-0 group">
+            <div className="flex size-full items-center justify-center overflow-hidden rounded-full border-4 border-violet-100 bg-gradient-to-br from-indigo-600 to-violet-600 font-bold text-white text-2xl shadow-sm">
+              {(authContext?.authUser as any)?.profile_picture ? (
+                <img
+                  src={(authContext?.authUser as any).profile_picture}
+                  alt="Profile picture"
+                  className="size-full object-cover"
+                />
+              ) : (
+                initials || "U"
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+              className="absolute bottom-0 right-0 flex size-7 items-center justify-center rounded-full border-2 border-white bg-indigo-600 text-white shadow-md transition hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+              title="Change profile picture"
+            >
+              <Camera size={13} />
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="hidden"
+              onChange={handleAvatarChange}
+            />
           </div>
-          <div>
-            <h4 className="text-sm font-semibold text-slate-900">
+          <div className="min-w-0">
+            <h4 className="text-lg font-semibold text-slate-900">
               {fullName}
             </h4>
-            <p className="text-xs text-slate-500">
-              {email || "Not provided"} · {authUser?.role || "Administrator"}
-            </p>
+            {(authContext?.authUser as any)?.profile_picture && (
+              <button
+                type="button"
+                onClick={() => setShowDeleteAvatar(true)}
+                disabled={isDeleting}
+                className="mt-1 inline-flex items-center gap-1 text-[11px] text-red-500 hover:text-red-700 transition-colors disabled:opacity-50"
+              >
+                <Trash2 size={11} />
+                {isDeleting ? "Removing..." : "Remove photo"}
+              </button>
+            )}
+            {isUploading && (
+              <p className="mt-1 text-[11px] text-indigo-600">Uploading...</p>
+            )}
+            {avatarError && (
+              <p className="mt-1 text-[11px] text-red-500">{avatarError}</p>
+            )}
           </div>
         </div>
 
@@ -205,6 +324,15 @@ export default function AccountSettings() {
           </div>
         )}
       </div>
+      <ConfirmDialog
+        open={showDeleteAvatar}
+        title="Delete profile picture"
+        description="Are you sure you want to delete your profile picture?"
+        confirmLabel="Delete"
+        tone="red"
+        onConfirm={handleDeleteAvatar}
+        onCancel={() => setShowDeleteAvatar(false)}
+      />
     </SettingsCard>
   );
 }
