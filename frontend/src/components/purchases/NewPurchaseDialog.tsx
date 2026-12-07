@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import {
   Dialog,
@@ -14,32 +14,36 @@ import type { Purchase } from "./types";
 
 type StockProduct = { id: number; name: string; stock: number };
 
+const productOptionLabel = (p: StockProduct) => `${p.name} (in stock: ${p.stock})`;
+
 type Props = {
   open: boolean;
   onClose: () => void;
-  onAddPurchase: (purchase: Purchase) => void;
+  onAddPurchase: (purchase: Purchase) => Promise<string | null>;
   suppliers: string[];
   products: StockProduct[];
 };
 
 export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppliers, products }: Props) {
-  const [supplier, setSupplier] = useState(() => {
-    const validSuppliers = suppliers.filter(s => s !== "All suppliers");
-    return validSuppliers[0] || "";
-  });
+  const [supplier, setSupplier] = useState("");
   const [product, setProduct] = useState("");
   const [items, setItems] = useState("4");
   const [total, setTotal] = useState("");
+  const [sellingPrice, setSellingPrice] = useState("");
   const [status, setStatus] = useState<"Paid" | "Pending">("Pending");
   const [vatRate, setVatRate] = useState("20");
   const [vatDeductible, setVatDeductible] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("transfer");
   const [dueDate, setDueDate] = useState("");
-  const [errors, setErrors] = useState<Partial<Record<"supplier" | "product" | "items" | "total" | "vatDeductible", string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<"supplier" | "product" | "items" | "total" | "sellingPrice" | "vatDeductible", string>>>({});
   const [success, setSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitError("");
     const newErrors: Record<string, string> = {};
 
     const supplierTrimmed = supplier.trim();
@@ -49,9 +53,32 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
       newErrors.supplier = "Supplier name must be at most 150 characters.";
     }
 
-    const chosenProduct = products.find((p) => String(p.id) === product);
+    const productTrimmed = product.trim().replace(/\s+/g, " ");
+    const chosenProduct = products.find(
+      (p) => productOptionLabel(p) === productTrimmed || p.name.toLowerCase() === productTrimmed.toLowerCase(),
+    );
     if (!chosenProduct) {
-      newErrors.product = "Choose a product from your inventory.";
+      if (productTrimmed.length === 0) {
+        newErrors.product = "Choose a product or type a new product name.";
+      } else if (productTrimmed.length < 2) {
+        newErrors.product = "Product name must be at least 2 characters.";
+      } else if (productTrimmed.length > 100) {
+        newErrors.product = "Product name must be at most 100 characters.";
+      } else if (!/^[A-Za-z0-9 ]+$/.test(productTrimmed)) {
+        newErrors.product = "New product names can only use letters, numbers and spaces.";
+      }
+    }
+
+    // A new product needs a selling price (VAT included), otherwise the Caisse would sell it at 0 MAD.
+    const numSellingPrice = Number(sellingPrice);
+    if (!chosenProduct) {
+      if (sellingPrice.trim() === "" || !Number.isFinite(numSellingPrice)) {
+        newErrors.sellingPrice = "Selling price is required for a new product.";
+      } else if (numSellingPrice < 0.01) {
+        newErrors.sellingPrice = "Selling price must be at least 0.01 MAD.";
+      } else if (numSellingPrice > 99999999.99) {
+        newErrors.sellingPrice = "Selling price is too large.";
+      }
     }
 
     const numItems = Number(items);
@@ -65,11 +92,11 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
 
     const numTotal = Number(total);
     if (!Number.isFinite(numTotal)) {
-      newErrors.total = "Total must be a valid number.";
+      newErrors.total = "Total purchase cost must be a valid number.";
     } else if (numTotal < 0.01) {
-      newErrors.total = "Total amount must be at least 0.01 MAD.";
+      newErrors.total = "Total purchase cost must be at least 0.01 MAD.";
     } else if (numTotal > 999999999999.99) {
-      newErrors.total = "Total amount is too large.";
+      newErrors.total = "Total purchase cost is too large.";
     }
 
     if (vatRate !== "0" && vatDeductible === "") {
@@ -78,13 +105,14 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
 
     setErrors(newErrors);
 
-    if (Object.keys(newErrors).length === 0 && chosenProduct) {
+    if (Object.keys(newErrors).length === 0) {
       const initials = supplierTrimmed.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
       const newPurchase: Purchase = {
         id: `#PO-${Math.floor(1000 + Math.random() * 9000)}`,
         supplier: supplierTrimmed,
-        product: chosenProduct.name,
-        productId: chosenProduct.id,
+        product: chosenProduct ? chosenProduct.name : productTrimmed,
+        productId: chosenProduct?.id,
+        sellingPrice: chosenProduct ? undefined : Math.round(numSellingPrice * 100) / 100,
         initials,
         date: "Today",
         items: numItems,
@@ -96,33 +124,51 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
         dueDate: status === "Pending" && dueDate !== "" ? dueDate : undefined,
       };
 
-      onAddPurchase(newPurchase);
-      setSuccess(true);
+      setSubmitting(true);
+      const error = await onAddPurchase(newPurchase);
+      setSubmitting(false);
+      if (error) {
+        setSubmitError(error);
+      } else {
+        setSuccess(true);
+      }
     }
   };
 
   const handleClose = () => {
-    setSupplier(supplierList[0] || "");
+    setSupplier("");
     setProduct("");
     setItems("4");
     setTotal("");
+    setSellingPrice("");
     setStatus("Pending");
     setVatRate("20");
     setVatDeductible("");
     setPaymentMethod("transfer");
     setDueDate("");
     setErrors({});
+    setSubmitError("");
     setSuccess(false);
     onClose();
   };
 
   const supplierList = suppliers.filter(s => s !== "All suppliers");
 
-  useEffect(() => {
-    if (!supplier && supplierList.length > 0) {
-      setSupplier(supplierList[0]);
-    }
-  }, [supplierList, supplier, setSupplier]);
+  // Same cost formula as the backend (getUnitCost): VAT leaves the cost when it can be recovered.
+  const margin = (() => {
+    const numItems = Number(items);
+    const numTotal = Number(total);
+    const price = Number(sellingPrice);
+    if (!(numItems >= 1 && numTotal > 0 && price > 0)) return null;
+    const rate = Number(vatRate);
+    const unitCost = (vatDeductible === "no" ? numTotal : (numTotal * 100) / (100 + rate)) / numItems;
+    const priceExclVat = (price * 100) / (100 + rate);
+    const perUnit = priceExclVat - unitCost;
+    return { unitCost, perUnit, percent: (perUnit / priceExclVat) * 100 };
+  })();
+
+  const typedProduct = product.trim().replace(/\s+/g, " ").toLowerCase();
+  const isNewProduct = typedProduct.length > 0 && !products.some((p) => productOptionLabel(p).toLowerCase() === typedProduct || p.name.toLowerCase() === typedProduct);
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
@@ -161,6 +207,7 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
                 }}
                 className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
               >
+                <option value="">Choose...</option>
                 {supplierList.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
@@ -170,28 +217,85 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">Product</label>
-              <select
+              <input
+                list="purchase-product-options"
                 value={product}
+                maxLength={100}
                 onChange={(e) => {
                   setProduct(e.target.value);
                   if (errors.product) setErrors(p => ({ ...p, product: "" }));
                 }}
-                className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
-              >
-                <option value="">Choose a product...</option>
+                placeholder="Choose a product or type a new one..."
+                className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
+              />
+              <datalist id="purchase-product-options">
                 {products.map((p) => (
-                  <option key={p.id} value={String(p.id)}>{p.name} (in stock: {p.stock})</option>
+                  <option key={p.id} value={productOptionLabel(p)} />
                 ))}
-              </select>
-              {products.length === 0 && (
-                <p className="mt-1 text-xs text-slate-500">No products yet: add the product in Inventory first.</p>
+              </datalist>
+              {isNewProduct && (
+                <p className="mt-1 text-xs text-slate-500">
+                  New product: it will be added to Inventory with {Number(items) > 0 ? items : "the"} items in stock.
+                </p>
               )}
               {errors.product && <p className="mt-1 text-xs text-red-600">{errors.product}</p>}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Number of Items</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">VAT rate (included in cost)</label>
+                <select
+                  value={vatRate}
+                  onChange={(e) => setVatRate(e.target.value)}
+                  className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
+                >
+                  <option value="20">20%</option>
+                  <option value="14">14%</option>
+                  <option value="10">10%</option>
+                  <option value="7">7%</option>
+                  <option value="0">0% (no VAT)</option>
+                </select>
+              </div>
+
+              {vatRate !== "0" && (
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">Can you recover this VAT?</label>
+                  <select
+                    value={vatDeductible}
+                    onChange={(e) => {
+                      setVatDeductible(e.target.value);
+                      if (errors.vatDeductible) setErrors(p => ({ ...p, vatDeductible: "" }));
+                    }}
+                    className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
+                  >
+                    <option value="">Choose...</option>
+                    <option value="yes">Yes (recoverable)</option>
+                    <option value="no">No (part of the cost)</option>
+                  </select>
+                  {errors.vatDeductible && <p className="mt-1 text-xs text-red-600">{errors.vatDeductible}</p>}
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Total purchase cost (MAD)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={total}
+                  onChange={(e) => {
+                    setTotal(e.target.value);
+                    if (errors.total) setErrors(p => ({ ...p, total: "" }));
+                  }}
+                  placeholder="All items, VAT incl."
+                  className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
+                />
+                {errors.total && <p className="mt-1 text-xs text-red-600">{errors.total}</p>}
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Number of items</label>
                 <input
                   type="number"
                   min="1"
@@ -204,49 +308,45 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
                 />
                 {errors.items && <p className="mt-1 text-xs text-red-600">{errors.items}</p>}
               </div>
+            </div>
 
+            {isNewProduct && (
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Total (MAD)</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Selling price per unit (MAD, VAT included)</label>
                 <input
                   type="number"
                   step="0.01"
-                  value={total}
+                  min="0.01"
+                  value={sellingPrice}
                   onChange={(e) => {
-                    setTotal(e.target.value);
-                    if (errors.total) setErrors(p => ({ ...p, total: "" }));
+                    setSellingPrice(e.target.value);
+                    if (errors.sellingPrice) setErrors(p => ({ ...p, sellingPrice: "" }));
                   }}
-                  placeholder="e.g. 5200"
+                  placeholder="Price charged in the Caisse"
                   className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
                 />
-                {errors.total && <p className="mt-1 text-xs text-red-600">{errors.total}</p>}
+                {margin && (
+                  <p className={`mt-1 text-xs ${margin.perUnit < 0 ? "text-amber-700" : "text-slate-500"}`}>
+                    Cost {margin.unitCost.toFixed(2)} MAD/unit (excl. VAT) ·{" "}
+                    {margin.perUnit < 0
+                      ? `Below cost: you lose ${(-margin.perUnit).toFixed(2)} MAD per unit`
+                      : `Margin ${margin.perUnit.toFixed(2)} MAD/unit (${margin.percent.toFixed(0)}%)`}
+                  </p>
+                )}
+                {errors.sellingPrice && <p className="mt-1 text-xs text-red-600">{errors.sellingPrice}</p>}
               </div>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Payment Status</label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as "Paid" | "Pending")}
-                className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
-              >
-                <option value="Pending">Pending</option>
-                <option value="Paid">Paid</option>
-              </select>
-            </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">VAT rate (included in total)</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Payment Status</label>
                 <select
-                  value={vatRate}
-                  onChange={(e) => setVatRate(e.target.value)}
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as "Paid" | "Pending")}
                   className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
                 >
-                  <option value="20">20%</option>
-                  <option value="14">14%</option>
-                  <option value="10">10%</option>
-                  <option value="7">7%</option>
-                  <option value="0">0% (no VAT)</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Paid">Paid</option>
                 </select>
               </div>
 
@@ -267,25 +367,6 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
               </div>
             </div>
 
-            {vatRate !== "0" && (
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Can you recover this VAT?</label>
-                <select
-                  value={vatDeductible}
-                  onChange={(e) => {
-                    setVatDeductible(e.target.value);
-                    if (errors.vatDeductible) setErrors(p => ({ ...p, vatDeductible: "" }));
-                  }}
-                  className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
-                >
-                  <option value="">Choose...</option>
-                  <option value="yes">Yes (recoverable)</option>
-                  <option value="no">No (part of the cost)</option>
-                </select>
-                {errors.vatDeductible && <p className="mt-1 text-xs text-red-600">{errors.vatDeductible}</p>}
-              </div>
-            )}
-
             {status === "Pending" && (
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">Due date (optional)</label>
@@ -298,6 +379,10 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
               </div>
             )}
 
+            {submitError && (
+              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{submitError}</p>
+            )}
+
             <DialogFooter className="pt-2">
               <button
                 type="button"
@@ -308,9 +393,10 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+                disabled={submitting}
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-indigo-700 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Create purchase
+                {submitting ? "Creating..." : "Create purchase"}
               </button>
             </DialogFooter>
           </form>

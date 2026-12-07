@@ -2,7 +2,6 @@ import { apiGet, apiPut } from './client';
 
 export type SettingsData = {
   businessName: string;
-  businessType: string;
   phone: string;
   city?: string;
   address?: string;

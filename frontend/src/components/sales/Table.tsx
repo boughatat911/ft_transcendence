@@ -131,7 +131,7 @@ export default function Table({
                   </TableCell>
                   <TableCell className="py-3 px-3.5 whitespace-nowrap">
                     <div className="flex items-center gap-2">
-                      <EmployeeAvatar name={order.employee.name} initials={order.employee.initials} color={order.employee.color} />
+                      <EmployeeAvatar name={order.employee.name} initials={order.employee.initials} color={order.employee.color} profilePicture={order.employee.profilePicture} />
                       <span className="font-medium text-slate-700">
                         {order.employee.name}
                       </span>

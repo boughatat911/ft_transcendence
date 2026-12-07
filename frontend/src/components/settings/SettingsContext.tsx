@@ -15,7 +15,6 @@ const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 const emptySettings: SettingsData = {
   businessName: "",
-  businessType: "",
   phone: "",
   city: "",
   address: "",

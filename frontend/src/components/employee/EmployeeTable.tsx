@@ -2,27 +2,12 @@
 
 import { AuthContext } from "@/contexts/AuthContext";
 import { useApiCall } from "@/lib/APICall";
+import { Employee } from "@/types/employee";
 import { Trash, Trash2, User } from "lucide-react";
 import Link from "next/link";
 import { useContext, useEffect, useMemo, useState } from "react"
 import { number } from "zod";
 
-
-type EmployeeRole =
-  | "ADMIN"
-  | "Manager"
-  | "Cachier"
-  | "Accountant";
-
-type Employee = {
-  id: number;
-  FullName: string;
-  email: string;
-  role: EmployeeRole;
-  createdat: string;
-  lastseen: string | null;
-  isOnline: boolean;
-};
 
 // const { user } = useContext(AuthContext);
 // const isAdmin = user.role === "admin";
@@ -149,14 +134,27 @@ export default function EmployeeTable() {
                   <Link
                     key={employee.id}
                     href={`/otheprofile?id=${employee.id}`}
-                    className="font-meduim flex gap-2 items-center hover:cursor-pointer"
+                    className="flex items-center gap-2 font-medium hover:cursor-pointer"
                   >
-                    <div className="rounded-full bg-indigo-600 p-1 text-sm text-white">
-                      <User size={20} />
+                    <div className="size-9 shrink-0 overflow-hidden rounded-full bg-indigo-600">
+                      {employee.profile_picture ? (
+                        <img
+                          src={employee.profile_picture}
+                          alt="Profile picture"
+                          className="size-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex size-full items-center justify-center text-sm text-white">
+                          <User size={20} />
+                        </div>
+                      )}
                     </div>
-                    {employee.FullName.split(' ').map((item) => {
-                      return (item.at(0)?.toUpperCase() + item.slice(1).toLowerCase());
-                    }).join(' ')}
+
+                    <span>
+                      {employee.FullName.split(" ").map((item) =>
+                        item.at(0)?.toUpperCase() + item.slice(1).toLowerCase()
+                      ).join(" ")}
+                    </span>
                   </Link>
                 </td>
 

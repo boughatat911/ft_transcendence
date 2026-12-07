@@ -16,9 +16,18 @@ import { GoogleAuthGuard } from './googleAuth/google-auth.guard.js';
 import { AuthProvider, GoogleUser } from './auth.provider.js';
 import { User } from './user.Entity.js';
 import { ConfigService } from '@nestjs/config';
+import {
+    Patch,
+    UploadedFile,
+    UseInterceptors,
+    BadRequestException,
+} from '@nestjs/common';
+
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Multer } from 'multer';
 
 
-export interface GoogleAuthenticateRequest extends Request{
+export interface GoogleAuthenticateRequest extends Request {
     user: GoogleUser;
 
     authInfo?: {
@@ -28,23 +37,23 @@ export interface GoogleAuthenticateRequest extends Request{
 
 @Controller('users')
 export class UsersController {
-    constructor (
-        private readonly userservice : UsersService,
+    constructor(
+        private readonly userservice: UsersService,
         private readonly authprovider: AuthProvider,
         private readonly configService: ConfigService
-    ) {}
-    
+    ) { }
+
     @Post("/auth/register")
-    public register(@Body() body : RegisterDto){
+    public register(@Body() body: RegisterDto) {
         return this.userservice.Register(body);
     }
 
     @Post("/auth/login")
     @HttpCode(HttpStatus.OK)
-    public async login(@Body() body : LoginDto, @Res({passthrough: true}) res: Response){
-        
+    public async login(@Body() body: LoginDto, @Res({ passthrough: true }) res: Response) {
+
         const result = await this.userservice.Login(body);
-        if (!("accessToken" in result)){
+        if (!("accessToken" in result)) {
             return result;
         }
 
@@ -56,7 +65,7 @@ export class UsersController {
             maxAge: 1000 * 60 * 60 * 24
         });
 
-        return { user: result.user, message : "Login successful" };
+        return { user: result.user, message: "Login successful" };
     }
 
     @Get("/auth/current-user")
@@ -64,7 +73,7 @@ export class UsersController {
     public getCurrentUser(@CurrentUser() payload: JWTpayloadtypes) {
         return this.userservice.getcurrentUser(payload.id);
     }
-	
+
 
     @Get()
     @Roles(userType.ADMIN)
@@ -76,14 +85,22 @@ export class UsersController {
     @Put()
     @Roles(userType.ADMIN, userType.CACHIER, userType.MANAGER, userType.ACCOUNTANT)
     @UseGuards(AuthRoleGuard)
-    public updateUser(@CurrentUser() payload: JWTpayloadtypes, @Body() body: updateUserDto){
+    public updateUser(@CurrentUser() payload: JWTpayloadtypes, @Body() body: updateUserDto) {
         return this.userservice.update(payload.id, body);
+    }
+
+    @Delete('profile-picture')
+    @UseGuards(AuthGuard)
+    async deleteProfilePicture(
+        @CurrentUser() payload: JWTpayloadtypes,
+    ) {
+        return this.userservice.deleteAvatar(payload.id);
     }
 
     @Delete(":id")
     @Roles(userType.ADMIN, userType.CACHIER, userType.MANAGER, userType.ACCOUNTANT)
     @UseGuards(AuthRoleGuard)
-    public deleteUser(@Param("id", ParseIntPipe) id: number, @CurrentUser() payload: JWTpayloadtypes){
+    public deleteUser(@Param("id", ParseIntPipe) id: number, @CurrentUser() payload: JWTpayloadtypes) {
         return this.userservice.delete(id, payload);
     }
 
@@ -91,7 +108,7 @@ export class UsersController {
     @Redirect()
     public async verifyEmail(
         @Param('id', ParseIntPipe) id: number,
-        @Param('verificationToken') verificationToken: string 
+        @Param('verificationToken') verificationToken: string
     ) {
         const loginUrl = this.configService.getOrThrow<string>("CLIENT_DOMAIN") + '/signin'
         await this.userservice.VerifyEmail(id, verificationToken);
@@ -102,27 +119,27 @@ export class UsersController {
     // POST: ~/users/forgot-password
     @Post("forgot-password")
     @HttpCode(HttpStatus.OK)
-    public forgotPassword(@Body() body: ForgoPasswordtDto){
+    public forgotPassword(@Body() body: ForgoPasswordtDto) {
         return this.userservice.sendResetPassword(body.email);
     }
 
     // Get: ~/users/reset-password/:id/:resetPasswordToken
     @Get("reset-password/:id/:resetPasswordToken")
     public getReserPassword(@Param("id", ParseIntPipe) id: number,
-    @Param("resetPasswordToken") resetPasswordToken: string){
+        @Param("resetPasswordToken") resetPasswordToken: string) {
         return this.userservice.getResetPassword(id, resetPasswordToken);
     }
 
 
     // POST: ~/users/reset-password
     @Post("reset-password")
-    public resetPassword(@Body() body: ResetPasswordDto){
+    public resetPassword(@Body() body: ResetPasswordDto) {
         return this.userservice.resetPassword(body);
     }
 
     @Get("google")
     @UseGuards(GoogleAuthGuard)
-    async googleAuth() {}
+    async googleAuth() { }
 
     @Get("google/callback")
     @UseGuards(GoogleAuthGuard)
@@ -136,14 +153,14 @@ export class UsersController {
         console.log("OAuth context:", req.authInfo?.state);
 
         if (!context || (context.flow !== "normal" && context.flow !== "invitation") ||
-        (
-            context.flow === "invitation" && !Number.isSafeInteger(context.invitationId)
-        )
-    ) {
-        throw new UnauthorizedException("invalid or missing OAuth context");
-    }
+            (
+                context.flow === "invitation" && !Number.isSafeInteger(context.invitationId)
+            )
+        ) {
+            throw new UnauthorizedException("invalid or missing OAuth context");
+        }
 
-        const result =  await this.userservice.googleLogin(req.user, context);
+        const result = await this.userservice.googleLogin(req.user, context);
 
         res.cookie("accessToken", result.accessToken, {
             httpOnly: true,
@@ -159,12 +176,44 @@ export class UsersController {
     }
 
     @Post("auth/logout")
-    logout(@Res({passthrough: true}) res: Response) {
+    logout(@Res({ passthrough: true }) res: Response) {
         res.clearCookie('accessToken');
         return {
             message: "Logged out successfully"
         };
     }
+
+    @Patch('profile-picture')
+    @UseGuards(AuthGuard)
+    @UseInterceptors(
+        FileInterceptor('image', {
+            limits: {
+                fileSize: 5 * 1024 * 1024, // 5 MB
+            },
+            fileFilter: (req, file, callback) => {
+                const allowedTypes = [
+                    'image/jpeg',
+                    'image/png',
+                ];
+
+                if (!allowedTypes.includes(file.mimetype)) {
+                    return callback(
+                        new BadRequestException('Only JPEG, PNG and WebP images are allowed'),
+                        false,
+                    );
+                }
+
+                callback(null, true);
+            },
+        }),
+    )
+    async updateProfilePicture(
+        @CurrentUser() payload: JWTpayloadtypes,
+        @UploadedFile() file: Express.Multer.File,
+    ) {
+        return this.userservice.updateAvatar(payload.id, file);
+    }
+
 }
 
 

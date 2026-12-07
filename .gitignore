@@ -67,3 +67,5 @@ docker-compose.override.yml
 
 /md_boughatat
 /audit
+# Local seed scripts (hard-coded credentials)
+backend/scripts/seed-fake-data.mjs
