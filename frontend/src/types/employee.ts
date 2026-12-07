@@ -17,4 +17,5 @@ export type Employee = {
     updateDat: string;
     profile_picture: string | null;
     profile_picture_public_id: string | null;
+    isOnline?: boolean;
 };
