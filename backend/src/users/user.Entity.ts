@@ -8,7 +8,7 @@ import { Organization } from "../organization/entities/organization.entity.js";
 import type { Relation } from "typeorm";
 
 
-@Entity({name : 'users'})
+@Entity({ name: 'users' })
 export class User {
 
     @PrimaryGeneratedColumn()
@@ -22,7 +22,7 @@ export class User {
     
     @Column({type: "varchar", nullable: true})
     @Exclude()
-    password : string | null;
+    password: string | null;
 
     @Column({type: "varchar", nullable: true, unique: true})
     googleId:string | null;
@@ -36,8 +36,8 @@ export class User {
     @Column({type : 'enum', enum : userType, default: userType.ADMIN})
     role : userType;
 
-    @Column({default : false})
-    isAccountVerified : boolean;
+    @Column({ default: false })
+    isAccountVerified: boolean;
 
     @Exclude()
     @Column({nullable: true, default: null, type: 'varchar', select: false})
@@ -54,13 +54,18 @@ export class User {
     @JoinColumn({ name: "organization_id" })
     organization: Relation<Organization>;
 
-    @Column({type: "timestamptz", nullable: true})
+    @Column({ type: "timestamptz", nullable: true })
     lastseen: Date | null;
 
-    @CreateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP})
-    createDat : Date;
-    
-    @UpdateDateColumn({type : 'timestamp', default : () => CURRENT_TIMESTAMP, onUpdate : CURRENT_TIMESTAMP})
-    updateDat : Date;
+    @CreateDateColumn({ type: 'timestamp', default: () => CURRENT_TIMESTAMP })
+    createDat: Date;
 
+    @UpdateDateColumn({ type: 'timestamp', default: () => CURRENT_TIMESTAMP, onUpdate: CURRENT_TIMESTAMP })
+    updateDat: Date;
+
+    @Column({ type: 'varchar', nullable: true })
+    profile_picture: string | null;
+
+    @Column({ type: 'varchar', nullable: true })
+    profile_picture_public_id: string | null;
 }

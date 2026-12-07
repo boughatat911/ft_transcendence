@@ -12,18 +12,17 @@ import {
     Phone,
     MapPin,
     ShieldCheck,
+    X,
 } from "lucide-react";
 
-interface Organization {
+type Organization = {
     id: number;
-    organization_name: string | null;
+    organization_name: string;
     phoneNumber: string | null;
     city: string | null;
     address: string | null;
-    ownerUserId: number;
-    createDat: string;
-    updateDat: string;
-}
+};
+
 
 function InfoItem({
     label,
@@ -60,8 +59,11 @@ export default function Profile() {
         useState<Organization | null>(null);
     const [loading, setLoading] = useState(false);
     const [orgError, setOrgError] = useState(false);
-
     const organizationId = user?.organization_id;
+    const [showPhoto, setShowPhoto] = useState(false);
+
+    const apiUrl =
+        process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
     useEffect(() => {
         if (!organizationId) return;
@@ -187,8 +189,27 @@ export default function Profile() {
 
             <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                 <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
-                    <div className="flex size-20 shrink-0 items-center justify-center rounded-full border-4 border-violet-100 bg-violet-600 text-2xl font-bold text-white">
-                        {initials || "U"}
+                    <div className="relative size-24 shrink-0 group">
+                        <div className="flex size-full items-center justify-center overflow-hidden rounded-full border-4 border-violet-100 bg-violet-600 text-3xl font-bold text-white">
+                            {user.profile_picture ? (
+                                <img
+                                    src={user.profile_picture}
+                                    alt="Profile picture"
+                                    className="size-full object-cover"
+                                />
+                            ) : (
+                                initials || "U"
+                            )}
+                        </div>
+                        {user.profile_picture && (
+                            <button
+                                type="button"
+                                onClick={() => setShowPhoto(true)}
+                                className="absolute inset-0 flex items-center justify-center rounded-full bg-black/0 opacity-0 transition-all group-hover:bg-black/40 group-hover:opacity-100 cursor-pointer"
+                            >
+                                <span className="text-xs font-semibold text-white drop-shadow">See photo</span>
+                            </button>
+                        )}
                     </div>
 
                     <div className="text-center sm:text-left">
@@ -262,7 +283,31 @@ export default function Profile() {
                 </div>
             </section>
 
+            {showPhoto && user.profile_picture && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+                    onClick={() => setShowPhoto(false)}
+                >
+                    <div
+                        className="relative max-h-[90vh] max-w-[90vw]"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setShowPhoto(false)}
+                            className="absolute -right-3 -top-3 z-10 flex size-8 items-center justify-center rounded-full bg-white text-slate-700 shadow-lg hover:bg-slate-100"
+                        >
+                            <X size={18} />
+                        </button>
 
+                        <img
+                            src={user.profile_picture}
+                            alt="Profile picture"
+                            className="max-h-[85vh] max-w-[90vw] rounded-xl object-contain shadow-2xl"
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

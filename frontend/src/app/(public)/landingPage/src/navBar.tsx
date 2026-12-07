@@ -1,19 +1,28 @@
 import Logo from "@/components/logo/logo";
 import { Inter } from "next/font/google";
 import Link from "next/link";
+import Image from "next/image";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export default function NavBar() {
   return (
     <header className="fixed top-0 z-50 h-[clamp(3.75rem,5vw,5.5rem)] w-full">
-      <nav className="flex h-full w-full items-center justify-between gap-4 border-b border-[#d2bce6]/15 bg-[#131725]/80 px-[clamp(1rem,3vw,4rem)] backdrop-blur-md">
+      <nav className="flex h-full w-full items-center justify-between gap-4 border-b border-[#d2bce6]/15 bg-[#131725]/80 px-[clamp(1rem,3vw,4rem)] backdrop-blur-md overflow-hidden">
 
         {/* Logo */}
         <div
-          className={`${inter.className} flex shrink-0 items-center gap-2 text-[clamp(0.95rem,1.15vw,1.5rem)] font-bold text-white`}
+          className={`${inter.className}  flex shrink-3 items-center gap-2 text-[clamp(0.95rem,1.15vw,1.5rem)] font-bold text-white`}
         >
-          <Logo collapsed={false} theme="dark" />
+          <div className="relative flex h-14 w-14 items-center justify-center ">
+            <Image
+              src="/SellerFlow_A_bag_icon.png"
+              alt="SellerFlow"
+              fill
+              sizes="56px"
+              className="z-10 object-contain"
+            />
+          </div>
         </div>
 
         {/* Navigation */}
