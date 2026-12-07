@@ -46,9 +46,7 @@ export default function ProtectedPageLayout({ children }: { children: ReactNode 
             credentials: "include",
           }
         );
-      } catch (error) {
-        console.error("Heartbeat failed", error);
-      }
+      } catch {}
     }
 
     sendHeartbeat();

@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useContext, useEffect, useMemo, useState } from "react"
 import { number } from "zod";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { useToast } from "@/components/ui/ToastProvider";
 
 
 // const { user } = useContext(AuthContext);
@@ -21,8 +22,8 @@ export default function EmployeeTable() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
-  const [deleteError, setDeleteError] = useState("");
   const [removeTarget, setRemoveTarget] = useState<Employee | null>(null);
+  const { toast } = useToast();
 
   const apiCall = useApiCall();
 
@@ -45,6 +46,7 @@ export default function EmployeeTable() {
 
       } catch (err) {
         setError(err instanceof Error ? err.message : "Something went wrong");
+        toast("Could not load employees", "error");
       } finally {
         setLoading(false);
       }
@@ -68,7 +70,6 @@ export default function EmployeeTable() {
 
   async function removeEmployee(employeeId: number) {
     setDeletingId(employeeId);
-    setDeleteError("");
 
     try {
       const response = await apiCall(`http://localhost:5000/employee/${employeeId}`, {
@@ -85,9 +86,10 @@ export default function EmployeeTable() {
       setEmployees((prevEmployees) =>
         prevEmployees.filter((employee) => employee.id !== employeeId)
       );
+      toast("Employee removed", "success");
 
     } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : "Something went wrong");
+      toast(err instanceof Error ? err.message : "Could not remove employee", "error");
     } finally {
       setDeletingId(null);
     }
@@ -105,13 +107,6 @@ export default function EmployeeTable() {
           {employees.length} members
         </p>
       </div>
-
-      {deleteError && (
-        <div className="mx-5 my-3 rounded-lg border
-                border-red-200 bg-red-50 p-3 text-sm text-red-600">
-          {deleteError}
-        </div>
-      )}
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
