@@ -45,8 +45,7 @@ export default function HelpPage() {
       const data = await getTickets();
       if (Array.isArray(data))
         setTickets(data.map(mapTicket));
-    } catch (err) {
-      console.warn("Could not load tickets from backend:", err);
+    } catch {
       toast("Failed to load support tickets", "error");
     } finally {
       setLoading(false);

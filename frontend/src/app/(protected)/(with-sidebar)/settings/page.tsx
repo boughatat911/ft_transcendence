@@ -67,8 +67,7 @@ function SettingsPageInner() {
       });
 
       toast("Changes saved successfully", "success");
-    } catch (error) {
-      console.error("Failed to save settings:", error);
+    } catch {
       toast("Failed to save settings. Please try again.", "error");
     }
   };
