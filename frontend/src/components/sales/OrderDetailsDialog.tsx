@@ -1,6 +1,7 @@
 "use client";
 
-import { Receipt, Printer, RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { Receipt, Printer, RotateCcw, Loader2 } from "lucide-react";
 import EmployeeAvatar from "./EmployeeAvatar";
 import StatusBadge from "./StatusBadge";
 import {
@@ -12,6 +13,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Order } from "./types";
+import { getApiBase, authFetch } from "@/utils/api";
+import printReceipt from "./printReceipt";
 
 type Props = {
   order: Order | null;
@@ -21,6 +24,27 @@ type Props = {
 
 
 export default function OrderDetailsDialog({ order, onClose, onRefund }: Props) {
+  const [printing, setPrinting] = useState(false);
+
+  const handlePrint = async () => {
+    if (!order) return;
+    setPrinting(true);
+    try {
+      const apiBase = getApiBase();
+      const res = await authFetch(`${apiBase}/sales/${encodeURIComponent(order.id)}`);
+      if (res.ok) {
+        const details = await res.json();
+        printReceipt({ ...order, ...details });
+      } else {
+        printReceipt(order);
+      }
+    } catch {
+      printReceipt(order);
+    } finally {
+      setPrinting(false);
+    }
+  };
+
   return (
     <Dialog open={!!order} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-md">
@@ -83,11 +107,12 @@ export default function OrderDetailsDialog({ order, onClose, onRefund }: Props) 
               )}
               <button
                 type="button"
-                onClick={() => typeof window !== 'undefined' && window.print?.()}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                disabled={printing}
+                onClick={handlePrint}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 cursor-pointer"
               >
-                <Printer className="h-4 w-4 text-slate-500" />
-                Print receipt
+                {printing ? <Loader2 className="h-4 w-4 text-slate-500 animate-spin" /> : <Printer className="h-4 w-4 text-slate-500" />}
+                {printing ? "Loading..." : "Print receipt"}
               </button>
               <button
                 type="button"
