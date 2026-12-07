@@ -13,6 +13,7 @@ import { ResetPasswordDto } from './dto/reset-passwod.dto.js';
 import { Logger } from '@nestjs/common';
 import { CloudinaryService } from './cloudinary/cloudinary.service.js';
 import type { Multer } from 'multer';
+import { fileTypeFromBuffer } from 'file-type';
 
 
 @Injectable()
@@ -158,9 +159,20 @@ export class UsersService {
     // Lboghdady's avatar service
     async updateAvatar(userId: number, file: Express.Multer.File) {
         if (!file) {
-            throw new BadRequestException('Image is required');
+            throw new BadRequestException('Please upload an image');
         }
 
+        if (file.size > 5 * 1024 * 1024) {
+            throw new BadRequestException('Image must be smaller than 5MB');
+        }
+
+        const fileType = await fileTypeFromBuffer(file.buffer);
+
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+        if (!fileType || !allowedTypes.includes(fileType.mime)) {
+            throw new BadRequestException('Invalid image format');
+        }
         const user = await this.usersRepository.findOne({
             where: { id: userId },
         });
