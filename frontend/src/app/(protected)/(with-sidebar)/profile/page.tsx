@@ -3,7 +3,9 @@
 
 import { AuthContext } from "@/contexts/AuthContext";
 import { useContext, useEffect, useState } from "react";
+import { useToast } from "@/components/ui/ToastProvider";
 import Link from "next/link";
+import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import {
     Settings,
     UserRound,
@@ -59,6 +61,7 @@ export default function Profile() {
         useState<Organization | null>(null);
     const [loading, setLoading] = useState(false);
     const [orgError, setOrgError] = useState(false);
+    const { toast } = useToast();
     const organizationId = user?.organization_id;
     const [showPhoto, setShowPhoto] = useState(false);
 
@@ -95,7 +98,7 @@ export default function Profile() {
                     error instanceof Error &&
                     error.name !== "AbortError"
                 ) {
-                    console.error(error);
+                    toast("Could not load organization info", "error");
                     setOrgError(true);
                 }
             } finally {
@@ -112,8 +115,9 @@ export default function Profile() {
 
     if (!user) {
         return (
-            <div className="flex min-h-60 items-center justify-center text-sm text-slate-500">
-                Loading profile...
+            <div className="flex min-h-60 items-center justify-center">
+                <BouncingDots className="w-16 text-indigo-600" />
+                <p className="mt-4 text-xs font-medium text-slate-400">Loading profile...</p>
             </div>
         );
     }

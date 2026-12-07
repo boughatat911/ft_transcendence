@@ -7,6 +7,7 @@ import type { OpeningBalance } from "@/types/accounting"; // local file
 import { fetchOpeningBalance } from "@/lib/expenseApi"; // local file
 import { formatMoney } from "@/lib/format"; // local file
 import OpeningBalanceForm from "@/components/accounting/OpeningBalanceForm"; // local file
+import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 
 type OpeningBalanceGateProps = {
   isHomePage: boolean;
@@ -39,7 +40,12 @@ export default function OpeningBalanceGate({ isHomePage, children }: OpeningBala
   }
 
   if (isLoading) {
-    return <p className="text-[13px] text-slate-500">Loading your accounting...</p>;
+    return (
+      <div className="flex min-h-[200px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-12 shadow-card">
+        <BouncingDots className="w-16 text-indigo-600" />
+        <p className="mt-4 text-xs font-medium text-slate-400">Loading your accounting...</p>
+      </div>
+    );
   }
 
   if (loadError !== "") {

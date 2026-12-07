@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useApiCall } from "@/lib/APICall";
+import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 
 import {
     UserRound,
@@ -127,8 +128,9 @@ export default function OtherProfilePage() {
 
     if (loading) {
         return (
-            <div className="flex min-h-60 items-center justify-center text-sm text-slate-500">
-                Loading employee profile...
+            <div className="flex flex-col min-h-60 items-center justify-center">
+                <BouncingDots className="w-16 text-indigo-600" />
+                <p className="mt-4 text-xs font-medium text-slate-400">Loading employee profile...</p>
             </div>
         );
     }
