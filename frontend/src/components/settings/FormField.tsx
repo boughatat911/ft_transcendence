@@ -9,7 +9,7 @@ type FormFieldProps = {
   type?: string;
   error?: string;
   disabled?: boolean;
-  editable?: boolean; // If true, shows edit icon and requires click to edit
+  editable?: boolean;
 };
 
 export default function FormField({

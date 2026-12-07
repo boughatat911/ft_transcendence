@@ -1,4 +1,4 @@
-import { IsBoolean, IsEnum, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Min, MaxLength } from "class-validator";
+import { IsBoolean, IsEnum, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Min, Max, MaxLength } from "class-validator";
 import { PurchaseStatus } from "../../utils/enums.js";
 
 export class CreatePurchaseDto {
@@ -19,6 +19,12 @@ export class CreatePurchaseDto {
     @IsNumber()
     @Min(1)
     items: number;
+
+    @IsOptional()
+    @IsNumber({ maxDecimalPlaces: 2 })
+    @Min(0.01, { message: "Selling price must be at least 0.01" })
+    @Max(99999999.99, { message: "Selling price is too large" })
+    sellingPrice?: number;
 
     @IsNumber()
     @Min(0.01)

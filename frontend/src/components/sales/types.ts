@@ -2,6 +2,14 @@ import type { AvatarColor } from "./EmployeeAvatar";
 
 export type OrderStatus = "paid" | "refunded";
 
+export type OrderItem = {
+  id: number;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+};
+
 export type Order = {
   id: string;
   customer: string;
@@ -10,11 +18,16 @@ export type Order = {
     name: string;
     initials?: string;
     color?: AvatarColor;
+    profilePicture?: string | null;
   };
   payment: string;
   total: number;
+  subtotal?: number;
+  discount?: number;
   currency?: string;
   status: OrderStatus;
+  items?: OrderItem[];
+  itemsCount?: number;
 };
 
 export type SalesStat = {

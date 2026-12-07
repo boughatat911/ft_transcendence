@@ -1,6 +1,5 @@
 export type SettingsData = {
   businessName: string;
-  businessType?: string;
   phone: string;
   city: string;
   address?: string;
@@ -33,7 +32,6 @@ export type SectionId =
 
 export const defaultSettings: SettingsData = {
   businessName: "",
-  businessType: "",
   city: "",
   phone: "",
   address: "",
@@ -66,8 +64,6 @@ export function validateSettings(data: SettingsData): SettingsErrors {
   const errors: SettingsErrors = {};
   if (data.businessName.trim().length < 2)
     errors.businessName = "Business name must have at least 2 characters.";
-  if (!data.businessType)
-    errors.businessType = "Please select a business type.";
   if (data.phone.trim().length != 13 || !validatePhone(data.phone.trim()))
     errors.phone = "Enter a valid phone number, example : +212XXXXXXXXX";
   return errors;

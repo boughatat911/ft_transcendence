@@ -39,6 +39,7 @@ export type CreateSaleInput = {
     discount: number;
     payment_method: PaymentMethod;
     payment_amount: number;
+    customer_name?: string;
 };
 
 export type SaleResult = {

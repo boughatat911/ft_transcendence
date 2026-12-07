@@ -11,6 +11,7 @@ export type EmployeeAvatarProps = {
   name?: string;
   initials?: string;
   color?: AvatarColor;
+  profilePicture?: string | null;
   size?: "sm" | "md";
   className?: string;
 };
@@ -19,6 +20,7 @@ export default function EmployeeAvatar({
   name,
   initials,
   color = "green",
+  profilePicture,
   size = "sm",
   className = "",
 }: EmployeeAvatarProps) {
@@ -41,9 +43,13 @@ export default function EmployeeAvatar({
 
   return (
     <div
-      className={`flex items-center justify-center rounded-full font-semibold text-white shrink-0 ${gradient} ${sizeClasses} ${className}`}
+      className={`flex items-center justify-center rounded-full font-semibold text-white shrink-0 overflow-hidden ${gradient} ${sizeClasses} ${className}`}
     >
-      {displayInitials}
+      {profilePicture ? (
+        <img src={profilePicture} alt={name || "Employee"} className="h-full w-full object-cover" />
+      ) : (
+        displayInitials
+      )}
     </div>
   );
 }

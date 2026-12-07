@@ -79,7 +79,6 @@ export class SalesService {
             .leftJoinAndSelect("sale.items", "items")
             .where("sale.organization_id = :orgId", { orgId });
 
-        // Date range filter
         const now = new Date();
         const range = query.dateRange?.toLowerCase();
         if (range === "today") {
@@ -91,7 +90,6 @@ export class SalesService {
             qb.andWhere("sale.created_at >= :startOfMonth", { startOfMonth });
         }
 
-        // Search filter (Order ID or Customer name)
         if (query.search && query.search.trim()) {
             const s = `%${query.search.trim().toLowerCase()}%`;
             qb.andWhere(
@@ -100,7 +98,6 @@ export class SalesService {
             );
         }
 
-        // Employee filter
         if (query.employee && query.employee.toLowerCase() !== "all") {
             qb.andWhere("(LOWER(user.FullName) = :emp OR user.id = :empId)", {
                 emp: query.employee.toLowerCase(),
@@ -108,15 +105,12 @@ export class SalesService {
             });
         }
 
-        // Payment method filter (cast enum to text for lowercase comparison in Postgres)
         if (query.payment && query.payment.toLowerCase() !== "all") {
             qb.andWhere("LOWER(sale.payment_method::text) = :pm", { pm: query.payment.toLowerCase() });
         }
 
-        // Status filter (cast enum to text for lowercase comparison in Postgres)
         if (query.status && query.status.toLowerCase() !== "all") {
             const status = query.status.toLowerCase();
-            // Only allow valid statuses: paid, refunded
             if (status === "paid" || status === "refunded") {
                 qb.andWhere("LOWER(sale.status::text) = :st", { st: status });
             }
@@ -145,6 +139,7 @@ export class SalesService {
                     name: staffName,
                     initials: visuals.initials,
                     color: visuals.color,
+                    profilePicture: order.user?.profile_picture || null,
                 },
                 payment: order.payment_method.charAt(0).toUpperCase() + order.payment_method.slice(1),
                 total: Number(order.total),
@@ -250,6 +245,7 @@ export class SalesService {
                 name: staffName,
                 initials: visuals.initials,
                 color: visuals.color,
+                profilePicture: sale.user?.profile_picture || null,
             },
             payment: sale.payment_method.charAt(0).toUpperCase() + sale.payment_method.slice(1),
             total: Number(sale.total),
@@ -317,8 +313,6 @@ export class SalesService {
                 )
                 .digest('hex');
 
-            // Previously checkout continued directly to customer/session validation.
-            // Retry lookup must happen first, including after the session has closed.
             if (requestId) {
                 await manager.query(
                     'SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))',
@@ -358,6 +352,8 @@ export class SalesService {
                     customerId = customer.id;
                     customerNameCache = customer.name;
                 }
+            } else if (dto.customer_name?.trim()) {
+                customerNameCache = dto.customer_name.trim();
             }
 
             const caisseSessionId = dto.caisse_session_id;
@@ -488,7 +484,6 @@ export class SalesService {
                 }),
             );
 
-            // Update product stock quantities
             for (const item of saleItemsData) {
                 const product = await productRepo.findOne({
                     where: {
@@ -537,7 +532,6 @@ export class SalesService {
             //         await sessionRepo.save(session);
             //     }
             // }
-            // Update caisse session balance for cash payments
             if (paymentMethod === PaymentMethod.CASH) {
                 session.expected_balance =
                     Number(session.expected_balance) + total;
@@ -545,11 +539,7 @@ export class SalesService {
                 await sessionRepo.save(session);
             }
 
-            // Old direct return: return {
-            // Keep the response until it is saved in the same checkout transaction.
             const checkoutResult = {
-                // id: savedSale.order_number,
-                // dbId: savedSale.id,
                 id: savedSale.id,
                 dbId: savedSale.id,
                 receipt_number: savedSale.order_number,
@@ -566,6 +556,7 @@ export class SalesService {
                     name: user.FullName,
                     initials: this.getEmployeeVisuals(user.FullName || "Staff", user.id).initials,
                     color: this.getEmployeeVisuals(user.FullName || "Staff", user.id).color,
+                    profilePicture: user.profile_picture || null,
                 },
                 payment: paymentMethod.charAt(0).toUpperCase() + paymentMethod.slice(1),
                 total,
@@ -598,21 +589,6 @@ export class SalesService {
         });
     }
 
-
-    /**
-     * Refund a sale.
-     *
-     * - A full refund (no `amount`, or the whole total) puts every item back in
-     *   stock and records a `return` stock movement for each one.
-     * - A partial refund is money only: stock is never touched, because the
-     *   request does not say which items came back. The sum of all refunds can
-     *   never exceed the sale total, and the sale is marked refunded only when
-     *   the whole total has been paid back.
-     * - Refunding a cash sale takes the money out of the open caisse session, so
-     *   one must be open. Card (TPE) refunds do not touch the drawer.
-     * - Everything runs in one transaction with the sale row locked, so two
-     *   refunds of the same sale cannot both succeed.
-     */
     async refundSale(orderIdentifier: string, dto: RefundSaleDto, userId: number) {
         const { user, orgId } = await this.getUserWithOrg(userId);
         const isNumeric = /^\d+$/.test(orderIdentifier);
@@ -664,7 +640,6 @@ export class SalesService {
                 );
             }
 
-            // Only a refund of the whole sale returns the goods to stock.
             const restoresStock = alreadyCents === 0 && requestedCents === (freeSale ? 0 : totalCents);
             const completesRefund = requestedCents === remainingCents;
 
@@ -694,7 +669,6 @@ export class SalesService {
                 const productRepo = manager.getRepository(Product);
                 const movementRepo = manager.getRepository(StockMovement);
                 for (const item of items) {
-                    // The product may have been deleted since the sale.
                     if (item.product_id === null) continue;
                     const product = await productRepo
                         .createQueryBuilder('product')

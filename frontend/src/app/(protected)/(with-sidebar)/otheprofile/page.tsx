@@ -36,6 +36,7 @@ type Employee = {
     updateDat: string;
     profile_picture: string | null;
     profile_picture_public_id: string | null;
+    isOnline?: boolean;
 };
 
 function InfoItem({
@@ -188,8 +189,8 @@ export default function OtherProfilePage() {
         },
         {
             label: "Account created",
-            value: employee.createdat
-                ? new Date(employee.createdat).toLocaleDateString()
+            value: employee.createDat
+                ? new Date(employee.createDat).toLocaleDateString()
                 : null,
             icon: CalendarDays,
         },
