@@ -36,7 +36,7 @@ function SettingsPageInner() {
   const { settings, isSettingsLoaded, updateSettings } = useSettings();
   const { toast } = useToast();
 
-  const [active, setActive] = useState<SectionId>("business");
+  const [active, setActive] = useState<SectionId>("account");
   const [errors, setErrors] = useState<SettingsErrors>({});
 
   const update = (changes: Partial<SettingsData>) => {

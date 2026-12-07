@@ -9,8 +9,8 @@ import {
 import type { SectionId } from "./settings";
 
 export const sections = [
-  { id: "business", label: "Business Profile", icon: Building2 },
   { id: "account", label: "Account", icon: User },
+  { id: "business", label: "Business Profile", icon: Building2 },
   { id: "team", label: "Employees & Permissions", icon: Users },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "language", label: "Language & Region", icon: Globe },
