@@ -63,11 +63,11 @@ export default function SingupForm() {
             );
 
 
-            console.log("Signup status:", response.status);
-            console.log("Signup OK:", response.ok);
+            // console.log("Signup status:", response.status);
+            // console.log("Signup OK:", response.ok);
 
             const responseBody = await response.text();
-            console.log("Signup response:", responseBody);
+            // console.log("Signup response:", responseBody);
 
             if (!response.ok) {
                 if (response.status === 409) {
