@@ -75,7 +75,15 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
             aria-expanded={isOpen}
             aria-haspopup="menu"
           >
-            {useName}
+            {authUser.profile_picture ? (
+              <img
+                src={authUser.profile_picture}
+                alt="Profile picture"
+                className="size-full object-cover rounded-full"
+              />
+            ) : (
+              useName
+            )}
           </button>
 
           <div

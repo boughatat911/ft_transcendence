@@ -2,8 +2,9 @@
 "use client";
 
 import { AuthContext } from "@/contexts/AuthContext";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useApiCall } from "@/lib/APICall";
 import {
     Settings,
     UserRound,
@@ -12,18 +13,12 @@ import {
     Phone,
     MapPin,
     ShieldCheck,
+    Camera,
+    X,
 } from "lucide-react";
 
-interface Organization {
-    id: number;
-    organization_name: string | null;
-    phoneNumber: string | null;
-    city: string | null;
-    address: string | null;
-    ownerUserId: number;
-    createDat: string;
-    updateDat: string;
-}
+//Organization
+
 
 function InfoItem({
     label,
@@ -60,8 +55,17 @@ export default function Profile() {
         useState<Organization | null>(null);
     const [loading, setLoading] = useState(false);
     const [orgError, setOrgError] = useState(false);
-
     const organizationId = user?.organization_id;
+    const apiCall = useApiCall();
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const [isUploading, setIsUploading] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [avatarError, setAvatarError] = useState("");
+    const [showPhoto, setShowPhoto] = useState(false);
+
+    const apiUrl =
+        process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
     useEffect(() => {
         if (!organizationId) return;
@@ -107,6 +111,95 @@ export default function Profile() {
 
         return () => controller.abort();
     }, [organizationId]);
+
+    const handleAvatarChange = async (
+        event: React.ChangeEvent<HTMLInputElement>
+    ) => {
+        const file = event.target.files?.[0];
+
+        if (!file) return;
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+        if (!allowedTypes.includes(file.type)) {
+            setAvatarError("Only JPEG, PNG and WebP images are allowed.");
+            event.target.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            setAvatarError("Image must be smaller than 5MB.");
+            event.target.value = "";
+            return;
+        }
+
+        try {
+            setIsUploading(true);
+            setAvatarError("");
+
+            const formData = new FormData();
+            formData.append("image", file);
+
+            const response = await apiCall(
+                `${apiUrl}/users/profile-picture`,
+                {
+                    method: "PATCH",
+                    credentials: "include",
+                    body: formData,
+                }
+            );
+
+            if (!response.ok) {
+                const data = await response.json().catch(() => null);
+                throw new Error(data?.message || "Failed to upload image.");
+            }
+
+            const data = await response.json();
+
+            context?.setAuthUser((prev: any) => ({
+                ...prev,
+                profile_picture: data.profile_picture,
+            }));
+        } catch (error) {
+            setAvatarError(
+                error instanceof Error ? error.message : "Upload failed."
+            );
+        } finally {
+            setIsUploading(false);
+            event.target.value = "";
+        }
+    };
+
+    const handleDeleteAvatar = async () => {
+        try {
+            setIsDeleting(true);
+            setAvatarError("");
+
+            const response = await apiCall(
+                `${apiUrl}/users/profile-picture`,
+                {
+                    method: "DELETE",
+                    credentials: "include",
+                }
+            );
+
+            if (!response.ok) {
+                const data = await response.json().catch(() => null);
+                throw new Error(data?.message || "Failed to delete image.");
+            }
+
+            context?.setAuthUser((prev: any) => ({
+                ...prev,
+                profile_picture: null,
+            }));
+        } catch (error) {
+            setAvatarError(
+                error instanceof Error ? error.message : "Delete failed."
+            );
+        } finally {
+            setIsDeleting(false);
+        }
+    };
 
     if (!user) {
         return (
@@ -187,8 +280,36 @@ export default function Profile() {
 
             <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                 <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
-                    <div className="flex size-20 shrink-0 items-center justify-center rounded-full border-4 border-violet-100 bg-violet-600 text-2xl font-bold text-white">
-                        {initials || "U"}
+                    <div className="relative size-20 shrink-0">
+                        <div className="flex size-full items-center justify-center overflow-hidden rounded-full border-4 border-violet-100 bg-violet-600 text-2xl font-bold text-white">
+                            {user.profile_picture ? (
+                                <img
+                                    src={user.profile_picture}
+                                    alt="Profile picture"
+                                    className="size-full object-cover"
+                                />
+                            ) : (
+                                initials || "U"
+                            )}
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={isUploading || isDeleting}
+                            className="absolute bottom-0 right-0 flex size-7 items-center justify-center rounded-full border-2 border-white bg-violet-600 text-white shadow-md transition hover:bg-violet-700 disabled:opacity-50"
+                            title="Change profile picture"
+                        >
+                            <Camera size={14} />
+                        </button>
+
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            className="hidden"
+                            onChange={handleAvatarChange}
+                        />
                     </div>
 
                     <div className="text-center sm:text-left">
@@ -206,6 +327,46 @@ export default function Profile() {
                                 Active account
                             </span>
                         </div>
+
+                        <div className="mt-2 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                            {isUploading && (
+                                <span className="text-xs text-violet-600">
+                                    Uploading image...
+                                </span>
+                            )}
+
+                            {isDeleting && (
+                                <span className="text-xs text-slate-500">
+                                    Removing image...
+                                </span>
+                            )}
+                            {user.profile_picture && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPhoto(true)}
+                                    className="text-xs font-medium text-violet-600 hover:text-violet-800"
+                                >
+                                    See photo
+                                </button>
+                            )}
+                            {user.profile_picture && !isUploading && (
+                                <button
+                                    type="button"
+                                    onClick={handleDeleteAvatar}
+                                    disabled={isDeleting}
+                                    className="text-xs font-medium text-red-500 hover:text-red-700 disabled:opacity-50"
+                                >
+                                    Remove photo
+                                </button>
+                            )}
+
+                        </div>
+
+                        {avatarError && (
+                            <p className="mt-2 text-xs text-red-500">
+                                {avatarError}
+                            </p>
+                        )}
                     </div>
                 </div>
             </section>
@@ -262,7 +423,31 @@ export default function Profile() {
                 </div>
             </section>
 
+            {showPhoto && user.profile_picture && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+                    onClick={() => setShowPhoto(false)}
+                >
+                    <div
+                        className="relative max-h-[90vh] max-w-[90vw]"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setShowPhoto(false)}
+                            className="absolute -right-3 -top-3 z-10 flex size-8 items-center justify-center rounded-full bg-white text-slate-700 shadow-lg hover:bg-slate-100"
+                        >
+                            <X size={18} />
+                        </button>
 
+                        <img
+                            src={user.profile_picture}
+                            alt="Profile picture"
+                            className="max-h-[85vh] max-w-[90vw] rounded-xl object-contain shadow-2xl"
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
