@@ -75,15 +75,15 @@ export const termsOfService: LegalDocument = {
       blocks: [
         {
           type: "p",
-          text: "Some features may be free and others paid. [Describe your plans, any free trial, prices, and billing cycle.]",
+          text: "SellerFlow is currently offered as a free service during its early-access period. Paid plans may be introduced in the future, and existing users will be notified at least 30 days before any change.",
         },
         {
           type: "ul",
           items: [
-            "Fees are charged in [currency] and exclude applicable taxes unless stated otherwise.",
+            "Fees, when applicable, are charged in MAD (Moroccan Dirham) and exclude applicable taxes unless stated otherwise.",
             "Paid plans renew automatically until you cancel. Cancel before the renewal date to avoid the next charge.",
             `We will give you ${company.billingNoticePeriod} notice before changing prices.`,
-            "[Describe your refund policy.]",
+            "During the free early-access period, no charges are made. Refund terms will be published alongside future paid plans.",
           ],
         },
       ],
@@ -164,7 +164,7 @@ export const termsOfService: LegalDocument = {
       blocks: [
         {
           type: "p",
-          text: `We work to keep ${company.productName} available, but we don’t promise uninterrupted or error-free service. We may perform maintenance or make changes that temporarily affect access. We recommend exporting important data regularly. Support is available at ${mail(company.supportEmail)}. [State support hours and any service-level commitment.]`,
+          text: `We work to keep ${company.productName} available, but we don’t promise uninterrupted or error-free service. We may perform maintenance or make changes that temporarily affect access. We recommend exporting important data regularly. Support is available at ${mail(company.supportEmail)}. We aim to respond to support requests within 48 hours during business days (Monday–Friday, 9:00–18:00 GMT+1).`,
         },
       ],
     },
