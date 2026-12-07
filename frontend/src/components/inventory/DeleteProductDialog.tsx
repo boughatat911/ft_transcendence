@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { deleteInventoryProduct } from "@/lib/api/inventory";
 import type { Product } from "./types";
-import { buttonClass, errorMessage, InventoryDialog, Notice } from "./ui";
+import { errorMessage, Notice } from "./ui";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 export default function DeleteProductDialog({
   product,
@@ -33,36 +34,28 @@ export default function DeleteProductDialog({
     }
   }
   return (
-    <InventoryDialog title="Delete product" busy={busy} onClose={onClose}>
-      <div className="space-y-4">
-        <p className="break-words">
-          Delete <strong>{product.name}</strong>?
-        </p>
-        <p className="text-sm leading-relaxed text-slate-500">
-          This removes the product and its stock movement history. Products
-          referenced by sales or purchases cannot be deleted.
-        </p>
-        {error && <Notice error>{error}</Notice>}
-        <div className="flex flex-wrap justify-end gap-2">
-          <button
-            autoFocus
-            type="button"
-            disabled={busy}
-            className={buttonClass}
-            onClick={onClose}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            className={`${buttonClass} !bg-rose-600 !text-white hover:!bg-rose-700`}
-            onClick={remove}
-          >
-            {busy ? "Deleting…" : "Confirm deletion"}
-          </button>
-        </div>
-      </div>
-    </InventoryDialog>
+    <>
+      <ConfirmDialog
+        open
+        title="Delete product"
+        description={
+          <div className="space-y-2">
+            <p className="break-words text-slate-900">
+              Delete <strong>{product.name}</strong>?
+            </p>
+            <p className="text-slate-500">
+              This removes the product and its stock movement history. Products
+              referenced by sales or purchases cannot be deleted.
+            </p>
+            {error && <Notice error>{error}</Notice>}
+          </div>
+        }
+        confirmLabel="Delete"
+        tone="red"
+        busy={busy}
+        onConfirm={remove}
+        onCancel={onClose}
+      />
+    </>
   );
 }
