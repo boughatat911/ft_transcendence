@@ -1,4 +1,3 @@
-
 "use client";
 
 import { AuthContext } from "@/contexts/AuthContext";
@@ -16,9 +15,7 @@ import {
     ShieldCheck,
     X,
 } from "lucide-react";
-
 import { Organization } from "@/types/profile";
-
 
 function InfoItem({
     label,
