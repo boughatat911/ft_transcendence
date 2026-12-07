@@ -96,15 +96,6 @@ export class UsersService {
             return { message: "user deleted seccesfully" }
         }
         throw new ForbiddenException("access denied ,you are not allowed");
-        if (user.role === userType.ADMIN) throw new ForbiddenException("owner cannot delete their account here");
-        await this.usersRepository.manager.transaction((m) => archiveUser(m, user));
-        return { message: "account deleted successfully" };
-
-        // if (user.id === payload.id || payload.usertype === userType.ADMIN){
-        //     await this.usersRepository.remove(user);
-        //     return {message : "user deleted seccesfully"}
-        // }
-        // throw new ForbiddenException("access denied ,you are not allowed");
     }
 
 
