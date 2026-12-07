@@ -9,3 +9,4 @@ export type AccessToken = {
 }
 
 export type GoogleOAuthContext = { flow: "normal" } | { flow: "invitation"; invitationId: number };
+
