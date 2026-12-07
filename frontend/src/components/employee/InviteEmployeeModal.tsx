@@ -74,7 +74,6 @@ export default function InviteEmployeeModal({
             setLoading(false);
         }
     }
-
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"

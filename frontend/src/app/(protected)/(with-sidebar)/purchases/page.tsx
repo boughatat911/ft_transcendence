@@ -210,7 +210,7 @@ export default function PurchasesPage() {
     }
   };
 
-  const handleAddPurchase = async (newPur: Purchase) => {
+  const handleAddPurchase = async (newPur: Purchase): Promise<string | null> => {
     try {
       const apiBase = getApiBase();
       const res = await authFetch(`${apiBase}/purchases`, {
@@ -223,6 +223,7 @@ export default function PurchasesPage() {
           total: newPur.total,
           status: newPur.status.toLowerCase(),
           productId: newPur.productId,
+          sellingPrice: newPur.sellingPrice,
           vatRate: newPur.vatRate,
           vatDeductible: newPur.vatDeductible,
           paymentMethod: newPur.paymentMethod,
@@ -237,10 +238,14 @@ export default function PurchasesPage() {
         await fetchTopSuppliers();
         await fetchProducts();
         toast("New purchase order created successfully", "success");
-        return;
+        return null;
       }
+      const body = await res.json().catch(() => null);
+      const message = Array.isArray(body?.message) ? body.message.join(" ") : body?.message;
+      return typeof message === "string" && message ? message : "The purchase could not be created.";
     } catch (err) {
       console.warn("Could not create purchase on backend:", err);
+      return "Could not reach the server. Check your connection and try again.";
     }
   };
 
