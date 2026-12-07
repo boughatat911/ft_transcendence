@@ -16,6 +16,7 @@ import {
     Activity,
 } from "lucide-react";
 
+
 type EmployeeRole =
     | "ADMIN"
     | "Manager"
@@ -26,10 +27,15 @@ type Employee = {
     id: number;
     FullName: string;
     email: string;
+    phoneNumber: string | null;
     role: EmployeeRole;
-    createdat: string;
+    isAccountVerified: boolean;
+    organization_id: number;
     lastseen: string | null;
-    isOnline: boolean;
+    createDat: string;
+    updateDat: string;
+    profile_picture: string | null;
+    profile_picture_public_id: string | null;
 };
 
 function InfoItem({
@@ -92,7 +98,7 @@ export default function OtherProfilePage() {
                 }
 
                 const data: Employee[] = await response.json();
-
+                console.log("data : ", data);
                 const foundEmployee = data.find(
                     (item) => String(item.id) === employeeId
                 );
@@ -195,7 +201,6 @@ export default function OtherProfilePage() {
             icon: Clock,
         },
     ];
-
     return (
         <div className="space-y-6 pb-8">
 
@@ -223,13 +228,21 @@ export default function OtherProfilePage() {
             <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                 <div className="flex flex-col items-center gap-4 sm:flex-row">
 
-                    <div className="flex size-20 shrink-0 items-center justify-center rounded-full border-4 border-violet-100 bg-violet-600 text-2xl font-bold text-white">
-                        {initials || "U"}
+                    <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-violet-100 bg-violet-600 text-2xl font-bold text-white">
+                        {employee.profile_picture ? (
+                            <img
+                                src={employee.profile_picture}
+                                alt="Profile picture"
+                                className="size-full object-cover"
+                            />
+                        ) : (
+                            initials
+                        )}
                     </div>
 
                     <div className="text-center sm:text-left">
                         <h2 className="text-lg font-bold text-slate-900">
-                            {formattedName}
+                            {employee.FullName}
                         </h2>
 
                         <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">

@@ -19,10 +19,9 @@ export default function InviteEmployeeModal({
     const [role, setRole] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const apiCall = useApiCall();
 
     if (!isOpen) return null;
-
-     const apiCall = useApiCall();
 
     async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -74,7 +73,6 @@ export default function InviteEmployeeModal({
             setLoading(false);
         }
     }
-
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
