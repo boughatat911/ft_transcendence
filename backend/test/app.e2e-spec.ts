@@ -9,11 +9,9 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module.js';
 import { Organization } from '../src/organization/entities/organization.entity.js';
-import { Supplier } from '../src/purchase/entities/supplier.entity.js';
-import {
-  Purchase,
-  PurchaseStatus,
-} from '../src/purchase/entities/purchase.entity.js';
+import { Supplier } from '../src/inventory/entities/supplier.entity.js';
+import { Purchase } from '../src/purchases/entities/purchase.entity.js';
+import { PurchaseStatus } from '../src/utils/enums.js';
 import { InventoryService } from '../src/inventory/inventory.service.js';
 import { Inventory } from '../src/inventory/entities/inventory.entity.js';
 import { Product } from '../src/product/entities/product.entity.js';
@@ -335,7 +333,7 @@ describe('inventory and caisse', () => {
     const purchase = await db.getRepository(Purchase).save({
       organization_id: 2,
       supplier_id: supplier.id,
-      status: PurchaseStatus.RECEIVED,
+      status: PurchaseStatus.PAID,
     });
     for (const [route, id] of [
       ['suppliers', supplier.id],

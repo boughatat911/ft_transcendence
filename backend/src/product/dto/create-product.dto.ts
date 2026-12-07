@@ -33,7 +33,7 @@ export class CreateProductDto {
 
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
+  @Min(0.01, { message: 'Selling price must be at least 0.01' })
   selling_price: number;
 
   @IsOptional()

@@ -89,6 +89,14 @@ export class UsersController {
         return this.userservice.update(payload.id, body);
     }
 
+    @Delete('profile-picture')
+    @UseGuards(AuthGuard)
+    async deleteProfilePicture(
+        @CurrentUser() payload: JWTpayloadtypes,
+    ) {
+        return this.userservice.deleteAvatar(payload.id);
+    }
+
     @Delete(":id")
     @Roles(userType.ADMIN, userType.CACHIER, userType.MANAGER, userType.ACCOUNTANT)
     @UseGuards(AuthRoleGuard)
@@ -206,13 +214,6 @@ export class UsersController {
         return this.userservice.updateAvatar(payload.id, file);
     }
 
-    @Delete('profile-picture')
-    @UseGuards(AuthGuard)
-    async deleteProfilePicture(
-        @CurrentUser() payload: JWTpayloadtypes,
-    ) {
-        return this.userservice.deleteAvatar(payload.id);
-    }
 }
 
 
