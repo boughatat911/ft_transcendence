@@ -28,8 +28,8 @@ export class AuthGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
 
 
-    console.log("Cookies received:", request.cookies);
-    console.log("Access token exists:", !!request.cookies?.accessToken);
+    // console.log("Cookies received:", request.cookies);
+    // console.log("Access token exists:", !!request.cookies?.accessToken);
 
     // Extract JWT from cookies
     const token = request.cookies?.accessToken;
@@ -45,7 +45,14 @@ export class AuthGuard implements CanActivate {
         await this.jwtService.verifyAsync(token, {
           secret: this.configService.get<string>('JWT_SECRET'),
         });
-
+      
+      const account = await this.userRepository.findOne({
+        where: {id: payload.id},
+        select: {id: true, removed_at: true}
+      }) 
+      if (!account || account.removed_at) {
+        throw new UnauthorizedException("access denied, account removed");
+      }
       request[CURRENT_USER_KEY] = payload;
 
       const now = new Date();
@@ -67,8 +74,8 @@ export class AuthGuard implements CanActivate {
         }
       )
 
-      console.log("User ID:", payload.id);
-      console.log("Last seen updated:", now);
+      // console.log("User ID:", payload.id);
+      // console.log("Last seen updated:", now);
 
       return true;
     } catch (error) {

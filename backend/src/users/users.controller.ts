@@ -106,13 +106,13 @@ export class UsersController {
 
     @Get("verify-email/:id/:verificationToken")
     @Redirect()
-    public verifyEmail(
+    public async verifyEmail(
         @Param('id', ParseIntPipe) id: number,
         @Param('verificationToken') verificationToken: string
     ) {
         const loginUrl = this.configService.getOrThrow<string>("CLIENT_DOMAIN") + '/signin'
-        this.userservice.VerifyEmail(id, verificationToken);
-
+        await this.userservice.VerifyEmail(id, verificationToken);
+        
         return { url: loginUrl, statusCode: 302 };
     }
 
@@ -150,7 +150,7 @@ export class UsersController {
 
         const context = req.authInfo?.state;
 
-        console.log("OAuth context:", req.authInfo?.state);
+        // console.log("OAuth context:", req.authInfo?.state);
 
         if (!context || (context.flow !== "normal" && context.flow !== "invitation") ||
             (
