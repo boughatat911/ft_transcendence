@@ -15,6 +15,9 @@ services:
       - VAULT_CACERT=/vault/tls/vault.crt
     networks:
       - vault-net
+    depends_on:
+      vault-certs:
+        condition: service_completed_successfully
   backend:
     volumes:
       - ./vault/tls/vault.crt:/vault-ca/vault.crt:ro
@@ -23,7 +26,37 @@ services:
     networks:
       - default
       - vault-net
-  
+    depends_on:
+      vault-init:
+        condition: service_completed_successfully
+  vault-certs:
+    build: ./vault/tools
+    image: sellerflow-vault-tools
+    entrypoint: ["sh", "/scripts/gen-certs.sh"]
+    volumes:
+      - ./vault/scripts:/scripts:ro
+      - ./vault/tls:/vault/tls
+    network_mode: none
+  vault-init:
+    build: ./vault/tools
+    image: sellerflow-vault-tools
+    entrypoint: ["sh", "/scripts/init.sh"]
+    env_file:
+      - .env
+    environment:
+      - VAULT_ADDR=https://vault:8200
+      - VAULT_CACERT=/vault/tls/vault.crt
+    volumes:
+      - ./vault/scripts:/scripts:ro
+      - ./vault/tls/vault.crt:/vault/tls/vault.crt:ro
+      - ./vault/policies:/vault/policies:ro
+      - ./vault/keys:/vault/keys
+    networks:
+      - vault-net
+    depends_on:
+      vault:
+        condition: service_started
+
 
 volumes:
   vault-data:
