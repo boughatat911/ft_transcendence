@@ -10,6 +10,7 @@ export type Order = {
     name: string;
     initials?: string;
     color?: AvatarColor;
+    profilePicture?: string | null;
   };
   payment: string;
   total: number;

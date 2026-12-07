@@ -41,6 +41,10 @@ export default function ProductForm({ product, categories, onSaved, onClose }: P
             setError('Prices must be between 0 and 99,999,999.99 MAD, with at most two decimals.');
             return;
         }
+        if (Number(form.selling) < 0.01) {
+            setError('Selling price must be at least 0.01 MAD, otherwise the Caisse would sell it for free.');
+            return;
+        }
         if (
             ![form.minimum, ...(!product ? [form.stock] : [])].every(
                 (value) => /^\d+$/.test(value) && Number(value) <= 2147483647
