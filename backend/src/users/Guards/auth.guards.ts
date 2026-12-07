@@ -45,7 +45,14 @@ export class AuthGuard implements CanActivate {
         await this.jwtService.verifyAsync(token, {
           secret: this.configService.get<string>('JWT_SECRET'),
         });
-
+      
+      const account = await this.userRepository.findOne({
+        where: {id: payload.id},
+        select: {id: true, removed_at: true}
+      }) 
+      if (!account || account.removed_at) {
+        throw new UnauthorizedException("access denied, account removed");
+      }
       request[CURRENT_USER_KEY] = payload;
 
       const now = new Date();

@@ -186,7 +186,17 @@ export class AuthProvider {
          * get reset password link
          */
         public async getResetPasswordLink(userId: number, resetPasswordToken: string){
-            const user = await this.usersRepository.findOne({where: { id: userId }});
+
+            // console.log("resetpasswordToken = " , resetPasswordToken);
+            // const user = await this.usersRepository.findOne({where: { id: userId }});
+
+            const user = await this.usersRepository
+            .createQueryBuilder('user')
+            .select('user.id')
+            .addSelect('user.resetPasswordToken')
+            .where('user.id = :userId', {userId})
+            .getOne()
+
             if (!user) throw new BadRequestException("invalid link");
 
             if (user.resetPasswordToken === null || user.resetPasswordToken !== resetPasswordToken)
@@ -202,7 +212,14 @@ export class AuthProvider {
         public async resetPassword(dto: ResetPasswordDto){
             const { userId, resetPasswordToken, newPassword } = dto;
 
-            const user = await this.usersRepository.findOne({where: { id: userId }});
+            // const user = await this.usersRepository.findOne({where: { id: userId }});
+            const user = await this.usersRepository
+            .createQueryBuilder('user')
+            .select('user.id')
+            .addSelect('user.resetPasswordToken')
+            .where('user.id = :userId', {userId})
+            .getOne()
+            
             if (!user) throw new BadRequestException("invalid link");
 
             if (user.resetPasswordToken === null || user.resetPasswordToken !== resetPasswordToken)
