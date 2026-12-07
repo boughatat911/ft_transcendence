@@ -17,7 +17,13 @@ import {
     X,
 } from "lucide-react";
 
-//Organization
+type Organization = {
+    id: number;
+    organization_name: string;
+    phoneNumber: string | null;
+    city: string | null;
+    address: string | null;
+};
 
 
 function InfoItem({
