@@ -8,6 +8,7 @@ import { Supplier } from "../inventory/entities/supplier.entity.js";
 import { User } from "../users/user.Entity.js";
 import { Sale } from "../sales/entities/sale.entity.js";
 import { Activity } from "../recent-activities/entities/recent-activity.entity.js";
+import { InventoryModule } from "../inventory/inventory.module.js";
 
 @Module({
     imports: [
@@ -19,6 +20,7 @@ import { Activity } from "../recent-activities/entities/recent-activity.entity.j
             Sale,
             Activity,
         ]),
+        InventoryModule,
     ],
     controllers: [PurchasesController],
     providers: [PurchasesService],

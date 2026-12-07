@@ -1,27 +1,27 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, DataSource, EntityManager } from "typeorm";
+import { Repository, DataSource, EntityManager, ILike } from "typeorm";
 import { Purchase } from "./entities/purchase.entity.js";
 import { PurchaseItem } from "./entities/purchase-item.entity.js";
 import { Supplier } from "../inventory/entities/supplier.entity.js";
 import { User } from "../users/user.Entity.js";
 import { Sale } from "../sales/entities/sale.entity.js";
 import { QueryPurchasesDto, CreateSupplierDto } from "./dto/query-purchases.dto.js";
-import { CreatePurchaseDto, UpdatePurchaseStatusDto } from "./dto/create-purchase.dto.js";
+import { CreatePurchaseDto } from "./dto/create-purchase.dto.js";
 import { PurchaseStatus, SaleStatus } from "../utils/enums.js";
 import { Organization } from "../organization/entities/organization.entity.js";
 import { Product } from "../product/entities/product.entity.js";
 import { StockMovement, StockMovementType } from "../stock-movement/entities/stock-movement.entity.js";
 import { Activity } from "../recent-activities/entities/recent-activity.entity.js";
 
+import { InventoryService } from "../inventory/inventory.service.js";
+import { Inventory } from "../inventory/entities/inventory.entity.js";
 
 @Injectable()
 export class PurchasesService {
     constructor(
         @InjectRepository(Purchase)
         private readonly purchaseRepo: Repository<Purchase>,
-        @InjectRepository(PurchaseItem)
-        private readonly purchaseItemRepo: Repository<PurchaseItem>,
         @InjectRepository(Supplier)
         private readonly supplierRepo: Repository<Supplier>,
         @InjectRepository(Activity)
@@ -31,7 +31,8 @@ export class PurchasesService {
         @InjectRepository(Sale)
         private readonly saleRepo: Repository<Sale>,
         private readonly dataSource: DataSource,
-    ) { }
+        private readonly inventoryService: InventoryService,
+    ) {}
 
     private async getUserWithOrg(userId: number): Promise<{ user: User; orgId: number; org: Organization }> {
         const user = await this.userRepo.findOne({ where: { id: userId } });
@@ -334,7 +335,11 @@ export class PurchasesService {
         return Math.round((cost / dto.items) * 100) / 100;
     }
 
-    private async addPurchaseStock(manager: EntityManager, purchase: Purchase, product: Product, quantity: number, unitCost: number, userId: number) {
+    private async addPurchaseStock(manager: EntityManager, purchase: Purchase, stale: Product, quantity: number, unitCost: number, userId: number) {
+        const product = await manager.getRepository(Product).findOneOrFail({
+            where: { id: stale.id },
+            lock: { mode: "pessimistic_write" },
+        });
         const oldQuantity = Math.max(product.stock_quantity, 0);
         const oldValue = oldQuantity * Number(product.purchase_price);
         const averageCost = (oldValue + quantity * unitCost) / (oldQuantity + quantity);
@@ -357,7 +362,10 @@ export class PurchasesService {
         const lines = await manager.getRepository(PurchaseItem).find({ where: { purchase_id: purchase.id } });
         for (const line of lines) {
             if (!line.product_id) continue;
-            const product = await manager.getRepository(Product).findOne({ where: { id: line.product_id } });
+            const product = await manager.getRepository(Product).findOne({
+                where: { id: line.product_id },
+                lock: { mode: "pessimistic_write" },
+            });
             if (!product) continue;
             if (product.stock_quantity < line.quantity) {
                 throw new BadRequestException(`Cannot cancel: some units of ${product.name} were already sold`);
@@ -387,6 +395,12 @@ export class PurchasesService {
         }
     }
 
+    private findProductByName(manager: EntityManager, name: string, orgId: number) {
+        return manager.getRepository(Product).findOne({
+            where: { name: ILike(name.replace(/[\\%_]/g, "\\$&")), inventory: { organization_id: orgId } },
+        });
+    }
+
     async createPurchase(dto: CreatePurchaseDto, userId: number) {
         const { user, orgId } = await this.getUserWithOrg(userId);
 
@@ -396,6 +410,26 @@ export class PurchasesService {
                 where: { id: dto.productId, inventory: { organization_id: orgId } },
             });
             if (!stockProduct) throw new NotFoundException("Product not found in your inventory");
+        }
+
+        let newProductName: string | null = null;
+        let newProductInventoryId: number | null = null;
+        if (!stockProduct && dto.product !== undefined) {
+            const name = dto.product.trim();
+            if (name.length < 2 || name.length > 100) {
+                throw new BadRequestException("Product name must be between 2 and 100 characters");
+            }
+            stockProduct = await this.findProductByName(this.dataSource.manager, name, orgId);
+            if (!stockProduct) {
+                if (!/^[A-Za-z0-9 ]+$/.test(name)) {
+                    throw new BadRequestException("New product names can only use letters, numbers and spaces");
+                }
+                if (dto.sellingPrice === undefined) {
+                    throw new BadRequestException("Selling price is required for a new product");
+                }
+                newProductName = name;
+                newProductInventoryId = (await this.inventoryService.getCurrent(orgId)).id;
+            }
         }
 
         const supName = dto.supplier.trim();
@@ -419,7 +453,7 @@ export class PurchasesService {
             supplier_id: supplier.id,
             supplier_name_cache: supplier.name,
             user_id: user.id,
-            product: stockProduct ? stockProduct.name : dto.product?.trim() || null,
+            product: stockProduct ? stockProduct.name : newProductName,
             status: dto.status || PurchaseStatus.PENDING,
             subtotal: dto.total,
             total: dto.total,
@@ -432,8 +466,34 @@ export class PurchasesService {
         });
 
         const saved = await this.dataSource.transaction(async (manager) => {
+            if (newProductName !== null && newProductInventoryId !== null) {
+                // Lock the inventory so two purchases typing the same new name cannot both create it.
+                await manager.getRepository(Inventory).findOne({
+                    where: { id: newProductInventoryId },
+                    lock: { mode: "pessimistic_write" },
+                });
+                stockProduct = await this.findProductByName(manager, newProductName, orgId);
+            }
+            if (!stockProduct && newProductName !== null && newProductInventoryId !== null) {
+                stockProduct = await manager.getRepository(Product).save(
+                    manager.getRepository(Product).create({
+                        inventory_id: newProductInventoryId,
+                        name: newProductName,
+                        purchase_price: "0",
+                        selling_price: String(dto.sellingPrice),
+                        vat_rate: dto.vatRate ?? 20,
+                        stock_quantity: 0,
+                    }),
+                );
+            }
+            if (stockProduct) purchase.product = stockProduct.name;
             const savedPurchase = await manager.getRepository(Purchase).save(purchase);
             if (stockProduct) {
+                // Lock the product before the purchase line references it, so concurrent purchases queue instead of deadlocking.
+                stockProduct = await manager.getRepository(Product).findOneOrFail({
+                    where: { id: stockProduct.id },
+                    lock: { mode: "pessimistic_write" },
+                });
                 const unitCost = this.getUnitCost(dto);
                 await manager.getRepository(PurchaseItem).save(
                     manager.getRepository(PurchaseItem).create({

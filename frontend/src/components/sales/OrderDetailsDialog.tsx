@@ -48,7 +48,7 @@ export default function OrderDetailsDialog({ order, onClose, onRefund }: Props) 
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">Cashier / Staff</span>
                 <div className="flex items-center gap-1.5">
-                  <EmployeeAvatar name={order.employee.name} color={order.employee.color} />
+                  <EmployeeAvatar name={order.employee.name} color={order.employee.color} profilePicture={order.employee.profilePicture} />
                   <span className="font-medium text-slate-800">{order.employee.name}</span>
                 </div>
               </div>

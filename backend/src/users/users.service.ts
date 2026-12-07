@@ -210,25 +210,25 @@ export class UsersService {
             throw new NotFoundException('User not found');
         }
 
-        if (!user.profile_picture_public_id) {
-            throw new BadRequestException('User has no profile picture');
+        if (!user.profile_picture) {
+            throw new BadRequestException('No profile picture to delete');
         }
 
-        const oldPublicId = user.profile_picture_public_id;
+        const publicId = user.profile_picture_public_id;
 
-        user.profile_picture = null;
-        user.profile_picture_public_id = null;
-
+        user.profile_picture = null as any;
+        user.profile_picture_public_id = null as any;
         await this.usersRepository.save(user);
 
-        try {
-            await this.cloudinaryService.deleteAvatar(oldPublicId);
-        } catch (error) {
-            this.logger.error('Failed to delete avatar from Cloudinary', error);
+        if (publicId) {
+            try {
+                await this.cloudinaryService.deleteAvatar(publicId);
+            } catch (error) {
+                this.logger.error('Failed to delete avatar from Cloudinary', error);
+            }
         }
 
-        return {
-            message: 'Profile picture deleted successfully',
-        };
+        return { message: 'Profile picture deleted successfully' };
     }
+
 }
