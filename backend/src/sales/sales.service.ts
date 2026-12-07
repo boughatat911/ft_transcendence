@@ -352,6 +352,8 @@ export class SalesService {
                     customerId = customer.id;
                     customerNameCache = customer.name;
                 }
+            } else if (dto.customer_name?.trim()) {
+                customerNameCache = dto.customer_name.trim();
             }
 
             const caisseSessionId = dto.caisse_session_id;

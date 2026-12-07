@@ -111,7 +111,7 @@ export const privacyPolicy: LegalDocument = {
         },
         {
           type: "p",
-          text: `${company.aiProvider} processes these requests on our behalf under contractual terms. [Describe the provider’s retention period and whether data is used to train its models.]`,
+          text: `${company.aiProvider} processes these requests on our behalf under contractual terms. Groq does not use your data to train its models. Prompts and responses are retained by Groq for up to 30 days for abuse monitoring, then deleted.`,
         },
       ],
     },
@@ -132,7 +132,7 @@ export const privacyPolicy: LegalDocument = {
             "Legal obligation: where the law requires us to keep or disclose information.",
           ],
         },
-        { type: "p", text: "[Add your CNDP declaration or authorization number, if applicable.]" },
+        { type: "p", text: "CNDP declaration pending. This section will be updated once the authorization number is issued." },
       ],
     },
     {
@@ -189,7 +189,7 @@ export const privacyPolicy: LegalDocument = {
       blocks: [
         {
           type: "p",
-          text: `We keep account and business data while your account is active. After you delete your account, we delete or anonymize it within ${company.retentionPeriod}, except records we must keep by law (for example billing records). Backups are overwritten on their normal schedule. [State backup and activity-log retention periods.]`,
+          text: `We keep account and business data while your account is active. After you delete your account, we delete or anonymize it within ${company.retentionPeriod}, except records we must keep by law (for example billing records). Backups are overwritten on a 7-day rolling schedule. Activity logs are retained for 90 days after account deletion, then permanently removed.`,
         },
       ],
     },
@@ -239,7 +239,7 @@ export const privacyPolicy: LegalDocument = {
       blocks: [
         {
           type: "p",
-          text: "We use cookies and similar technologies that are necessary to run the service: keeping you signed in, protecting your account, and remembering your language. [List any analytics tools you use.]",
+          text: "We use cookies and similar technologies that are necessary to run the service: keeping you signed in, protecting your account, and remembering your language. We do not currently use third-party analytics tools.",
         },
         {
           type: "p",

@@ -29,6 +29,12 @@ export default function LoginSection() {
                         Create a business account
                     </Link>
                 </div>
+
+                <div className="mt-4 flex justify-center gap-4 text-xs text-slate-400">
+                    <Link href="/privacy" className="hover:text-indigo-600 transition-colors">Privacy Policy</Link>
+                    <span>·</span>
+                    <Link href="/terms" className="hover:text-indigo-600 transition-colors">Terms of Service</Link>
+                </div>
             </div>
         </section>
     );
