@@ -25,8 +25,6 @@ type AiMessage = {
     line: string[],
 }
 
-
-
 export default function ChatArea() {
     const [messages, setMessages] = useState<Message[]>([
         {
@@ -267,9 +265,9 @@ export default function ChatArea() {
                                 }`}
                         >
                             <div
-                                className={`max-w-[75%]  items-center break-keep  rounded-2xl px-3 py-2 text-sm leading-6 ${isUser
-                                    ? "rounded-br-sm bg-indigo-600 text-white"
-                                    : "rounded-bl-sm bg-slate-100 text-slate-700"
+                                className={`max-w-[75%]  items-center  rounded-2xl px-3 py-2 text-sm leading-6 ${isUser
+                                    ? "rounded-br-sm bg-indigo-600 text-white break-all"
+                                    : "rounded-bl-sm bg-slate-100 text-slate-700 break-keep"
                                     }`}
                             >
                                 {/* {isUser ? message.content :

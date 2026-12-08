@@ -12,18 +12,29 @@ import {
     Mail,
     Building2,
     ShieldCheck,
+    Eye,
 } from "lucide-react";
 
+import Link from "next/link";
 type PlatformUser = {
     id: number;
     FullName: string | null;
-    email: string;
+    email: string | null;
+    phoneNumber: string | null;
     role: string;
+
+    isAccountVerified: boolean;
+    profile_picture: string | null;
+    lastseen: string | null;
+
     organization: {
         id: number;
         name: string;
     } | null;
+
     createdAt: string;
+    updatedAt: string;
+    removedAt: string | null;
 };
 
 type UsersResponse = {
@@ -267,6 +278,9 @@ export default function SuperAdminUsersPage() {
                                 <th className="px-6 py-4 font-semibold">Role</th>
                                 <th className="px-6 py-4 font-semibold">Organization</th>
                                 <th className="px-6 py-4 font-semibold">Joined</th>
+                                <th className="px-6 py-4 text-left text-xs font-semibold uppercase text-[var(--muted-foreground)]">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
 
@@ -306,19 +320,20 @@ export default function SuperAdminUsersPage() {
                                 users.map((user) => (
                                     <tr
                                         key={user.id}
-                                        className="hover:bg-[var(--accent)]/50 transition"
+                                        className="hover:bg-[var(--accent)]/50 transition cursor-pointer"
                                     >
                                         {/* User */}
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3 min-w-[210px]">
-                                                <div className="w-10 h-10 shrink-0 rounded-full bg-[var(--primary)]/10 text-[var(--primary)] flex items-center justify-center text-sm font-bold">
-                                                    {getInitials(user.FullName)}
+                                                <div className="w-10 h-10 shrink-0 text-[var(--primary)] flex items-center justify-center text-sm font-bold">
+                                                    {user.profile_picture ? <img
+                                                        src={user.profile_picture}
+                                                        alt="Profile picture"
+                                                        className="size-full object-cover rounded-full"
+                                                    /> : ""}
                                                 </div>
-
                                                 <div>
-                                                    <p className="text-sm font-semibold text-[var(--foreground)]">
-                                                        {user.FullName || "Unnamed user"}
-                                                    </p>
+                                                    {user.FullName || "Unnamed user"}
                                                     <p className="text-xs text-[var(--muted-foreground)] mt-1 flex items-center gap-1.5">
                                                         <Mail size={12} />
                                                         {user.email}
@@ -359,6 +374,16 @@ export default function SuperAdminUsersPage() {
                                         {/* Joined */}
                                         <td className="px-6 py-4 text-sm text-[var(--muted-foreground)] whitespace-nowrap">
                                             {formatDate(user.createdAt)}
+                                        </td>
+                                        {/* Actions */}
+                                        <td className="px-6 py-4">
+                                            <Link
+                                                href={`/super-admin/users/${user.id}`}
+                                                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--primary)]"
+                                            >
+                                                <Eye size={14} />
+                                                View details
+                                            </Link>
                                         </td>
                                     </tr>
                                 ))
