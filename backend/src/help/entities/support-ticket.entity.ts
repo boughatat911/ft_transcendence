@@ -30,6 +30,9 @@ export class SupportTicket {
     @Column({ type: 'varchar', length: 10, default: 'normal' })
     priority: 'normal' | 'high';
 
+    @Column({ type: 'varchar', length: 10, default: 'open' })
+    status: 'open' | 'approved';
+
     @CreateDateColumn({ type: 'timestamptz' })
     created_at: Date;
 }

@@ -3,8 +3,6 @@
 import { AuthContext } from '@/contexts/AuthContext';
 import {
   Menu,
-  Search,
-  Bell,
   User,
   Settings,
   SquareArrowLeftExit,
@@ -46,23 +44,9 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
         >
           <Menu size={20} />
         </button>
-
-        {/* <div className="topbar-search">
-          <Search className="topbar-search-icon" />
-          <input
-            type="text"
-            className="topbar-search-input"
-            placeholder="Search products, orders, employees..."
-          />
-        </div> */}
       </div>
 
       <div className="topbar-right ">
-        <button className="topbar-icon-btn" aria-label="Notifications">
-          <Bell size={18} />
-          <span className="notification-dot" />
-        </button>
-
         <div className="relative">
           <button
             onClick={() => setIsOpen(!isOpen)}

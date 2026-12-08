@@ -7,12 +7,13 @@ import PageHead from '@/components/ui/PageHead';
 import StatisticCard from '@/components/sales/StatisticCard';
 import { pendingSale, retryPendingSale } from '@/lib/api/sales';
 import { getActiveSession } from '@/lib/api/caisse';
+import { BouncingDots } from '@/components/loading-ui/bouncing-dots';
 import OpenSessionForm from './OpenSessionForm';
 import CloseSessionForm from './CloseSessionForm';
 import ProductPicker from './ProductPicker';
 import PaymentForm from './PaymentForm';
 import Cart from './Cart';
-import SaleSummary from './SaleSummary';
+import { useToast } from '@/components/ui/ToastProvider';
 import { buttonClass, money, Notice, panelClass, primaryClass } from './ui';
 import type { CaisseSession, Product, CartItem, SaleResult } from './types';
 import { ApiError } from '@/lib/api/client';
@@ -23,8 +24,8 @@ export default function CaisseClient() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [cart, setCart] = useState<CartItem[]>([]);
+    const { toast } = useToast();
     const [lastSale, setLastSale] = useState<SaleResult | null>(null);
-    const [showSaleSummary, setShowSaleSummary] = useState(false);
     const [busy, setBusy] = useState(false);
     const [refreshError, setRefreshError] = useState('');
     const [paymentPending, setPaymentPending] = useState(false);
@@ -34,12 +35,6 @@ export default function CaisseClient() {
         (sum, item) => sum + Math.round(Number(item.product.selling_price) * 100) * item.quantity,
         0
     );
-
-    useEffect(() => {
-        if (!lastSale) return;
-        const timeout = window.setTimeout(() => setShowSaleSummary(false), 10_000);
-        return () => window.clearTimeout(timeout);
-    }, [lastSale]);
 
     function updatePending() {
         try {
@@ -93,7 +88,7 @@ export default function CaisseClient() {
 
     async function paymentSucceeded(sale: SaleResult) {
         setLastSale(sale);
-        setShowSaleSummary(true);
+        toast(`Sale completed successfully · ${sale.receipt_number}`, 'success');
         setCart([]);
         setPaymentPending(false);
         setRefreshError('');
@@ -122,7 +117,6 @@ export default function CaisseClient() {
 
     function addProduct(product: Product) {
         if (busy || paymentPending || product.stock_quantity <= 0) return;
-        setShowSaleSummary(false);
         setCart((current) => {
             const existing = current.find((item) => item.product.id === product.id);
             if (!existing) return [...current, { product, quantity: 1 }];
@@ -170,7 +164,8 @@ export default function CaisseClient() {
             </PageHead>
             {loading ? (
                 <div className={`${panelClass} py-16 text-center text-slate-500`} role="status">
-                    Loading caisse…
+                    <BouncingDots className="w-16 text-indigo-600" />
+                    <p className="mt-4 text-xs font-medium text-slate-400">Loading caisse…</p>
                 </div>
             ) : error ? (
                 <Notice error>
@@ -219,9 +214,6 @@ export default function CaisseClient() {
                                 </button>
                             )}
                         </Notice>
-                    )}
-                    {lastSale && showSaleSummary && (
-                        <SaleSummary sale={lastSale} onDismiss={() => setShowSaleSummary(false)} />
                     )}
                     {!session ? (
                         !paymentPending && <OpenSessionForm onOpened={opened} />

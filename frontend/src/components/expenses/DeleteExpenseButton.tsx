@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Expense } from "@/types/expense";
 import { getApiBase } from "@/utils/api";
+import { useToast } from "@/components/ui/ToastProvider";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 type DeleteExpenseButtonProps = {
@@ -12,8 +13,8 @@ type DeleteExpenseButtonProps = {
 
 export default function DeleteExpenseButton({ expense, onDeleted }: DeleteExpenseButtonProps) {
   const [isDeleting, setIsDeleting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
   const [showConfirm, setShowConfirm] = useState(false);
+  const { toast } = useToast();
 
   async function executeDelete() {
     setShowConfirm(false);
@@ -24,12 +25,13 @@ export default function DeleteExpenseButton({ expense, onDeleted }: DeleteExpens
         credentials: "include",
       });
       if (!response.ok) {
-        setErrorMessage("Could not delete this expense.");
+        toast("Could not delete this expense", "error");
         return;
       }
+      toast("Expense deleted", "success");
       onDeleted(expense.id);
     } catch {
-      setErrorMessage("The server is not reachable.");
+      toast("The server is not reachable", "error");
     } finally {
       setIsDeleting(false);
     }
@@ -45,7 +47,6 @@ export default function DeleteExpenseButton({ expense, onDeleted }: DeleteExpens
       >
         {isDeleting ? "Deleting..." : "Delete"}
       </button>
-      {errorMessage !== "" && <span className="text-xs text-red-600">{errorMessage}</span>}
       <ConfirmDialog
         open={showConfirm}
         title="Delete expense"
