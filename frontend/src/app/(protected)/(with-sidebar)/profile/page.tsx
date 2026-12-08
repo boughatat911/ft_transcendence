@@ -15,13 +15,7 @@ import {
     X,
 } from "lucide-react";
 
-type Organization = {
-    id: number;
-    organization_name: string;
-    phoneNumber: string | null;
-    city: string | null;
-    address: string | null;
-};
+import { Organization } from "@/types/profile";
 
 
 function InfoItem({
@@ -81,7 +75,10 @@ export default function Profile() {
 
                 const response = await fetch(
                     `${apiUrl}/organization/${organizationId}`,
-                    { signal: controller.signal }
+                    {
+                        signal: controller.signal,
+                        credentials: "include",
+                    }
                 );
 
                 if (!response.ok) {

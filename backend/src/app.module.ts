@@ -22,6 +22,9 @@ import { DashboardModule } from './dashboard/dashboard.module.js';
 // import { RecentActivitiesModule } from './recent-activities/recent-activities.module.js';
 import { RecentActivitiesModule } from './recent-activities/recent-activities.module.js';
 import { HelpModule } from './help/help.module.js';
+import { SuperAdminModule } from './super-admin/super-admin.module.js';
+import { ContactModule } from './contact/contact.module.js';
+
 
 @Module({
   imports: [
@@ -51,6 +54,8 @@ import { HelpModule } from './help/help.module.js';
     // RecentActivitiesModule,
     HelpModule,
     SettingsModule,
+    SuperAdminModule,
+    ContactModule,
   ],
   providers: [
     {
