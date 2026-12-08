@@ -28,6 +28,7 @@ import { Range } from "@/components/dashboard/Range";
 import { buttons, buttons2, Stats } from "@/data/dashboard";
 import { useApiCall } from "@/lib/APICall";
 import { refresh } from "next/dist/server/web/spec-extension/revalidate";
+import AccessDenied from "@/components/shared/AccessDenied";
 
 
 const chartConfig = {
@@ -155,6 +156,11 @@ export default function DashboardPage() {
   // minimum_stock: number;
   console.log(user);
   const lowStockProducts = [{ id: -1, name: "Product's Name", stock_quantity: 0, minimum_stock: 0 }, ...data.lowStock.array];
+  if (user.role !== "admin") {
+    return (
+      <AccessDenied />
+    )
+  }
   return (
     <>
       <div className={"page-header " + itr}>
