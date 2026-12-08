@@ -11,6 +11,7 @@ export type ImportProductRow = {
 
 export type ImportPreviewRow = ImportProductRow & {
     rowNumber: number;
+    categoryWillBeCreated: boolean;
     errors: string[];
 };
 

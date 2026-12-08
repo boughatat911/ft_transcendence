@@ -13,7 +13,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Product } from './entities/product.entity.js';
 import { Category } from '../categories/entities/category.entity.js';
 import { Inventory } from '../inventory/entities/inventory.entity.js';
-import { QueryFailedError, Repository } from 'typeorm';
+import { In, QueryFailedError, Repository } from 'typeorm';
 
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
@@ -146,16 +146,13 @@ export class ProductService {
     const rows = dto.rows.map((row, index) => {
       const errors: string[] = [];
 
-      if (row.category !== '' && !categoryNames.has(row.category)) {
-        errors.push(
-          `Category "${row.category}" does not exist in your organization.`,
-        );
-      }
+      const categoryWillBeCreated = row.category !== '' && !categoryNames.has(row.category);
 
       return {
         rowNumber: index + 1,
         name: row.name,
         category: row.category,
+        categoryWillBeCreated,
         description: row.description,
         purchase_price: row.purchase_price,
         selling_price: row.selling_price,
@@ -229,19 +226,31 @@ export class ProductService {
         );
       }
 
-      const categories = await manager.getRepository(Category).find({
-        where: { organization_id: organizationId },
-      });
+      const categoryRepository = manager.getRepository(Category);
+      const requestedCategoryNames = [...new Set(
+        dto.rows.map((row) => row.category).filter((name) => name !== ''),
+      )].sort();
+      const categoryIds = new Map<string, number>();
 
-      const categoryIds = new Map(
-        categories.map((category) => [category.name, category.id]),
-      );
+      if (requestedCategoryNames.length > 0) {
+        // Unique (organization_id, name) handles concurrent imports/manual creation.
+        // Insert in a stable order to avoid opposite-order uniqueness lock waits.
+        await categoryRepository.createQueryBuilder()
+          .insert()
+          .into(Category)
+          .values(requestedCategoryNames.map((name) => ({ organization_id: organizationId, name })))
+          .orIgnore()
+          .execute();
 
-      for (const [index, row] of dto.rows.entries()) {
-        if (row.category !== '' && !categoryIds.has(row.category)) {
-          throw new BadRequestException(
-            `Row ${index + 1}: category "${row.category}" was not found.`,
-          );
+        // Keep referenced categories from being renamed/deleted until products commit.
+        const categories = await categoryRepository.find({
+          where: { organization_id: organizationId, name: In(requestedCategoryNames) },
+          order: { name: 'ASC' },
+          lock: { mode: 'pessimistic_read' },
+        });
+        for (const category of categories) categoryIds.set(category.name, category.id);
+        if (categoryIds.size !== requestedCategoryNames.length) {
+          throw new ConflictException('Categories changed during import. Retry the same request.');
         }
       }
 
