@@ -18,13 +18,13 @@ async function isValidImage(file: File): Promise<boolean> {
   const buffer = await file.slice(0, 12).arrayBuffer();
   const bytes = new Uint8Array(buffer);
 
-  // JPEG: FF D8 FF
+  // JPEG
   const isJpeg =
     bytes[0] === 0xFF &&
     bytes[1] === 0xD8 &&
     bytes[2] === 0xFF;
 
-  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  // PNG
   const isPng =
     bytes[0] === 0x89 &&
     bytes[1] === 0x50 &&
@@ -35,7 +35,7 @@ async function isValidImage(file: File): Promise<boolean> {
     bytes[6] === 0x1A &&
     bytes[7] === 0x0A;
 
-  // WEBP: RIFF....WEBP
+  // WEBP
   const isWebp =
     String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
     String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
