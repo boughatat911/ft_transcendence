@@ -54,7 +54,11 @@ export default function OpeningBalanceGate({ isHomePage, children }: OpeningBala
 
   if (openingBalance === null) {
     if (isHomePage) {
-      return <OpeningBalanceForm onSaved={handleSaved} />;
+      return (
+        <div className="flex justify-center items-center">
+          <OpeningBalanceForm onSaved={handleSaved} />
+        </div>
+      )
     }
     return (
       <p className="text-[13px] text-slate-600">
