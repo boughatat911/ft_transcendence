@@ -17,6 +17,7 @@ import {
     CalendarDays,
     RefreshCw,
 } from "lucide-react";
+import Link from "next/link";
 
 type OrganizationDetails = {
     id: number;
@@ -289,13 +290,18 @@ export default function OrganizationDetailsPage() {
                             </div>
 
                             <div className="min-w-0">
-                                <p className="font-semibold text-[var(--foreground)]">
+                                <Link
+                                    href={`/super-admin/users/${organization.owner.id}`}
+                                    className="font-semibold text-[var(--foreground)] transition-colors hover:text-[var(--primary)]"
+                                >
                                     {organization.owner.name || "Unnamed owner"}
-                                </p>
+                                </Link>
+
                                 <p className="text-sm text-[var(--muted-foreground)] mt-1 flex items-center gap-2 break-all">
                                     <Mail size={14} className="shrink-0" />
                                     {organization.owner.email}
                                 </p>
+
                                 <p className="text-xs text-[var(--muted-foreground)] mt-1">
                                     User ID: #{organization.owner.id}
                                 </p>
