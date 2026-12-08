@@ -1,91 +1,97 @@
+
 "use client";
 
-import { useContext, useEffect, type ReactNode } from 'react';
-import '../globals.css';
-import { AuthContext } from '@/contexts/AuthContext';
-import { useRouter, usePathname } from 'next/navigation';
-import { ToastProvider } from '@/components/ui/ToastProvider';
+import { useContext, useEffect, type ReactNode } from "react";
+import { useRouter, usePathname } from "next/navigation";
 
+import { AuthContext } from "@/contexts/AuthContext";
+import { ToastProvider } from "@/components/ui/ToastProvider";
 
-export default function ProtectedPageLayout({ children }: { children: ReactNode }) {
-  const { isLoggedIn, isAuthLoaded, hasOrg, authUser } = useContext(AuthContext);
+export default function ProtectedPageLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const { isLoggedIn, isAuthLoaded, hasOrg, authUser } =
+    useContext(AuthContext);
 
-  const router = useRouter()
-  const isCreateOrgPage = usePathname() === '/create-org'
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const isCreateOrgPage = pathname === "/create-org";
+  const isSuperAdmin = authUser?.role === "super_admin";
+  const isSuperAdminPage = pathname.startsWith("/super-admin");
 
   useEffect(() => {
-
-    if (!isAuthLoaded) {
-      return;
-    }
+    if (!isAuthLoaded) return;
 
     if (!isLoggedIn) {
       router.replace("/signin");
       return;
     }
 
-    if (hasOrg === false && !isCreateOrgPage) {
-      router.replace("/create-org")
+    // Super Admin must not access normal organization pages.
+    if (isSuperAdmin && !isSuperAdminPage) {
+      router.replace("/super-admin");
       return;
     }
-    else if (hasOrg === true && isCreateOrgPage) {
-      router.replace('/dashboard')
+
+    // Normal users must not access Super Admin pages.
+    if (!isSuperAdmin && isSuperAdminPage) {
+      router.replace("/dashboard");
+      return;
+    }
+
+    if (!isSuperAdmin && hasOrg === false && !isCreateOrgPage) {
+      router.replace("/create-org");
+      return;
+    }
+
+    if (!isSuperAdmin && hasOrg === true && isCreateOrgPage) {
+      router.replace("/dashboard");
       return;
     }
 
     async function sendHeartbeat() {
-      if (document.visibilityState !== "visible") {
-        return;
-      }
+      if (document.visibilityState !== "visible") return;
 
       try {
-        await fetch(
-          "/api/employee/heartbeat",
-          {
-            method: "POST",
-            credentials: "include",
-          }
-        );
-      } catch {}
+        await fetch("/api/employee/heartbeat", {
+          method: "POST",
+          credentials: "include",
+        });
+      } catch (error) {}
     }
+
+    // Super Admin doesn't need the employee heartbeat.
+    if (isSuperAdmin) return;
 
     sendHeartbeat();
 
-    const interval = setInterval(
-      sendHeartbeat,
-      30000
-    );
+    const interval = setInterval(sendHeartbeat, 30000);
 
     return () => clearInterval(interval);
+  }, [
+    isLoggedIn,
+    isAuthLoaded,
+    hasOrg,
+    authUser,
+    isSuperAdmin,
+    isSuperAdminPage,
+    isCreateOrgPage,
+    pathname,
+    router,
+  ]);
 
+  if (!isAuthLoaded || !isLoggedIn) return null;
 
+  if (isSuperAdmin && !isSuperAdminPage) return null;
 
-  }, [isLoggedIn, isAuthLoaded, hasOrg, router])
+  if (!isSuperAdmin && isSuperAdminPage) return null;
 
-  // console.log("==== protected page render ====")
-  // console.log("is auth loaded", isAuthLoaded)
-  // console.log("is logged in", isLoggedIn)
-  // console.log("has org", hasOrg)
-  // console.log("auth user", authUser)
+  if (!isSuperAdmin && hasOrg === false && !isCreateOrgPage) return null;
 
-  if (!isAuthLoaded) {
-    return null
-  }
+  if (!isSuperAdmin && hasOrg === true && isCreateOrgPage) return null;
 
-  if (!isLoggedIn) {
-    return null
-  }
-
-  if (hasOrg === false && !isCreateOrgPage) {
-    return null;
-  }
-  else if (hasOrg === true && isCreateOrgPage) {
-    return null;
-  }
-
-  return (
-    <ToastProvider>
-      {children}
-    </ToastProvider>
-  );
+  return <ToastProvider>{children}</ToastProvider>;
 }
