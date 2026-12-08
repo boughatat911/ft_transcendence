@@ -42,7 +42,7 @@ export class ProductService {
     private readonly activityRepo: Repository<Activity>,
     private readonly dataSource: DataSource,
     private readonly inventoryService: InventoryService,
-  ) { }
+  ) {}
   async getExportRows(organizationId: number) {
     const products = await this.productRepository.find({
       where: {
@@ -61,8 +61,10 @@ export class ProductService {
     return products.map((product) => ({
       name: product.name,
       category: product.category?.name ?? '',
+      description: product.description ?? '',
       purchase_price: product.purchase_price,
       selling_price: product.selling_price,
+      vat_rate: product.vat_rate,
       stock_quantity: product.stock_quantity,
       minimum_stock: product.minimum_stock,
     }));
@@ -96,8 +98,10 @@ export class ProductService {
     const headers = [
       'name',
       'category',
+      'description',
       'purchase_price',
       'selling_price',
+      'vat_rate',
       'stock_quantity',
       'minimum_stock',
     ];
@@ -108,8 +112,10 @@ export class ProductService {
         [
           row.name,
           row.category,
+          row.description,
           row.purchase_price,
           row.selling_price,
+          row.vat_rate,
           row.stock_quantity,
           row.minimum_stock,
         ]
@@ -150,8 +156,10 @@ export class ProductService {
         rowNumber: index + 1,
         name: row.name,
         category: row.category,
+        description: row.description,
         purchase_price: row.purchase_price,
         selling_price: row.selling_price,
+        vat_rate: row.vat_rate,
         stock_quantity: row.stock_quantity,
         minimum_stock: row.minimum_stock,
         errors,
@@ -183,6 +191,8 @@ export class ProductService {
             row.selling_price,
             row.stock_quantity,
             row.minimum_stock,
+            row.description,
+            row.vat_rate,
           ]),
         ),
       )
@@ -243,8 +253,10 @@ export class ProductService {
           category_id:
             row.category === '' ? null : categoryIds.get(row.category)!,
           name: row.name,
+          description: row.description,
           purchase_price: row.purchase_price,
           selling_price: row.selling_price,
+          vat_rate: row.vat_rate,
           stock_quantity: row.stock_quantity,
           minimum_stock: row.minimum_stock,
         })),
@@ -406,7 +418,12 @@ export class ProductService {
       throw new NotFoundException('Category not found');
   }
 
-  async update(id: number, dto: UpdateProductDto, organizationId: number, userId: number) {
+  async update(
+    id: number,
+    dto: UpdateProductDto,
+    organizationId: number,
+    userId: number,
+  ) {
     await this.findOne(id, organizationId);
     await this.checkReferences(dto, organizationId);
     const { purchase_price, selling_price, ...fields } = dto;
