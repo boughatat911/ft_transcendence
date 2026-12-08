@@ -3,7 +3,8 @@ export enum userType {
     ADMIN = 'admin',
     MANAGER = 'manager',
     CACHIER = 'cachier',
-    ACCOUNTANT = 'accountant'
+    ACCOUNTANT = 'accountant',
+    SUPER_ADMIN = 'super_admin'
 }
 
 export enum SaleStatus {
