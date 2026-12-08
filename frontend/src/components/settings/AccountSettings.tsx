@@ -12,14 +12,36 @@ import { Camera, Trash2 } from "lucide-react";
 import { authFetch } from "@/utils/api";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
-type AuthUser = {
-  id: number;
-  FullName: string;
-  email: string;
-  phoneNumber: string | null;
-  role: string;
-  organization_id: number | null;
-};
+import { AuthUser } from "@/types/settings";
+
+async function isValidImage(file: File): Promise<boolean> {
+  const buffer = await file.slice(0, 12).arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+
+  // JPEG
+  const isJpeg =
+    bytes[0] === 0xFF &&
+    bytes[1] === 0xD8 &&
+    bytes[2] === 0xFF;
+
+  // PNG
+  const isPng =
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4E &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0D &&
+    bytes[5] === 0x0A &&
+    bytes[6] === 0x1A &&
+    bytes[7] === 0x0A;
+
+  // WEBP
+  const isWebp =
+    String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+    String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+
+  return isJpeg || isPng || isWebp;
+}
 
 export default function AccountSettings() {
   const { settings, updateSettings } = useSettings();
@@ -61,6 +83,11 @@ export default function AccountSettings() {
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
     if (!allowedTypes.includes(file.type)) {
       setAvatarError("Only JPEG, PNG and WebP images are allowed.");
+      event.target.value = "";
+      return;
+    }
+    if (!(await isValidImage(file))) {
+      setAvatarError("Invalid image file. Please upload JPEG, PNG or WebP.");
       event.target.value = "";
       return;
     }
