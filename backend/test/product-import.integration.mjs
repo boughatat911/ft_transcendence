@@ -5,6 +5,8 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { getRepositoryToken } from '@nestjs/typeorm';
 import pg from 'pg';
 import { DataSource } from 'typeorm';
 import { Test } from '@nestjs/testing';
@@ -13,16 +15,22 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
-import { Product } from '../dist/product/entities/product.entity.js';
-import { ProductImport } from '../dist/product/entities/product-import.entity.js';
-import { Inventory } from '../dist/inventory/entities/inventory.entity.js';
-import { Category } from '../dist/categories/entities/category.entity.js';
-import { StockMovement } from '../dist/stock-movement/entities/stock-movement.entity.js';
-import { Organization } from '../dist/organization/entities/organization.entity.js';
-import { User } from '../dist/users/user.Entity.js';
-import { ProductService } from '../dist/product/product.service.js';
-import { ProductController } from '../dist/product/product.controller.js';
-import { UsersService } from '../dist/users/users.service.js';
+const buildRoot = process.env.IMPORT_TEST_BUILD
+  ? pathToFileURL(process.env.IMPORT_TEST_BUILD.replace(/\/$/, '') + '/')
+  : new URL('../dist/', import.meta.url);
+const loadBuild = (path) => import(new URL(path, buildRoot).href);
+const { Permission } = await loadBuild('permissions/entities/permission.entity.js');
+const { PermissionsService } = await loadBuild('permissions/permissions.service.js');
+const { Product } = await loadBuild('product/entities/product.entity.js');
+const { ProductImport } = await loadBuild('product/entities/product-import.entity.js');
+const { Inventory } = await loadBuild('inventory/entities/inventory.entity.js');
+const { Category } = await loadBuild('categories/entities/category.entity.js');
+const { StockMovement } = await loadBuild('stock-movement/entities/stock-movement.entity.js');
+const { Organization } = await loadBuild('organization/entities/organization.entity.js');
+const { User } = await loadBuild('users/user.Entity.js');
+const { ProductService } = await loadBuild('product/product.service.js');
+const { ProductController } = await loadBuild('product/product.controller.js');
+const { UsersService } = await loadBuild('users/users.service.js');
 
 const port = Number(process.env.IMPORT_TEST_PORT);
 if (!Number.isInteger(port) || port < 1024)
@@ -50,6 +58,8 @@ let admin,
 const row = {
   name: 'Tea',
   category: '',
+  description: '',
+  vat_rate: 20,
   purchase_price: '10.00',
   selling_price: '15.50',
   stock_quantity: 3,
@@ -78,6 +88,7 @@ before(async () => {
       StockMovement,
       Organization,
       User,
+      Permission,
     ],
     synchronize: true,
   });
@@ -112,6 +123,7 @@ before(async () => {
     db.getRepository(Product),
     db.getRepository(Inventory),
     db.getRepository(Category),
+    undefined,
     db,
     undefined,
   );
@@ -123,6 +135,8 @@ before(async () => {
   const module = await Test.createTestingModule({
     controllers: [ProductController],
     providers: [
+      { provide: getRepositoryToken(User), useValue: users },
+      { provide: PermissionsService, useValue: new PermissionsService(db.getRepository(Permission), users) },
       { provide: ProductService, useValue: service },
       { provide: UsersService, useValue: usersService },
       { provide: JwtService, useValue: jwt },
@@ -175,18 +189,22 @@ void test('migration creates the receipt table and can run twice', async () => {
 });
 void test('preview is read-only and categories are scoped to authenticated organization', async () => {
   const count = await db.getRepository(Product).count();
+  const categoryCount = await db.getRepository(Category).count();
   const valid = await post('preview', {
     rows: [{ ...row, category: categoryA.name }],
   });
   assert.equal(valid.status, 201, JSON.stringify(valid.body));
   assert.equal(valid.body.canImport, true);
+  assert.equal(valid.body.rows[0].categoryWillBeCreated, false);
   const foreign = await post('preview', {
     rows: [{ ...row, category: categoryB.name }],
   });
   assert.equal(foreign.status, 201);
-  assert.equal(foreign.body.canImport, false);
-  assert.equal(foreign.body.rows[0].errors.length, 1);
+  assert.equal(foreign.body.canImport, true);
+  assert.equal(foreign.body.rows[0].categoryWillBeCreated, true);
+  assert.equal(foreign.body.rows[0].errors.length, 0);
   assert.equal(await db.getRepository(Product).count(), count);
+  assert.equal(await db.getRepository(Category).count(), categoryCount);
 });
 void test('missing or invalid authentication is rejected on both endpoints', async () => {
   for (const endpoint of ['preview', 'confirm']) {
@@ -195,6 +213,25 @@ void test('missing or invalid authentication is rejected on both endpoints', asy
       (await post(endpoint, dto(), 'accessToken=invalid')).status,
       401,
     );
+  }
+});
+void test('inventory create permission is required before creating categories', async () => {
+  const users = db.getRepository(User);
+  const permissions = db.getRepository(Permission);
+  const permission = await permissions.save({organization_id: orgA.id, role: 'cachier', section: 'inventory', create: false, view: true});
+  const body = dto([{...row, category: 'Permission protected category'}]);
+  await users.update(userA.id, {role: 'cachier'});
+  try {
+    for (const endpoint of ['preview', 'confirm']) {
+      assert.equal((await post(endpoint, endpoint === 'preview' ? {rows: body.rows} : body)).status, 403);
+    }
+    assert.equal(await db.getRepository(Category).countBy({organization_id: orgA.id, name: body.rows[0].category}), 0);
+    await permissions.update(permission.id, {create: true});
+    assert.equal((await post('confirm', body)).status, 201);
+    assert.equal(await db.getRepository(Category).countBy({organization_id: orgA.id, name: body.rows[0].category}), 1);
+  } finally {
+    await users.update(userA.id, {role: 'admin'});
+    await permissions.delete(permission.id);
   }
 });
 void test('DTO rejects malformed rows, excessive counts, invalid money and client organization IDs', async () => {
@@ -300,34 +337,56 @@ void test('another organization using the same request key receives its own prod
   });
   assert.equal(product.inventory.organization_id, orgB.id);
 });
-void test('confirmation rechecks category after preview without partial inserts', async () => {
-  const category = await db
-    .getRepository(Category)
-    .save({ organization_id: orgA.id, name: 'Temporary' });
+void test('confirmation recreates a category deleted after preview', async () => {
+  const category = await db.getRepository(Category).save({ organization_id: orgA.id, name: 'Temporary' });
   const body = dto([{ ...row, category: category.name }]);
-  assert.equal(
-    (await post('preview', { rows: body.rows })).body.canImport,
-    true,
-  );
+  assert.equal((await post('preview', { rows: body.rows })).body.rows[0].categoryWillBeCreated, false);
   await db.getRepository(Category).delete(category.id);
-  const count = await db.getRepository(Product).count();
-  assert.equal((await post('confirm', body)).status, 400);
-  assert.equal(await db.getRepository(Product).count(), count);
-  assert.equal(
-    await db
-      .getRepository(ProductImport)
-      .countBy({ request_id: body.request_id }),
-    0,
-  );
+  const result = await post('confirm', body);
+  assert.equal(result.status, 201, JSON.stringify(result.body));
+  const replacement = await db.getRepository(Category).findOneByOrFail({ organization_id: orgA.id, name: category.name });
+  assert.notEqual(replacement.id, category.id);
+  const product = await db.getRepository(Product).findOneByOrFail({ id: result.body.productIds[0] });
+  assert.equal(product.category_id, replacement.id);
 });
-void test('stock movement failure rolls back products and receipt; same key can then retry', async () => {
-  const body = dto([{ ...row, stock_quantity: 13 }]);
+void test('repeated names create one local category, preserve VAT/description, and retry once', async () => {
+  const body = dto([
+    { ...row, category: categoryB.name, vat_rate: 7, description: 'Mint tea' },
+    { ...row, category: categoryB.name, name: 'Second tea' },
+    { ...row, category: '', name: 'No category' },
+  ]);
+  const first = await post('confirm', body);
+  assert.equal(first.status, 201, JSON.stringify(first.body));
+  const local = await db.getRepository(Category).findOneByOrFail({organization_id: orgA.id, name: categoryB.name});
+  assert.notEqual(local.id, categoryB.id);
+  assert.equal(await db.getRepository(Category).countBy({organization_id: orgA.id, name: categoryB.name}), 1);
+  const product = await db.getRepository(Product).findOneByOrFail({id: first.body.productIds[0]});
+  assert.equal(product.category_id, local.id);
+  assert.equal(product.vat_rate, 7);
+  assert.equal(product.description, 'Mint tea');
+  assert.equal((await db.getRepository(Product).findOneByOrFail({id: first.body.productIds[1]})).category_id, local.id);
+  assert.equal((await db.getRepository(Product).findOneByOrFail({id: first.body.productIds[2]})).category_id, null);
+  assert.deepEqual((await post('confirm', body)).body, first.body);
+  const changed = {...body, rows: body.rows.map((r, i) => i === 0 ? {...r, vat_rate: 0} : r)};
+  assert.equal((await post('confirm', changed)).status, 409);
+});
+void test('concurrent different imports share categories even with reversed input order', async () => {
+  const names = ['Concurrent A', 'Concurrent B'];
+  const first = dto(names.map(category => ({...row, category})));
+  const second = dto([...names].reverse().map(category => ({...row, category})));
+  const results = await Promise.all([post('confirm', first), post('confirm', second)]);
+  for (const result of results) assert.equal(result.status, 201, JSON.stringify(result.body));
+  for (const name of names) assert.equal(await db.getRepository(Category).countBy({organization_id: orgA.id, name}), 1);
+});
+void test('stock movement failure rolls back categories, products and receipt; same key can then retry', async () => {
+  const body = dto([{ ...row, category: 'Rollback category', stock_quantity: 13 }]);
   const count = await db.getRepository(Product).count();
   await db.query(
     `ALTER TABLE "${schema}".stock_movements ADD CONSTRAINT test_reject_quantity CHECK (quantity <> 13)`,
   );
   try {
     await assert.rejects(service.confirmImport(body, orgA.id, userA.id));
+    assert.equal(await db.getRepository(Category).countBy({organization_id: orgA.id, name: 'Rollback category'}), 0);
     assert.equal(await db.getRepository(Product).count(), count);
     assert.equal(
       await db
