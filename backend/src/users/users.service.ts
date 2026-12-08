@@ -106,10 +106,15 @@ export class UsersService {
      * @returns 
      */
     public async VerifyEmail(userId: number, verificationToken: string) {
-        const user = await this.getcurrentUser(userId);
-        if (user.verificationToken === null)
-            throw new NotFoundException("there is no verification token");
-        if (user.verificationToken !== verificationToken) {
+        const user = await this.usersRepository
+        .createQueryBuilder("user")
+        .select("user.id")
+        .addSelect("user.verificationToken")
+        .where("user.id = :userId", {userId})
+        .getOne();
+        
+        
+        if (!user?.verificationToken || user.verificationToken !== verificationToken) {
             throw new BadRequestException("invalid link");
         }
 
