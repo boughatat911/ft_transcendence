@@ -154,7 +154,9 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                     {item.dot && <span className="sidebar-nav-item-dot" />}
                   </Link>
                 );
-              })}
+              }
+
+              )}
             </div>
           ))}
         </nav>

@@ -12,10 +12,11 @@ import {
     MessageSquare,
     X,
 } from "lucide-react";
-import { useApiCall } from "@/lib/APICall";
 import Logo from "@/components/logo/logo";
+import { AuthContext } from "@/contexts/AuthContext";
 
 import { Ticket } from "lucide-react";
+import { useContext } from "react";
 
 const navigation = [
     { name: "Overview", href: "/super-admin", icon: LayoutDashboard },
@@ -36,19 +37,17 @@ export default function SuperAdminSidebar({
 }: SuperAdminSidebarProps) {
     const pathname = usePathname();
     const router = useRouter();
-    const apiCall = useApiCall();
+    const { logout } = useContext(AuthContext);
 
     const handleLogout = async () => {
         try {
-            await apiCall("/api/users/auth/logout", {
-                method: "POST",
-                credentials: "include",
-            });
+            await logout();
+
             router.replace("/signin");
         } catch (error) {
-            console.error("Logout failed:", error);
+            console.log("Logout failed", error);
         }
-    };
+    }
 
     return (
         <>
