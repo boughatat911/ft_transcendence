@@ -70,4 +70,9 @@ export class SuperAdminController {
     approveTicket(@Param('id', ParseIntPipe) id: number) {
         return this.superAdminService.approveTicket(id);
     }
+
+    @Get('users/:id')
+    getUserById(@Param('id', ParseIntPipe) id: number) {
+        return this.superAdminService.getUserById(id);
+    }
 }

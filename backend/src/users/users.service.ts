@@ -13,10 +13,9 @@ import { ResetPasswordDto } from './dto/reset-passwod.dto.js';
 import { Logger } from '@nestjs/common';
 import { CloudinaryService } from './cloudinary/cloudinary.service.js';
 import type { Multer } from 'multer';
-import { fileTypeFromBuffer } from 'file-type';
 import { archiveUser } from './archive-user.js';
 import { use } from 'passport';
-
+import { fileTypeFromBuffer } from 'file-type';
 
 @Injectable()
 export class UsersService {
@@ -60,8 +59,9 @@ export class UsersService {
     public async Login(loginDto: LoginDto) {
         return this.authProvider.Login(loginDto);
     }
-    public async getcurrentUser(id: number){
-        const user = await this.usersRepository.findOne({ where: { id, removed_at: IsNull() }});
+
+    public async getcurrentUser(id: number) {
+        const user = await this.usersRepository.findOne({ where: { id, removed_at: IsNull() } });
         if (!user) throw new NotFoundException("user not found");
         return user;
     }
@@ -88,14 +88,18 @@ export class UsersService {
         return this.usersRepository.save(user);
     }
 
-    public async delete(id : number, payload: JWTpayloadtypes){
+    public async delete(id: number, payload: JWTpayloadtypes) {
         if (id !== payload.id) throw new ForbiddenException("you can only delete your own account");
         const user = await this.getcurrentUser(id);
-        if (user.id === payload.id || payload.usertype === userType.ADMIN) {
-            await this.usersRepository.remove(user);
-            return { message: "user deleted seccesfully" }
-        }
-        throw new ForbiddenException("access denied ,you are not allowed");
+        if (user.role === userType.ADMIN) throw new ForbiddenException("owner cannot delete their account here");
+        await this.usersRepository.manager.transaction((m) => archiveUser(m, user));
+        return { message: "account deleted successfully" };
+
+        // if (user.id === payload.id || payload.usertype === userType.ADMIN){
+        //     await this.usersRepository.remove(user);
+        //     return {message : "user deleted seccesfully"}
+        // }
+        // throw new ForbiddenException("access denied ,you are not allowed");
     }
 
 

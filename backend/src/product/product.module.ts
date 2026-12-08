@@ -10,10 +10,12 @@ import { ProductService } from './product.service.js';
 import { Inventory } from '../inventory/entities/inventory.entity.js';
 import { Category } from '../categories/entities/category.entity.js';
 import { Activity } from '../recent-activities/entities/recent-activity.entity.js';
+import { PermissionsModule } from '../permissions/permissions.module.js';
 
 @Module({
   imports: [
     InventoryModule,
+	PermissionsModule,
     UsersModule,
     TypeOrmModule.forFeature([Product, Inventory, Activity, Category, ProductImport]),
   ],

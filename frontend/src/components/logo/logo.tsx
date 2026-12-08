@@ -28,7 +28,7 @@ export default function Logo({
                         width={220}
                         height={56}
                         priority
-                        className="h-14 w-[220px] object-contain"
+                        className="h-10 w-auto"
                     />
                 ) : (
                     <div className="relative flex h-14 w-14 items-center justify-center rounded-md border-b-2 border-[#5048E4] bg-[#f0eeff]">

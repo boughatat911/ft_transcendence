@@ -22,7 +22,7 @@ import {
     UseInterceptors,
     BadRequestException,
 } from '@nestjs/common';
-
+import { CreatePasswordDto } from './dto/create-password.dto.js';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Multer } from 'multer';
 
@@ -112,7 +112,7 @@ export class UsersController {
     ) {
         const loginUrl = this.configService.getOrThrow<string>("CLIENT_DOMAIN") + '/signin'
         await this.userservice.VerifyEmail(id, verificationToken);
-        
+
         return { url: loginUrl, statusCode: 302 };
     }
 
@@ -169,10 +169,18 @@ export class UsersController {
             path: "/",
             maxAge: 1000 * 60 * 60 * 24,
         })
+        res.clearCookie('connect.sid')
+
+        const destination =
+            context.flow === "normal" &&
+                result.hasGoogleAccount &&
+                !result.hasPassword
+                ? "/create-password"
+                : "/dashboard";
 
         return res.redirect(
-            `${process.env.FRONTEND_ORIGIN ?? "http://localhost:3000"}/dashboard`
-        )
+            `${process.env.FRONTEND_ORIGIN ?? "http://localhost:3000"}${destination}`
+        );
     }
 
     @Post("auth/logout")
@@ -214,6 +222,14 @@ export class UsersController {
         return this.userservice.updateAvatar(payload.id, file);
     }
 
+    @Patch("auth/create-password")
+    @UseGuards(AuthGuard)
+    async createPassword(
+        @CurrentUser() payload: JWTpayloadtypes,
+        @Body() body: CreatePasswordDto,
+    ) {
+        return this.authprovider.createPassword(payload.id, body.password);
+    }
 }
 
 
