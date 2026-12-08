@@ -28,10 +28,10 @@ export async function createSale(input: CreateSaleInput): Promise<SaleResult> {
     }
     const request = previous ?? { ...input, request_id: crypto.randomUUID() };
     sessionStorage.setItem(pendingKey, JSON.stringify(request));
-    return submit(request);
+    return submit(request, previous === null);
 }
 
-async function submit(input: CreateSaleInput): Promise<SaleResult> {
+async function submit(input: CreateSaleInput, isFirstAttempt = false): Promise<SaleResult> {
     let result: SaleResult;
     try {
         result = await apiPost<SaleResult>('/sales', input);
