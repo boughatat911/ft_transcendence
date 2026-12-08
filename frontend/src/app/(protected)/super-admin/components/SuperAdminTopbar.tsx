@@ -27,16 +27,6 @@ export default function SuperAdminTopbar() {
                     Manage and monitor your SellerFlow platform
                 </p>
             </div>
-
-            <div className="flex items-center gap-3">
-                <button className="w-10 h-10 rounded-xl border border-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--accent)] flex items-center justify-center transition-colors">
-                    <Search size={18} />
-                </button>
-
-                <button className="w-10 h-10 rounded-xl border border-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--accent)] flex items-center justify-center transition-colors">
-                    <Bell size={18} />
-                </button>
-            </div>
         </header>
     );
 }

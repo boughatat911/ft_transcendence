@@ -253,14 +253,25 @@ export class SuperAdminService {
                 id: user.id,
                 FullName: user.FullName,
                 email: user.email,
+                phoneNumber: user.phoneNumber,
                 role: user.role,
+
+                isAccountVerified: user.isAccountVerified,
+
+                profile_picture: user.profile_picture,
+
+                lastseen: user.lastseen,
+
                 organization: user.organization
                     ? {
                         id: user.organization.id,
                         name: user.organization.organization_name,
                     }
                     : null,
+
                 createdAt: user.createDat,
+                updatedAt: user.updateDat,
+                removedAt: user.removed_at,
             })),
             pagination: {
                 total,
@@ -269,5 +280,42 @@ export class SuperAdminService {
                 totalPages: Math.ceil(total / limit),
             },
         };
+    }
+    async getUserById(id: number) {
+        const user = await this.userRepo.findOne({
+            where: { id },
+            relations: {
+                organization: true,
+            },
+            select: {
+                id: true,
+                FullName: true,
+                email: true,
+                phoneNumber: true,
+                role: true,
+                isAccountVerified: true,
+                removed_at: true,
+                organization_id: true,
+                lastseen: true,
+                createDat: true,
+                updateDat: true,
+                profile_picture: true,
+                organization: {
+                    id: true,
+                    organization_name: true,
+                    phoneNumber: true,
+                    city: true,
+                    address: true,
+                    currency: true,
+                    language: true,
+                },
+            },
+        });
+
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+
+        return user;
     }
 }

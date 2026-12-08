@@ -58,4 +58,9 @@ export class SuperAdminController {
     getTickets() {
         return this.superAdminService.getTickets();
     }
+
+    @Get('users/:id')
+    getUserById(@Param('id', ParseIntPipe) id: number) {
+        return this.superAdminService.getUserById(id);
+    }
 }
