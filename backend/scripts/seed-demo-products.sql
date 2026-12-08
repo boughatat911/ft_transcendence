@@ -1,8 +1,15 @@
 -- Run after applying the schema migrations and creating an organization in the app.
--- Set the ID below to the signed-in user's organization_id before running.
+-- Defaults to organization 2 for the existing make target. Override with psql -v organization_id=YOUR_ORG_ID.
+-- Demo VAT values match the supported product DTO rates; existing products are never updated.
 -- Re-running adds only missing demo products and their opening stock movements.
+\set ON_ERROR_STOP on
+\if :{?organization_id}
+\else
+  \set organization_id 1
+\endif
+
 BEGIN;
-SET LOCAL seed.organization_id = '2';
+SELECT set_config('seed.organization_id', :'organization_id', true);
 
 LOCK TABLE organizations, inventory, categories, products, stock_movements IN SHARE ROW EXCLUSIVE MODE;
 
@@ -51,6 +58,7 @@ new_products AS (
     description,
     purchase_price,
     selling_price,
+    vat_rate,
     stock_quantity,
     minimum_stock
   )
@@ -61,6 +69,7 @@ new_products AS (
     'Generated demo product for testing inventory stock statuses',
     (10 + product_number * 2)::numeric(10, 2),
     (18 + product_number * 3)::numeric(10, 2),
+    (ARRAY[0, 7, 10, 14, 20])[((product_number - 1) % 5) + 1],
     CASE
       WHEN product_number BETWEEN 1 AND 7 THEN 20 + product_number
       WHEN product_number BETWEEN 8 AND 13 THEN product_number - 7
@@ -103,6 +112,9 @@ WHERE stock_quantity > 0;
 SELECT
   p.id,
   p.name,
+  p.purchase_price,
+  p.selling_price,
+  p.vat_rate,
   p.stock_quantity,
   p.minimum_stock,
   CASE
