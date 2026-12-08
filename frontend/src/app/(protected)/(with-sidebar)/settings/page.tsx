@@ -6,7 +6,6 @@ import SettingsNav from "@/components/settings/SettingsNav";
 import SettingsFetcher from "@/components/settings/SettingsFetcher";
 import BusinessProfileForm from "@/components/settings/BusinessProfileForm";
 import LanguageRegionForm from "@/components/settings/LanguageRegionForm";
-import NotificationSettings from "@/components/settings/NotificationSettings";
 import AccountSettings from "@/components/settings/AccountSettings";
 import TeamSettings from "@/components/settings/TeamSettings";
 import SecuritySettings from "@/components/settings/SecuritySettings";
@@ -60,10 +59,6 @@ function SettingsPageInner() {
         city: settings.city,
         address: settings.address,
         language: settings.language,
-        notifyLowStock: settings.notifyLowStock,
-        notifyDailyCaisse: settings.notifyDailyCaisse,
-        notifyRefunds: settings.notifyRefunds,
-        notifyWeeklyDigest: settings.notifyWeeklyDigest,
       });
 
       toast("Changes saved successfully", "success");
@@ -109,10 +104,6 @@ function SettingsPageInner() {
 
               {active === "language" && (
                 <LanguageRegionForm data={settings} onChange={update} />
-              )}
-
-              {active === "notifications" && (
-                <NotificationSettings data={settings} onChange={update} />
               )}
 
               {active === "account" && <AccountSettings />}

@@ -28,18 +28,6 @@ export class Organization {
     @Column({ type: "varchar", length: 10, default: "en" })
     language: string;
 
-    @Column({ type: "boolean", default: true })
-    notify_low_stock: boolean;
-
-    @Column({ type: "boolean", default: true })
-    notify_daily_caisse: boolean;
-
-    @Column({ type: "boolean", default: true })
-    notify_refunds: boolean;
-
-    @Column({ type: "boolean", default: false })
-    notify_weekly_digest: boolean;
-
     @Column({ type: "int" })
     ownerUserId: number;
 
