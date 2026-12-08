@@ -15,7 +15,9 @@ export default function SuperAdminTopbar() {
                     ? "Messages"
                     : pathname.startsWith("/super-admin/users")
                         ? "Users"
-                        : "Platform";
+                        : pathname.startsWith("/super-admin/logs")
+                            ? "Page Status"
+                            : "Platform";
 
     return (
         <header className="h-20 shrink-0 flex items-center justify-between px-6 lg:px-8 bg-[var(--background)] border-b border-[var(--border)]">

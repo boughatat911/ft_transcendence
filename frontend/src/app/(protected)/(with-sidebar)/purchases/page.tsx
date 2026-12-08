@@ -64,8 +64,8 @@ export default function PurchasesPage() {
           );
         }
       }
-    } catch (err) {
-      console.warn("Could not load purchase stats:", err);
+    } catch {
+      toast("Could not load purchase stats", "error");
     }
   }, []);
 
@@ -79,8 +79,8 @@ export default function PurchasesPage() {
           setChartData(data);
         }
       }
-    } catch (err) {
-      console.warn("Could not load chart data:", err);
+    } catch {
+      toast("Could not load chart data", "error");
     }
   }, []);
 
@@ -94,8 +94,8 @@ export default function PurchasesPage() {
           setTopSuppliers(data);
         }
       }
-    } catch (err) {
-      console.warn("Could not load top suppliers:", err);
+    } catch {
+      toast("Could not load top suppliers", "error");
     }
   }, []);
 
@@ -109,8 +109,8 @@ export default function PurchasesPage() {
           setSupplierOptions(data);
         }
       }
-    } catch (err) {
-      console.warn("Could not load suppliers:", err);
+    } catch {
+      toast("Could not load suppliers", "error");
     }
   }, []);
 
@@ -124,8 +124,8 @@ export default function PurchasesPage() {
           setProductOptions(data);
         }
       }
-    } catch (err) {
-      console.warn("Could not load products:", err);
+    } catch {
+      toast("Could not load products", "error");
     }
   }, []);
 
@@ -154,8 +154,8 @@ export default function PurchasesPage() {
       setPurchases([]);
       setTotalPurchases(0);
       setTotalPages(1);
-    } catch (err) {
-      console.warn("Could not load purchases from backend:", err);
+    } catch {
+      toast("Could not load purchases", "error");
       setPurchases([]);
       setTotalPurchases(0);
       setTotalPages(1);
@@ -192,7 +192,6 @@ export default function PurchasesPage() {
       await fetchStats();
       toast(`Purchase marked as ${status}`, "success");
     } catch (err: any) {
-      console.warn("Could not update purchase status on backend:", err);
       toast(err.message || "Error updating purchase status", "error");
     }
   };
@@ -211,8 +210,8 @@ export default function PurchasesPage() {
         await fetchStats();
         toast(`Added supplier "${newSup}" successfully`, "success");
       }
-    } catch (err) {
-      console.warn("Could not add supplier to backend:", err);
+    } catch {
+      toast("Could not add supplier", "error");
     }
   };
 
@@ -249,8 +248,7 @@ export default function PurchasesPage() {
       const body = await res.json().catch(() => null);
       const message = Array.isArray(body?.message) ? body.message.join(" ") : body?.message;
       return typeof message === "string" && message ? message : "The purchase could not be created.";
-    } catch (err) {
-      console.warn("Could not create purchase on backend:", err);
+    } catch {
       return "Could not reach the server. Check your connection and try again.";
     }
   };

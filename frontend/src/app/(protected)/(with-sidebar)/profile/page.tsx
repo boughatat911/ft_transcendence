@@ -1,13 +1,31 @@
-'use client';
+"use client";
 
-import { AuthContext } from '@/contexts/AuthContext';
-import { useContext, useEffect, useState } from 'react';
-import Link from 'next/link';
-import { Settings, UserRound, Building2, Mail, Phone, MapPin, ShieldCheck, X } from 'lucide-react';
+import { AuthContext } from "@/contexts/AuthContext";
+import { useContext, useEffect, useState } from "react";
+import { useToast } from "@/components/ui/ToastProvider";
+import Link from "next/link";
+import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
+import {
+    Settings,
+    UserRound,
+    Building2,
+    Mail,
+    Phone,
+    MapPin,
+    ShieldCheck,
+    X,
+} from "lucide-react";
+import { Organization } from "@/types/profile";
 
-import { Organization } from '@/types/profile';
-
-function InfoItem({ label, value, icon: Icon }: { label: string; value?: string | null; icon: React.ElementType }) {
+function InfoItem({
+    label,
+    value,
+    icon: Icon,
+}: {
+    label: string;
+    value?: string | null;
+    icon: React.ElementType;
+}) {
     return (
         <div className="flex items-start gap-3">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
@@ -29,6 +47,7 @@ export default function Profile() {
     const [organization, setOrganization] = useState<Organization | null>(null);
     const [loading, setLoading] = useState(false);
     const [orgError, setOrgError] = useState(false);
+    const { toast } = useToast();
     const organizationId = user?.organization_id;
     const [showPhoto, setShowPhoto] = useState(false);
 
@@ -46,10 +65,13 @@ export default function Profile() {
 
                 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
-                const response = await fetch(`${apiUrl}/organization/${organizationId}`, {
-                    signal: controller.signal,
-                    credentials: 'include'
-                });
+                const response = await fetch(
+                    `${apiUrl}/organization/${organizationId}`,
+                    {
+                        signal: controller.signal,
+                        credentials: "include",
+                    }
+                );
 
                 if (!response.ok) {
                     throw new Error('Failed to fetch organization');
@@ -58,8 +80,11 @@ export default function Profile() {
                 const data = await response.json();
                 setOrganization(data);
             } catch (error) {
-                if (error instanceof Error && error.name !== 'AbortError') {
-                    console.error(error);
+                if (
+                    error instanceof Error &&
+                    error.name !== "AbortError"
+                ) {
+                    toast("Could not load organization info", "error");
                     setOrgError(true);
                 }
             } finally {
@@ -76,7 +101,10 @@ export default function Profile() {
 
     if (!user) {
         return (
-            <div className="flex min-h-60 items-center justify-center text-sm text-slate-500">Loading profile...</div>
+            <div className="flex min-h-60 items-center justify-center">
+                <BouncingDots className="w-16 text-indigo-600" />
+                <p className="mt-4 text-xs font-medium text-slate-400">Loading profile...</p>
+            </div>
         );
     }
 
