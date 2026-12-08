@@ -21,6 +21,7 @@ services:
   backend:
     volumes:
       - ./vault/tls/vault.crt:/vault-ca/vault.crt:ro
+      - vault-approle:/vault/approle:ro
     environment:
        - NODE_EXTRA_CA_CERTS=/vault-ca/vault.crt
     networks:
@@ -51,6 +52,7 @@ services:
       - ./vault/tls/vault.crt:/vault/tls/vault.crt:ro
       - ./vault/policies:/vault/policies:ro
       - ./vault/keys:/vault/keys
+      - vault-approle:/vault/approle 
     networks:
       - vault-net
     depends_on:
@@ -61,7 +63,7 @@ services:
 volumes:
   vault-data:
   vault-logs:
-
+  vault-approle:
 networks:
   vault-net:
     internal: true
