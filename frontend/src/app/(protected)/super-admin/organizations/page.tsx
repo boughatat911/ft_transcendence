@@ -13,6 +13,7 @@ import {
     Phone,
     CalendarDays,
     Users,
+    Eye,
 } from "lucide-react";
 import { useApiCall } from "@/lib/APICall";
 
@@ -244,6 +245,9 @@ export default function OrganizationsPage() {
                                 <th className="px-6 py-4 font-semibold">
                                     Created
                                 </th>
+                                <th className="px-6 py-4 font-semibold">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
 
@@ -292,11 +296,11 @@ export default function OrganizationsPage() {
                                 organizations.map((org) => (
                                     <tr
                                         key={org.id}
-                                        onClick={() =>
-                                            router.push(
-                                                `/super-admin/organizations/${org.id}`
-                                            )
-                                        }
+                                        // onClick={() =>
+                                        //     router.push(
+                                        //         `/super-admin/organizations/${org.id}`
+                                        //     )
+                                        // }
                                         className="hover:bg-[var(--accent)]/40 transition cursor-pointer"
                                     >
                                         {/* Organization */}
@@ -359,6 +363,19 @@ export default function OrganizationsPage() {
                                                 <CalendarDays size={15} />
                                                 {formatDate(org.createdAt)}
                                             </div>
+                                        </td>
+                                        {/* Actions */}
+                                        <td className="px-6 py-4">
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    router.push(`/super-admin/organizations/${org.id}`);
+                                                }}
+                                                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--primary)]"
+                                            >
+                                                <Eye size={14} />
+                                                View details
+                                            </button>
                                         </td>
                                     </tr>
                                 ))
