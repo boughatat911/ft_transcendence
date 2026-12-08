@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Logo from "@/components/logo/logo";
 import NavBar from "../landingPage/src/navBar";
-
+import { useApiCall } from "@/lib/APICall";
 const itr = Inter({ subsets: ["latin"] });
 
 const title =
@@ -62,7 +62,7 @@ export default function ContactPage() {
     const [loading, setLoading] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [error, setError] = useState("");
-
+    const apiCall = useApiCall();
     function handleChange(
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
     ) {
@@ -74,25 +74,44 @@ export default function ContactPage() {
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
+
         setError("");
         setSubmitted(false);
         setLoading(true);
 
         try {
-            // Connect this to your NestJS contact endpoint.
-            // Example:
-            // const response = await fetch("/api/contact", {
-            //     method: "POST",
-            //     headers: { "Content-Type": "application/json" },
-            //     body: JSON.stringify(form),
-            // });
-            //
-            // if (!response.ok) throw new Error("Failed to send message");
+            const response = await apiCall("/api/contact", {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(form),
+            });
 
-            throw new Error("Contact endpoint is not connected yet.");
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    Array.isArray(result.message)
+                        ? result.message.join(", ")
+                        : result.message || "Failed to send your message."
+                );
+            }
+
+            setSubmitted(true);
+
+            setForm({
+                name: "",
+                email: "",
+                subject: "",
+                message: "",
+            });
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Something went wrong."
+                err instanceof Error
+                    ? err.message
+                    : "Something went wrong. Please try again."
             );
         } finally {
             setLoading(false);

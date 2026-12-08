@@ -15,7 +15,7 @@ import { CloudinaryService } from './cloudinary/cloudinary.service.js';
 import type { Multer } from 'multer';
 import { archiveUser } from './archive-user.js';
 import { use } from 'passport';
-
+import { fileTypeFromBuffer } from 'file-type';
 
 @Injectable()
 export class UsersService {
@@ -60,8 +60,8 @@ export class UsersService {
         return this.authProvider.Login(loginDto);
     }
 
-    public async getcurrentUser(id: number){
-        const user = await this.usersRepository.findOne({ where: { id, removed_at: IsNull() }});
+    public async getcurrentUser(id: number) {
+        const user = await this.usersRepository.findOne({ where: { id, removed_at: IsNull() } });
         if (!user) throw new NotFoundException("user not found");
         return user;
     }
@@ -88,7 +88,7 @@ export class UsersService {
         return this.usersRepository.save(user);
     }
 
-    public async delete(id : number, payload: JWTpayloadtypes){
+    public async delete(id: number, payload: JWTpayloadtypes) {
         if (id !== payload.id) throw new ForbiddenException("you can only delete your own account");
         const user = await this.getcurrentUser(id);
         if (user.role === userType.ADMIN) throw new ForbiddenException("owner cannot delete their account here");
@@ -165,9 +165,20 @@ export class UsersService {
     // Lboghdady's avatar service
     async updateAvatar(userId: number, file: Express.Multer.File) {
         if (!file) {
-            throw new BadRequestException('Image is required');
+            throw new BadRequestException('Please upload an image');
         }
 
+        if (file.size > 5 * 1024 * 1024) {
+            throw new BadRequestException('Image must be smaller than 5MB');
+        }
+
+        const fileType = await fileTypeFromBuffer(file.buffer);
+
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+        if (!fileType || !allowedTypes.includes(fileType.mime)) {
+            throw new BadRequestException('Invalid image format');
+        }
         const user = await this.usersRepository.findOne({
             where: { id: userId },
         });
