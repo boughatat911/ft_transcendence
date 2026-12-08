@@ -169,6 +169,7 @@ export class UsersController {
             path: "/",
             maxAge: 1000 * 60 * 60 * 24,
         })
+        res.clearCookie('connect.sid')
 
         return res.redirect(
             `${process.env.FRONTEND_ORIGIN ?? "http://localhost:3000"}/dashboard`
