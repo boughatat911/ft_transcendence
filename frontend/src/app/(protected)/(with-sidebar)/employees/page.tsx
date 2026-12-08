@@ -7,6 +7,7 @@ import EmployeeTable from '@/components/employee/EmployeeTable';
 import PermissionTable from '@/components/employee/PermissionTable';
 import { AuthContext } from '@/contexts/AuthContext';
 import AccessDenied from '@/components/shared/AccessDenied';
+import RemoveOrgButton from '@/components/employee/RemoveOrgButton';
 
 // export const metadata: Metadata = {
 //   title: 'Employees — SellerFlow',
@@ -19,17 +20,17 @@ export default function EmployeesPage() {
   const { authUser, isLoggedIn, isAuthLoaded } = useContext(AuthContext);
   const isAdmin = authUser?.role === "admin";
 
-  console.log("Role:", authUser?.role);
-  console.log("Is admin:", isAdmin);
-  console.log("Is logged in:", isLoggedIn);
-  console.log("Auth loaded:", isAuthLoaded);
+  // console.log("Role:", authUser?.role);
+  // console.log("Is admin:", isAdmin);
+  // console.log("Is logged in:", isLoggedIn);
+  // console.log("Auth loaded:", isAuthLoaded);
 
 
   const [IsInvitationOpen, setIsInvitationOpen] = useState(false);
 
-  console.log("Current user:", authUser);
-  console.log("Current role:", authUser?.role);
-  console.log("Is admin:", isAdmin);
+  // console.log("Current user:", authUser);
+  // console.log("Current role:", authUser?.role);
+  // console.log("Is admin:", isAdmin);
 
   return (
     <div className="w-full min-w-0 space-y-6">
@@ -41,14 +42,18 @@ export default function EmployeesPage() {
          
          <div className="flex items-center gap-3">
         {isAdmin && (
-        <button
-          type="button"
-          onClick={() => setIsInvitationOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-[#5048E4] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4338CA]"
-        >
-          <span>+</span>
-          invite employee
-        </button>        
+          <div className="flex flex-wrap items-start gap-3">
+            <button
+              type="button"
+              onClick={() => setIsInvitationOpen(true)}
+              className="flex items-center gap-2 rounded-lg bg-[#5048E4] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4338CA]"
+            >
+              <span aria-hidden="true">+</span>
+              Invite employee
+            </button>
+
+            <RemoveOrgButton />
+          </div>
       )}
         </div>
 
