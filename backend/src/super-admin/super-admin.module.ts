@@ -11,6 +11,7 @@ import { Product } from '../product/entities/product.entity.js';
 import { Organization } from '../organization/entities/organization.entity.js';
 import { Sale } from '../sales/entities/sale.entity.js';
 import { SupportTicket } from '../help/entities/support-ticket.entity.js';
+import { HealthModule } from '../health/health.module.js';
 
 @Module({
     imports: [
@@ -21,6 +22,7 @@ import { SupportTicket } from '../help/entities/support-ticket.entity.js';
             Sale,
             SupportTicket,
         ]),
+        HealthModule,
     ],
     controllers: [SuperAdminController],
     providers: [

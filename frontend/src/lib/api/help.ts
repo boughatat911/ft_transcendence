@@ -6,6 +6,7 @@ export type SupportTicket = {
     subject: string;
     message: string;
     priority: 'normal' | 'high';
+    status: 'open' | 'approved';
     created_at: string;
 };
 
