@@ -191,9 +191,7 @@ export default function OtherProfilePage() {
         },
         {
             label: "Account created",
-            value: employee.createDat
-                ? new Date(employee.createDat).toLocaleDateString()
-                : null,
+            value: employee.createDat ? new Date(employee.createDat).toLocaleDateString() : null,
             icon: CalendarDays,
         },
         {
