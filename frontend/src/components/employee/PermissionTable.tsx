@@ -131,7 +131,6 @@ export default function PermissionTable() {
                 permission: currentPermission,
             };
 
-            // console.log("Data to save:", data);
 
             const response = await apiCall("/api/permissions", {
                 method: "PUT",
@@ -156,7 +155,6 @@ export default function PermissionTable() {
             setSaving(false);
         }
 
-        // console.log("permission to save:", data);
     }
 
     return (

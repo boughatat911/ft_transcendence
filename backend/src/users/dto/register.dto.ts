@@ -19,10 +19,4 @@ export class RegisterDto{
     @Length(2, 150)
     FullName : string
 
-
-    // @IsString()
-    // @IsNotEmpty()
-    // // @Length(5, 20)
-    // organization_name: string;
-
 } 

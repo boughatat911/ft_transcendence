@@ -7,7 +7,6 @@ import { Not, QueryFailedError, Repository } from 'typeorm';
 import { User } from '../users/user.Entity.js';
 import { NotFoundException } from '@nestjs/common';
 import { userType } from '../utils/enums.js';
-import { use } from 'passport';
 
 @Injectable()
 export class OrganizationService {

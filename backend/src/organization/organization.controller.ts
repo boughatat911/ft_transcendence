@@ -5,7 +5,6 @@ import { UpdateOrganizationDto } from './dto/update-organization.dto.js';
 import { AuthGuard } from '../users/Guards/auth.guards.js';
 import { CurrentUser } from '../users/Decorator/current-user.decorator.js';
 import type { JWTpayloadtypes } from '../utils/types.js';
-import { UsersService } from '../users/users.service.js';
 
 
 @Controller('organization')
