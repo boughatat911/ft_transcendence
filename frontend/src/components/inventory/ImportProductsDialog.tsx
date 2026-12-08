@@ -83,8 +83,9 @@ export default function ImportProductsDialog({
         <InventoryDialog title="Import products" busy={busy} onClose={onClose}>
             <div className="space-y-4">
                 <p className="text-sm text-slate-500">
-                    Choose a JSON or CSV file. Maximum 2 MB and 500 products. This creates new products. Categories must
-                    already exist. Preview does not save products.
+                    Choose a JSON or CSV file. Maximum 2 MB and 500 products. This creates new products.
+                    Category and description are optional. Missing categories will be created when you confirm.
+                    If VAT is omitted, 20% is used. Preview does not save products.
                 </p>
 
                 <label className="block text-sm font-medium">
@@ -131,7 +132,18 @@ export default function ImportProductsDialog({
                                     <p className="text-sm text-slate-500">
                                         Purchase: {row.purchase_price} MAD
                                         {' · '}Selling: {row.selling_price} MAD
+                                        {' · '}VAT: {row.vat_rate}%
                                     </p>
+                                    {row.categoryWillBeCreated && (
+                                        <p className="break-words text-sm text-indigo-700">
+                                            New category will be created: {row.category}
+                                        </p>
+                                    )}
+                                    {row.description && (
+                                        <p className="whitespace-pre-wrap break-words text-sm text-slate-500">
+                                            Description: {row.description}
+                                        </p>
+                                    )}
                                     {row.errors.map((message, index) => (
                                         <p key={index} className="break-words text-sm text-red-600">
                                             {message}

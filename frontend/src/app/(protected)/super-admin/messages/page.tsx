@@ -162,7 +162,6 @@ export default function MessagesPage() {
                 </button>
             </div>
 
-            {/* Table */}
             <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
                 {loading ? (
                     <div className="flex justify-center items-center py-16 text-[var(--muted-foreground)]">
@@ -321,7 +320,7 @@ export default function MessagesPage() {
 
                             <div>
                                 <p className="text-xs text-[var(--muted-foreground)]">Message</p>
-                                <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-[var(--foreground)]">
+                                <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-[var(--foreground)] break-all">
                                     {selectedMessage.message}
                                 </p>
                             </div>

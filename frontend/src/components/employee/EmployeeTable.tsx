@@ -69,6 +69,7 @@ export default function EmployeeTable() {
   }
 
   async function removeEmployee(employeeId: number) {
+
     setDeletingId(employeeId);
 
     try {
