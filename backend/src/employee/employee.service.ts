@@ -1,4 +1,11 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InviteEmployeeDto } from './dto/invite-employee.dto.js';
 import { AcceptInvitationDto } from './dto/accept-invitation.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -9,54 +16,55 @@ import { userType } from '../utils/enums.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { MailService } from '../mail/mail.service.js';
-import * as bcrypt from 'bcrypt'
+import * as bcrypt from 'bcrypt';
 import { GoogleUser } from '../users/auth.provider.js';
 import { archiveUser } from '../users/archive-user.js';
 
 @Injectable()
 export class EmployeeService {
-
   constructor(
-    @InjectRepository(invitation) private readonly invitationRepository: Repository<invitation>,
+    @InjectRepository(invitation)
+    private readonly invitationRepository: Repository<invitation>,
 
     @InjectRepository(User) private readonly userRepository: Repository<User>,
     private readonly config: ConfigService,
     private readonly mailService: MailService,
-    private readonly dataSource: DataSource
-  ) { }
+    private readonly dataSource: DataSource,
+  ) {}
 
   async inviteEmployee(dto: InviteEmployeeDto, ownerId: number) {
-
     const owner = await this.userRepository.findOne({ where: { id: ownerId } });
     if (!owner) {
-      throw new NotFoundException("user Not found");
+      throw new NotFoundException('user Not found');
     }
 
     if (owner.role !== userType.ADMIN) {
-      throw new ForbiddenException("only organization onwers can invite employee ");
+      throw new ForbiddenException(
+        'only organization onwers can invite employee ',
+      );
     }
 
     if (!owner.isAccountVerified) {
-      throw new ForbiddenException("please verify your account");
+      throw new ForbiddenException('please verify your account');
     }
 
     if (!owner.organization_id) {
-      throw new BadRequestException("please create your organization first");
+      throw new BadRequestException('please create your organization first');
     }
 
     const email = dto.email.trim().toLocaleLowerCase();
 
     const existUser = await this.userRepository.findOne({ where: { email } });
     if (existUser) {
-      throw new BadRequestException("an account with this email already exist");
+      throw new BadRequestException('an account with this email already exist');
     }
 
     if (dto.role === userType.ADMIN) {
-      throw new BadRequestException("you cannot invite another owner");
+      throw new BadRequestException('you cannot invite another owner');
     }
 
     const token = randomBytes(32).toString('hex');
-    const tokenHach = createHash("sha256").update(token).digest("hex");
+    const tokenHach = createHash('sha256').update(token).digest('hex');
 
     const expireDate = new Date(Date.now() + 48 * 60 * 60 * 1000);
 
@@ -66,23 +74,22 @@ export class EmployeeService {
       organization_id: owner.organization_id,
       token: tokenHach,
       DateExperation: expireDate,
-    })
+    });
 
     await this.invitationRepository.save(invitation);
-    const invitationLink = `${this.config.get<string>("CLIENT_DOMAIN")}/accept-invitation?token=${token}`;
+    const invitationLink = `${this.config.get<string>('CLIENT_DOMAIN')}/accept-invitation?token=${token}`;
 
     await this.mailService.sendInvitationtemplate(email, invitationLink);
 
-    return { message: "Employee invitations sent successfully" };
+    return { message: 'Employee invitations sent successfully' };
   }
 
   async accepteInvitation(dto: AcceptInvitationDto) {
-
-    const tokenHach = createHash("sha256").update(dto.token).digest("hex");
+    const tokenHach = createHash('sha256').update(dto.token).digest('hex');
 
     const fullName = dto.fullName.trim();
     if (!fullName) {
-      throw new BadRequestException("Full name is required");
+      throw new BadRequestException('Full name is required');
     }
 
     const hashPassword = await bcrypt.hash(dto.password, 12);
@@ -91,28 +98,34 @@ export class EmployeeService {
       const invitationRepo = manager.getRepository(invitation);
       const userRepo = manager.getRepository(User);
 
-      const employeeInvitation = await invitationRepo.
-        createQueryBuilder("inv").setLock("pessimistic_write").where("inv.token = :token", {
+      const employeeInvitation = await invitationRepo
+        .createQueryBuilder('inv')
+        .setLock('pessimistic_write')
+        .where('inv.token = :token', {
           token: tokenHach,
         })
         .getOne();
 
       if (!employeeInvitation) {
-        throw new BadRequestException("invalid invitation link");
+        throw new BadRequestException('invalid invitation link');
       }
 
       if (employeeInvitation.acceptedAt !== null) {
-        throw new BadRequestException("this invitation has already accepted");
+        throw new BadRequestException('this invitation has already accepted');
       }
 
       if (employeeInvitation.DateExperation.getTime() <= Date.now()) {
-        throw new BadRequestException("this invitation has expired");
+        throw new BadRequestException('this invitation has expired');
       }
 
-      const existUser = await userRepo.findOne({ where: { email: employeeInvitation.email } });
+      const existUser = await userRepo.findOne({
+        where: { email: employeeInvitation.email },
+      });
 
       if (existUser) {
-        throw new BadRequestException("an account with this user already exist");
+        throw new BadRequestException(
+          'an account with this user already exist',
+        );
       }
 
       const employee = userRepo.create({
@@ -122,7 +135,6 @@ export class EmployeeService {
 
         role: employeeInvitation.role,
         organization_id: employeeInvitation.organization_id,
-
 
         isAccountVerified: true,
         verificationToken: null,
@@ -134,35 +146,33 @@ export class EmployeeService {
 
       await invitationRepo.save(employeeInvitation);
 
-      return { message: "invitation accepted successfully, please sign in" };
+      return { message: 'invitation accepted successfully, please sign in' };
     });
   }
 
   async getEmployees(ownerId: number) {
+    console.log('Fetching employees for owner ID:', ownerId);
+    0;
     const owner = await this.userRepository.findOne({ where: { id: ownerId } });
     if (!owner) {
-      throw new UnauthorizedException("User not found");
+      throw new UnauthorizedException('User not found');
     }
 
     if (!owner.organization_id) {
-      throw new ForbiddenException("you must belong to an organization");
+      throw new ForbiddenException('you must belong to an organization');
     }
 
     // console.log("Organization ID:", owner.organization_id);
 
     const employee = await this.userRepository.find({
-      where: { organization_id: owner.organization_id },
+      where: { organization_id: owner.organization_id, removed_at: IsNull() },
       select: {
         id: true,
         FullName: true,
         email: true,
-        password: true,
-        googleId: true,
         phoneNumber: true,
         role: true,
         isAccountVerified: true,
-        verificationToken: true,
-        resetPasswordToken: true,
         organization_id: true,
         lastseen: true,
         createDat: true,
@@ -171,8 +181,8 @@ export class EmployeeService {
         profile_picture_public_id: true,
       },
       order: {
-        createDat: "ASC"
-      }
+        createDat: 'ASC',
+      },
     });
 
     const now = Date.now();
@@ -181,91 +191,97 @@ export class EmployeeService {
       ...employee,
 
       isOnline:
-        employee.lastseen !== null && now - employee.lastseen.getTime() < onlineTreshold,
-    }))
+        employee.lastseen !== null &&
+        now - employee.lastseen.getTime() < onlineTreshold,
+    }));
 
     // return employee;
   }
 
   async validateInvitation(token: string) {
-    const tokenHash = createHash("sha256").update(token).digest("hex");
+    const tokenHash = createHash('sha256').update(token).digest('hex');
 
     const employeeInvitation = await this.invitationRepository.findOne({
-      where: { token: tokenHash }
-    })
+      where: { token: tokenHash },
+    });
 
     if (!employeeInvitation) {
-      throw new BadRequestException("invalid invitation link");
+      throw new BadRequestException('invalid invitation link');
     }
 
     if (employeeInvitation.acceptedAt !== null) {
-      throw new BadRequestException("the invitation has already been accepted");
+      throw new BadRequestException('the invitation has already been accepted');
     }
 
     if (employeeInvitation.DateExperation.getTime() <= Date.now()) {
-      throw new BadRequestException("this invitation has expired");
+      throw new BadRequestException('this invitation has expired');
     }
 
     if (!employeeInvitation.email) {
-      throw new BadRequestException("invalid invitation email");
+      throw new BadRequestException('invalid invitation email');
     }
 
     return employeeInvitation;
-
   }
 
-
-  async acceptGoogleInvitation(googleUser: GoogleUser, invitationId: number): Promise<User> {
-
+  async acceptGoogleInvitation(
+    googleUser: GoogleUser,
+    invitationId: number,
+  ): Promise<User> {
     const fullName = googleUser.fullName.trim();
 
     if (!fullName) {
-      throw new BadRequestException("Full name is required");
+      throw new BadRequestException('Full name is required');
     }
 
     const email = googleUser.email.trim().toLocaleLowerCase();
 
     return this.dataSource.transaction(async (manager) => {
-
       const invitationRepo = manager.getRepository(invitation);
 
       const employeeInvitation = await invitationRepo
-        .createQueryBuilder("inv")
-        .setLock("pessimistic_write")
-        .where("inv.id = :id", {
+        .createQueryBuilder('inv')
+        .setLock('pessimistic_write')
+        .where('inv.id = :id', {
           id: invitationId,
         })
         .getOne();
 
       if (!employeeInvitation) {
-        throw new BadRequestException("Invalid invitation");
+        throw new BadRequestException('Invalid invitation');
       }
 
       if (employeeInvitation.acceptedAt !== null) {
-        throw new BadRequestException("this invitation had already been accepted");
+        throw new BadRequestException(
+          'this invitation had already been accepted',
+        );
       }
 
       if (employeeInvitation.DateExperation.getTime() <= Date.now()) {
-        throw new BadRequestException("this invitation had expired");
+        throw new BadRequestException('this invitation had expired');
       }
 
-      if (!employeeInvitation.email || employeeInvitation.email.trim().toLocaleLowerCase() !== email) {
-        throw new ForbiddenException("google email does not match the invitation email");
+      if (
+        !employeeInvitation.email ||
+        employeeInvitation.email.trim().toLocaleLowerCase() !== email
+      ) {
+        throw new ForbiddenException(
+          'google email does not match the invitation email',
+        );
       }
 
       if (employeeInvitation.role === userType.ADMIN) {
-        throw new ForbiddenException("Invalid invitation role");
+        throw new ForbiddenException('Invalid invitation role');
       }
 
       const existUser = await this.userRepository.findOne({
-        where: [
-          { email },
-          { googleId: googleUser.googleId },
-        ]
+        where: [{ email }, { googleId: googleUser.googleId }],
       });
 
       if (existUser) {
-        throw new ConflictException("an account with this edentity already exists");
+        throw new ConflictException(
+          'an account with this edentity already exists',
+        );
       }
 
       const employee = this.userRepository.create({
@@ -278,15 +294,15 @@ export class EmployeeService {
 
         isAccountVerified: true,
         verificationToken: null,
-      })
+      });
 
       const savedEmployee = await this.userRepository.save(employee);
 
-      employeeInvitation.acceptedAt = new Date;
+      employeeInvitation.acceptedAt = new Date();
       await invitationRepo.save(employeeInvitation);
 
       return savedEmployee;
-    })
+    });
   }
 
   findOne(id: number) {
@@ -298,48 +314,49 @@ export class EmployeeService {
   }
 
   async removeEmployee(ownerId: number, employeeId: number) {
-
     const owner = await this.userRepository.findOne({
-      where: { id: ownerId }
-    })
+      where: { id: ownerId },
+    });
 
     if (!owner) {
-      throw new UnauthorizedException("user not found");
+      throw new UnauthorizedException('user not found');
     }
 
     if (owner.role !== userType.ADMIN) {
-      throw new ForbiddenException("Only owner can remove am employee");
+      throw new ForbiddenException('Only owner can remove am employee');
     }
 
     if (!owner.organization_id) {
-      throw new ForbiddenException("organization not found");
+      throw new ForbiddenException('organization not found');
     }
 
     if (ownerId === employeeId) {
-      throw new BadRequestException("you cannot remove your own account");
+      throw new BadRequestException('you cannot remove your own account');
     }
 
     const employee = await this.userRepository.findOne({
       where: {
         id: employeeId,
-        organization_id: owner.organization_id
-      }
-    })
+        organization_id: owner.organization_id,
+        removed_at: IsNull(),
+      },
+    });
 
     if (!employee) {
-      throw new NotFoundException("employee not found");
+      throw new NotFoundException('employee not found');
     }
 
     if (employee.role === userType.ADMIN) {
-      throw new ForbiddenException("you cannot remove an owner account");
+      throw new ForbiddenException('you cannot remove an owner account');
     }
 
     // await this.userRepository.remove(employee);
-    await this.dataSource.transaction((manager) => archiveUser(manager, employee));
-
+    await this.dataSource.transaction((manager) =>
+      archiveUser(manager, employee),
+    );
 
     return {
-      message: "employee remove successfully",
+      message: 'employee remove successfully',
       employeeId: employeeId,
     };
   }

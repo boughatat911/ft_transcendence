@@ -19,6 +19,8 @@ export default function InviteEmployeeModal({
     const [role, setRole] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+
+
     const apiCall = useApiCall();
     if (!isOpen) return null;
 

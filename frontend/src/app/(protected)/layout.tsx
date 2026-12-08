@@ -17,7 +17,7 @@ export default function ProtectedPageLayout({
 
   const router = useRouter();
   const pathname = usePathname();
-
+  const isCreatePasswordPage = pathname === "/create-password";
   const isCreateOrgPage = pathname === "/create-org";
   const isSuperAdmin = authUser?.role === "super_admin";
   const isSuperAdminPage = pathname.startsWith("/super-admin");
@@ -42,7 +42,12 @@ export default function ProtectedPageLayout({
       return;
     }
 
-    if (!isSuperAdmin && hasOrg === false && !isCreateOrgPage) {
+    if (
+      !isSuperAdmin &&
+      hasOrg === false &&
+      !isCreateOrgPage &&
+      !isCreatePasswordPage
+    ) {
       router.replace("/create-org");
       return;
     }
@@ -60,7 +65,9 @@ export default function ProtectedPageLayout({
           method: "POST",
           credentials: "include",
         });
-      } catch (error) {}
+      } catch (error) {
+        console.error("Heartbeat failed", error);
+      }
     }
 
     // Super Admin doesn't need the employee heartbeat.
@@ -89,7 +96,12 @@ export default function ProtectedPageLayout({
 
   if (!isSuperAdmin && isSuperAdminPage) return null;
 
-  if (!isSuperAdmin && hasOrg === false && !isCreateOrgPage) return null;
+  if (
+    !isSuperAdmin &&
+    hasOrg === false &&
+    !isCreateOrgPage &&
+    !isCreatePasswordPage
+  ) return null;
 
   if (!isSuperAdmin && hasOrg === true && isCreateOrgPage) return null;
 
