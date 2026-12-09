@@ -10,7 +10,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react'
 
 export const AuthContext = createContext<any | null>(null);
 
-export function AuthProvider({ children } : { children: React.ReactNode }) {
+export function AuthProvider({ children }: { children: React.ReactNode }) {
     const apiCall = useApiCall();
 
     const [isAuthLoaded, setIsAuthLoaded] = useState(false);
@@ -47,63 +47,66 @@ export function AuthProvider({ children } : { children: React.ReactNode }) {
     }
 
     useEffect(() => {
+        let cancelled = false;
 
         async function getCurrentUser() {
-            setIsAuthLoaded(false)
+            try {
+                const res = await apiCall("/api/users/auth/current-user", {
+                    method: "GET",
+                    credentials: "include",
+                });
 
-            const res = await apiCall("/api/users/auth/current-user", {
-                method: "GET",
-                credentials: "include"
-            })
-            
-            if (!res.ok) {
-                setAuthUser(null)
-                setIsLoggedIn(false)
-                setHasOrg(null)
-            } else {
-                const currentUser = await res.json()
-                setAuthUser(currentUser);
-                setIsLoggedIn(true)
-                if (currentUser.organization_id === null) {
-                    setHasOrg(false)
+                if (cancelled) return;
+
+                if (!res.ok) {
+                    setAuthUser(null);
+                    setIsLoggedIn(false);
+                    setHasOrg(null);
                 } else {
-                    setHasOrg(true)
+                    const body = await res.text();
+
+                    if (cancelled) return;
+
+                    const currentUser = body.trim() ? JSON.parse(body) : null;
+
+                    if (!currentUser) {
+                        setAuthUser(null);
+                        setIsLoggedIn(false);
+                        setHasOrg(null);
+                    } else {
+                        setAuthUser(currentUser);
+                        setIsLoggedIn(true);
+                        setHasOrg(currentUser.organization_id !== null);
+                    }
+                }
+
+                setIsAuthLoaded(true);
+            } catch (error) {
+                if (cancelled) return;
+
+                console.error("Authentication check failed:", error);
+                setAuthUser(null);
+                setIsLoggedIn(false);
+                setHasOrg(null);
+            } finally {
+                if (!cancelled) {
+                    setIsAuthLoaded(true);
                 }
             }
-
-            setIsAuthLoaded(true)
         }
 
-        getCurrentUser()
+        getCurrentUser();
 
-        // const localStorageAuth = localStorage.getItem("authContext")
-        // if (!localStorageAuth) {
-        //     setIsAuthLoaded(true)
-        //     return ;
-        // }
-
-        // const authCtx = JSON.parse(localStorageAuth);
-
-        // setIsLoggedIn(authCtx.isLoggedIn)
-        // setAuthUser(authCtx.authUser)
-
-        // // console.log("authCtx.authUser.organization_id", authCtx.authUser.organization_id)
-        // if (authCtx.authUser.organization_id === null) {
-        //     // console.log("setting has org to false")
-        //     setHasOrg(false)
-        // } else {
-        //     // console.log("setting has org to true")
-        //     setHasOrg(true)
-        // }
-
-        // setIsAuthLoaded(true)
-    }, [])
+        return () => {
+            cancelled = true;
+        };
+    }, [apiCall]);
 
     // useEffect(() => {
     //     // console.log("== useEffect setHasOrg in AuthContext ==")
     //     if (!isAuthLoaded)
     //         return ;
-        
+
     //     if (isLoggedIn && authUser.organization_id != null) {
     //         setHasOrg(true)
     //     } else {
@@ -120,7 +123,7 @@ export function AuthProvider({ children } : { children: React.ReactNode }) {
 
     return (
         <AuthContext.Provider value={values}>
-            { children }
+            {children}
         </AuthContext.Provider>
     )
 }

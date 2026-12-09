@@ -31,3 +31,9 @@ export type ExpenseCategoryOverview = {
     amount: number;
     count: number;
 };
+
+export enum InviteableEmployeeRole {
+    MANAGER = 'manager',
+    CASHIER = 'cashier',
+    ACCOUNTANT = "accountant",
+}

@@ -19,6 +19,7 @@ export default function InviteEmployeeModal({
     const [role, setRole] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [success, setSuccess] = useState("");
 
 
     const apiCall = useApiCall();
@@ -65,7 +66,7 @@ export default function InviteEmployeeModal({
 
             setEmail("");
             setRole("");
-            onClose();
+            setSuccess(`Invitation successfully sent to ${email.trim()}!`);
 
         } catch (err) {
             setError(err instanceof Error ?
@@ -73,7 +74,15 @@ export default function InviteEmployeeModal({
             );
         } finally {
             setLoading(false);
+
         }
+    }
+    function handleClose() {
+        setSuccess("");
+        setError("");
+        setEmail("");
+        setRole("");
+        onClose();
     }
     return (
         <div
@@ -116,77 +125,102 @@ export default function InviteEmployeeModal({
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-                    <div>
-                        <label
-                            htmlFor="inviteEmail"
-                            className="mb-2 block text-sm font-medium text-slate-700"
-                        >
-                            Email address
-                        </label>
+                {success ? (
+                    <div className="mt-8 flex flex-col items-center text-center">
+                        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
+                            <span className="text-3xl text-green-600">✓</span>
+                        </div>
 
-                        <input
-                            id="inviteEmail"
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="employee@example.com"
-                            autoComplete="email"
-                            className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-[#141827] outline-none focus:border-[#5048E4] focus:ring-2 focus:ring-indigo-100"
-                            required
-                        />
-                    </div>
+                        <h3 className="mt-4 text-lg font-bold text-[#141827]">
+                            Invitation sent!
+                        </h3>
 
-                    <div>
-                        <label
-                            htmlFor="inviteRole"
-                            className="mb-2 block text-sm font-medium text-slate-700"
-                        >
-                            Role
-                        </label>
-
-                        <select
-                            id="inviteRole"
-                            value={role}
-                            onChange={(e) => setRole(e.target.value)}
-                            className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-[#141827] outline-none focus:border-[#5048E4] focus:ring-2 focus:ring-indigo-100"
-                            required
-                        >
-                            <option value="">Select a role </option>
-                            <option value="manager">manager</option>
-                            <option value="cachier">cachier</option>
-                            <option value="accountant">accountant</option>
-                            {/* <option value="SELLER">admin</option> */}
-                        </select>
-                    </div>
-
-                    {error && (
-                        <p
-                            role="alert"
-                            className="rounded-lg bg-red-50 p-3 text-sm text-red-600"
-                        >
-                            {error}
+                        <p className="mt-2 text-sm text-slate-500">
+                            {success}
                         </p>
-                    )}
 
-                    <div className="flex justify-end gap-3 pt-2">
                         <button
                             type="button"
-                            onClick={onClose}
-                            className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                            onClick={handleClose}
+                            className="mt-6 w-full rounded-lg bg-[#5048E4] px-4 py-3 text-sm font-semibold text-white hover:bg-[#4338CA]"
                         >
-                            Cancel
-                        </button>
-
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="rounded-lg bg-[#5048E4] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4338CA]"
-                        >
-                            {loading ? "Sending..." : "Send invitation"}
+                            Done
                         </button>
                     </div>
-                </form>
+                ) : (
+                    <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+                        <div>
+                            <label
+                                htmlFor="inviteEmail"
+                                className="mb-2 block text-sm font-medium text-slate-700"
+                            >
+                                Email address
+                            </label>
+
+                            <input
+                                id="inviteEmail"
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                placeholder="employee@example.com"
+                                autoComplete="email"
+                                className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-[#141827] outline-none focus:border-[#5048E4] focus:ring-2 focus:ring-indigo-100"
+                                required
+                            />
+                        </div>
+
+                        <div>
+                            <label
+                                htmlFor="inviteRole"
+                                className="mb-2 block text-sm font-medium text-slate-700"
+                            >
+                                Role
+                            </label>
+
+                            <select
+                                id="inviteRole"
+                                value={role}
+                                onChange={(e) => setRole(e.target.value)}
+                                className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-[#141827] outline-none focus:border-[#5048E4] focus:ring-2 focus:ring-indigo-100"
+                                required
+                            >
+                                <option value="">Select a role </option>
+                                <option value="manager">manager</option>
+                                <option value="cachier">cachier</option>
+                                <option value="accountant">accountant</option>
+                                {/* <option value="SELLER">admin</option> */}
+                            </select>
+                        </div>
+
+                        {error && (
+                            <p
+                                role="alert"
+                                className="rounded-lg bg-red-50 p-3 text-sm text-red-600"
+                            >
+                                {error}
+                            </p>
+                        )}
+
+                        <div className="flex justify-end gap-3 pt-2">
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="rounded-lg bg-[#5048E4] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4338CA]"
+                            >
+                                {loading ? "Sending..." : "Send invitation"}
+                            </button>
+                        </div>
+                    </form>
+                )}
+
             </div>
         </div>
     );
