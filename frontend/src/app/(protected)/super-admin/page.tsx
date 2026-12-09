@@ -168,7 +168,7 @@ export default function SuperAdminOverviewPage() {
                         <h2 className="text-2xl font-bold text-[var(--foreground)] mt-1">
                             {loading
                                 ? "Loading..."
-                                : `${formatNumber(stats?.revenue ?? 0)} MAD`}
+                                : `${formatNumber(stats?.totalRevenue ?? 0)} MAD`}
                         </h2>
                     </div>
                 </div>
