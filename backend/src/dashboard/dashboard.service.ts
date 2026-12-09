@@ -11,6 +11,7 @@ import { statSync } from 'fs';
 import { Product } from '../product/entities/product.entity.js';
 import { SaleItem } from '../sales/entities/sale-item.entity.js';
 import { Inventory } from '../inventory/entities/inventory.entity.js';
+import { ExpenseCategoryOverview, SaleTyppe } from '../utils/types.js';
 
 export type stockT = {
   id: number;
@@ -50,22 +51,34 @@ export class DashboardService {
     const sales = await this.getSalesStats(value, id);
     // const orders = await this.getOrdersStats(value);
     // const expenses = await this.getExpensesStats(value);
-    const productsStock = await this.getLowStock(id);
+    const productsStock = await this.getLowStock(Number(orgId));
     const totalProfit = await this.getProfit(Number(orgId));
     const chartData = await this.getProfitChart(Number(orgId), value);
     const totalProduct = await this.getTotalProducts(Number(orgId), value);
     const bestSellingProducts = await this.getBestSellingProduct(Number(orgId));
+    const expensesOverview = await this.getExpensesOverview(
+      Number(orgId),
+      value,
+    );
+
+    const expensesByCategory = await this.getExpensesByCategory(
+      Number(orgId),
+      value,
+    );
+
 
 
     return {
-      "value": value,
-      "sales": sales,
-      "lowStock": productsStock,
-      "totalProfit": totalProfit,
-      "profitchart": chartData,
-      "totalProducts": totalProduct,
-      "bestSellingProducts": bestSellingProducts,
-      "salesTransactions": await this.salesRepo
+      value: value,
+      sales: sales,
+      lowStock: productsStock,
+      totalProfit: totalProfit,
+      profitchart: chartData,
+      totalProducts: totalProduct,
+      bestSellingProducts: bestSellingProducts,
+      expensesOverview: expensesOverview,
+      expensesByCategory: expensesByCategory,
+      salesTransactions: await this.salesRepo
         .createQueryBuilder('sales')
         .where('sales.organization_id = :orgId', { orgId: Number(orgId) })
         .andWhere('sales.status = :status', { status: 'paid' })
@@ -94,16 +107,16 @@ export class DashboardService {
 
 
 
-  private async getLowStock(organizationId: string) {
-
+  private async getLowStock(organizationId: number) {
     const result = await this.productRepo
       .createQueryBuilder('product')
       .innerJoin('product.inventory', 'inventory')
       .where('inventory.organization_id = :organizationId', {
-        organizationId: Number(organizationId),
+        organizationId,
       })
       .andWhere('product.stock_quantity <= product.minimum_stock')
       .getMany();
+
     return {
       total: result.length,
       array: result,
@@ -161,6 +174,17 @@ export class DashboardService {
     `,
       [organizationId, days],
     );
+  }
+
+  private getPeriodDays(stats: string): number {
+    const periods: Record<string, number> = {
+      week: 7,
+      month: 30,
+      "3-months": 90,
+      year: 365,
+    };
+
+    return periods[stats] ?? 7;
   }
 
   async getBestSellingProduct(orgId: number) {
@@ -234,11 +258,112 @@ export class DashboardService {
     };
   }
 
-  // private async getOrdersStats(params:string) {
 
-  // }
 
-  // private async getExpensesStats(params: string, id : string) {
-  //   const resault = await this.expenseRepo.createQueryBuilder('expenses').select('')
-  // }
+  async getRecentSales(organizationId: number, limit = 5) {
+    const sales = await this.dataSource.query(
+      `
+    SELECT
+      s.id,
+      s.order_number AS "orderNumber",
+      COALESCE(
+        NULLIF(BTRIM(s.customer_name_cache), ''),
+        c.name,
+        'Guest'
+      ) AS "customerName",
+      s.created_at AS date,
+      s.total AS total,
+      s.status AS status,
+      s.payment_method AS "paymentMethod"
+    FROM sales s
+    LEFT JOIN customers c
+      ON c.id = s.customer_id
+    WHERE s.organization_id = $1
+    ORDER BY s.created_at DESC, s.id DESC
+    LIMIT $2
+    `,
+      [organizationId, limit],
+    );
+
+    return sales.map((sale: SaleTyppe) => ({
+      ...sale,
+      total: Number(sale.total),
+    }));
+  }
+
+  private async getExpensesOverview(
+    organizationId: number,
+    period: string,
+  ) {
+    const days = this.getPeriodDays(period);
+    console.log("Expenses overview:", {
+      organizationId,
+      period,
+      days,
+    });
+
+    const result = await this.dataSource.query(
+      `
+        SELECT
+            COALESCE(SUM(cost_amount), 0) AS "totalExpenses",
+
+            COALESCE(
+                SUM(cost_amount) FILTER (
+                    WHERE payment_status = 'paid'
+                ), 0
+            ) AS "paidExpenses",
+
+            COALESCE(
+                SUM(cost_amount) FILTER (
+                    WHERE payment_status = 'unpaid'
+                ), 0
+            ) AS "unpaidExpenses",
+
+            COUNT(*) AS "expenseCount"
+
+        FROM expenses
+        WHERE organization_id = $1
+          AND date >= CURRENT_DATE - ($2::int - 1)
+          AND date <= CURRENT_DATE
+        `,
+      [organizationId, days],
+    );
+
+    return {
+      totalExpenses: Number(result[0].totalExpenses),
+      paidExpenses: Number(result[0].paidExpenses),
+      unpaidExpenses: Number(result[0].unpaidExpenses),
+      expenseCount: Number(result[0].expenseCount),
+    };
+  }
+
+  private async getExpensesByCategory(
+    organizationId: number,
+    period: string,
+  ): Promise<ExpenseCategoryOverview[]> {
+    const days = this.getPeriodDays(period);
+
+    const result = await this.dataSource.query(
+      `
+        SELECT
+            category_name AS "categoryName",
+            COALESCE(SUM(cost_amount), 0) AS amount,
+            COUNT(*) AS count
+        FROM expenses
+        WHERE organization_id = $1
+          AND date >= CURRENT_DATE - ($2::int - 1)
+          AND date <= CURRENT_DATE
+        GROUP BY category_name
+        ORDER BY SUM(cost_amount) DESC
+        `,
+      [organizationId, days],
+    );
+
+    return result.map((item: ExpenseCategoryOverview) => ({
+      categoryName: item.categoryName,
+      amount: Number(item.amount),
+      count: Number(item.count),
+    }));
+  }
+
 }
