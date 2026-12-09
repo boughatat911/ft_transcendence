@@ -14,7 +14,6 @@ export class RecentActivitiesController {
 
   @Get()
   findRecent(@CurrentUser() payload: JWTpayloadtypes) {
-    console.log('Payload received in findRecent:', payload);
     return this.recentActivitiesService.findRecent(payload.id);
   }
 }
