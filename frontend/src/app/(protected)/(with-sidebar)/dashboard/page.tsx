@@ -2,6 +2,8 @@
 
 import { Inter } from "next/font/google";
 import { useContext, useEffect, useState } from "react";
+import { useToast } from "@/components/ui/ToastProvider";
+import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import { Package, PackageCheck, PackagePlus, PackageQuestionMark, UserRound } from "lucide-react";
 import StatisticCard from "@/components/sales/StatisticCard";
 
@@ -89,21 +91,27 @@ export default function DashboardPage() {
   const apiCall = useApiCall();
   const [actvity, setActivity] = useState({} as Activity[]);
   const [refresh, setRefresh] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function getActivity() {
-      const response = await apiCall(
-        "http://localhost:5000/recent-activities",
-        {
-          method: "GET",
-          credentials: "include",
-          headers: {
-            "Content-type": "application/json",
+      try {
+        const response = await apiCall(
+          "http://localhost:5000/recent-activities",
+          {
+            method: "GET",
+            credentials: "include",
+            headers: {
+              "Content-type": "application/json",
+            },
           },
-        },
-      );
-      const activities: Activity[] = await response.json();
-      setActivity(activities);
+        );
+        const activities: Activity[] = await response.json();
+        setActivity(activities);
+      } catch {
+      } finally {
+        setLoading(false);
+      }
       setRefresh(false);
     }
     getActivity();
@@ -116,6 +124,7 @@ export default function DashboardPage() {
 
   // console.log("activity ", actvity);
   const [data, setData] = useState(d1);
+  const { toast } = useToast();
 
   const cont = useContext(AuthContext);
   const user = cont?.authUser;
@@ -132,8 +141,10 @@ export default function DashboardPage() {
 
         const extracted: Data = await response.json();
         setData(extracted);
-      } catch (error) {
-        console.error(error);
+      } catch {
+        toast("Could not load dashboard data", "error");
+      } finally {
+        setLoading(false);
       }
     }
     getData();
@@ -156,10 +167,13 @@ export default function DashboardPage() {
   // minimum_stock: number;
   console.log(user);
   const lowStockProducts = [{ id: -1, name: "Product's Name", stock_quantity: 0, minimum_stock: 0 }, ...data.lowStock.array];
-  if (user.role !== "admin") {
+  if (loading) {
     return (
-      <AccessDenied />
-    )
+      <div className="flex min-h-[220px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-12 shadow-card">
+        <BouncingDots className="w-16 text-indigo-600" />
+        <p className="mt-4 text-xs font-medium text-slate-400">Loading dashboard...</p>
+      </div>
+    );
   }
   return (
     <>

@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
+import { useToast } from "@/components/ui/ToastProvider";
 import {
     Activity as ActivityIcon,
     ShoppingCart,
@@ -19,6 +19,7 @@ import { useApiCall } from "@/lib/APICall";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 
 export default function RecentActivities() {
     const [activities, setActivities] = useState<Activity[]>([]);
@@ -26,6 +27,7 @@ export default function RecentActivities() {
     const [error, setError] = useState("");
     const ApiCall = useApiCall();
     const [Refresh, setRefresh] = useState(false);
+    const { toast } = useToast();
     useEffect(() => {
         async function getActivity() {
             setRefresh(false);
@@ -48,8 +50,8 @@ export default function RecentActivities() {
 
                 const data: Activity[] = await response.json();
                 setActivities(data);
-            } catch (err) {
-                console.error(err);
+            } catch {
+                toast("Unable to load activities", "error");
                 setError("Unable to load activities. Please try again.");
             } finally {
                 setLoading(false);
@@ -175,7 +177,7 @@ export default function RecentActivities() {
                 {/* Loading */}
                 {loading && activities.length === 0 && (
                     <div className="rounded-xl border border-gray-200 bg-white p-12 text-center">
-                        <RefreshCw size={24} className="mx-auto animate-spin text-[#4f39f6]" />
+                        <BouncingDots className="w-16 text-indigo-600 mx-auto" />
                         <p className="mt-3 text-sm text-gray-500">
                             Loading activities...
                         </p>

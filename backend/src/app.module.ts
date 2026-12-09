@@ -19,11 +19,11 @@ import { StockMovementModule } from './stock-movement/stock-movement.module.js';
 import { AiModule } from './ai/ai.module.js';
 import { UsersModule } from './users/users.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
-// import { RecentActivitiesModule } from './recent-activities/recent-activities.module.js';
 import { RecentActivitiesModule } from './recent-activities/recent-activities.module.js';
 import { HelpModule } from './help/help.module.js';
 import { SuperAdminModule } from './super-admin/super-admin.module.js';
 import { ContactModule } from './contact/contact.module.js';
+import { HealthModule } from './health/health.module.js';
 
 
 @Module({
@@ -51,11 +51,11 @@ import { ContactModule } from './contact/contact.module.js';
     AiModule,
     DashboardModule,
     RecentActivitiesModule,
-    // RecentActivitiesModule,
     HelpModule,
     SettingsModule,
     SuperAdminModule,
     ContactModule,
+    HealthModule,
   ],
   providers: [
     {

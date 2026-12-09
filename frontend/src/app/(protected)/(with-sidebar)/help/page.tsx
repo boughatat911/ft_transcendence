@@ -13,10 +13,8 @@ import { formatDateTime } from "@/utils/dateFormat";
 import { useToast } from "@/components/ui/ToastProvider";
 
 type ExtendedTicket = Ticket & {
-  createdAt: Date;
+  status: "open" | "approved";
 };
-
-const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 function mapTicket(ticket: SupportTicket): ExtendedTicket {
   const idVal = ticket.id;
@@ -29,7 +27,7 @@ function mapTicket(ticket: SupportTicket): ExtendedTicket {
     priority: ticket.priority,
     message: ticket.message,
     date: formatDateTime(ticket.created_at),
-    createdAt: new Date(ticket.created_at),
+    status: ticket.status ?? "open",
   };
 }
 
@@ -45,8 +43,7 @@ export default function HelpPage() {
       const data = await getTickets();
       if (Array.isArray(data))
         setTickets(data.map(mapTicket));
-    } catch (err) {
-      console.warn("Could not load tickets from backend:", err);
+    } catch {
       toast("Failed to load support tickets", "error");
     } finally {
       setLoading(false);
@@ -60,15 +57,14 @@ export default function HelpPage() {
   const handleAddTicket = (newTicket: Ticket) => {
     const extended: ExtendedTicket = {
       ...newTicket,
-      createdAt: new Date(),
+      status: "open",
     };
     setTickets((prev) => [extended, ...prev]);
     toast("Support ticket submitted successfully", "success");
   };
 
-  const now = Date.now();
-  const activeTickets = tickets.filter((t) => now - t.createdAt.getTime() <= ONE_DAY_MS);
-  const consideredCount = tickets.length - activeTickets.length;
+  const openTickets = tickets.filter((t) => t.status === "open");
+  const approvedCount = tickets.filter((t) => t.status === "approved").length;
 
   return (
     <div className="space-y-6">
@@ -102,16 +98,16 @@ export default function HelpPage() {
             Loading support tickets...
           </p>
         </div>
-      ) : activeTickets.length === 0 ? (
+      ) : openTickets.length === 0 ? (
         <div className="rounded-[14px] border border-slate-200 bg-white px-5 py-10 text-center shadow-card">
-          {consideredCount > 0 ? (
+          {approvedCount > 0 ? (
             <>
               <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-emerald-500" />
               <h4 className="mb-1 text-[14.5px] font-semibold text-slate-900">
-                Your tickets were considered
+                All tickets approved
               </h4>
               <p className="mx-auto mb-4 max-w-sm text-[13px] text-slate-500">
-                Your ticket report we consider it and we read it. Thank You!
+                All your support tickets have been reviewed and approved.
               </p>
             </>
           ) : (
@@ -136,7 +132,7 @@ export default function HelpPage() {
         <div className="overflow-hidden rounded-[14px] border border-slate-200 bg-white shadow-card">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <h3 className="text-[14.5px] font-semibold text-slate-900">
-              Active Support Tickets
+              Open Support Tickets
             </h3>
             <button
               type="button"
@@ -148,7 +144,7 @@ export default function HelpPage() {
           </div>
 
           <div className="divide-y divide-slate-100">
-            {activeTickets.map((t) => (
+            {openTickets.map((t) => (
               <div
                 key={t.id}
                 className="flex flex-col justify-between gap-3 p-4 hover:bg-slate-50/50 sm:flex-row sm:items-center sm:px-5"
@@ -181,12 +177,12 @@ export default function HelpPage() {
             ))}
           </div>
 
-          {consideredCount > 0 && (
+          {approvedCount > 0 && (
             <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-3 text-xs text-slate-500">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
               <span>
-                {consideredCount} older ticket{consideredCount > 1 ? "s" : ""}{" "}
-                considered and read. Thank you!
+                {approvedCount} ticket{approvedCount > 1 ? "s" : ""}{" "}
+                reviewed and approved.
               </span>
             </div>
           )}
