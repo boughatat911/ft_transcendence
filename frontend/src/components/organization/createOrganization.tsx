@@ -107,10 +107,6 @@ export default function CreateOrganizationPage() {
       setAuthUser({ ...authUser, organization_id: data.NewOrganizationId })
       setHasOrg(true);
 
-      // route.replace("/dashboard");
-      // route.refresh();
-      // redirect("./dashboard", RedirectType.push)
-
     } catch (err) {
       setError(
         err instanceof Error
