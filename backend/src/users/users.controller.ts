@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards, Req, Put,
 import { RegisterDto } from './dto/register.dto.js';
 import { UsersService } from './users.service.js';
 import { LoginDto } from './dto/login.dto.js';
-import { AuthGuard } from './Guards/auth.guards.js';
+import { AuthGuard, OptionalAuthGuard } from './Guards/auth.guards.js';
 import { Roles } from './Decorator/user-role.decorator.js';
 import { userType } from '../utils/enums.js';
 import { AuthRoleGuard } from './Guards/auth-role.guards.js';
@@ -69,11 +69,12 @@ export class UsersController {
     }
 
     @Get("/auth/current-user")
-    @UseGuards(AuthGuard)
-    public getCurrentUser(@CurrentUser() payload: JWTpayloadtypes) {
+    @UseGuards(OptionalAuthGuard)
+    public getCurrentUser(@CurrentUser() payload: JWTpayloadtypes | null) {
+        if (!payload) return null;
+
         return this.userservice.getcurrentUser(payload.id);
     }
-
 
     // @Get()
     // @Roles(userType.ADMIN)

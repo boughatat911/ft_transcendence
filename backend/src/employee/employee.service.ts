@@ -6,7 +6,7 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { InviteEmployeeDto } from './dto/invite-employee.dto.js';
+import { inviteableRoles, InviteEmployeeDto } from './dto/invite-employee.dto.js';
 import { AcceptInvitationDto } from './dto/accept-invitation.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { invitation } from './entities/invitation.entity.js';
@@ -30,9 +30,13 @@ export class EmployeeService {
     private readonly config: ConfigService,
     private readonly mailService: MailService,
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   async inviteEmployee(dto: InviteEmployeeDto, ownerId: number) {
+    if (!Object.values(inviteableRoles).includes(dto.role)) {
+      throw new BadRequestException('Invalid employee role');
+    }
+
     const owner = await this.userRepository.findOne({ where: { id: ownerId } });
     if (!owner) {
       throw new NotFoundException('user Not found');
@@ -57,10 +61,6 @@ export class EmployeeService {
     const existUser = await this.userRepository.findOne({ where: { email } });
     if (existUser) {
       throw new BadRequestException('an account with this email already exist');
-    }
-
-    if (dto.role === userType.ADMIN) {
-      throw new BadRequestException('you cannot invite another owner');
     }
 
     const token = randomBytes(32).toString('hex');

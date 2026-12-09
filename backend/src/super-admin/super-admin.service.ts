@@ -18,6 +18,7 @@ import { SupportTicket } from '../help/entities/support-ticket.entity.js';
 import {
     NotFoundException,
 } from '@nestjs/common';
+import { ContactMessage } from '../contact/entities/contact.entity.js';
 
 
 @Injectable()
@@ -37,6 +38,10 @@ export class SuperAdminService {
 
         @InjectRepository(SupportTicket)
         private readonly supportTicketRepository: Repository<SupportTicket>,
+
+        @InjectRepository(ContactMessage)
+        private readonly ContactMessageRepo: Repository<ContactMessage>,
+
     ) { }
 
 
@@ -67,6 +72,8 @@ export class SuperAdminService {
             totalUsers,
             totalProducts,
             paidSales,
+            totalTickets,
+            totalMessages,
         ] = await Promise.all([
             this.organizationRepo.count(),
 
@@ -84,6 +91,10 @@ export class SuperAdminService {
                 .addSelect('COALESCE(SUM(sale.total), 0)', 'revenue')
                 .where('sale.status = :status', { status: 'paid' })
                 .getRawOne(),
+
+            this.supportTicketRepository.count(),
+
+            this.ContactMessageRepo.count(),
         ]);
 
         return {
@@ -93,6 +104,8 @@ export class SuperAdminService {
             totalProducts,
             totalPaidSales: Number(paidSales.count),
             totalRevenue: Number(paidSales.revenue),
+            totalTickets,
+            totalMessages,
         };
     }
 
