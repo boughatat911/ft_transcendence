@@ -12,6 +12,7 @@ import {
 import { getToday } from "@/lib/expenseHelpers";
 import { getDefaultPeriod, getPeriodOptions } from "@/lib/generalAccounting";
 import GeneralAccountingView from "@/components/accounting/general/GeneralAccountingView";
+import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 
 export default function GeneralAccountingLoader() {
   const [fixedAssets, setFixedAssets] = useState<FixedAsset[]>([]);
@@ -45,7 +46,12 @@ export default function GeneralAccountingLoader() {
   }, []);
 
   if (isLoading) {
-    return <p className="text-[13px] text-slate-500">Loading your expenses...</p>;
+    return (
+      <div className="flex min-h-[200px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-12 shadow-card">
+        <BouncingDots className="w-16 text-indigo-600" />
+        <p className="mt-4 text-xs font-medium text-slate-400">Loading your expenses...</p>
+      </div>
+    );
   }
 
   if (loadError !== "") {

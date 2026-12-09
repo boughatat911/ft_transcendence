@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -10,6 +9,7 @@ import {
     AlertCircle,
     User,
     CalendarDays,
+    CheckCircle2,
 } from "lucide-react";
 import { useApiCall } from "@/lib/APICall";
 
@@ -19,6 +19,7 @@ type SupportTicket = {
     subject: string;
     message: string;
     priority: "high" | "normal";
+    status: "open" | "approved";
     created_at: string;
     user?: {
         id: number;
@@ -50,56 +51,71 @@ export default function TicketsPage() {
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [approving, setApproving] = useState(false);
+
+    const fetchTickets = async () => {
+        setLoading(true);
+        setError("");
+
+        try {
+            const response = await apiCall("/api/super-admin/tickets", {
+                method: "GET",
+                credentials: "include",
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Failed to load tickets.");
+            }
+
+            const data = result as TicketsResponse;
+            setTickets(data.tickets || []);
+            setTotal(data.total || 0);
+        } catch (err) {
+            setError(
+                err instanceof Error ? err.message : "Something went wrong."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        let cancelled = false;
-
-        async function fetchTickets() {
-            setLoading(true);
-            setError("");
-
-            try {
-                const response = await apiCall(
-                    "/api/super-admin/tickets",
-                    {
-                        method: "GET",
-                        credentials: "include",
-                    }
-                );
-
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(
-                        result.message || "Failed to load tickets."
-                    );
-                }
-
-                if (!cancelled) {
-                    const data = result as TicketsResponse;
-
-                    setTickets(data.tickets || []);
-                    setTotal(data.total || 0);
-                }
-            } catch (err) {
-                if (!cancelled) {
-                    setError(
-                        err instanceof Error
-                            ? err.message
-                            : "Something went wrong."
-                    );
-                }
-            } finally {
-                if (!cancelled) setLoading(false);
-            }
-        }
-
         fetchTickets();
+    }, []);
 
-        return () => {
-            cancelled = true;
-        };
-    }, [apiCall]);
+    const handleApprove = async (ticketId: number) => {
+        try {
+            setApproving(true);
+            const response = await apiCall(
+                `/api/super-admin/tickets/${ticketId}/approve`,
+                { method: "PATCH", credentials: "include" }
+            );
+
+            if (!response.ok) {
+                const result = await response.json();
+                throw new Error(result.message || "Failed to approve ticket.");
+            }
+
+            setTickets((prev) =>
+                prev.map((t) =>
+                    t.id === ticketId ? { ...t, status: "approved" } : t
+                )
+            );
+            setSelectedTicket((prev) =>
+                prev && prev.id === ticketId
+                    ? { ...prev, status: "approved" }
+                    : prev
+            );
+        } catch (err) {
+            setError(
+                err instanceof Error ? err.message : "Failed to approve ticket."
+            );
+        } finally {
+            setApproving(false);
+        }
+    };
 
     const filteredTickets = tickets.filter((ticket) =>
         priority ? ticket.priority === priority : true
@@ -199,6 +215,9 @@ export default function TicketsPage() {
                                     <th className="px-6 py-4 font-semibold">
                                         Priority
                                     </th>
+                                    <th className="px-6 py-4 font-semibold">
+                                        Status
+                                    </th>
                                     <th className="px-6 py-4 text-right font-semibold">
                                         Action
                                     </th>
@@ -248,6 +267,19 @@ export default function TicketsPage() {
                                                 )}
                                                 {ticket.priority}
                                             </span>
+                                        </td>
+
+                                        <td className="px-6 py-4">
+                                            {ticket.status === "approved" ? (
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--success-muted,#dcfce7)] px-3 py-1 text-xs font-semibold text-[var(--success,#16a34a)]">
+                                                    <CheckCircle2 size={13} />
+                                                    Approved
+                                                </span>
+                                            ) : (
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-muted,#fef3c7)] px-3 py-1 text-xs font-semibold text-[var(--warning-foreground,#d97706)]">
+                                                    Open
+                                                </span>
+                                            )}
                                         </td>
 
                                         <td className="px-6 py-4 text-right">
@@ -361,12 +393,34 @@ export default function TicketsPage() {
                                 </p>
                             </div>
 
-                            <div className="flex items-center gap-2 border-t border-[var(--border)] pt-4 text-xs text-[var(--muted-foreground)]">
-                                <CalendarDays size={15} />
-                                Submitted on{" "}
-                                {new Date(
-                                    selectedTicket.created_at
-                                ).toLocaleString()}
+                            <div className="flex items-center justify-between border-t border-[var(--border)] pt-4">
+                                <div className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+                                    <CalendarDays size={15} />
+                                    Submitted on{" "}
+                                    {new Date(
+                                        selectedTicket.created_at
+                                    ).toLocaleString()}
+                                </div>
+
+                                {selectedTicket.status === "approved" ? (
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--success-muted,#dcfce7)] px-3 py-1 text-xs font-semibold text-[var(--success,#16a34a)]">
+                                        <CheckCircle2 size={13} />
+                                        Approved
+                                    </span>
+                                ) : (
+                                    <button
+                                        onClick={() =>
+                                            handleApprove(selectedTicket.id)
+                                        }
+                                        disabled={approving}
+                                        className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--primary)]/90 disabled:opacity-50 transition"
+                                    >
+                                        <CheckCircle2 size={16} />
+                                        {approving
+                                            ? "Approving..."
+                                            : "Approve"}
+                                    </button>
+                                )}
                             </div>
                         </div>
                     </div>

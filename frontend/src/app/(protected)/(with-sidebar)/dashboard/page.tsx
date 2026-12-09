@@ -2,13 +2,16 @@
 
 import { Inter } from "next/font/google";
 import { useContext, useEffect, useState } from "react";
-import { Package, PackageCheck, PackagePlus, PackageQuestionMark, UserRound } from "lucide-react";
-import StatisticCard from "@/components/sales/StatisticCard";
-
 import {
+  CircleCheck,
+  Clock,
+  PackageQuestionMark,
+  ReceiptText,
   RefreshCw,
+  SheetIcon,
+  Wallet,
 } from "lucide-react";
-
+import StatisticCard from "@/components/sales/StatisticCard";
 
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -18,16 +21,17 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { AuthContext } from "@/contexts/AuthContext";
-import { FilterTabsProps } from "@/components/sales/FilterTabs";
 import Link from "next/link";
-import { Data, Activity } from "@/types/dashboard";
+import { Data, Activity, RecentSale } from "@/types/dashboard";
 import PieActiveArc from "@/components/dashboard/CircularGraph";
 import EmptyState from "@/components/dashboard/NoProducts";
 import Tabs from "@/components/dashboard/Tabs";
 import { Range } from "@/components/dashboard/Range";
 import { buttons, buttons2, Stats } from "@/data/dashboard";
 import { useApiCall } from "@/lib/APICall";
-import { refresh } from "next/dist/server/web/spec-extension/revalidate";
+import AccessDenied from "@/components/shared/AccessDenied";
+import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
+
 
 
 const chartConfig = {
@@ -84,33 +88,123 @@ export default function DashboardPage() {
     totalProducts: 0,
     bestSellingProducts: [],
     salesTransactions: 0,
+    expensesOverview: {
+      totalExpenses: 0,
+      paidExpenses: 0,
+      unpaidExpenses: 0,
+      expenseCount: 0,
+    },
+    expensesByCategory: [],
   };
   const apiCall = useApiCall();
   const [actvity, setActivity] = useState({} as Activity[]);
   const [refresh, setRefresh] = useState(false);
+  const [res, setRes] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [recentSales, setRecentSales] = useState<RecentSale[]>([]);
+  const [salesLoading, setSalesLoading] = useState(true);
 
   useEffect(() => {
-    async function getActivity() {
-      const response = await apiCall(
-        "http://localhost:5000/recent-activities",
-        {
-          method: "GET",
-          credentials: "include",
-          headers: {
-            "Content-type": "application/json",
-          },
-        },
-      );
-      const activities: Activity[] = await response.json();
-      setActivity(activities);
-      setRefresh(false);
-    }
-    getActivity();
-    const interval = setInterval(getActivity, 5000);
-    console.log("here");
-    return () => clearInterval(interval);
+    let cancelled = false;
 
-  }, [refresh]);
+    async function fetchRecentSales() {
+      try {
+        setSalesLoading(true);
+
+        const response = await apiCall(
+          "/api/dashboard/recent-sales?limit=5",
+          {
+            method: "GET",
+            credentials: "include",
+          }
+        );
+
+        if (!response.ok) {
+          const errorText = await response.text();
+
+          console.error("Recent sales API error:", {
+            status: response.status,
+            statusText: response.statusText,
+            body: errorText,
+          });
+
+          throw new Error(`Failed to fetch recent sales: ${response.status}`);
+        }
+
+        const body = await response.text();
+
+        const data: RecentSale[] | null = body.trim()
+          ? JSON.parse(body)
+          : null;
+
+        if (!cancelled) {
+          setRecentSales(data ?? []);
+        }
+
+        if (!cancelled) {
+          setRecentSales(data ?? []);
+        }
+      } catch (error) {
+        console.error("Recent sales error:", error);
+      } finally {
+        if (!cancelled) setSalesLoading(false);
+      }
+    }
+
+    fetchRecentSales();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    let timeout: ReturnType<typeof setTimeout>;
+
+    async function getActivity() {
+      try {
+        const response = await apiCall(
+          "http://localhost:5000/recent-activities",
+          {
+            method: "GET",
+            credentials: "include",
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch recent activities");
+        }
+
+        const body = await response.text();
+
+        const activities: Activity[] | null = body.trim()
+          ? JSON.parse(body)
+          : null;
+
+        if (!cancelled) {
+          setActivity(activities ?? []);
+        }
+
+        if (!cancelled) {
+          setActivity(activities);
+        }
+      } catch (error) {
+        console.error("Recent activities error:", error);
+      } finally {
+        if (!cancelled) {
+          timeout = setTimeout(getActivity, 5000);
+        }
+      }
+    }
+
+    getActivity();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
+  }, []);
 
 
   // console.log("activity ", actvity);
@@ -119,54 +213,103 @@ export default function DashboardPage() {
   const cont = useContext(AuthContext);
   const user = cont?.authUser;
   useEffect(() => {
+    if (!user?.id || !user?.organization_id) return;
+
+    let cancelled = false;
+
     async function getData() {
       try {
-        const response = await fetch(
-          `http://localhost:5000/dashboard/stats?stats=${d}&id=${user.id}&orgId=${user.organization_id}`
+        setLoading(true);
+        setRes(false);
+
+        const response = await apiCall(
+          `http://localhost:5000/dashboard/stats?stats=${d}&orgId=${user.organization_id}`,
+          {
+            method: "GET",
+            credentials: "include",
+          }
         );
 
         if (!response.ok) {
           throw new Error("Failed to fetch dashboard statistics");
         }
 
-        const extracted: Data = await response.json();
+        // Read the response body before checking its value
+        const body = await response.text();
+
+        const extracted: Data | null = body
+          ? JSON.parse(body)
+          : null;
+
+        if (cancelled) return;
+
+        if (extracted === null) {
+          setRes(true);
+          return;
+        }
+
         setData(extracted);
       } catch (error) {
-        console.error(error);
+        if (!cancelled) {
+          console.error("Dashboard error:", error);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
+
     getData();
-  }, [d]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [d, user?.id, user?.organization_id]);
   // console.log(data, user);
-  const firstname: string = (user.FullName.split(' '))[0];
-  const realDAta = firstname.at(0)?.toUpperCase() + firstname.slice(1);
+  const firstname = user?.FullName?.trim().split(/\s+/)[0] || "User";
+  const realDAta =
+    firstname.charAt(0).toUpperCase() + firstname.slice(1);
   const chartValues = data.profitchart.map((item) =>
     Number(st === "revenue" ? item.revenue : item.profit)
   );
-
   const maxValue = Math.max(...chartValues, 0);
   const yAxisMax = maxValue === 0 ? 10 : maxValue * 1.15;
-  // const chartData: chartData[] = data.profitchart
-
-
-  // id: number;
-  // name: string;
-  // stock_quantity: number;
-  // minimum_stock: number;
-  console.log(user);
+  if (loading) {
+    return (
+      <div className="flex h-full justify-center items-center max-h-[calc(100vh-140px)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <BouncingDots className="w-16 text-indigo-600" />
+      </div>
+    );
+  }
   const lowStockProducts = [{ id: -1, name: "Product's Name", stock_quantity: 0, minimum_stock: 0 }, ...data.lowStock.array];
+  console.log(data);
+  if (res) {
+    return <AccessDenied />;
+  }
   return (
     <>
+      {/* Header: greeting on the left, the period filter (drives every figure below) on the right */}
       <div className={"page-header " + itr}>
         <div className="page-header-left flex flex-col sm:flex-row sm:justify-between w-full sm:items-center gap-3">
           <div>
             <h1>Good evening {realDAta}</h1>
             <p>Here's what's happening with your business today.</p>
           </div>
+          <div className="flex items-center font-semibold text-xs">
+            <Tabs
+              tabs={buttons2}
+              activeTab={d}
+              onChange={setD}
+              className=" "
+            />
+          </div>
         </div>
       </div>
-      <div className=" flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+
+      <div className="flex flex-col gap-6">
+        {/* KPIs: Revenue leads, the other four share the remaining width evenly */}
+        <div className="grid grid-flow-dense grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
           {Stats.map((s) => (
             <StatisticCard
               key={s.title}
@@ -187,40 +330,27 @@ export default function DashboardPage() {
               tone={s.tone}
               icon={s.icon}
               stats={s.stats}
-              className={s.title === "Low Stock" ? "col-span-2 lg:col-span-1" : ""}
+              className={s.title === "Revenue" ? "col-span-2" : ""}
               trendDirection={s.trendDirection}
             />
           ))}
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-          <div className="col-span-2 md:col-span-3 p-3 bg-white shadow-sm border border-slate-200 rounded-lg">
-            <div className="flex justify-between items-center">
-              <div>
-                <h4 className="text-lg font-semibold">Sales Overview</h4>
-                <p className="text-xs text-muted-foreground">
-                  Revenue and profit performance
-                </p>
-              </div>
-              <div className="flex flex-col xl:flex-row gap-2 items-end">
-                <div className="text-xs rounded w-50 flex items-center font-semibold">
-                  <Tabs
-                    tabs={buttons}
-                    activeTab={st}
-                    onChange={setst}
-                    className="w-full"
-                  />
-                </div>
-                <div className=" flex items-center  font-semibold text-xs">
-                  <Tabs
-                    tabs={buttons2}
-                    activeTab={d}
-                    onChange={setD}
-                    className=" "
-                  />
-                </div>
+
+        {/* Sales analytics: one panel, two panes */}
+        <section className="grid grid-cols-1 rounded-xl border border-slate-200 bg-white shadow-sm lg:grid-cols-5">
+          <div className="p-5 lg:col-span-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-base font-semibold tracking-tight">Sales Overview</h2>
+              <div className="flex items-center text-xs font-semibold">
+                <Tabs
+                  tabs={buttons}
+                  activeTab={st}
+                  onChange={setst}
+                  className="w-full"
+                />
               </div>
             </div>
-            <div className="mt-4">
+            <div className="mt-5">
               <ChartContainer config={chartConfig} className="h-[250px] w-full">
                 <AreaChart data={data.profitchart} margin={{ left: -20, right: 20, top: 15 }}>
                   <CartesianGrid vertical={true} strokeDasharray="3 3" />
@@ -286,137 +416,382 @@ export default function DashboardPage() {
               </ChartContainer>
             </div>
           </div>
-          <div className="col-span-2 lg:col-span-2 p-3 bg-white shadow-sm border border-slate-200 rounded-lg ">
-            <div className="flex justify-between items-center">
-              <div className="">
-                <h4 className="text-lg font-semibold">Best selling products</h4>
-                <p className="text-xs text-muted-foreground">
-                  Best selling products in your inventory
-                </p>
-              </div>
-              <div className="text-xs  font-semibold">
-                <Link href="./sales" className="text-[#793deb]">View All</Link>
-              </div>
+
+          <div className="flex flex-col border-t border-slate-200 p-5 lg:col-span-2 lg:border-l lg:border-t-0">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-base font-semibold tracking-tight">Best selling products</h2>
+              <Link href="./sales" className="text-xs font-semibold text-[#793deb]">View All</Link>
             </div>
-            <div className="mt-4">
+            <div className="mt-5 flex-1">
               {
                 data.bestSellingProducts && data.bestSellingProducts.length > 0 ? <PieActiveArc datapassed={data.bestSellingProducts} /> :
                   <EmptyState
-                    icon={PackagePlus}
-                    title="No products found"
-                    description="You haven't added any products yet. Start building your inventory."
-                    actionLabel="Add Product"
-                    href="/inventory"
+                    icon={SheetIcon}
+                    title="No sales were found"
+                    description="You haven't sold any products yet."
                   />
               }
             </div>
           </div>
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-          <div className="col-span-1 lg:col-span-3 flex flex-col rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
-            {/* Header */}
-            <div className="flex items-center justify-between">
+        </section>
+
+        {/* Recent sales: sits right under the sales analytics it belongs with */}
+        <section className="rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-sm">
+          <div className="flex items-center justify-between gap-3 px-5 py-4">
+            <h2 className="text-base font-semibold tracking-tight text-[var(--foreground)]">
+              Recent Sales
+            </h2>
+
+            <Link
+              href="/dashboard/sales"
+              className="text-sm font-medium text-[var(--primary)] hover:underline"
+            >
+              View all
+            </Link>
+          </div>
+          {salesLoading ? (
+            <div className="border-t border-[var(--border)] px-5 py-10 text-center text-sm text-[var(--muted-foreground)]">
+              Loading recent sales...
+            </div>
+          ) : recentSales.length === 0 ? (
+            <div className="border-t border-[var(--border)] px-5 py-10 text-center text-sm text-[var(--muted-foreground)]">
+              No sales found yet.
+            </div>
+          ) : (
+            <div className="overflow-x-auto border-t border-[var(--border)]">
+              <table className="w-full min-w-[640px] text-sm text-left">
+                <thead>
+                  <tr className="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                    <th className="py-3 pl-5 pr-4 font-medium">Order</th>
+                    <th className="py-3 pr-4 font-medium">Customer</th>
+                    <th className="py-3 pr-4 font-medium">Date</th>
+                    <th className="py-3 pr-4 font-medium">Payment</th>
+                    <th className="py-3 pr-4 font-medium">Status</th>
+                    <th className="py-3 pl-4 pr-5 text-right font-medium">Total</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {recentSales.map((sale) => (
+                    <tr
+                      key={sale.id}
+                      className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--muted)]/40 transition-colors"
+                    >
+                      <td className="py-4 pl-5 pr-4 font-medium text-[var(--foreground)] whitespace-nowrap">
+                        {sale.orderNumber}
+                      </td>
+
+                      <td className="py-4 pr-4 text-[var(--foreground)]">
+                        {sale.customerName}
+                      </td>
+
+                      <td className="py-4 pr-4 text-[var(--muted-foreground)] whitespace-nowrap">
+                        {new Date(sale.date).toLocaleDateString()}
+                      </td>
+
+                      <td className="py-4 pr-4 capitalize text-[var(--muted-foreground)]">
+                        {sale.paymentMethod}
+                      </td>
+
+                      <td className="py-4 pr-4">
+                        <span className={`inline-flex items-center capitalize px-2.5 py-1 rounded-full text-xs font-medium ${sale.status === "paid"
+                          ? "bg-green-500/10 text-green-600"
+                          : sale.status === "refunded"
+                            ? "bg-red-500/10 text-red-600"
+                            : "bg-yellow-500/10 text-yellow-600"
+                          }`}>
+                          {sale.status}
+                        </span>
+                      </td>
+
+                      <td className="py-4 pl-4 pr-5 text-right font-semibold tabular-nums text-[var(--foreground)] whitespace-nowrap">
+                        {sale.total.toLocaleString("en-US", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })} MAD
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        {/* Inventory and activity, same 3/5 + 2/5 split as the analytics panel above */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+          <section className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-3">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <h4 className="text-lg font-semibold">Low Stock</h4>
-                <p className="text-xs text-muted-foreground">
+                <h2 className="text-base font-semibold tracking-tight">Low Stock</h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   {lowStockProducts.length - 1} products below minimum
                 </p>
               </div>
 
-              <div className="text-xs font-semibold">
-                <Link href="./inventory" className="text-[#793deb]">
-                  View All
-                </Link>
-              </div>
+              <Link href="./inventory" className="text-xs font-semibold text-[#793deb]">
+                View All
+              </Link>
             </div>
 
             <div className="mt-4 flex-1 min-h-[220px]">
               {lowStockProducts.length > 1 ? (
                 <ul className="divide-y divide-slate-200">
-                  {lowStockProducts.map((item) => (
-                    <li key={item.id} className="flex flex-col items-stretch py-2">
-                      <div className="flex w-full items-center justify-between rounded-md px-2 py-1">
-                        <span className="text-sm">{item.name}</span>
+                  {lowStockProducts.map((item) =>
+                    item.id === -1 ? (
+                      <li
+                        key={item.id}
+                        className="flex items-center justify-between pb-2 text-xs font-medium text-muted-foreground"
+                      >
+                        <span>{item.name}</span>
+                        <span>STOCK / MINIMUM</span>
+                      </li>
+                    ) : (
+                      <li key={item.id} className="flex flex-col items-stretch gap-2 py-3">
+                        <div className="flex w-full items-center justify-between gap-3">
+                          <span className="text-sm">{item.name}</span>
+                          <span className="text-sm tabular-nums text-muted-foreground">
+                            {`${item.stock_quantity}/${item.minimum_stock}`}
+                          </span>
+                        </div>
 
-                        <span className="text-sm text-muted-foreground">
-                          {item.id !== -1
-                            ? `${item.stock_quantity}/${item.minimum_stock}`
-                            : "STOCK / MINIMUM"}
-                        </span>
-                      </div>
-
-                      <div className="w-full">
-                        {item.id !== -1 && (
+                        <div className="w-full">
                           <Range
                             stock={item.stock_quantity}
                             maxStock={item.minimum_stock}
                           />
-                        )}
-                      </div>
-                    </li>
-                  ))}
+                        </div>
+                      </li>
+                    )
+                  )}
                 </ul>
               ) : (
-                <div className="flex h-full min-h-[220px] flex-col items-center justify-center text-center">
-                  <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-                    <Package size={23} />
-                  </div>
-
-                  <h3 className="text-sm font-semibold text-slate-800">
-                    No products to show.
-                  </h3>
-
-                  <p className="mt-1 max-w-xs text-xs text-slate-500">
-                    Either you have no low stock products or you don't have permission to see this section.
-                  </p>
+                <div className="flex h-full flex-col items-center justify-center text-center">
+                  <EmptyState
+                    icon={PackageQuestionMark}
+                    title="No products to show."
+                    description="No low stock products at the moment."
+                  />
                 </div>
               )}
             </div>
-          </div>
-          <div className="flex-1 col-span-1 lg:col-span-2 p-3 bg-white shadow-sm border border-slate-200 rounded-lg">
-            <div className="flex justify-between items-center">
-              <div className="">
-                <h4 className="text-lg font-semibold">Recent Activity</h4>
-                <p className="text-xs text-muted-foreground">Latest updates and actions</p>
-              </div>
-              <div className="">
-                <button
-                  onClick={() => setRefresh(true)}
-                  className="cursor-pointer rounded-md p-1 transition ease-out duration-500 hover:bg-[#eee] flex items-center justify-center gap-1 sm:gap-2"
-                >
-                  <RefreshCw
-                    color="#9063e1" />
-                </button>
-              </div>
+          </section>
+
+          <section className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-base font-semibold tracking-tight">Recent Activity</h2>
+              <button
+                onClick={() => setRefresh(true)}
+                aria-label="Refresh recent activity"
+                className="cursor-pointer rounded-md p-1 transition ease-out duration-500 hover:bg-[#eee] flex items-center justify-center gap-1 sm:gap-2"
+              >
+                <RefreshCw
+                  color="#9063e1" />
+              </button>
             </div>
-            <div className="mt-4">
-              <ul className="divide-y divide-slate-200">
-                {actvity && actvity.length > 0 ? actvity.slice(0, 4).map((item) => (
-                  <li key={item.id} className="py-2 flex flex-col items-stretch">
-                    <div className="w-full flex justify-between items-center px-2 py-1 rounded-md">
+
+            <div className="mt-4 flex-1">
+              {actvity && actvity.length > 0 ? (
+                <ul className="divide-y divide-slate-200">
+                  {actvity.slice(0, 4).map((item) => (
+                    <li key={item.id} className="flex items-start justify-between gap-4 py-3">
                       <span className="text-sm">
                         {item.user?.FullName === user.FullName
                           ? "You "
                           : (item.user?.FullName ?? "Unknown user") + " "}
                         {item.description}</span>
-                      <span className="text-sm text-muted-foreground">
+                      <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">
                         {getRelativeTime(item.created_at)}
                       </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground">No recent activities found.</p>
+              )}
+            </div>
+
+            <div className="mt-2 flex items-center justify-center border-t border-slate-200 pt-4">
+              <Link
+                href={'/recentActivities'}
+                className="text-sm font-semibold text-[#9063e7]"
+              >
+                Show more
+              </Link>
+            </div>
+          </section>
+        </div>
+
+        {/* Expenses Overview: summary on the left, category breakdown on the right */}
+        <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+            <h2 className="text-base font-semibold tracking-tight text-slate-900">
+              Expenses Overview
+            </h2>
+
+            <Link
+              href="/expenses"
+              className="text-sm font-medium text-[#5048E4] hover:underline"
+            >
+              View all expenses
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-5">
+            {/* Expense statistics */}
+            <div className="flex flex-col gap-3 p-5 xl:col-span-2">
+              {[
+                {
+                  title: "Total Expenses",
+                  value: data.expensesOverview?.totalExpenses ?? 0,
+                  icon: Wallet,
+                  color: "text-indigo-600",
+                  bg: "bg-indigo-50",
+                },
+                {
+                  title: "Paid Expenses",
+                  value: data.expensesOverview?.paidExpenses ?? 0,
+                  icon: CircleCheck,
+                  color: "text-green-600",
+                  bg: "bg-green-50",
+                },
+                {
+                  title: "Unpaid Expenses",
+                  value: data.expensesOverview?.unpaidExpenses ?? 0,
+                  icon: Clock,
+                  color: "text-amber-600",
+                  bg: "bg-amber-50",
+                },
+                {
+                  title: "Transactions",
+                  value: data.expensesOverview?.expenseCount ?? 0,
+                  icon: ReceiptText,
+                  color: "text-blue-600",
+                  bg: "bg-blue-50",
+                  isCount: true,
+                },
+              ].map((item, index) => {
+                const Icon = item.icon;
+
+                const formattedValue = item.isCount
+                  ? item.value.toLocaleString()
+                  : `${Number(item.value).toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })} MAD`;
+
+                // The first figure (total) leads; the rest read as a compact list
+                if (index === 0) {
+                  return (
+                    <div
+                      key={item.title}
+                      className="rounded-lg border border-slate-200 p-5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-slate-500">
+                          {item.title}
+                        </span>
+                        <div className={`rounded-lg p-2 ${item.bg}`}>
+                          <Icon size={18} className={item.color} />
+                        </div>
+                      </div>
+
+                      <p className="mt-3 text-2xl font-bold text-slate-900">
+                        {formattedValue}
+                      </p>
                     </div>
-                  </li>
-                )) : <p className="text-sm text-muted-foreground">No recent activities found.</p>}
-                <li className="py-2 flex flex-col items-stretch flex items-center justify-center">
-                  <Link
-                    href={'/recentActivities'}
-                    className="font-semibold text-[#9063e7] flex items-center justify-center"
+                  );
+                }
+
+                return (
+                  <div
+                    key={item.title}
+                    className="flex items-center gap-3 rounded-lg border border-slate-200 px-4 py-3"
                   >
-                    Show more
-                  </Link>
-                </li>
-              </ul>
+                    <div className={`rounded-lg p-2 ${item.bg}`}>
+                      <Icon size={18} className={item.color} />
+                    </div>
+                    <span className="flex-1 text-sm text-slate-500">
+                      {item.title}
+                    </span>
+                    <p className="whitespace-nowrap text-sm font-semibold text-slate-900">
+                      {formattedValue}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Category breakdown */}
+            <div className="border-t border-slate-100 p-5 xl:col-span-3 xl:border-l xl:border-t-0">
+              <h3 className="mb-5 font-semibold text-slate-900">
+                Expenses by Category
+              </h3>
+
+              {data.expensesByCategory?.length > 0 ? (
+                <div className="space-y-5">
+                  {data.expensesByCategory.map((item) => {
+                    const total = Number(
+                      data.expensesOverview?.totalExpenses ?? 0
+                    );
+
+                    const amount = Number(item.amount);
+
+                    const percentage =
+                      total > 0 ? (amount / total) * 100 : 0;
+
+                    return (
+                      <div key={item.categoryName}>
+                        <div className="flex justify-between items-center gap-3 mb-2">
+                          <div>
+                            <p className="text-sm font-medium text-slate-800">
+                              {item.categoryName}
+                            </p>
+                            <p className="text-xs text-slate-400">
+                              {item.count} {item.count === 1 ? "expense" : "expenses"}
+                            </p>
+                          </div>
+
+                          <div className="text-right">
+                            <p className="text-sm font-semibold text-slate-800">
+                              {amount.toLocaleString("en-US", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })} MAD
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              {percentage.toFixed(1)}%
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            className="h-full rounded-full bg-[#5048E4] transition-all duration-500"
+                            style={{
+                              width: `${Math.min(percentage, 100)}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="flex min-h-[140px] flex-col items-center justify-center text-center">
+                  <ReceiptText size={28} className="mb-2 text-slate-300" />
+                  <p className="text-sm font-medium text-slate-600">
+                    No expenses found
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Expenses will appear here when you register them.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
-        </div>
+        </section>
+
       </div>
     </>
   );

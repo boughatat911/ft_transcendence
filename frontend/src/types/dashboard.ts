@@ -37,6 +37,8 @@ export type Data = {
     totalProducts: number;
     bestSellingProducts: bestSellingProduct[];
     salesTransactions: number;
+    expensesOverview: ExpensesOverview;
+    expensesByCategory: ExpenseCategoryOverview[];
 };
 
 export interface PieActiveArcProps {
@@ -70,4 +72,28 @@ export type Activity = {
         customerId?: number | null;
     } | null;
     created_at: string;
+};
+
+
+export type RecentSale = {
+    id: number;
+    orderNumber: string;
+    customerName: string;
+    date: string;
+    total: number;
+    status: string;
+    paymentMethod: string;
+};
+
+export type ExpenseCategoryOverview = {
+    categoryName: string;
+    amount: number;
+    count: number;
+};
+
+export type ExpensesOverview = {
+    totalExpenses: number;
+    paidExpenses: number;
+    unpaidExpenses: number;
+    expenseCount: number;
 };

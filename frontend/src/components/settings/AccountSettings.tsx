@@ -59,11 +59,9 @@ export default function AccountSettings() {
   const [showDeleteAvatar, setShowDeleteAvatar] = useState(false);
 
   const [originalName, setOriginalName] = useState(fullname);
-  const [originalEmail, setOriginalEmail] = useState(authUser?.email ?? "");
   const [originalPhone, setOriginalPhone] = useState(authUser?.phoneNumber ?? "");
 
   const [fullName, setFullName] = useState(originalName);
-  const [email, setEmail] = useState(originalEmail);
   const [phoneNumber, setPhoneNumber] = useState(originalPhone || "");
   const [isSaving, setIsSaving] = useState(false);
   const [isEditing, setIsEditing] = useState<Record<string, boolean>>({});
@@ -176,7 +174,6 @@ export default function AccountSettings() {
 
   const handleCancel = (key: string) => {
     if (key === "fullName") setFullName(originalName);
-    else if (key === "email") setEmail(originalEmail);
     else if (key === "phoneNumber") setPhoneNumber(originalPhone || "");
     setIsEditing((prev) => ({ ...prev, [key]: false }));
   };
@@ -194,7 +191,7 @@ export default function AccountSettings() {
       setIsSaving(true);
       await updateAccount({
         fullName,
-        email,
+        email: authUser?.email ?? "",
         phoneNumber,
       });
 
@@ -202,13 +199,12 @@ export default function AccountSettings() {
         account: {
           ...settings.account,
           fullName,
-          email,
+          email: authUser?.email ?? "",
           phoneNumber,
         },
       });
 
       setOriginalName(fullName);
-      setOriginalEmail(email);
       setOriginalPhone(phoneNumber || "");
 
       toast("Account profile updated successfully", "success");
@@ -222,7 +218,6 @@ export default function AccountSettings() {
 
   const hasChanges =
     fullName !== originalName ||
-    email !== originalEmail ||
     phoneNumber !== (originalPhone || "");
 
   return (
@@ -265,6 +260,10 @@ export default function AccountSettings() {
             <h4 className="text-lg font-semibold text-slate-900">
               {fullName}
             </h4>
+            <hr className="p-0.5 border-t"/>
+            <p className="text-sm text-3xl text-gray-400">
+              {authUser?.email ?? ""}
+            </p>
             {(authContext?.authUser as any)?.profile_picture && (
               <button
                 type="button"
@@ -298,19 +297,6 @@ export default function AccountSettings() {
             onConfirm={handleConfirm}
             onCancel={handleCancel}
             originalValue={originalName}
-          />
-          <EditableFormField
-            label="Email Address"
-            value={email}
-            onChange={setEmail}
-            placeholder="email@example.com"
-            type="email"
-            editKey="email"
-            isEditing={isEditing}
-            onEditToggle={handleEditToggle}
-            onConfirm={handleConfirm}
-            onCancel={handleCancel}
-            originalValue={originalEmail}
           />
           <EditableFormField
             label="Phone"

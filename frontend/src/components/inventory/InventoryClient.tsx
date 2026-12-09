@@ -5,6 +5,7 @@ import { Hexagon, Plus, RefreshCw, Search, DollarSign, CircleX, AlertTriangle } 
 import PageHead from '@/components/ui/PageHead';
 import StatisticCard from '@/components/sales/StatisticCard';
 import { getCategories, getInventoryProducts, getInventoryStats, exportInventoryProducts } from '@/lib/api/inventory';
+import { BouncingDots } from '@/components/loading-ui/bouncing-dots';
 import ProductForm from './ProductForm';
 import ImportProductsDialog from './ImportProductsDialog';
 import ProductList from './ProductList';
@@ -16,6 +17,7 @@ import { buttonClass, errorMessage, inputClass, Notice, panelClass, primaryClass
 import BulkEditProductsDialog from './BulkEditProductsDialog';
 import AccessDenied from '@/components/shared/AccessDenied';
 import { ApiError } from '@/lib/api/client';
+import { useToast } from '@/components/ui/ToastProvider';
 
 const initialFilters: Filters = {
     search: '',
@@ -39,8 +41,8 @@ export default function InventoryClient() {
     const [reload, setReload] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-    const [success, setSuccess] = useState('');
     const [action, setAction] = useState<Action>(null);
+    const { toast } = useToast();
     const [showImport, setShowImport] = useState(false);
     const [exporting, setExporting] = useState<'csv' | 'json' | null>(null);
     const [exportError, setExportError] = useState('');
@@ -56,6 +58,7 @@ export default function InventoryClient() {
 
         try {
             await exportInventoryProducts(format);
+            toast(`Exported as ${format.toUpperCase()}`, 'success');
         } catch (error) {
             setExportError(errorMessage(error));
         } finally {
@@ -117,7 +120,7 @@ export default function InventoryClient() {
         setPage(1);
     }
     function changed(message: string) {
-        setSuccess(message);
+        toast(message, 'success');
         setReload((value) => value + 1);
     }
     function saved(message: string) {
@@ -190,20 +193,6 @@ export default function InventoryClient() {
                 <div role="alert">
                     <Notice error>{exportError}</Notice>
                 </div>
-            )}
-            {success && (
-                <Notice>
-                    <div className="flex items-center justify-between gap-3">
-                        <p>{success}</p>
-                        <button
-                            type="button"
-                            className="min-h-11 shrink-0 px-2 text-xs underline"
-                            onClick={() => setSuccess('')}
-                        >
-                            Dismiss
-                        </button>
-                    </div>
-                </Notice>
             )}
             <section
                 aria-label="Inventory overview"
@@ -399,9 +388,10 @@ export default function InventoryClient() {
                         </div>
 
                         {loading ? (
-                            <p role="status" className="py-12 text-center text-slate-500">
-                                Loading products…
-                            </p>
+                            <div className="flex min-h-[200px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-12 shadow-card">
+                              <BouncingDots className="w-16 text-indigo-600" />
+                              <p className="mt-4 text-xs font-medium text-slate-400">Loading products…</p>
+                            </div>
                         ) : (
                             <ProductList
                                 products={data.page.data}
@@ -443,7 +433,8 @@ export default function InventoryClient() {
             )}
             {!data && loading && (
                 <div className={`${panelClass} py-12 text-center text-slate-500`} role="status">
-                    Loading inventory…
+                    <BouncingDots className="w-16 text-indigo-600" />
+                    <p className="mt-4 text-xs font-medium text-slate-400">Loading inventory…</p>
                 </div>
             )}
             {showBulkEdit && data && selectedIds.length > 0 && (
