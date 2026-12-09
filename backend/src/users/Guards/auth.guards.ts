@@ -47,13 +47,20 @@ export class AuthGuard implements CanActivate {
         });
       
       const account = await this.userRepository.findOne({
-        where: {id: payload.id},
-        select: {id: true, removed_at: true}
-      }) 
+        where: { id: payload.id },
+        select: {
+          id: true,
+          removed_at: true,
+          role: true,
+        },
+      });
       if (!account || account.removed_at) {
         throw new UnauthorizedException("access denied, account removed");
       }
-      request[CURRENT_USER_KEY] = payload;
+      request[CURRENT_USER_KEY] = {
+        ...payload,
+        role: account.role,
+      };
 
       const now = new Date();
       const thirtysecondeAgo = new Date(now.getTime() - 30 * 1000);
