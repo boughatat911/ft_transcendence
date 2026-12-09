@@ -20,17 +20,9 @@ export default function EmployeesPage() {
   const { authUser, isLoggedIn, isAuthLoaded } = useContext(AuthContext);
   const isAdmin = authUser?.role === "admin";
 
-  // console.log("Role:", authUser?.role);
-  // console.log("Is admin:", isAdmin);
-  // console.log("Is logged in:", isLoggedIn);
-  // console.log("Auth loaded:", isAuthLoaded);
-
 
   const [IsInvitationOpen, setIsInvitationOpen] = useState(false);
 
-  // console.log("Current user:", authUser);
-  // console.log("Current role:", authUser?.role);
-  // console.log("Is admin:", isAdmin);
 
   return (
     <div className="w-full min-w-0 space-y-6">

@@ -81,7 +81,7 @@ export default function EmployeeTable() {
       if (!response.ok) {
         const data = await response.json().catch(() => null);
 
-        throw new Error(data.message || "failed to remove an employee");
+        throw new Error(data?.message || "failed to remove an employee");
       }
 
       setEmployees((prevEmployees) =>
@@ -157,7 +157,7 @@ export default function EmployeeTable() {
                 {/* Role */}
                 <td className="px-5 py-4">
                   <span
-                    className="ounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600"
+                    className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600"
                   >
                     {employee.role}
                   </span>
@@ -189,7 +189,7 @@ export default function EmployeeTable() {
                 </td>
 
                 <td className="px-5 py-3 text-right">
-                  {employee.role !== "ADMIN" && (
+                  {employee.role !== "admin" && (
                     <button
                       type="button"
                       title="Remove employee"

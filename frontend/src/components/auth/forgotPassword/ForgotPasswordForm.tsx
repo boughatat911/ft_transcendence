@@ -90,28 +90,6 @@ export default function ForgotPasswordForm() {
         );
     }
 
-    // if (submitted){
-    //     return (
-    //         <div className="mt-8">
-    //             <h2 className="text-xl font-bold text-[#141827]">
-    //                 check your email
-    //             </h2>
-
-    //             <p className="mt-3 text-sm leading-relaxed text-slate-500">
-    //                 If an account exists for {email}, you will receive a password
-    //                 reset link.
-    //             </p>
-
-    //             <Link
-    //                 href="/signin"
-    //                 className="mt-6 block-lg bg-[#5048E4] py-3 text-center text-sm font-semibold text-white hover:bg-[#4338CA]"
-    //             >
-    //                 Back to Sign In
-    //             </Link>
-    //         </div>
-    //     );
-    // }
-
     return (
         <form onSubmit={handleSubmit} className="mt-8">
             <label

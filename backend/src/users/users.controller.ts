@@ -151,7 +151,6 @@ export class UsersController {
 
         const context = req.authInfo?.state;
 
-        // console.log("OAuth context:", req.authInfo?.state);
 
         if (!context || (context.flow !== "normal" && context.flow !== "invitation") ||
             (
