@@ -57,6 +57,7 @@ if [ "$NEW_VAULT" = "true" ]; then
     [ -n "$CLIENT_SECRET" ]         || { echo "CLIENT_SECRET missing in .env"; exit 1; }
     [ -n "$SESSION_SECRET" ]        || { echo "SESSION_SECRET missing in .env"; exit 1; }
     [ -n "$CLOUDINARY_API_SECRET" ] || { echo "CLOUDINARY_API_SECRET missing in .env"; exit 1; }  
+    [ -n "$SUPER_ADMIN_PASSWORD" ]  || { echo "SUPER_ADMIN_PASSWORD missing in .env"; exit 1; }
     printf '%s' "$POSTGRES_PASSWORD" | vault kv put secret/sellerflow/postgres POSTGRES_PASSWORD=- > /dev/null
     printf '%s' "$JWT_SECRET"        | vault kv put secret/sellerflow/jwt      JWT_SECRET=-        > /dev/null
     printf '%s' "$SMTP_PASSWORD"     | vault kv put secret/sellerflow/smtp     SMTP_PASSWORD=-     > /dev/null
@@ -64,7 +65,8 @@ if [ "$NEW_VAULT" = "true" ]; then
     printf '%s' "$CLIENT_SECRET"         | vault kv put secret/sellerflow/google     CLIENT_SECRET=-         > /dev/null
     printf '%s' "$SESSION_SECRET"        | vault kv put secret/sellerflow/session    SESSION_SECRET=-        > /dev/null
     printf '%s' "$CLOUDINARY_API_SECRET" | vault kv put secret/sellerflow/cloudinary CLOUDINARY_API_SECRET=- > /dev/null  
-    echo "7 secrets stored"
+    printf '%s' "$SUPER_ADMIN_PASSWORD"  | vault kv put secret/sellerflow/superadmin SUPER_ADMIN_PASSWORD=-  > /dev/null
+    echo "8 secrets stored"
     vault policy write backend /vault/policies/backend.hcl
     vault audit enable file file_path=/vault/logs/audit.log
     vault auth enable approle
