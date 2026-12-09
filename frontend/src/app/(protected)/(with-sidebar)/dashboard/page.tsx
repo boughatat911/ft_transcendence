@@ -131,7 +131,15 @@ export default function DashboardPage() {
           throw new Error(`Failed to fetch recent sales: ${response.status}`);
         }
 
-        const data: RecentSale[] | null = await response.json();
+        const body = await response.text();
+
+        const data: RecentSale[] | null = body.trim()
+          ? JSON.parse(body)
+          : null;
+
+        if (!cancelled) {
+          setRecentSales(data ?? []);
+        }
 
         if (!cancelled) {
           setRecentSales(data ?? []);
@@ -168,7 +176,15 @@ export default function DashboardPage() {
           throw new Error("Failed to fetch recent activities");
         }
 
-        const activities: Activity[] = await response.json();
+        const body = await response.text();
+
+        const activities: Activity[] | null = body.trim()
+          ? JSON.parse(body)
+          : null;
+
+        if (!cancelled) {
+          setActivity(activities ?? []);
+        }
 
         if (!cancelled) {
           setActivity(activities);
