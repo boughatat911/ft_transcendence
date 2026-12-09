@@ -67,9 +67,9 @@ export class UsersService {
     }
 
 
-    public getall(): Promise<User[]> {
-        return this.usersRepository.find();
-    }
+    // public getall(): Promise<User[]> {
+    //     return this.usersRepository.find();
+    // }
 
     public async update(id: number, updatedto: updateUserDto) {
         const { password, email, username } = updatedto;
