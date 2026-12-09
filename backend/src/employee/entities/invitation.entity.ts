@@ -8,8 +8,8 @@ export class invitation {
     @PrimaryGeneratedColumn()
     id : number;
     
-    @Column({type: "varchar", unique: true, length: 64})
-    token: string;
+    @Column({type: "varchar", unique: true, length: 64, nullable: true})
+    token: string | null;
     
     @Column({type: "enum", enum: userType})
     role : userType;
