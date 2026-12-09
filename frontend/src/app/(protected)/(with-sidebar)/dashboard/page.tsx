@@ -185,10 +185,6 @@ export default function DashboardPage() {
         if (!cancelled) {
           setActivity(activities ?? []);
         }
-
-        if (!cancelled) {
-          setActivity(activities);
-        }
       } catch (error) {
         console.error("Recent activities error:", error);
       } finally {
