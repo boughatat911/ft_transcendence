@@ -69,3 +69,5 @@ docker-compose.override.yml
 /audit
 # Local seed scripts (hard-coded credentials)
 backend/scripts/seed-fake-data.mjs
+
+keys/
