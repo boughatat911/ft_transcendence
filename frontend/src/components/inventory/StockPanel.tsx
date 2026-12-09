@@ -32,7 +32,6 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [uncertain, setUncertain] = useState("");
   const submitting = useRef(false);
   useEffect(() => {
@@ -75,7 +74,6 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
     setNote("");
     setError("");
     setUncertain("");
-    setSuccess("Stock adjustment saved.");
     setReload((value) => value + 1);
     onChanged("Stock adjustment saved.");
   }
@@ -86,7 +84,6 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
     submitting.current = true;
     setBusy(true);
     setError("");
-    setSuccess("");
     const reference = crypto.randomUUID();
     try {
       await createAdjustment(productId, delta, note.trim(), reference);
@@ -160,7 +157,6 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
                   </p>
                 </div>
               </div>
-              {success && <Notice>{success}</Notice>}
               {error && <Notice error>{error}</Notice>}
               {uncertain ? (
                 <div className="space-y-3 rounded-xl border border-amber-200 p-4">

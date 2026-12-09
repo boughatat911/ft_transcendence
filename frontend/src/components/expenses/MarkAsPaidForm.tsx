@@ -7,6 +7,7 @@ import { paymentMethodOptions } from "@/data/expenseOptions";
 import { getToday, toExpense } from "@/lib/expenseHelpers";
 import { getApiBase } from "@/utils/api";
 import ChoiceGroup from "@/components/expenses/ChoiceGroup";
+import { useToast } from "@/components/ui/ToastProvider";
 
 type MarkAsPaidFormProps = {
   expense: Expense;
@@ -19,6 +20,7 @@ export default function MarkAsPaidForm({ expense, onPaid }: MarkAsPaidFormProps)
   const [paymentMethod, setPaymentMethod] = useState(expense.paymentMethod);
   const [errorMessage, setErrorMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const { toast } = useToast();
 
   function handleOpen() {
     setIsOpen(true);
@@ -52,9 +54,10 @@ export default function MarkAsPaidForm({ expense, onPaid }: MarkAsPaidFormProps)
         setErrorMessage(message || "Could not mark it as paid.");
         return;
       }
+      toast("Expense marked as paid", "success");
       onPaid(toExpense(data));
     } catch {
-      setErrorMessage("The server is not reachable.");
+      toast("The server is not reachable", "error");
     } finally {
       setIsSaving(false);
     }
