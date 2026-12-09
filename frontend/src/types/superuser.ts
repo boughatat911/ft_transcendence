@@ -1,4 +1,4 @@
-type SuperAdminStats = {
+export type SuperAdminStats = {
     message: string;
     totalOrganizations: number;
     totalPaidSales: number;

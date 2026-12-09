@@ -439,7 +439,7 @@ export default function DashboardPage() {
             </h2>
 
             <Link
-              href="/dashboard/sales"
+              href="/sales"
               className="text-sm font-medium text-[var(--primary)] hover:underline"
             >
               View all

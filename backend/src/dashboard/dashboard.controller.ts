@@ -4,6 +4,7 @@ import {
   Query,
   UseGuards,
   Req,
+  ForbiddenException,
 } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
@@ -24,32 +25,66 @@ export class DashboardController {
     private readonly userRepository: Repository<User>,
   ) { }
 
-  @Get('stats')
-  async getStats(
-    @Req() request: Request,
-    @Query('stats') stats: string,
-    @Query('orgId') orgId: string,
-  ) {
-    const payload = request[CURRENT_USER_KEY] as { id: number };
+//   @Get('stats')
+//   async getStats(
+//     @Req() request: Request,
+//     @Query('stats') stats: string,
+//     @Query('orgId') orgId: string,
+//   ) {
+//     const payload = request[CURRENT_USER_KEY] as { id: number };
 
-    const user = await this.userRepository.findOne({
-      where: { id: payload.id },
-      select: {
-        id: true,
-        role: true,
-      },
-    });
+//     const user = await this.userRepository.findOne({
+//       where: { id: payload.id },
+//       select: {
+//         id: true,
+//         role: true,
+//       },
+//     });
 
-    if (!user || user.role !== userType.ADMIN) {
-      return null;
-    }
+//     if (!user || user.role !== userType.ADMIN) {
+//       return null;
+//     }
 
-    return this.dashboardService.handlePeriods(
-      stats,
-      String(user.id),
-      orgId,
-    );
+//     return this.dashboardService.handlePeriods(
+//       stats,
+//       String(user.id),
+//       orgId,
+//     );
+//   }
+@Get('stats')
+async getStats(
+  @Req() request: Request,
+  @Query('stats') stats: string,
+) {
+  const payload = request[CURRENT_USER_KEY] as { id: number };
+
+  const user = await this.userRepository.findOne({
+    where: { id: payload.id },
+    select: {
+      id: true,
+      role: true,
+      organization_id: true,
+    },
+  });
+
+  if (!user || user.role !== userType.ADMIN) {
+    throw new ForbiddenException('Dashboard access denied');
   }
+
+  if (
+    user.organization_id === null ||
+    !Number.isSafeInteger(user.organization_id) ||
+    user.organization_id < 1
+  ) {
+    throw new ForbiddenException('No organization assigned');
+  }
+
+  return this.dashboardService.handlePeriods(
+    stats,
+    String(user.id),
+    String(user.organization_id),
+  );
+}
 
   @Get('recent-sales')
   async getRecentSales(
