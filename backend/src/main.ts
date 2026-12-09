@@ -6,8 +6,10 @@ import session from 'express-session'
 
 import { AppModule } from './app.module.js';
 import { ConfigService } from '@nestjs/config';
+import { loadVaultSecrets } from './config/vault.loader.js';
 
 async function bootstrap() {
+  await loadVaultSecrets();
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   app.enableCors({

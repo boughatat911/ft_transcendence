@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -214,9 +213,7 @@ export default function ChatArea() {
 
                 reader.releaseLock();
             }
-        } catch (error) {
-            console.error("AI request error:", error);
-
+        } catch {
             const errorMessage =
                 "Sorry, something went wrong. Please try again.";
 

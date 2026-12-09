@@ -75,12 +75,12 @@ export class UsersController {
     }
 
 
-    @Get()
-    @Roles(userType.ADMIN)
-    @UseGuards(AuthRoleGuard)
-    public getallUsers() {
-        return this.userservice.getall();
-    }
+    // @Get()
+    // @Roles(userType.ADMIN)
+    // @UseGuards(AuthRoleGuard)
+    // public getallUsers() {
+    //     return this.userservice.getall();
+    // }
 
     @Put()
     @Roles(userType.ADMIN, userType.CACHIER, userType.MANAGER, userType.ACCOUNTANT)
