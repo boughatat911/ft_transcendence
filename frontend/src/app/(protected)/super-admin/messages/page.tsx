@@ -115,6 +115,7 @@ export default function MessagesPage() {
         setStatus(value);
         setPage(1);
     }
+
     return (
         <div className="space-y-6 text-[var(--foreground)]">
             {/* Header */}
@@ -135,6 +136,32 @@ export default function MessagesPage() {
                     </span>
                 </div>
             </div>
+
+            {/* Filters */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <select
+                    value={status}
+                    onChange={(e) => handleStatusChange(e.target.value)}
+                    className="w-full sm:w-52 rounded-xl border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] px-4 py-3 text-sm outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)]/20"
+                >
+                    <option value="">All messages</option>
+                    <option value="new">New</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="resolved">Resolved</option>
+                </select>
+
+                <button
+                    onClick={() => {
+                        setPage(1);
+                        setStatus("");
+                    }}
+                    className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm hover:bg-[var(--accent)] transition"
+                >
+                    <RefreshCw size={15} />
+                    Reset filters
+                </button>
+            </div>
+
             <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
                 {loading ? (
                     <div className="flex justify-center items-center py-16 text-[var(--muted-foreground)]">

@@ -19,10 +19,6 @@ const emptySettings: SettingsData = {
   city: "",
   address: "",
   language: "en",
-  notifyLowStock: true,
-  notifyDailyCaisse: true,
-  notifyRefunds: true,
-  notifyWeeklyDigest: false,
   account: {
     id: 0,
     fullName: "",
@@ -71,9 +67,3 @@ export type SettingsContextType = {
   isSettingsLoaded: boolean;
   setIsSettingsLoaded: (loaded: boolean) => void;
 };
-
-export function useSettingsDispatch() {
-  const ctx = useContext(SettingsContext);
-  if (!ctx) throw new Error("useSettingsDispatch must be used within SettingsProvider");
-  return ctx as SettingsContextType;
-}
