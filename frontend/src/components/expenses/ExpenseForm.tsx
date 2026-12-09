@@ -29,6 +29,7 @@ import ChoiceGroup from "@/components/expenses/ChoiceGroup";
 import EquipmentFields from "@/components/expenses/EquipmentFields";
 import CostAllocationFields from "@/components/expenses/CostAllocationFields";
 import AddOptionInput from "@/components/expenses/AddOptionInput";
+import { useToast } from "@/components/ui/ToastProvider";
 
 type ExpenseFormProps = {
   editingExpense: Expense | null;
@@ -82,8 +83,8 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
 
   const [showDetails, setShowDetails] = useState(start.receiptNumber !== "" || start.supplierId !== "" || start.note !== "");
   const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const { toast } = useToast();
 
   // NEW CONCEPT: useEffect — runs code after the form appears on screen; the empty [] means "only once".
   useEffect(() => {
@@ -334,7 +335,6 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
 
   function showError(message: string) {
     setErrorMessage(message);
-    setSuccessMessage("");
   }
 
   function resetForm() {
@@ -433,7 +433,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
       const saved = toExpense(data);
       onSave(saved);
       resetForm();
-      setSuccessMessage(`${isEditing ? "Updated" : "Saved"}: ${saved.categoryName} — ${saved.amountTTC} MAD`);
+      toast(`${isEditing ? "Updated" : "Saved"}: ${saved.categoryName} — ${saved.amountTTC} MAD`, "success");
     } catch {
       showError("The server is not reachable.");
     } finally {
@@ -600,9 +600,6 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
       </div>
 
       {errorMessage && <p className="text-[13px] font-medium text-red-600">{errorMessage}</p>}
-      {successMessage && (
-        <p className="text-[13px] font-medium text-emerald-600">✓ {successMessage}</p>
-      )}
       <button
         type="submit"
         disabled={isSaving}

@@ -7,10 +7,6 @@ export type SettingsData = {
   address?: string;
   currency: string;
   language: string;
-  notifyLowStock: boolean;
-  notifyDailyCaisse: boolean;
-  notifyRefunds: boolean;
-  notifyWeeklyDigest: boolean;
 };
 
 export type TeamMember = {

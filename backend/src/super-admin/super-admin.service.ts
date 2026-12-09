@@ -15,7 +15,6 @@ import { SaleStatus } from '../utils/enums.js';
 import { PaymentMethod } from '../sales/payment-method.js';
 import { SupportTicket } from '../help/entities/support-ticket.entity.js';
 
-
 import {
     NotFoundException,
 } from '@nestjs/common';
@@ -207,6 +206,16 @@ export class SuperAdminService {
             },
         };
     }
+    async approveTicket(id: number) {
+        const ticket = await this.supportTicketRepository.findOne({ where: { id } });
+        if (!ticket) {
+            throw new NotFoundException('Ticket not found');
+        }
+        ticket.status = 'approved';
+        await this.supportTicketRepository.save(ticket);
+        return { message: 'Ticket approved successfully' };
+    }
+
     async getUsers(
         page = 1,
         limit = 10,
