@@ -63,7 +63,6 @@ export const Stats: SalesStat[] = [
 export const buttons = [
   { value: "revenue", label: "Revenue", count: 0 },
   { value: "profit", label: "Profit", count: 0 },
-  { value: "orders", label: "Orders", count: 0 },
 ];
 
 export const buttons2 = [
