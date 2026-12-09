@@ -13,7 +13,7 @@ import { ConfigService } from "@nestjs/config";
 import { ResetPasswordDto } from "./dto/reset-passwod.dto.js";
 import { userType } from "../utils/enums.js";
 import { EmployeeService } from "../employee/employee.service.js";
-// import { use } from "passport";
+
 
 export interface GoogleUser {
     googleId: string,
@@ -90,9 +90,6 @@ export class AuthProvider {
 
         const accessToken = await this.generatJWT({ id: user.id, usertype: user.role });
 
-        // await this.mailService.sendLogInEmail(email);
-
-        // return {accessToken};
         return { user, accessToken };
     }
 
@@ -193,9 +190,6 @@ export class AuthProvider {
      * get reset password link
      */
     public async getResetPasswordLink(userId: number, resetPasswordToken: string) {
-
-        // console.log("resetpasswordToken = " , resetPasswordToken);
-        // const user = await this.usersRepository.findOne({where: { id: userId }});
 
         const user = await this.usersRepository
             .createQueryBuilder('user')

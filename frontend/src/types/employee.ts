@@ -1,8 +1,8 @@
 export type EmployeeRole =
-    | "ADMIN"
-    | "Manager"
-    | "Cachier"
-    | "Accountant";
+    | "admin"
+    | "manager"
+    | "cachier"
+    | "accountant";
 
 export type Employee = {
     id: number;
