@@ -11,6 +11,7 @@ import { Googlestrategy } from './googleAuth/google.strategy.js';
 import { PassportModule } from '@nestjs/passport';
 import { EmployeeModule } from '../employee/employee.module.js';
 import { CloudinaryService } from './cloudinary/cloudinary.service.js';
+import { OptionalAuthGuard } from './Guards/auth.guards.js';
 
 /**
  * UserService is the mainProvide, we can use it in externel 
@@ -20,7 +21,7 @@ import { CloudinaryService } from './cloudinary/cloudinary.service.js';
 @Global()
 @Module({
   controllers: [UsersController],
-  providers: [UsersService, AuthProvider, Googlestrategy, CloudinaryService],
+  providers: [UsersService, AuthProvider, Googlestrategy, CloudinaryService, OptionalAuthGuard,],
   exports: [UsersService, TypeOrmModule],
   imports: [
     MailModule,
