@@ -29,20 +29,10 @@ export class PermissionsController {
         role: userType,
     ) {
         const user = req[CURRENT_USER_KEY];
-        // console.log("CURRENT_USER_KEY:", CURRENT_USER_KEY);
-        // console.log("Authenticated user:", user);
-        // console.log("User ID:", user?.id);
-        
-        
-        // console.log("Controller reached");
-        // console.log("User ID:", user?.id);
         if (!user) {
             throw new UnauthorizedException("user not found");
         }
 
-        // console.log("Authenticated user:", user);
-        // console.log("User ID:", user.id);
-        // console.log("user type:", user.usertype);
         return this.permissionService.getPermissions(user.id, role);
     }
 

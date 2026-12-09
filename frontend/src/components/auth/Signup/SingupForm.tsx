@@ -63,11 +63,7 @@ export default function SingupForm() {
             );
 
 
-            // console.log("Signup status:", response.status);
-            // console.log("Signup OK:", response.ok);
-
             const responseBody = await response.text();
-            // console.log("Signup response:", responseBody);
 
             if (!response.ok) {
                 if (response.status === 409) {
@@ -80,11 +76,6 @@ export default function SingupForm() {
             }
 
             setSuccess("account created successfully, please check your email to verify your account");
-            // setTimeout(() => {
-            //     router.push('./signin');
-            // }, 1000);
-
-            // router.push("/signin");
 
         } catch (err) {
             setError(

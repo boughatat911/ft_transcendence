@@ -143,6 +143,7 @@ export class EmployeeService {
       await userRepo.save(employee);
 
       employeeInvitation.acceptedAt = new Date();
+      employeeInvitation.token = null;
 
       await invitationRepo.save(employeeInvitation);
 
@@ -298,6 +299,7 @@ export class EmployeeService {
 
       const savedEmployee = await this.userRepository.save(employee);
 
+      employeeInvitation.token = null;
       employeeInvitation.acceptedAt = new Date();
       await invitationRepo.save(employeeInvitation);
 

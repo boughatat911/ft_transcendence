@@ -52,8 +52,6 @@ export default function LoginForm() {
                 if (response.status === 401 || response.status === 400) {
                     throw new Error("Invalid email or password");
                 }
-
-                // throw new Error ("Login failed, please try again");
             }
 
             if (data.message === "Login successful") {
