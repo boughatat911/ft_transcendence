@@ -8,7 +8,8 @@ import { User } from '../users/user.Entity.js';
 import { NotFoundException } from '@nestjs/common';
 import { userType } from '../utils/enums.js';
 import { use } from 'passport';
-
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js';
+import { invitation } from '../employee/entities/invitation.entity.js';
 @Injectable()
 export class OrganizationService {
   @InjectRepository(Organization) private readonly organizationRepository: Repository<Organization>;
@@ -86,7 +87,19 @@ export class OrganizationService {
         {
           throw new ForbiddenException("Only the organization owner with the admin role can delete it");
         }
-
+		await manager.getRepository(Activity).delete({
+			organization_id: organization.id,
+		  });
+		  // Delete all invitations belonging to this organization.
+		await manager.getRepository(invitation).delete({
+			organization_id: organization.id,
+		});
+		  // Delete organization activities.
+		  await users.delete({
+			organization_id: organization.id,
+			id: Not(organization.ownerUserId),
+		  });
+		//   Delete employees, keeping the owner
         await users.delete({
           organization_id: organization.id,
           id: Not(organization.ownerUserId)

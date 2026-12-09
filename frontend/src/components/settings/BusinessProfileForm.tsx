@@ -73,10 +73,6 @@ export default function BusinessProfileForm({ data, onChange }: Props) {
         city: data.city,
         address,
         language: data.language,
-        notifyLowStock: data.notifyLowStock,
-        notifyDailyCaisse: data.notifyDailyCaisse,
-        notifyRefunds: data.notifyRefunds,
-        notifyWeeklyDigest: data.notifyWeeklyDigest,
       });
 
       onChange({
@@ -102,7 +98,7 @@ export default function BusinessProfileForm({ data, onChange }: Props) {
     businessName !== originalName ||
     phone !== originalPhone ||
     address !== originalAddress;
-  if ("admin" !== data.account.role)// short solution still can see data from console,
+  if ("admin" !== data.account.role)
     return (<AccessDenied message="You don't have permission to view Business Profile." />);
   return (
     <SettingsCard title="Business Profile" subtitle="Shown on receipts and reports">
