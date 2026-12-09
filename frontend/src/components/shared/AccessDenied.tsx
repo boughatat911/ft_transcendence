@@ -10,13 +10,13 @@ export default function AccessDenied({
 
     return (
         <div className="flex flex-col items-center justify-center
-                        rounded-xl border border-gray-200 bg-white
+                        rounded-xl border border-gray-200 h-full  max-h-[calc(100vh-140px)] bg-white
                         px-6 py-16 text-center">
             <div className="mb-5 flex h-16 w-16 items-center
                             justify-center rounded-full bg-indigo-50">
                 <ShieldAlert
-                size={32}
-                className="text-[#5048E4]"
+                    size={32}
+                    className="text-[#5048E4]"
                 />
 
             </div>
@@ -32,16 +32,14 @@ export default function AccessDenied({
                 Contact your administrator for more information.
             </p>
 
-            <Link
-            href="/dashboard"
-            className="mt-6 flex items-center gap-2 rounded-lg
-                       bg-[#5048E4] px-5 py-3 text-sm font-medium
-                       text-white transition hover:bg-[#4338CA]"
+            <span
+                className="mt-6 flex items-center gap-2 rounded-lg
+                        px-5 py-3 text-sm font-medium
+                       text-grey-500 "
             >
-                <ArrowLeft size={16}/>
-                Back to dashboard
-            </Link>
-            
+                Thanks for your corporation.
+            </span>
+
         </div>
     )
 }

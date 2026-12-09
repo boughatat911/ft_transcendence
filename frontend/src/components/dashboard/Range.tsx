@@ -4,9 +4,8 @@ export function Range({ stock, maxStock }: { stock: number; maxStock: number }) 
         : 0;
 
     const color =
-        percentage <= 30 ? "bg-red-500" :
-            percentage <= 70 ? "bg-amber-400" :
-                "bg-green-500";
+        percentage <= 50 ? "bg-red-500" :
+            "bg-yellow-400";
 
     return (
         <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
