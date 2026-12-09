@@ -12,6 +12,7 @@ import { Organization } from '../organization/entities/organization.entity.js';
 import { Sale } from '../sales/entities/sale.entity.js';
 import { SupportTicket } from '../help/entities/support-ticket.entity.js';
 import { HealthModule } from '../health/health.module.js';
+import { ContactMessage } from '../contact/entities/contact.entity.js';
 
 @Module({
     imports: [
@@ -21,6 +22,7 @@ import { HealthModule } from '../health/health.module.js';
             Organization,
             Sale,
             SupportTicket,
+            ContactMessage,
         ]),
         HealthModule,
     ],

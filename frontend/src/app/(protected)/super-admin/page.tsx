@@ -12,14 +12,9 @@ import {
     Ticket,
     MessageSquare,
 } from "lucide-react";
+import { SuperAdminStats } from "@/types/superuser";
+import { OverviewStats } from "@/types/superuser";
 
-type OverviewStats = {
-    organizations: number;
-    users: number;
-    tickets: number;
-    messages: number;
-    revenue: number;
-};
 
 const statCards = [
     {
@@ -49,39 +44,41 @@ const statCards = [
 ] as const;
 
 export default function SuperAdminOverviewPage() {
-    const [stats, setStats] = useState<OverviewStats | null>(null);
+    const [stats, setStats] = useState<SuperAdminStats | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-
-    const fetchOverview = async () => {
-        try {
-            setLoading(true);
-            setError("");
-
-            const response = await fetch("/api/super-admin/overview", {
-                method: "GET",
-                credentials: "include",
-            });
-
-            if (!response.ok) {
-                throw new Error("Failed to load platform statistics.");
-            }
-
-            const data: OverviewStats = await response.json();
-            setStats(data);
-        } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Something went wrong."
-            );
-        } finally {
-            setLoading(false);
-        }
-    };
+    const [refresh, setRefresh] = useState(false);
 
     useEffect(() => {
-        fetchOverview();
-    }, []);
+        const fetchOverview = async () => {
+            try {
+                setLoading(true);
+                setError("");
 
+                const response = await fetch("/api/super-admin/overview", {
+                    method: "GET",
+                    credentials: "include",
+                });
+
+                if (!response.ok) {
+                    throw new Error("Failed to load platform statistics.");
+                }
+
+                const data: SuperAdminStats = await response.json();
+                setStats(data);
+            } catch (err) {
+                setError(
+                    err instanceof Error ? err.message : "Something went wrong."
+                );
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchOverview();
+    }, [refresh]);
+
+
+    console.log(stats);
     const formatNumber = (value: number) =>
         new Intl.NumberFormat("en-US").format(value);
 
@@ -99,7 +96,9 @@ export default function SuperAdminOverviewPage() {
                 </div>
 
                 <button
-                    onClick={fetchOverview}
+                    onClick={() => {
+                        setRefresh(!refresh);
+                    }}
                     disabled={loading}
                     className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm font-medium text-[var(--primary)] hover:bg-[var(--accent)] disabled:opacity-50 transition"
                 >
@@ -115,7 +114,7 @@ export default function SuperAdminOverviewPage() {
             {error && (
                 <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--destructive)]/30 bg-[var(--destructive)]/10 px-4 py-3 text-sm text-[var(--destructive)]">
                     <span>{error}</span>
-                    <button onClick={fetchOverview} className="font-semibold">
+                    <button onClick={() => setRefresh(!refresh)} className="font-semibold">
                         Retry
                     </button>
                 </div>
@@ -125,7 +124,11 @@ export default function SuperAdminOverviewPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
                 {statCards.map((card) => {
                     const Icon = card.icon;
-                    const value = stats?.[card.key];
+                    const value = card.title === "Total Messages" ? stats?.totalMessages
+                        : card.title === "Total Organizations" ? stats?.totalOrganizations
+                            : card.title === "Total Tickets" ? stats?.totalTickets :
+                                card.title === "Total Users" ? stats?.totalUsers :
+                                    0;
 
                     return (
                         <div
@@ -143,10 +146,6 @@ export default function SuperAdminOverviewPage() {
                                     className="text-[var(--primary)]"
                                 />
                             </div>
-
-                            <p className="text-sm text-[var(--muted-foreground)] mt-5">
-                                {card.title}
-                            </p>
 
                             <h2 className="text-3xl font-bold text-[var(--foreground)] mt-1">
                                 {loading ? "—" : formatNumber(value ?? 0)}
