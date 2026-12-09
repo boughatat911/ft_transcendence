@@ -555,22 +555,6 @@ body {
     pointer-events: none;
   }
 
-  /* Notification badge (e.g. Inventory 12) */
-  .sidebar-nav-item-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent-red);
-    font-size: 0.75rem;
-    font-weight: 700;
-    margin-left: auto;
-    transition: opacity var(--transition-fast);
-  }
-
-  .sidebar.collapsed .sidebar-nav-item-badge {
-    opacity: 0;
-  }
-
   /* AI Assistant Dot */
   .sidebar-nav-item-dot {
     width: 7px;
@@ -763,36 +747,6 @@ body {
     color: var(--neutral-700);
   }
 
-  .topbar-icon-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    border: 1px solid var(--neutral-200);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--neutral-600);
-    transition: all var(--transition-fast);
-    position: relative;
-    background: var(--neutral-0);
-  }
-
-  .topbar-icon-btn:hover {
-    background: var(--neutral-50);
-    border-color: var(--neutral-300);
-    color: var(--neutral-800);
-  }
-
-  .topbar-icon-btn .notification-dot {
-    position: absolute;
-    top: 7px;
-    right: 7px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent-red);
-  }
-
   .topbar-user-btn {
     width: 34px;
     height: 34px;
@@ -979,7 +933,6 @@ body {
       gap: 8px;
     }
 
-    .topbar-icon-btn,
     .topbar-user-btn {
       width: 36px;
       height: 36px;

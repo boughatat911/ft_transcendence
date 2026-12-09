@@ -6,7 +6,8 @@ COMPOSE := docker compose --env-file "$(ENV_FILE)" -f docker-compose.yml
 
 .PHONY: help config up down logs ps psql \
 	docker-up docker-down docker-logs \
-	backend frontend dev build lint seed-demo-products reset re build-local
+	backend frontend dev build lint seed-demo-products reset re build-local \
+	backup backup-list restore
 
 help:
 	@echo "make config              Validate Docker Compose configuration"
@@ -23,6 +24,9 @@ help:
 	@echo "make build               Build Docker images"
 	@echo "make lint                Lint backend and frontend"
 	@echo "make seed-demo-products  Add demo products"
+	@echo "make backup              Run a database backup now"
+	@echo "make backup-list         List existing backups"
+	@echo "make restore F=<file>    Restore from a backup file"
 
 config:
 	$(COMPOSE) config --quiet
@@ -80,3 +84,12 @@ re:
 	$(MAKE) down
 	$(MAKE) build
 	$(MAKE) up
+
+backup:
+	$(COMPOSE) exec pg-backup /scripts/backup.sh
+
+backup-list:
+	$(COMPOSE) exec pg-backup ls -lh /backups/
+
+restore:
+	$(COMPOSE) exec pg-backup /scripts/restore.sh /backups/$(F)

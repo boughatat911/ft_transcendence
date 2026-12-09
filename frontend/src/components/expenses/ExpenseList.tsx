@@ -1,6 +1,7 @@
 import type { UIEvent } from "react";
 import type { Expense } from "@/types/expense";
 import { getToday } from "@/lib/expenseHelpers";
+import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import MarkAsPaidForm from "@/components/expenses/MarkAsPaidForm";
 import DeleteExpenseButton from "@/components/expenses/DeleteExpenseButton";
 import EditExpenseButton from "@/components/expenses/EditExpenseButton";
@@ -48,7 +49,10 @@ export default function ExpenseList({
       </p>
 
       {isLoading && (
-        <p className="text-[13px] text-slate-500">Loading your expenses...</p>
+        <div className="flex min-h-[200px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-12 shadow-card">
+          <BouncingDots className="w-16 text-indigo-600" />
+          <p className="mt-4 text-xs font-medium text-slate-400">Loading your expenses...</p>
+        </div>
       )}
 
       {loadError !== "" && (

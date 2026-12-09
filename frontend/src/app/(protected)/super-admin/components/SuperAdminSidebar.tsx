@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -11,6 +10,7 @@ import {
     ShieldCheck,
     MessageSquare,
     X,
+    BarChart3,
 } from "lucide-react";
 import Logo from "@/components/logo/logo";
 import { AuthContext } from "@/contexts/AuthContext";
@@ -24,6 +24,7 @@ const navigation = [
     { name: "Users", href: "/super-admin/users", icon: Users },
     { name: "Messages", href: "/super-admin/messages", icon: MessageSquare },
     { name: "Tickets", href: "/super-admin/tickets", icon: Ticket },
+    { name: "Page Status", href: "/super-admin/logs", icon: BarChart3 },
 ];
 
 type SuperAdminSidebarProps = {

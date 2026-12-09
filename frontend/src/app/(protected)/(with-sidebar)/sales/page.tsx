@@ -72,8 +72,8 @@ export default function SalesPage() {
           setStats(mapped);
         }
       }
-    } catch (err) {
-      console.warn("Could not load stats from backend:", err);
+    } catch {
+      toast("Could not load sales stats", "error");
     }
   }, []);
 
@@ -116,8 +116,8 @@ export default function SalesPage() {
       setOrders([]);
       setTotalOrders(0);
       setTotalPages(1);
-    } catch (err) {
-      console.warn("Could not load sales orders from backend:", err);
+    } catch {
+      toast("Could not load sales orders", "error");
       setOrders([]);
       setTotalOrders(0);
       setTotalPages(1);
@@ -194,8 +194,8 @@ export default function SalesPage() {
           }
           setEmployeeOptions(options);
         }
-      } catch (err) {
-        console.warn("Could not load employees from backend:", err);
+      } catch {
+        toast("Could not load employees", "error");
       }
     };
     fetchEmployees();

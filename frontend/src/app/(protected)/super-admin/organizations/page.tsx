@@ -296,11 +296,6 @@ export default function OrganizationsPage() {
                                 organizations.map((org) => (
                                     <tr
                                         key={org.id}
-                                        // onClick={() =>
-                                        //     router.push(
-                                        //         `/super-admin/organizations/${org.id}`
-                                        //     )
-                                        // }
                                         className="hover:bg-[var(--accent)]/40 transition cursor-pointer"
                                     >
                                         {/* Organization */}
