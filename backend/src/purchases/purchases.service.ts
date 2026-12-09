@@ -199,7 +199,7 @@ export class PurchasesService {
             },
             {
                 title: "Active Suppliers",
-                value: Math.max(1, activeSuppliersCount),
+                value: activeSuppliersCount,
                 tone: "sky",
                 foot: "Registered partners",
             },

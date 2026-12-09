@@ -4,10 +4,6 @@ export type SettingsData = {
   city: string;
   address?: string;
   language: string;
-  notifyLowStock: boolean;
-  notifyDailyCaisse: boolean;
-  notifyRefunds: boolean;
-  notifyWeeklyDigest: boolean;
   account: {
     id: number;
     fullName: string;
@@ -26,7 +22,6 @@ export type SectionId =
   | "business"
   | "account"
   | "team"
-  | "notifications"
   | "language"
   | "security";
 
@@ -36,10 +31,6 @@ export const defaultSettings: SettingsData = {
   phone: "",
   address: "",
   language: "en",
-  notifyLowStock: true,
-  notifyDailyCaisse: true,
-  notifyRefunds: true,
-  notifyWeeklyDigest: false,
   account: {
     id: 0,
     fullName: "",

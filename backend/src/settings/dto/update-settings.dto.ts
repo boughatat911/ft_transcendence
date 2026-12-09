@@ -24,32 +24,4 @@ export class UpdateSettingsDto {
     @IsOptional()
     @IsString()
     language?: string;
-
-    @IsOptional()
-    @IsBoolean()
-    notifyLowStock?: boolean;
-
-    @IsOptional()
-    @IsBoolean()
-    notifyDailyCaisse?: boolean;
-
-    @IsOptional()
-    @IsBoolean()
-    notifyRefunds?: boolean;
-
-    @IsOptional()
-    @IsBoolean()
-    notifyWeeklyDigest?: boolean;
-
-    @IsOptional()
-    @IsBoolean()
-    caisseRequireFloat?: boolean;
-
-    @IsOptional()
-    @IsBoolean()
-    caisseAutoReceipt?: boolean;
-
-    @IsOptional()
-    @IsNumber()
-    caisseThreshold?: number;
 }

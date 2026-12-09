@@ -1,6 +1,7 @@
 "use client";
 import { useApiCall } from "@/lib/APICall";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useToast } from "@/components/ui/ToastProvider";
 
 type Role = "cachier" | "manager" | "accountant";
 
@@ -55,7 +56,8 @@ export default function PermissionTable() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
-    const [success, setsuccess] = useState("");
+    const { toast } = useToast();
+    const savedSnapshot = useRef<string>("");
 
 
     const currentPermission = permission[selectedRole];
@@ -67,7 +69,6 @@ export default function PermissionTable() {
         async function fetchPermissions() {
             setLoading(true);
             setError("");
-            setsuccess("");
 
             try {
                 const response = await apiCall(`http://localhost:5000/permissions/${selectedRole}`, {
@@ -87,6 +88,7 @@ export default function PermissionTable() {
                     ...previous,
                     [selectedRole]: data,
                 }));
+                savedSnapshot.current = JSON.stringify(data);
 
             } catch(err){
                 if (controller.signal.aborted) return;
@@ -120,23 +122,24 @@ export default function PermissionTable() {
     async function handleSave() {
         if (loading || saving || error) return;
 
+        if (JSON.stringify(currentPermission) === savedSnapshot.current) {
+            toast("No changes to save", "error");
+            return;
+        }
+
         setSaving(true);
         setError("");
-        setsuccess("");
-        
+
         try {
-            
             const data = {
                 role: selectedRole,
                 permission: currentPermission,
             };
 
-            // console.log("Data to save:", data);
-
             const response = await apiCall("/api/permissions", {
                 method: "PUT",
                 headers: {
-                    "Content-Type" : "application/json", 
+                    "Content-Type" : "application/json",
                 },
                 credentials: "include",
                 body: JSON.stringify(data),
@@ -146,17 +149,17 @@ export default function PermissionTable() {
             if (!response.ok) {
                 throw new Error(result.message || "Failed to save permission");
             }
-            setsuccess("permission updated successfully");
+            savedSnapshot.current = JSON.stringify(currentPermission);
+            toast("Permissions updated successfully", "success");
 
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Something went wrong"
+            toast(
+                err instanceof Error ? err.message : "Something went wrong",
+                "error"
             );
         } finally {
             setSaving(false);
         }
-
-        // console.log("permission to save:", data);
     }
 
     return (
@@ -208,14 +211,6 @@ export default function PermissionTable() {
                         border-red-200 bg-red-50 p-3
                         text-sm text-red-600">
                             {error}
-                </div>
-            )}
-
-            {success && (
-                <div className="mx-5 mt-4 rounded-lg border
-                        border-green-200 bg-green-50 p-3
-                        text-sm text-green-700">
-                            {success}
                 </div>
             )}
 
