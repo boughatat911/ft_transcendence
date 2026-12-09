@@ -4,10 +4,11 @@ import { useEffect, useState } from "react"; // package
 import type { ReactNode } from "react"; // package
 import Link from "next/link"; // package
 import type { OpeningBalance } from "@/types/accounting"; // local file
-import { fetchOpeningBalance } from "@/lib/expenseApi"; // local file
+import { ACCESS_DENIED, fetchOpeningBalance } from "@/lib/expenseApi"; // local file
 import { formatMoney } from "@/lib/format"; // local file
 import OpeningBalanceForm from "@/components/accounting/OpeningBalanceForm"; // local file
-import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
+import { BouncingDots } from "@/components/loading-ui/bouncing-dots"; // local file
+import AccessDenied from "@/components/shared/AccessDenied"; // local file
 
 type OpeningBalanceGateProps = {
   isHomePage: boolean;
@@ -20,14 +21,20 @@ export default function OpeningBalanceGate({ isHomePage, children }: OpeningBala
   const [openingBalance, setOpeningBalance] = useState<OpeningBalance | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [isDenied, setIsDenied] = useState(false);
 
   useEffect(() => {
     async function loadOpeningBalance() {
       try {
         const saved = await fetchOpeningBalance();
         setOpeningBalance(saved);
-      } catch {
-        setLoadError("Could not load your starting balances.");
+      } catch (error) {
+        // NEW CONCEPT: instanceof — checks that what was thrown is a real Error, so we can read its message.
+        if (error instanceof Error && error.message === ACCESS_DENIED) {
+          setIsDenied(true);
+        } else {
+          setLoadError("Could not load your starting balances.");
+        }
       } finally {
         setIsLoading(false);
       }
@@ -48,6 +55,10 @@ export default function OpeningBalanceGate({ isHomePage, children }: OpeningBala
     );
   }
 
+  if (isDenied) {
+    return <AccessDenied message="You don't have permission to view Accounting." />;
+  }
+
   if (loadError !== "") {
     return <p className="text-[13px] text-red-600">{loadError}</p>;
   }
@@ -55,9 +66,14 @@ export default function OpeningBalanceGate({ isHomePage, children }: OpeningBala
   if (openingBalance === null) {
     if (isHomePage) {
       return (
-        <div className="flex justify-center items-center">
-          <OpeningBalanceForm onSaved={handleSaved} />
-        </div>
+        <>
+          <p className="mb-4 text-[0.84rem] text-slate-500">
+            Set your starting balances to open your accounting sections.
+          </p>
+          <div className="flex justify-center items-center">
+            <OpeningBalanceForm onSaved={handleSaved} />
+          </div>
+        </>
       )
     }
     return (
@@ -74,6 +90,9 @@ export default function OpeningBalanceGate({ isHomePage, children }: OpeningBala
 
   return (
     <>
+      {isHomePage && (
+        <p className="mb-4 text-[0.84rem] text-slate-500">Choose a section to open.</p>
+      )}
       {children}
       {isHomePage && (
         <p className="mt-6 rounded-lg border border-slate-200 bg-white px-4 py-3 text-[13px] text-slate-600">

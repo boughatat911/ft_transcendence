@@ -3,15 +3,17 @@
 import { useEffect, useState } from "react";
 import type { Expense } from "@/types/expense";
 import { getToday } from "@/lib/expenseHelpers";
-import { EXPENSES_PAGE_SIZE, fetchExpensePage } from "@/lib/expenseApi";
+import { ACCESS_DENIED, EXPENSES_PAGE_SIZE, fetchExpensePage } from "@/lib/expenseApi";
 import ExpenseForm from "@/components/expenses/ExpenseForm";
 import ExpenseList from "@/components/expenses/ExpenseList";
 import ExpenseFilters from "@/components/expenses/ExpenseFilters";
+import AccessDenied from "@/components/shared/AccessDenied";
 
 export default function ExpenseManager() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [isDenied, setIsDenied] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [month, setMonth] = useState(getToday().slice(0, 7));
   const [unpaidOnly, setUnpaidOnly] = useState(false);
@@ -28,8 +30,13 @@ export default function ExpenseManager() {
         setExpenses(firstPage);
         setPage(1);
         setHasMore(firstPage.length === EXPENSES_PAGE_SIZE);
-      } catch {
-        setLoadError("Could not load your expenses.");
+      } catch (error) {
+        // NEW CONCEPT: instanceof — checks that what was thrown is a real Error, so we can read its message.
+        if (error instanceof Error && error.message === ACCESS_DENIED) {
+          setIsDenied(true);
+        } else {
+          setLoadError("Could not load your expenses.");
+        }
       } finally {
         setIsLoading(false);
       }
@@ -108,6 +115,10 @@ export default function ExpenseManager() {
     } else {
       setExpenses(expenses.filter((expense) => expense.id !== updated.id));
     }
+  }
+
+  if (isDenied) {
+    return <AccessDenied message="You don't have permission to view Expenses." />;
   }
 
   return (
