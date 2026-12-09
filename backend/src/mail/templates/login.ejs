@@ -1,11 +1,50 @@
-<div style="font-family: sans-serif;">
-    <h2 style="color: blue;">
-        hello <span style="color:black ;"> <%= email %> </span>
-    </h2>
+<div style="margin:0;padding:40px 20px;background:#F4F5FB;font-family:Arial,sans-serif;">
+    <div
+        style="max-width:520px;margin:auto;background:#ffffff;border:1px solid #E8E9F2;border-radius:16px;overflow:hidden;">
 
-    <p style="color: black;">
-        you logged in to your account in <%= today.toDateString() %> at <%= today.toLocaleTimeString() %>
-    </p>
+        <div style="padding:28px;background:#141827;text-align:center;">
+            <h1 style="margin:0;color:#ffffff;font-size:26px;">
+                Seller<span style="color:#8079FF;">Flow</span>
+            </h1>
+        </div>
 
-    thanks
+        <div style="padding:40px 32px;text-align:center;">
+            <h2 style="color:#141827;font-size:23px;margin:0 0 16px;">
+                Hello <span style="color:#5048E4;">
+                    <%= email %>
+                </span>!
+            </h2>
+
+            <p style="color:#64748B;font-size:15px;line-height:1.7;margin-bottom:25px;">
+                A successful login to your SellerFlow account was detected.
+            </p>
+
+            <div style="padding:20px;background:#F8F8FC;border:1px solid #E8E9F2;border-radius:12px;text-align:left;">
+                <p style="margin:0 0 12px;color:#64748B;font-size:14px;">
+                    <strong style="color:#141827;">Login date:</strong>
+                    <%= today.toDateString() %>
+                </p>
+
+                <p style="margin:0;color:#64748B;font-size:14px;">
+                    <strong style="color:#141827;">Login time:</strong>
+                    <%= today.toLocaleTimeString() %>
+                </p>
+            </div>
+
+            <p style="color:#64748B;font-size:14px;line-height:1.7;margin-top:25px;">
+                If this was you, no further action is needed. If you don't recognize this activity, please secure your
+                account.
+            </p>
+
+            <p style="color:#141827;font-size:14px;font-weight:bold;margin-top:25px;">
+                Thanks for choosing SellerFlow!
+            </p>
+        </div>
+
+        <div style="padding:20px;text-align:center;border-top:1px solid #EEF0F5;">
+            <p style="margin:0;color:#94A3B8;font-size:12px;">
+                © SellerFlow. Manage your business smarter.
+            </p>
+        </div>
+    </div>
 </div>
