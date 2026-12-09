@@ -1,9 +1,10 @@
-
 "use client";
 
 import { AuthContext } from "@/contexts/AuthContext";
 import { useContext, useEffect, useState } from "react";
+import { useToast } from "@/components/ui/ToastProvider";
 import Link from "next/link";
+import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import {
     Settings,
     UserRound,
@@ -14,9 +15,7 @@ import {
     ShieldCheck,
     X,
 } from "lucide-react";
-
 import { Organization } from "@/types/profile";
-
 
 function InfoItem({
     label,
@@ -34,12 +33,8 @@ function InfoItem({
             </div>
 
             <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-500">
-                    {label}
-                </p>
-                <p className="mt-1 break-words text-sm font-semibold text-slate-800">
-                    {value || "Not provided"}
-                </p>
+                <p className="text-xs font-medium text-slate-500">{label}</p>
+                <p className="mt-1 break-words text-sm font-semibold text-slate-800">{value || 'Not provided'}</p>
             </div>
         </div>
     );
@@ -49,15 +44,14 @@ export default function Profile() {
     const context = useContext(AuthContext);
     const user = context?.authUser;
 
-    const [organization, setOrganization] =
-        useState<Organization | null>(null);
+    const [organization, setOrganization] = useState<Organization | null>(null);
     const [loading, setLoading] = useState(false);
     const [orgError, setOrgError] = useState(false);
+    const { toast } = useToast();
     const organizationId = user?.organization_id;
     const [showPhoto, setShowPhoto] = useState(false);
 
-    const apiUrl =
-        process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
     useEffect(() => {
         if (!organizationId) return;
@@ -69,9 +63,7 @@ export default function Profile() {
                 setLoading(true);
                 setOrgError(false);
 
-                const apiUrl =
-                    process.env.NEXT_PUBLIC_API_URL ??
-                    "http://localhost:5000";
+                const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
                 const response = await fetch(
                     `${apiUrl}/organization/${organizationId}`,
@@ -82,7 +74,7 @@ export default function Profile() {
                 );
 
                 if (!response.ok) {
-                    throw new Error("Failed to fetch organization");
+                    throw new Error('Failed to fetch organization');
                 }
 
                 const data = await response.json();
@@ -92,7 +84,7 @@ export default function Profile() {
                     error instanceof Error &&
                     error.name !== "AbortError"
                 ) {
-                    console.error(error);
+                    toast("Could not load organization info", "error");
                     setOrgError(true);
                 }
             } finally {
@@ -109,78 +101,74 @@ export default function Profile() {
 
     if (!user) {
         return (
-            <div className="flex min-h-60 items-center justify-center text-sm text-slate-500">
-                Loading profile...
+            <div className="flex min-h-60 items-center justify-center">
+                <BouncingDots className="w-16 text-indigo-600" />
+                <p className="mt-4 text-xs font-medium text-slate-400">Loading profile...</p>
             </div>
         );
     }
 
-    const fullname = user.FullName ?? "User";
+    const fullname = user.FullName ?? 'User';
     const initials = fullname
         .trim()
         .split(/\s+/)
         .filter(Boolean)
         .slice(0, 2)
         .map((part: string) => part[0].toUpperCase())
-        .join("");
+        .join('');
 
     const personalInfo = [
         {
-            label: "Full name",
+            label: 'Full name',
             value: fullname,
-            icon: UserRound,
+            icon: UserRound
         },
         {
-            label: "Email address",
+            label: 'Email address',
             value: user.email,
-            icon: Mail,
+            icon: Mail
         },
         {
-            label: "Phone number",
+            label: 'User phone number',
             value: user.phoneNumber,
-            icon: Phone,
+            icon: Phone
         },
         {
-            label: "Role",
+            label: 'Role',
             value: user.role,
-            icon: ShieldCheck,
-        },
+            icon: ShieldCheck
+        }
     ];
 
     const organizationInfo = [
         {
-            label: "Organization name",
+            label: 'Organization name',
             value: organization?.organization_name,
-            icon: Building2,
+            icon: Building2
         },
         {
-            label: "Phone number",
+            label: 'Organization phone number',
             value: organization?.phoneNumber,
-            icon: Phone,
+            icon: Phone
         },
         {
-            label: "City",
+            label: 'City',
             value: organization?.city,
-            icon: MapPin,
+            icon: MapPin
         },
         {
-            label: "Address",
+            label: 'Address',
             value: organization?.address,
-            icon: MapPin,
-        },
+            icon: MapPin
+        }
     ];
 
     return (
         <div className="space-y-6 pb-8">
-
             <div className="flex items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-xl font-bold text-slate-900">
-                        My Profile
-                    </h1>
-                    <p className="mt-1 text-sm text-slate-500">
-                        View your personal and organization information.
-                    </p>
+                    <h1 className="text-xl font-bold text-slate-900">My Profile</h1>
+                    <p className="mt-1 text-sm text-slate-500">View your personal and organization information.</p>
                 </div>
             </div>
 
@@ -195,7 +183,7 @@ export default function Profile() {
                                     className="size-full object-cover"
                                 />
                             ) : (
-                                initials || "U"
+                                initials || 'U'
                             )}
                         </div>
                         {user.profile_picture && (
@@ -210,13 +198,11 @@ export default function Profile() {
                     </div>
 
                     <div className="text-center sm:text-left">
-                        <h2 className="text-lg font-bold text-slate-900">
-                            {fullname}
-                        </h2>
+                        <h2 className="text-lg font-bold text-slate-900">{fullname}</h2>
 
                         <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
                             <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
-                                {user.role || "Member"}
+                                {user.role || 'Member'}
                             </span>
 
                             <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600">
@@ -228,43 +214,26 @@ export default function Profile() {
                 </div>
             </section>
 
-
             {/* Profile information */}
             <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                 <div className="border-b border-slate-100 px-5 py-4">
-                    <h3 className="text-sm font-bold text-slate-900">
-                        Profile information
-                    </h3>
-                    <p className="mt-1 text-xs text-slate-500">
-                        Your personal account and organization details
-                    </p>
+                    <h3 className="text-sm font-bold text-slate-900">Profile information</h3>
+                    <p className="mt-1 text-xs text-slate-500">Your personal account and organization details</p>
                 </div>
 
                 <div className="grid gap-x-8 gap-y-7 p-5 sm:grid-cols-2">
                     {personalInfo.map((item) => (
-                        <InfoItem
-                            key={item.label}
-                            label={item.label}
-                            value={item.value}
-                            icon={item.icon}
-                        />
+                        <InfoItem key={item.label} label={item.label} value={item.value} icon={item.icon} />
                     ))}
 
                     {organizationInfo.map((item) => (
-                        <InfoItem
-                            key={item.label}
-                            label={item.label}
-                            value={item.value}
-                            icon={item.icon}
-                        />
+                        <InfoItem key={item.label} label={item.label} value={item.value} icon={item.icon} />
                     ))}
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-4">
                     <div>
-                        <p className="text-sm font-semibold text-slate-800">
-                            Need to update your information?
-                        </p>
+                        <p className="text-sm font-semibold text-slate-800">Need to update your information?</p>
                         <p className="mt-1 text-xs text-slate-500">
                             Manage your account and organization details in Settings.
                         </p>
@@ -285,10 +254,7 @@ export default function Profile() {
                     className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
                     onClick={() => setShowPhoto(false)}
                 >
-                    <div
-                        className="relative max-h-[90vh] max-w-[90vw]"
-                        onClick={(e) => e.stopPropagation()}
-                    >
+                    <div className="relative max-h-[90vh] max-w-[90vw]" onClick={(e) => e.stopPropagation()}>
                         <button
                             type="button"
                             onClick={() => setShowPhoto(false)}

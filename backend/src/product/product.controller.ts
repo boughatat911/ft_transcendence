@@ -25,6 +25,7 @@ import { UsersService } from '../users/users.service.js';
 import type { JWTpayloadtypes } from '../utils/types.js';
 import type { Response } from 'express';
 import { ExportProductsDto } from './dto/export-products.dto.js';
+import { PermissionsGuard } from '../permissions/Guards/permissions.guard.js';
 
 @UseGuards(AuthGuard)
 @Controller('product')
@@ -35,6 +36,7 @@ export class ProductController {
   ) { }
 
   @Get()
+  @UseGuards(PermissionsGuard('inventory', 'view'))
   async findAll(
     @Query() query: SearchProductsDto,
     @CurrentUser() payload: JWTpayloadtypes,
@@ -45,6 +47,7 @@ export class ProductController {
     return this.productService.findAll(query, organizationId);
   }
   @Get('export')
+  @UseGuards(PermissionsGuard('inventory', 'create'))
   async exportProducts(
     @Query() query: ExportProductsDto,
     @CurrentUser() payload: JWTpayloadtypes,
@@ -71,6 +74,7 @@ export class ProductController {
     response.send(file.content);
   }
   @Get(':id')
+  @UseGuards(PermissionsGuard('inventory', 'view'))
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() payload: JWTpayloadtypes,
@@ -81,6 +85,7 @@ export class ProductController {
     return this.productService.findOne(id, organizationId);
   }
   @Post('import/preview')
+  @UseGuards(PermissionsGuard('inventory', 'create'))
   async previewImport(
     @Body() dto: ImportProductsDto,
     @CurrentUser() payload: JWTpayloadtypes,
@@ -92,6 +97,7 @@ export class ProductController {
     return this.productService.previewImport(dto, organizationId);
   }
   @Post('import/confirm')
+  @UseGuards(PermissionsGuard('inventory', 'create'))
   async confirmImport(
     @Body() dto: ConfirmProductImportDto,
     @CurrentUser() payload: JWTpayloadtypes,
@@ -103,6 +109,7 @@ export class ProductController {
     return this.productService.confirmImport(dto, organizationId, payload.id);
   }
   @Post()
+  @UseGuards(PermissionsGuard('inventory', 'create'))
   async createProduct(
     @Body() dto: CreateProductDto,
     @CurrentUser() payload: JWTpayloadtypes,
@@ -114,6 +121,7 @@ export class ProductController {
   }
 
   @Patch('bulk')
+  @UseGuards(PermissionsGuard('inventory', 'update'))
   async bulkUpdate(
     @Body() dto: BulkUpdateProductsDto,
     @CurrentUser() payload: JWTpayloadtypes,
@@ -125,6 +133,7 @@ export class ProductController {
   }
 
   @Patch(':id')
+  @UseGuards(PermissionsGuard('inventory', 'update'))
   async updateProduct(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateProductDto,
@@ -137,6 +146,7 @@ export class ProductController {
   }
 
   @Delete(':id')
+  @UseGuards(PermissionsGuard('inventory', 'delete'))
   async deleteProduct(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() payload: JWTpayloadtypes,

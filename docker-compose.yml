@@ -53,6 +53,39 @@ services:
     networks:
       - sellerflow_net
 
+  pg-backup:
+    image: postgres:16-alpine
+    container_name: sellerflow_backup
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      PGHOST: postgres
+      BACKUP_DIR: /backups
+      RETENTION_DAYS: "7"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo "Backup scheduler started. Daily backups at 02:00."
+        while true; do
+          CURRENT_HOUR=$$(date +%H)
+          CURRENT_MIN=$$(date +%M)
+          if [ "$$CURRENT_HOUR" = "02" ] && [ "$$CURRENT_MIN" = "00" ]; then
+            /scripts/backup.sh
+            sleep 120
+          fi
+          sleep 30
+        done
+    volumes:
+      - pg_backups:/backups
+      - ./scripts:/scripts:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - sellerflow_net
+
 networks:
   sellerflow_net:
     name: sellerflow_net
@@ -60,3 +93,4 @@ networks:
 
 volumes:
   postgres_data:
+  pg_backups:

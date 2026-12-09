@@ -160,7 +160,7 @@ export default function SecuritySettings() {
             Change Password
           </button>
         ) : (
-          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3.5">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/50 w-full h-full p-6">
             <PasswordInput
               label="Current Password"
               value={currentPassword}
@@ -169,8 +169,7 @@ export default function SecuritySettings() {
               error={errors.currentPassword}
               autoFocus
             />
-
-            <div className="grid gap-3.5 sm:grid-cols-2">
+            <div className="grid gap-3.5 sm:grid-cols-2 pt-4 pb-4">
               <div className="space-y-2">
                 <PasswordInput
                   label="New Password"
