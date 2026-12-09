@@ -14,7 +14,6 @@ export default function AccountingPage() {
       <div className="page-header">
         <div className="page-header-left">
           <h1>Accounting</h1>
-          <p>Choose a section to open.</p>
         </div>
       </div>
 

@@ -16,6 +16,9 @@ import { toExpense } from "@/lib/expenseHelpers";
 
 export const EXPENSES_PAGE_SIZE = 20;
 
+// Error message used when the owner has not given this role the right to see Expenses / Accounting.
+export const ACCESS_DENIED = "access-denied";
+
 export async function fetchExpensePage(
   month: string,
   unpaidOnly: boolean,
@@ -30,6 +33,9 @@ export async function fetchExpensePage(
   }
 
   const response = await fetch(url, { credentials: "include" });
+  if (response.status === 403) {
+    throw new Error(ACCESS_DENIED);
+  }
   if (!response.ok) {
     throw new Error("Could not load your expenses.");
   }
@@ -76,6 +82,9 @@ export async function fetchFixedAssets(): Promise<FixedAsset[]> {
 // Returns null when the shop has not entered its starting balances yet.
 export async function fetchOpeningBalance(): Promise<OpeningBalance | null> {
   const response = await fetch(`${getApiBase()}/expenses/accounting/opening-balance`, { credentials: "include" });
+  if (response.status === 403) {
+    throw new Error(ACCESS_DENIED);
+  }
   if (!response.ok) {
     throw new Error("Could not load your starting balances.");
   }
