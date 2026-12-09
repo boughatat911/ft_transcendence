@@ -2,7 +2,7 @@
 
 ENV_FILE ?= .env
 export ENV_FILE := $(abspath $(ENV_FILE))
-COMPOSE := docker compose --env-file "$(ENV_FILE)" -f docker-compose.yml
+COMPOSE := docker compose --env-file "$(ENV_FILE)" -f docker-compose.yml -f docker-compose.security.yml
 
 .PHONY: help config up down logs ps psql \
 	docker-up docker-down docker-logs \
