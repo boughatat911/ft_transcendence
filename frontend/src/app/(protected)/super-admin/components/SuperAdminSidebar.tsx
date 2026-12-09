@@ -24,7 +24,7 @@ const navigation = [
     { name: "Users", href: "/super-admin/users", icon: Users },
     { name: "Messages", href: "/super-admin/messages", icon: MessageSquare },
     { name: "Tickets", href: "/super-admin/tickets", icon: Ticket },
-    { name: "Page Status", href: "/super-admin/logs", icon: BarChart3 },
+    { name: "Page Status", href: "/super-admin/status", icon: BarChart3 },
 ];
 
 type SuperAdminSidebarProps = {
