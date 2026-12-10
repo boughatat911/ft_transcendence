@@ -594,7 +594,7 @@ export default function DashboardPage() {
               </Link>
             </div>
 
-            <div className="mt-4 flex-1 min-h-[220px]">
+            <div className="mt-4 min-h-[220px] max-h-[300px] overflow-y-auto pr-2">
               {lowStockProducts.length > 1 ? (
                 <ul className="divide-y divide-slate-200">
                   {lowStockProducts.map((item) =>
@@ -650,7 +650,7 @@ export default function DashboardPage() {
               </button>
             </div>
 
-            <div className="mt-4 flex-1">
+            <div className="mt-4 max-h-[300px] overflow-y-auto pr-2">
               {actvity && actvity.length > 0 ? (
                 <ul className="divide-y divide-slate-200">
                   {actvity.slice(0, 4).map((item) => (
