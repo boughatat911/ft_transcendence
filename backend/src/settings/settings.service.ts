@@ -59,8 +59,14 @@ export class SettingsService {
         };
     }
 
-    async updateSettings(userId: number, dto: UpdateSettingsDto) {
-        const { org } = await this.getUserWithOrg(userId);
+	async updateSettings(userId: number, dto: UpdateSettingsDto) {
+		const { user, org } = await this.getUserWithOrg(userId);
+	
+		if (org.ownerUserId !== user.id) {
+			throw new ForbiddenException(
+				'Only the organization owner can update business settings',
+			);
+		}
 
         if (dto.businessName !== undefined && dto.businessName.trim() !== org.organization_name) {
             const trimmed = dto.businessName.trim();

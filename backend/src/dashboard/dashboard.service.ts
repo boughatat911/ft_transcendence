@@ -47,22 +47,26 @@ export class DashboardService {
 
 
   async handlePeriods(value: string, id: string, orgId: string) {
-    console.log(value, id, orgId);
-    const sales = await this.getSalesStats(value, id);
-    // const orders = await this.getOrdersStats(value);
-    // const expenses = await this.getExpensesStats(value);
-    const productsStock = await this.getLowStock(Number(orgId));
-    const totalProfit = await this.getProfit(Number(orgId));
-    const chartData = await this.getProfitChart(Number(orgId), value);
-    const totalProduct = await this.getTotalProducts(Number(orgId), value);
-    const bestSellingProducts = await this.getBestSellingProduct(Number(orgId));
+    const organizationId = Number(orgId);
+    const days = this.getPeriodDays(value);
+
+    const sales = await this.getSalesStats(organizationId, value);
+    const productsStock = await this.getLowStock(organizationId);
+    const totalProfit = await this.getProfit(organizationId, value);
+    const chartData = await this.getProfitChart(organizationId, value);
+    const totalProduct = await this.getTotalProducts(organizationId, value);
+    const bestSellingProducts = await this.getBestSellingProduct(
+      organizationId,
+      value,
+    );
+
     const expensesOverview = await this.getExpensesOverview(
-      Number(orgId),
+      organizationId,
       value,
     );
 
     const expensesByCategory = await this.getExpensesByCategory(
-      Number(orgId),
+      organizationId,
       value,
     );
 
@@ -80,8 +84,12 @@ export class DashboardService {
       expensesByCategory: expensesByCategory,
       salesTransactions: await this.salesRepo
         .createQueryBuilder('sales')
-        .where('sales.organization_id = :orgId', { orgId: Number(orgId) })
+        .where('sales.organization_id = :organizationId', { organizationId })
         .andWhere('sales.status = :status', { status: 'paid' })
+        .andWhere('sales.created_at >= CURRENT_DATE - (:days - 1)', {
+          days,
+        })
+        .andWhere("sales.created_at < CURRENT_DATE + INTERVAL '1 day'")
         .getCount(),
     };
   }
@@ -96,13 +104,24 @@ export class DashboardService {
     return result;
   }
 
-  private async getSalesStats(params: string, id: string) {
+  private async getSalesStats(organizationId: number, period: string) {
+    const days = this.getPeriodDays(period);
+
     const result = await this.salesRepo
       .createQueryBuilder('sales')
       .select('COALESCE(SUM(sales.total), 0)', 'totalSales')
-      .where('sales.user_id = :idfound', { idfound: id })
+      .where('sales.organization_id = :organizationId', { organizationId })
+      .andWhere('sales.status = :status', { status: 'paid' })
+      .andWhere(
+        'sales.created_at >= CURRENT_DATE - (:days::int - 1)',
+        { days },
+      )
+      .andWhere("sales.created_at < CURRENT_DATE + INTERVAL '1 day'")
       .getRawOne();
-    return result;
+
+    return {
+      totalSales: Number(result.totalSales),
+    };
   }
 
 
@@ -187,7 +206,9 @@ export class DashboardService {
     return periods[stats] ?? 7;
   }
 
-  async getBestSellingProduct(orgId: number) {
+  async getBestSellingProduct(orgId: number, period: string) {
+    const days = this.getPeriodDays(period);
+
     const inventories = await this.inventoryRepo.find({
       where: { organization_id: orgId },
       select: { id: true },
@@ -197,60 +218,56 @@ export class DashboardService {
 
     if (!inventoryIds.length) return [];
 
-    const query = this.saleItemRepo
-      .createQueryBuilder("item")
-      .innerJoin("item.sale", "sale")
-      .leftJoin("item.product", "product")
-      .select("item.product_id", "productId")
+    return this.saleItemRepo
+      .createQueryBuilder('item')
+      .innerJoin('item.sale', 'sale')
+      .leftJoin('item.product', 'product')
+      .select('item.product_id', 'productId')
       .addSelect(
         "COALESCE(product.name, item.product_name_cache, 'Deleted product')",
-        "productName",
+        'productName',
       )
-      .addSelect("SUM(item.quantity)", "quantitySold")
-      .addSelect(
-        "SUM(item.quantity * item.unit_price)",
-        "revenue",
-      )
-      .where("sale.status = :status", { status: "paid" })
-      .andWhere("product.inventory_id IN (:...inventoryIds)", {
+      .addSelect('SUM(item.quantity)', 'quantitySold')
+      .addSelect('SUM(item.quantity * item.unit_price)', 'revenue')
+      .where('sale.organization_id = :orgId', { orgId })
+      .andWhere('sale.status = :status', { status: 'paid' })
+      .andWhere('sale.created_at >= CURRENT_DATE - (:days::int - 1)', {
+        days,
+      })
+      .andWhere("sale.created_at < CURRENT_DATE + INTERVAL '1 day'")
+      .andWhere('product.inventory_id IN (:...inventoryIds)', {
         inventoryIds,
-      });
-
-    return query
-      .groupBy("item.product_id")
+      })
+      .groupBy('item.product_id')
       .addGroupBy(
         "COALESCE(product.name, item.product_name_cache, 'Deleted product')",
       )
-      .orderBy("SUM(item.quantity)", "DESC")
+      .orderBy('SUM(item.quantity)', 'DESC')
       .getRawMany();
   }
 
-  private async getProfit(organizationId: number) {
+  private async getProfit(organizationId: number, period: string) {
+    const days = this.getPeriodDays(period);
+
     const result = await this.dataSource.query(
       `
     SELECT
-      COALESCE(
-        SUM(s.total - costs.cogs),
-        0
-      ) AS "grossProfit"
-
+      COALESCE(SUM(s.total - costs.cogs), 0) AS "grossProfit"
     FROM sales s
-
     INNER JOIN (
       SELECT
         si.sale_id,
         SUM(p.purchase_price * si.quantity) AS cogs
       FROM sales_items si
-      INNER JOIN products p
-        ON p.id = si.product_id
+      INNER JOIN products p ON p.id = si.product_id
       GROUP BY si.sale_id
-    ) costs
-      ON costs.sale_id = s.id
-
+    ) costs ON costs.sale_id = s.id
     WHERE s.organization_id = $1
       AND s.status = 'paid'
+      AND s.created_at >= CURRENT_DATE - ($2::int - 1)
+      AND s.created_at < CURRENT_DATE + INTERVAL '1 day'
     `,
-      [organizationId],
+      [organizationId, days],
     );
 
     return {

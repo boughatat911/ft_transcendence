@@ -9,6 +9,7 @@ import { User } from "../users/user.Entity.js";
 import { Sale } from "../sales/entities/sale.entity.js";
 import { Activity } from "../recent-activities/entities/recent-activity.entity.js";
 import { InventoryModule } from "../inventory/inventory.module.js";
+import { PermissionsModule } from "../permissions/permissions.module.js";
 
 @Module({
     imports: [
@@ -21,6 +22,7 @@ import { InventoryModule } from "../inventory/inventory.module.js";
             Activity,
         ]),
         InventoryModule,
+		PermissionsModule,
     ],
     controllers: [PurchasesController],
     providers: [PurchasesService],

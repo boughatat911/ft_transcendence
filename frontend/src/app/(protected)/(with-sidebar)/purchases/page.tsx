@@ -15,6 +15,7 @@ import { getApiBase, authFetch } from "@/utils/api";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import { useToast } from "@/components/ui/ToastProvider";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import AccessDenied from "@/components/shared/AccessDenied";
 
 type ChartData = {
   months: string[];
@@ -39,6 +40,8 @@ export default function PurchasesPage() {
     sales: [],
     purchases: [],
   });
+  const [accessDenied, setAccessDenied] = useState(false);
+  
   const [totalPurchases, setTotalPurchases] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -142,7 +145,15 @@ export default function PurchasesPage() {
 
       const res = await authFetch(`${apiBase}/purchases?${params.toString()}`);
 
+	  if (res.status === 403) {
+		setAccessDenied(true);
+		setPurchases([]);
+		setTotalPurchases(0);
+		setTotalPages(1);
+		return;
+	  }
       if (res.ok) {
+		setAccessDenied(false);
         const data = await res.json();
         if (data && Array.isArray(data.purchases)) {
           setPurchases(data.purchases);
@@ -264,7 +275,11 @@ export default function PurchasesPage() {
   useEffect(() => {
     fetchPurchases();
   }, [fetchPurchases]);
-
+  if (accessDenied) {
+	return (
+	  <AccessDenied message="You don't have permission to view Purchases." />
+	);
+  }
   return (
     <div className="space-y-6">
       <PageHead title="Purchases" subtitle="Track supplier orders and outstanding payments.">

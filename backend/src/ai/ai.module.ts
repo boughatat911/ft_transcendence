@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AiService } from './ai.service.js';
 import { AiController } from './ai.controller.js';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { UsersModule } from '../users/users.module.js';
 
 @Module({
   controllers: [AiController],
@@ -16,7 +17,8 @@ import { ThrottlerModule } from '@nestjs/throttler';
         },
       ],
     }),
-    // Your existing imports
+    // Provides JwtService + User repository required by AuthGuard
+    UsersModule,
   ],
 })
 export class AiModule { }
