@@ -1,22 +1,21 @@
-import { IsEmail, IsNotEmpty, IsOptional, isString, IsString, Length, MaxLength, MinLength } from "class-validator";
+import { IsEmail, IsNotEmpty, IsString, Length, Matches, MaxLength } from "class-validator";
 
+export class RegisterDto {
+  @IsEmail()
+  @MaxLength(250)
+  @IsNotEmpty()
+  email: string;
 
-export class RegisterDto{
-    
-    @IsEmail()
-    @MaxLength(250)
-    @IsNotEmpty()
-    email : string;
-    
+  @IsString()
+  @IsNotEmpty({ message: "Password is required" })
+  @Matches(/^(?=[\s\S]*[A-Z])(?=[\s\S]*[a-z])(?=[\s\S]*[0-9])[\s\S]{8,64}$/, {
+    message:
+      "Password must be 8–64 characters and include an uppercase letter (A–Z), a lowercase letter (a–z), and a number (0–9)",
+  })
+  password: string;
 
-    @IsString()
-    @MinLength(6)
-    @IsNotEmpty()
-    password : string;
-
-    @IsOptional()
-    @IsString()
-    @Length(2, 150)
-    FullName : string
-
-} 
+  @IsNotEmpty()
+  @IsString()
+  @Length(2, 150)
+  FullName: string;
+}
