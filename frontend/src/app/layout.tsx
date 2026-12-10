@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import './globals.css';
 import { AuthProvider } from '@/contexts/AuthContext';
 
+import '@/components/ExternelTools/RubberSegmentComponent/RubberSegment.css';
+
 export const metadata: Metadata = {
     title: 'SellerFlow   Business Management Dashboard',
     description:

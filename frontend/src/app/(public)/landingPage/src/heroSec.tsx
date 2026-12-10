@@ -1,6 +1,3 @@
-import { Inter } from 'next/font/google';
-
-const itr = Inter({ subsets: ['latin'] });
 
 const title = 'font-bold leading-[1.08] tracking-tight ' + 'text-[clamp(2.5rem,5vw,6.5rem)]';
 
