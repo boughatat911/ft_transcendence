@@ -55,6 +55,7 @@ export class ExpensesController {
   }
 
   @Get('accounting/expense-entries')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
   async findExpenseEntries(@CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -62,6 +63,7 @@ export class ExpensesController {
   }
 
   @Get('accounting/opening-balance')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
   async findOpeningBalance(@CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -69,6 +71,7 @@ export class ExpensesController {
   }
 
   @Get('accounting/statement-years')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
   async findStatementYears(@CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -76,6 +79,7 @@ export class ExpensesController {
   }
 
   @Get('accounting/cpc')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
   async findCpc(@Query('year', ParseIntPipe) year: number, @CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -83,6 +87,7 @@ export class ExpensesController {
   }
 
   @Get('accounting/bilan')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
   async findBilan(@Query('year', ParseIntPipe) year: number, @CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -90,6 +95,7 @@ export class ExpensesController {
   }
 
   @Get('accounting/stock-counts')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
   async findStockCounts(@CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -97,6 +103,7 @@ export class ExpensesController {
   }
 
   @Post('accounting/stock-counts')
+  @UseGuards(PermissionsGuard('accounting', 'create'))
   async createStockCount(@Body() dto: CreateStockCountDto, @CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -104,6 +111,7 @@ export class ExpensesController {
   }
 
   @Get('accounting/inventory-value')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
   async findInventoryValue(@CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -111,6 +119,7 @@ export class ExpensesController {
   }
 
   @Get('accounting/stock-entries')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
   async findStockEntries(@CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -118,6 +127,7 @@ export class ExpensesController {
   }
 
   @Get('accounting/cost-summary')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
   async findCostSummary(@CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -126,6 +136,7 @@ export class ExpensesController {
 
   // period: "2026-12" (month), "2026" (year) or empty (all time)
   @Get('accounting/break-even')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
   async findBreakEven(@Query('period') period: string | undefined, @CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -133,6 +144,7 @@ export class ExpensesController {
   }
 
   @Get('accounting/financial-summary')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
   async findFinancialSummary(@CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -140,6 +152,7 @@ export class ExpensesController {
   }
 
   @Get('accounting/opening-entries')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
   async findOpeningEntries(@CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -147,6 +160,7 @@ export class ExpensesController {
   }
 
   @Post('accounting/opening-balance')
+  @UseGuards(PermissionsGuard('accounting', 'create'))
   async createOpeningBalance(@Body() dto: CreateOpeningBalanceDto, @CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -154,6 +168,7 @@ export class ExpensesController {
   }
 
   @Get('accounting/fixed-assets')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
   async findFixedAssets(@CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
@@ -161,6 +176,7 @@ export class ExpensesController {
   }
 
   @Get('accounting/trade-entries')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
   async findTradeEntries(@CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
