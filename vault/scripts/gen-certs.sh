@@ -2,8 +2,8 @@
 
 set -e
 
-if [ ! -f "/vault/tls/vault.key" ];
-then
+if [ ! -f "/vault/tls/vault.key" ] || [ ! -f "/vault/tls/vault.crt" ];then
+    rm -rf /vault/tls/vault.key /vault/tls/vault.crt
    openssl req -x509 -newkey rsa:4096 -sha256 -days 365 -nodes \
     -keyout /vault/tls/vault.key -out /vault/tls/vault.crt \
     -subj "/CN=vault" \
