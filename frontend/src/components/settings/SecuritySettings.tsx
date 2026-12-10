@@ -40,11 +40,10 @@ function PasswordInput({
           autoFocus={autoFocus}
           autoComplete="off"
           aria-invalid={!!error}
-          className={`h-[38px] w-full rounded-lg border bg-white px-3 pr-9 text-[13.5px] outline-none transition-colors focus:ring-[3px] ${
-            error
-              ? "border-red-400 focus:ring-red-50"
-              : "border-slate-200 focus:border-indigo-600 focus:ring-indigo-50"
-          }`}
+          className={`h-[38px] w-full rounded-lg border bg-white px-3 pr-9 text-[13.5px] outline-none transition-colors focus:ring-[3px] ${error
+            ? "border-red-400 focus:ring-red-50"
+            : "border-slate-200 focus:border-indigo-600 focus:ring-indigo-50"
+            }`}
         />
         <button
           type="button"
@@ -78,9 +77,8 @@ function RequirementChecks({ password }: { password: string }) {
         return (
           <span
             key={req.label}
-            className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors ${
-              met ? "text-emerald-600" : "text-slate-400"
-            }`}
+            className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors ${met ? "text-emerald-600" : "text-slate-400"
+              }`}
           >
             {met ? <Check size={12} /> : <X size={12} />}
             {req.label}
@@ -191,9 +189,8 @@ export default function SecuritySettings() {
 
             {confirmPassword && (
               <span
-                className={`inline-flex items-center gap-1 text-[11px] font-medium ${
-                  passwordsMatch ? "text-emerald-600" : "text-red-500"
-                }`}
+                className={`inline-flex items-center gap-1 text-[11px] font-medium ${passwordsMatch ? "text-emerald-600" : "text-red-500"
+                  }`}
               >
                 {passwordsMatch ? <Check size={12} /> : <X size={12} />}
                 {passwordsMatch ? "Passwords match" : "Passwords don't match"}

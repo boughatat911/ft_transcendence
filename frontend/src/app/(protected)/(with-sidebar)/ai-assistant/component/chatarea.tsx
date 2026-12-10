@@ -5,6 +5,7 @@ import { PulsatingDots } from "@/components/ui/pulsating-dots";
 import { Paperclip, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { ShineBorder } from "@/components/ui/shine-border"
+import { AI_LIMITS } from "@/types/aitypes";
 
 
 type Message = {
@@ -23,6 +24,42 @@ type PassedData = {
 type AiMessage = {
     line: string[],
 }
+
+// Keep only the most recent messages that fit within the backend limits.
+function buildHistory(all: { role: "user" | "assistant"; content: string }[]): PassedData[] {
+    const history: PassedData[] = [];
+    let total = 0;
+
+    for (let i = all.length - 1; i >= 0; i--) {
+        if (history.length >= AI_LIMITS.MAX_MESSAGES) break;
+
+        const content = all[i].content.slice(0, AI_LIMITS.MAX_MESSAGE_CHARS);
+        if (total + content.length > AI_LIMITS.MAX_TOTAL_CHARS) break;
+
+        total += content.length;
+        history.unshift({ role: all[i].role, content });
+    }
+
+    return history;
+}
+
+async function getErrorMessage(res: Response): Promise<string> {
+    if (res.status === 401) return "Your session has expired. Please log in again.";
+    if (res.status === 429) return "Too many requests. Please wait a moment and try again.";
+
+    try {
+        const body = await res.json();
+        const message = Array.isArray(body?.message) ? body.message.join(" ") : body?.message;
+        if (typeof message === "string" && message.trim()) return message;
+    } catch {
+        // ignore non-JSON bodies
+    }
+
+    if (res.status === 413) return "Your message is too large.";
+    return "Sorry, something went wrong. Please try again.";
+}
+
+class ChatError extends Error { }
 
 export default function ChatArea() {
     const [messages, setMessages] = useState<Message[]>([
@@ -62,6 +99,11 @@ export default function ChatArea() {
 
         if ((!input.trim() && !selectedImage) || isTyping) return;
 
+        const maxChars = selectedImage
+            ? AI_LIMITS.MAX_PROMPT_CHARS
+            : AI_LIMITS.MAX_MESSAGE_CHARS;
+        if (input.trim().length > maxChars) return;
+
         const imageToSend = selectedImage;
         const assistantId = Date.now() + 1;
 
@@ -81,12 +123,7 @@ export default function ChatArea() {
         setIsTyping(true);
         setInput("");
 
-        const passedD: PassedData[] = [...messages, newMessage].map(
-            ({ role, content }) => ({
-                role,
-                content,
-            })
-        );
+        const passedD: PassedData[] = buildHistory([...messages, newMessage]);
 
         // Create an empty assistant message for text streaming.
         if (!imageToSend) {
@@ -113,11 +150,12 @@ export default function ChatArea() {
 
                 const res = await fetch(`${backAiurl}/analyze-image`, {
                     method: "POST",
+                    credentials: "include",
                     body: formData,
                 });
 
                 if (!res.ok) {
-                    throw new Error(`Request failed: ${res.status}`);
+                    throw new ChatError(await getErrorMessage(res));
                 }
 
                 const data = await res.json();
@@ -134,6 +172,7 @@ export default function ChatArea() {
             else {
                 const res = await fetch(`${backAiurl}/stream`, {
                     method: "POST",
+                    credentials: "include",
                     headers: {
                         "Content-Type": "application/json",
                     },
@@ -141,7 +180,7 @@ export default function ChatArea() {
                 });
 
                 if (!res.ok) {
-                    throw new Error(`Request failed: ${res.status}`);
+                    throw new ChatError(await getErrorMessage(res));
                 }
 
                 if (!res.body) {
@@ -213,9 +252,11 @@ export default function ChatArea() {
 
                 reader.releaseLock();
             }
-        } catch {
+        } catch (error) {
             const errorMessage =
-                "Sorry, something went wrong. Please try again.";
+                error instanceof ChatError
+                    ? error.message
+                    : "Sorry, something went wrong. Please try again.";
 
             setMessages((oldMessages) => {
                 if (imageToSend) {
@@ -371,7 +412,13 @@ export default function ChatArea() {
                             onChange={(e) => {
                                 const file = e.target.files?.[0];
 
+                                e.target.value = "";
+                                if (file && file.size > AI_LIMITS.MAX_IMAGE_BYTES) {
+                                    alert(`Image is too large (max ${AI_LIMITS.MAX_IMAGE_BYTES / (1024 * 1024)} MB).`);
+                                    return;
+                                }
                                 if (file) {
+                                    if (imagePreview) URL.revokeObjectURL(imagePreview);
                                     setSelectedImage(file);
                                     setImagePreview(URL.createObjectURL(file));
                                 }
@@ -382,6 +429,7 @@ export default function ChatArea() {
                             type="text"
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
+                            maxLength={selectedImage ? AI_LIMITS.MAX_PROMPT_CHARS : AI_LIMITS.MAX_MESSAGE_CHARS}
                             placeholder="Ask your business assistant..."
                             className="h-11 min-w-0 flex-1 border-0 bg-transparent px-2 text-sm outline-none focus:ring-0"
                         />
