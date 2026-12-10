@@ -14,6 +14,15 @@ const validatePhoneField = (phoneValue: string): string | undefined => {
     return undefined;
 };
 
+const validateDisplayName = (name: string): string | undefined => {
+    const trimmed = name.trim();
+    if (trimmed.length === 0) return "Display name is required";
+    if (trimmed.length < 2) return "Display name must have at least 2 characters";
+    if (/\s{2,}/.test(name)) return "Display name should not contain multiple consecutive spaces";
+    if (name !== trimmed) return "Display name should not have leading or trailing spaces";
+    return undefined;
+  };
+
 export default function CreateOrganizationPage() {
     type OrganizationForm = {
         organization_name: string;
@@ -50,13 +59,19 @@ export default function CreateOrganizationPage() {
         e.preventDefault();
         setError('');
 
-        const organizationName = form.organization_name.trim();
+        const organizationName = form.organization_name;
+        const businessNameError = validateDisplayName(organizationName);
         const phoneNumber = form.phoneNumber.trim();
         const city = form.city.trim();
         const address = form.address.trim();
 
-        if (organizationName.length < 6 || organizationName.length > 50) {
-            setError('Organization name must be between 6 and 50 characters.');
+        // if (organizationName.length < 6 || organizationName.length > 50) {
+        //     setError('Organization name must be between 6 and 50 characters.');
+        //     return;
+        // }
+
+        if (businessNameError) {
+            setError(businessNameError);
             return;
         }
 
