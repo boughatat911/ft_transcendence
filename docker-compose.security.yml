@@ -21,15 +21,21 @@ services:
   backend:
     env_file: !override
       - .env.backend
+    ports: !reset []
     volumes:
       - ./vault/tls/vault.crt:/vault-ca/vault.crt:ro
       - vault-approle:/vault/approle:ro
     environment:
       - NODE_EXTRA_CA_CERTS=/vault-ca/vault.crt
       - VAULT_ADDR=https://vault:8200
+      - FRONTEND_ORIGIN=https://localhost
+      - CLIENT_DOMAIN=https://localhost
+      - DOMAIN=https://localhost/api
+      - GOOGLE_CALLBACK_URL=https://localhost/api/users/google/callback
     networks:
       - default
       - vault-net
+      - edge
     depends_on:
       vault-init:
         condition: service_completed_successfully
@@ -62,11 +68,74 @@ services:
       vault:
         condition: service_started
 
+  frontend:
+    ports: !reset []
+    networks:
+      - sellerflow_net
+      - edge
+  postgres:
+    ports: !reset []
+
+  waf-certs:
+    image: owasp/modsecurity-crs:nginx-alpine@sha256:864fd79eca388edd6ef110680772defd73c8a256c2f8c27ccfad8f29c0905bed
+    user: root
+    entrypoint: ["sh", "/scripts/gen-certs.sh"]
+    volumes:
+      - ./waf/scripts:/scripts:ro
+      - waf-tls:/waf/tls
+    network_mode: none
+  waf:
+    image: owasp/modsecurity-crs:nginx-alpine@sha256:864fd79eca388edd6ef110680772defd73c8a256c2f8c27ccfad8f29c0905bed
+    ports:
+      - "443:8443"
+    environment:
+      - SERVER_NAME=localhost
+      - SSL_CERT_FILE=/waf/tls/waf.crt
+      - SSL_CERT_KEY_FILE=/waf/tls/waf.key
+      - SSL_PROTOCOLS=TLSv1.2 TLSv1.3
+      - SSL_OCSP_STAPLING=off
+      - RESOLVERS=127.0.0.11
+      - WAF_HSTS_MAX_AGE=31536000
+      - MODSEC_RULE_ENGINE=on
+      - BLOCKING_PARANOIA=2
+      - DETECTION_PARANOIA=2
+      - ANOMALY_INBOUND=5
+      - ANOMALY_OUTBOUND=4
+      - ALLOWED_METHODS=GET HEAD POST PUT PATCH DELETE OPTIONS
+      - MODSEC_REQ_BODY_LIMIT=6291456
+      - MODSEC_AUDIT_LOG=/var/log/modsecurity/audit/audit.log
+      - MODSEC_AUDIT_LOG_PARTS=ABFHZ
+      - MODSEC_REQ_BODY_JSON_DEPTH_LIMIT=32
+    volumes:
+      - waf-tls:/waf/tls:ro
+      - waf-logs:/var/log/modsecurity/audit
+      - ./waf/config/default.conf.template:/etc/nginx/templates/conf.d/default.conf.template:ro
+      - ./waf/config/hardening.conf.template:/etc/nginx/templates/conf.d/hardening.conf.template:ro
+      - ./waf/config/sellerflow-proxy.inc.template:/etc/nginx/templates/conf.d/sellerflow-proxy.inc.template:ro
+      - ./waf/config/sellerflow-errors.inc.template:/etc/nginx/templates/conf.d/sellerflow-errors.inc.template:ro
+      - ./waf/rules/REQUEST-899-SELLERFLOW-STRICT-RULES.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-899-SELLERFLOW-STRICT-RULES.conf:ro
+      - ./waf/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:ro
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - edge
+    depends_on:
+      waf-certs:
+        condition: service_completed_successfully
+      frontend:
+        condition: service_started
+      backend:
+        condition: service_started
 
 volumes:
   vault-data:
   vault-logs:
   vault-approle:
+  waf-tls:
+  waf-logs:
 networks:
   vault-net:
     internal: true
+  edge:
