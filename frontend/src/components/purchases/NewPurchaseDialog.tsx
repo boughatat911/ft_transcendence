@@ -95,7 +95,7 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
       newErrors.total = "Total purchase cost must be a valid number.";
     } else if (numTotal < 0.01) {
       newErrors.total = "Total purchase cost must be at least 0.01 MAD.";
-    } else if (numTotal > 999999999999.99) {
+    } else if (numTotal > 9_999_999_999.99) {
       newErrors.total = "Total purchase cost is too large.";
     }
 

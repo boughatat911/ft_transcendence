@@ -1,7 +1,5 @@
-import { Inter } from 'next/font/google';
 import { Check } from 'lucide-react';
 
-const itr = Inter({ subsets: ['latin'] });
 
 function Done(value: string) {
     return (
@@ -47,7 +45,7 @@ function Business() {
     return (
         <section
             id="businessAi"
-            className={`${itr.className} w-full scroll-mt-24 border-b border-white/15 bg-[#181e34]`}
+            className={`w-full scroll-mt-24 border-b border-white/15 bg-[#181e34]`}
         >
             <div className="mx-auto grid w-full max-w-[2200px] grid-cols-1 items-center gap-[clamp(3rem,6vw,8rem)] px-5 py-[clamp(5rem,10vh,10rem)] sm:px-8 lg:grid-cols-2 lg:px-16 2xl:px-24">
                 {/* Text side */}

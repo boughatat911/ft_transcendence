@@ -1,7 +1,5 @@
-import { Inter } from 'next/font/google';
 import { Archive, Globe, Users, TrendingUp, CreditCard, Server } from 'lucide-react';
 
-const inter = Inter({ subsets: ['latin'] });
 
 const features = [
     {
@@ -52,7 +50,7 @@ const features = [
 
 function Features() {
     return (
-        <section id="Features" className={`${inter.className} w-full scroll-mt-24 bg-[#131725]`}>
+        <section id="Features" className={`w-full scroll-mt-24 bg-[#131725]`}>
             <div className="mx-auto flex w-full max-w-[2200px] flex-col items-center px-5 py-[clamp(3.5rem,6vw,6.5rem)] sm:px-8 lg:px-16 2xl:px-24">
                 {/* Heading */}
                 <div className="flex w-full flex-col items-center gap-[clamp(1rem,1.5vw,1.75rem)] text-center">
