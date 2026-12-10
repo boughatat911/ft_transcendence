@@ -242,7 +242,7 @@ export default function InventoryClient() {
                         title={label}
                         value={
                             loading || error || value === undefined
-                                ? '—'
+                                ? ' '
                                 : value.toLocaleString('en-US', { maximumFractionDigits: 2 })
                         }
                         currency={unit || undefined}
@@ -389,8 +389,8 @@ export default function InventoryClient() {
 
                         {loading ? (
                             <div className="flex min-h-[200px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-12 shadow-card">
-                              <BouncingDots className="w-16 text-indigo-600" />
-                              <p className="mt-4 text-xs font-medium text-slate-400">Loading products…</p>
+                                <BouncingDots className="w-16 text-indigo-600" />
+                                <p className="mt-4 text-xs font-medium text-slate-400">Loading products…</p>
                             </div>
                         ) : (
                             <ProductList

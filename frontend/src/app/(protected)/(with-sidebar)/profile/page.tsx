@@ -51,7 +51,7 @@ export default function Profile() {
     const organizationId = user?.organization_id;
     const [showPhoto, setShowPhoto] = useState(false);
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? '/api';
 
     useEffect(() => {
         if (!organizationId) return;
@@ -63,7 +63,7 @@ export default function Profile() {
                 setLoading(true);
                 setOrgError(false);
 
-                const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
+                const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? '/api';
 
                 const response = await fetch(
                     `${apiUrl}/organization/${organizationId}`,

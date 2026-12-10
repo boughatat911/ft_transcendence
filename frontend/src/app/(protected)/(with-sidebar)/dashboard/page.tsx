@@ -165,7 +165,7 @@ export default function DashboardPage() {
     async function getActivity() {
       try {
         const response = await apiCall(
-          "http://localhost:5000/recent-activities",
+          "/api/recent-activities",
           {
             method: "GET",
             credentials: "include",
@@ -219,7 +219,7 @@ export default function DashboardPage() {
         setRes(false);
 
         const response = await apiCall(
-          `http://localhost:5000/dashboard/stats?stats=${d}&orgId=${user.organization_id}`,
+          `/api/dashboard/stats?stats=${d}&orgId=${user.organization_id}`,
           {
             method: "GET",
             credentials: "include",
@@ -439,7 +439,7 @@ export default function DashboardPage() {
             </h2>
 
             <Link
-              href="/dashboard/sales"
+              href="/sales"
               className="text-sm font-medium text-[var(--primary)] hover:underline"
             >
               View all

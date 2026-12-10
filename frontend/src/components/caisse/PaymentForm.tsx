@@ -44,7 +44,7 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPa
                 discount: (discountCents ?? 0) / 100,
                 payment_method: method,
                 payment_amount: (method === 'cash' ? received! : due) / 100,
-                ...(customerName.trim() ? { customer_name: customerName.trim() } : {}),
+                ...(customerName.trim() ? { customer_name: customerName.trim() } : {})
             });
             await onPaid(sale);
         } catch (error) {
@@ -152,7 +152,7 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPa
                 <div className="rounded-xl bg-slate-50 p-4">
                     <div className="flex justify-between gap-2 text-lg font-bold">
                         <span>Total to pay</span>
-                        <span>{validDiscount ? money(due / 100) : '—'}</span>
+                        <span>{validDiscount ? money(due / 100) : ' '}</span>
                     </div>
                     {method === 'cash' && validPayment && (
                         <div className="mt-2 flex justify-between text-sm text-emerald-700">

@@ -72,7 +72,7 @@ export default function ChatArea() {
     ]);
 
 
-    const backAiurl = "http://localhost:5000/ai";
+    const backAiurl = "/api/ai";
     const scrollRef = useRef<HTMLDivElement>(null);
     const [selectedImage, setSelectedImage] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);

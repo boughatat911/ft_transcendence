@@ -52,7 +52,9 @@ function roundMoney(value: number): number {
 
 // Straight-line depreciation, counted from the purchase month (prorata temporis).
 // Example: 12,000 over 5 years bought in October → 2026: 600 (3 months), then 2,400 per year, last year the rest.
-function getDepreciationSchedule(expense: Expense): { year: number; amount: number }[] {
+function getDepreciationSchedule(
+  expense: Expense,
+): { year: number; amount: number }[] {
   if (!expense.isEquipment || expense.usefulLifeYears <= 0) {
     return [];
   }
@@ -144,7 +146,9 @@ export class AccountingExpensesService {
         purchaseDate: toDay(expense.date),
         cost: expense.costAmount,
         usefulLifeYears: expense.usefulLifeYears,
-        yearlyDepreciation: roundMoney(expense.costAmount / expense.usefulLifeYears),
+        yearlyDepreciation: roundMoney(
+          expense.costAmount / expense.usefulLifeYears,
+        ),
         thisYearDepreciation: thisYearDepreciation,
         accumulatedDepreciation: roundMoney(accumulated),
         netValue: roundMoney(expense.costAmount - accumulated),
@@ -154,7 +158,9 @@ export class AccountingExpensesService {
 
   // Expense: D expense or equipment account (cost) / D VAT recoverable (if deductible) / C debt account (TTC).
   private buildPurchaseEntry(expense: Expense): JournalEntry {
-    const lines: JournalLine[] = [debit(findChartAccount(expense.accountCode), expense.costAmount)];
+    const lines: JournalLine[] = [
+      debit(findChartAccount(expense.accountCode), expense.costAmount),
+    ];
     if (expense.vatDeductible && expense.vatAmount > 0) {
       lines.push(debit(getVatAccount(expense), expense.vatAmount));
     }
@@ -180,7 +186,7 @@ export class AccountingExpensesService {
       id: `expense-${expense.id}-payment`,
       date: paymentDate,
       reference: expense.receiptNumber || '',
-      label: `Payment — ${getLabel(expense)}`,
+      label: `Payment   ${getLabel(expense)}`,
       lines: [
         debit(getDebtAccount(expense), expense.amountTTC),
         credit(getMoneyAccount(expense), expense.amountTTC),
@@ -189,9 +195,13 @@ export class AccountingExpensesService {
   }
 
   // Each 31 December already reached: D 6193 Depreciation expense / C 28xxx Accumulated depreciation.
-  private buildDepreciationEntries(expense: Expense, today: string): JournalEntry[] {
+  private buildDepreciationEntries(
+    expense: Expense,
+    today: string,
+  ): JournalEntry[] {
     const entries: JournalEntry[] = [];
-    const accumulatedAccount = accumulatedDepreciationAccounts[expense.accountCode];
+    const accumulatedAccount =
+      accumulatedDepreciationAccounts[expense.accountCode];
     if (!accumulatedAccount) {
       return entries;
     }
@@ -203,8 +213,11 @@ export class AccountingExpensesService {
           id: `expense-${expense.id}-depreciation-${item.year}`,
           date: date,
           reference: '',
-          label: `Depreciation ${item.year} — ${getLabel(expense)}`,
-          lines: [debit(depreciationExpenseAccount, item.amount), credit(accumulatedAccount, item.amount)],
+          label: `Depreciation ${item.year}   ${getLabel(expense)}`,
+          lines: [
+            debit(depreciationExpenseAccount, item.amount),
+            credit(accumulatedAccount, item.amount),
+          ],
         });
       }
     }

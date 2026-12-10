@@ -20,9 +20,10 @@ import { AccountingFinancialService } from './accounting-financial.service.js';
 import { AccountingCostService } from './accounting-cost.service.js';
 import { StockCountService } from './stock-count.service.js';
 import { AccountingStatementsService } from './accounting-statements.service.js';
+import { PermissionsModule } from '../permissions/permissions.module.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Expense, ExpenseAllocation, ExpenseCategory, CostCenter, Supplier, Sale, Refund, Purchase, OpeningBalance, StockCount, Product])],
+  imports: [TypeOrmModule.forFeature([Expense, ExpenseAllocation, ExpenseCategory, CostCenter, Supplier, Sale, Refund, Purchase, OpeningBalance, StockCount, Product]), PermissionsModule],
   controllers: [ExpensesController],
   providers: [ExpensesService, AccountingTradesService, AccountingExpensesService, OpeningBalanceService, AccountingFinancialService, AccountingCostService, StockCountService, AccountingStatementsService],
 })
