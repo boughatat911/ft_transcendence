@@ -34,7 +34,7 @@ export default function RecentActivities() {
             try {
                 setError("");
                 const response = await ApiCall(
-                    "http://localhost:5000/recent-activities",
+                    "/api/recent-activities",
                     {
                         method: "GET",
                         credentials: "include",

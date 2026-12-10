@@ -18,7 +18,8 @@ import { JournalEntry, credit, debit, toDay } from './journal.js';
 const ASSUMED_VAT_RATE = 20;
 
 function splitTTC(amountTTC: number, vatRate: number = ASSUMED_VAT_RATE) {
-  const amountHT = Math.round(((amountTTC * 100) / (100 + vatRate)) * 100) / 100;
+  const amountHT =
+    Math.round(((amountTTC * 100) / (100 + vatRate)) * 100) / 100;
   const vatAmount = Math.round((amountTTC - amountHT) * 100) / 100;
   return { amountHT: amountHT, vatAmount: vatAmount, amountTTC: amountTTC };
 }
@@ -135,7 +136,7 @@ export class AccountingTradesService {
         id: `sale-${sale.id}-payment`,
         date: date,
         reference: sale.order_number,
-        label: 'Sale — payment received',
+        label: 'Sale   payment received',
         lines: [
           debit(moneyAccount, amounts.amountTTC),
           credit(tradeAccounts.customers, amounts.amountTTC),
@@ -163,7 +164,10 @@ export class AccountingTradesService {
 
   // Purchase: D 6111 Purchases of goods (HT) / D 34552 Recoverable VAT / C 4411 Suppliers (TTC).
   // Payment: D 4411 Suppliers / C 5141 Bank.
-  private buildPurchaseLines(amounts: { amountHT: number; vatAmount: number; amountTTC: number }, isDeductible: boolean) {
+  private buildPurchaseLines(
+    amounts: { amountHT: number; vatAmount: number; amountTTC: number },
+    isDeductible: boolean,
+  ) {
     if (!isDeductible) {
       return [
         debit(tradeAccounts.purchasesOfGoods, amounts.amountTTC),
@@ -184,15 +188,21 @@ export class AccountingTradesService {
     const date = toDay(purchase.created_at);
     const paymentDate = purchase.paid_at ? toDay(purchase.paid_at) : date;
     const moneyAccount = getMoneyAccount(purchase.payment_method ?? 'transfer');
-    const supplierName = purchase.supplier?.name || purchase.supplier_name_cache || 'Unknown supplier';
+    const supplierName =
+      purchase.supplier?.name ||
+      purchase.supplier_name_cache ||
+      'Unknown supplier';
 
     const entries: JournalEntry[] = [
       {
         id: `purchase-${purchase.id}`,
         date: date,
         reference: purchase.purchase_order_number,
-        label: `Purchase of goods — ${supplierName}`,
-        lines: this.buildPurchaseLines(amounts, purchase.vat_deductible !== false),
+        label: `Purchase of goods   ${supplierName}`,
+        lines: this.buildPurchaseLines(
+          amounts,
+          purchase.vat_deductible !== false,
+        ),
       },
     ];
 
@@ -201,7 +211,7 @@ export class AccountingTradesService {
         id: `purchase-${purchase.id}-payment`,
         date: paymentDate,
         reference: purchase.purchase_order_number,
-        label: `Payment — ${supplierName}`,
+        label: `Payment   ${supplierName}`,
         lines: [
           debit(tradeAccounts.suppliers, amounts.amountTTC),
           credit(moneyAccount, amounts.amountTTC),
