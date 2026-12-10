@@ -1,10 +1,94 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useId } from "react";
 import { useRouter } from "next/navigation";
 import { useApiCall } from "@/lib/APICall";
-import { Lock, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Lock, Eye, EyeOff, Loader2, Check, X } from "lucide-react";
+
+const requirements = [
+    { label: "8+ characters", test: (p: string) => p.length >= 8 },
+    { label: "Uppercase (A-Z)", test: (p: string) => /[A-Z]/.test(p) },
+    { label: "Lowercase (a-z)", test: (p: string) => /[a-z]/.test(p) },
+    { label: "Number (0-9)", test: (p: string) => /\d/.test(p) },
+];
+
+function PasswordInput({
+    label,
+    value,
+    onChange,
+    placeholder,
+    error,
+}: {
+    label: string;
+    value: string;
+    onChange: (v: string) => void;
+    placeholder: string;
+    error?: string;
+}) {
+    const id = useId();
+    const [visible, setVisible] = useState(false);
+
+    return (
+        <div>
+            <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-slate-700">
+                {label}
+            </label>
+
+            <div className="relative">
+                <input
+                    id={id}
+                    type={visible ? "text" : "password"}
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    placeholder={placeholder}
+                    maxLength={64}
+                    autoComplete="off"
+                    aria-invalid={!!error}
+                    className={`h-[38px] w-full rounded-lg border bg-white px-3 pr-9 text-[13.5px] outline-none transition-colors focus:ring-[3px] ${error
+                        ? "border-red-400 focus:ring-red-50"
+                        : "border-slate-200 focus:border-indigo-600 focus:ring-indigo-50"
+                        }`}
+                />
+
+                <button
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => setVisible((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                    aria-label={visible ? "Hide password" : "Show password"}
+                >
+                    {visible ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
+            </div>
+
+            {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+        </div>
+    );
+}
+
+function RequirementChecks({ password }: { password: string }) {
+    if (!password) return null;
+
+    return (
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
+            {requirements.map((req) => {
+                const met = req.test(password);
+
+                return (
+                    <span
+                        key={req.label}
+                        className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors ${met ? "text-emerald-600" : "text-slate-400"
+                            }`}
+                    >
+                        {met ? <Check size={12} /> : <X size={12} />}
+                        {req.label}
+                    </span>
+                );
+            })}
+        </div>
+    );
+}
 
 export default function CreatePasswordPage() {
     const apiCall = useApiCall();
@@ -12,29 +96,30 @@ export default function CreatePasswordPage() {
 
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
-    const [showPassword, setShowPassword] = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const [error, setError] = useState("");
+    const [errors, setErrors] = useState<Record<string, string | undefined>>({});
     const [loading, setLoading] = useState(false);
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const validate = (): boolean => {
+        const errs: Record<string, string | undefined> = {};
+
+        if (!password) errs.password = "New password is required";
+        else if (password.length < 8) errs.password = "At least 8 characters";
+        else if (password.length > 64) errs.password = "Maximum 64 characters";
+        else if (!/[A-Z]/.test(password)) errs.password = "Needs an uppercase letter";
+        else if (!/[a-z]/.test(password)) errs.password = "Needs a lowercase letter";
+        else if (!/\d/.test(password)) errs.password = "Needs a number";
+
+        if (!confirmPassword) errs.confirmPassword = "Please confirm your password";
+        else if (password !== confirmPassword) errs.confirmPassword = "Passwords don't match";
+
+        setErrors(errs);
+        return Object.keys(errs).length === 0;
+    };
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError("");
 
-        if (password.length < 8) {
-            setError("Password must contain at least 8 characters.");
-            return;
-        }
-
-        if (password.length > 72) {
-            setError("Password must not exceed 72 characters.");
-            return;
-        }
-
-        if (password !== confirmPassword) {
-            setError("Passwords do not match.");
-            return;
-        }
+        if (!validate()) return;
 
         try {
             setLoading(true);
@@ -55,17 +140,19 @@ export default function CreatePasswordPage() {
             }
 
             router.replace("/create-org");
-
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Something went wrong."
-            );
+            setErrors((e) => ({
+                ...e,
+                submit: err instanceof Error ? err.message : "Something went wrong.",
+            }));
         } finally {
             setLoading(false);
         }
     };
+
+    const allRequirementsMet = requirements.every((r) => r.test(password));
+    const passwordsMatch = password === confirmPassword && confirmPassword !== "";
+    const canSubmit = allRequirementsMet && passwordsMatch;
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-10">
@@ -84,74 +171,53 @@ export default function CreatePasswordPage() {
                     can also sign in using your email address.
                 </p>
 
-                <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+                <form onSubmit={handleSubmit} className="mt-8 space-y-4">
 
-                    <div>
-                        <label className="mb-2 block text-sm font-medium text-slate-700">
-                            Password
-                        </label>
+                    <div className="space-y-2">
+                        <PasswordInput
+                            label="Password"
+                            value={password}
+                            onChange={(v) => {
+                                setPassword(v);
+                                setErrors((e) => ({ ...e, password: undefined, submit: undefined }));
+                            }}
+                            placeholder="Enter your password"
+                            error={errors.password}
+                        />
 
-                        <div className="relative">
-                            <input
-                                type={showPassword ? "text" : "password"}
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                placeholder="Enter your password"
-                                required
-                                minLength={8}
-                                maxLength={72}
-                                className="w-full rounded-xl border border-slate-200 px-4 py-3 pr-12 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
-                            />
-
-                            <button
-                                type="button"
-                                onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
-                            >
-                                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                            </button>
-                        </div>
+                        <RequirementChecks password={password} />
                     </div>
 
                     <div>
-                        <label className="mb-2 block text-sm font-medium text-slate-700">
-                            Confirm password
-                        </label>
+                        <PasswordInput
+                            label="Confirm password"
+                            value={confirmPassword}
+                            onChange={(v) => {
+                                setConfirmPassword(v);
+                                setErrors((e) => ({ ...e, confirmPassword: undefined, submit: undefined }));
+                            }}
+                            placeholder="Confirm your password"
+                            error={errors.confirmPassword}
+                        />
 
-                        <div className="relative">
-                            <input
-                                type={showConfirmPassword ? "text" : "password"}
-                                value={confirmPassword}
-                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                placeholder="Confirm your password"
-                                required
-                                maxLength={72}
-                                className="w-full rounded-xl border border-slate-200 px-4 py-3 pr-12 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
-                            />
-
-                            <button
-                                type="button"
-                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
-                            >
-                                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                            </button>
-                        </div>
+                        {confirmPassword && (
+                            <span className={`mt-2 inline-flex items-center gap-1 text-[11px] font-medium ${passwordsMatch ? "text-emerald-600" : "text-red-500"
+                                }`}>
+                                {passwordsMatch ? <Check size={12} /> : <X size={12} />}
+                                {passwordsMatch ? "Passwords match" : "Passwords don't match"}
+                            </span>
+                        )}
                     </div>
 
-                    <p className="text-xs text-slate-500">
-                        Use at least 8 characters. Maximum 72 characters.
-                    </p>
-
-                    {error && (
-                        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
-                            {error}
+                    {errors.submit && (
+                        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                            {errors.submit}
                         </p>
                     )}
 
                     <button
                         type="submit"
-                        disabled={loading}
+                        disabled={loading || !canSubmit}
                         className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         {loading ? (

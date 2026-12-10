@@ -250,7 +250,6 @@ export default function DashboardPage() {
   }, []);
 
 
-  // console.log("activity ", actvity);
   const [data, setData] = useState(d1);
 
   const cont = useContext(AuthContext);
@@ -309,7 +308,6 @@ export default function DashboardPage() {
       cancelled = true;
     };
   }, [d, user?.id, user?.organization_id]);
-  // console.log(data, user);
   const firstname = user?.FullName?.trim().split(/\s+/)[0] || "User";
   const realDAta =
     firstname.charAt(0).toUpperCase() + firstname.slice(1);
@@ -326,7 +324,6 @@ export default function DashboardPage() {
     );
   }
   const lowStockProducts = [{ id: -1, name: "Product's Name", stock_quantity: 0, minimum_stock: 0 }, ...data.lowStock.array];
-  console.log(data);
   if (res) {
     return <AccessDenied />;
   }
