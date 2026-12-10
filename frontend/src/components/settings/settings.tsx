@@ -69,6 +69,8 @@ export function validateAccount(data: { fullName?: string; email?: string; phone
       errors.fullName = "Display name is required";
     } else if (trimmed.length < 2) {
       errors.fullName = "Display name must have at least 2 characters";
+    } else if (trimmed.length < 2) {
+      errors.fullName = "Display name must have at most 50 characters";
     }
   }
 
