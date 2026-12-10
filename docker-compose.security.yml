@@ -9,7 +9,7 @@ services:
       - vault-data:/vault/file
       - vault-logs:/vault/logs
       - ./vault/policies:/vault/policies:ro
-      - ./vault/tls:/vault/tls:ro
+      - vault-tls:/vault/tls:ro
     environment:
       - VAULT_ADDR=https://127.0.0.1:8200
       - VAULT_CACERT=/vault/tls/vault.crt
@@ -22,7 +22,7 @@ services:
     env_file: !override
       - .env.backend
     volumes:
-      - ./vault/tls/vault.crt:/vault-ca/vault.crt:ro
+      - vault-tls:/vault-ca:ro
       - vault-approle:/vault/approle:ro
     environment:
       - NODE_EXTRA_CA_CERTS=/vault-ca/vault.crt
@@ -39,7 +39,7 @@ services:
     entrypoint: ["sh", "/scripts/gen-certs.sh"]
     volumes:
       - ./vault/scripts:/scripts:ro
-      - ./vault/tls:/vault/tls
+      - vault-tls:/vault/tls
     network_mode: none
   vault-init:
     build: ./vault/tools
@@ -52,10 +52,10 @@ services:
       - VAULT_CACERT=/vault/tls/vault.crt
     volumes:
       - ./vault/scripts:/scripts:ro
-      - ./vault/tls/vault.crt:/vault/tls/vault.crt:ro
+      - vault-tls:/vault/tls:ro
       - ./vault/policies:/vault/policies:ro
       - ./vault/keys:/vault/keys
-      - vault-approle:/vault/approle 
+      - vault-approle:/vault/approle
     networks:
       - vault-net
     depends_on:
@@ -64,6 +64,7 @@ services:
 
 
 volumes:
+  vault-tls:
   vault-data:
   vault-logs:
   vault-approle:
