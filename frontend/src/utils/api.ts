@@ -1,10 +1,13 @@
+// export function getApiBase(): string {
+//   if (typeof window !== "undefined") {
+//     const host = window.location.hostname || "localhost";
+//     return `http://${host}:5000`;
+//   }
+//   return process.env.NEXT_PUBLIC_API_URL || "/api";
+// }
 export function getApiBase(): string {
-  if (typeof window !== "undefined") {
-    const host = window.location.hostname || "localhost";
-    return `http://${host}:5000`;
+	return process.env.NEXT_PUBLIC_API_URL || "/api";
   }
-  return process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-}
 
 export function getAuthToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -29,7 +32,9 @@ export async function authFetch(
   options: RequestInit = {}
 ): Promise<Response> {
   const apiBase = getApiBase();
-  const url = endpoint.startsWith("http://") || endpoint.startsWith("https://")
+  // Callers may pass a bare path ("/sales") or a URL already built with getApiBase() ("/api/sales").
+  const isFullUrl = /^https?:\/\//.test(endpoint) || endpoint.startsWith(`${apiBase}/`);
+  const url = isFullUrl
     ? endpoint
     : `${apiBase}${endpoint.startsWith("/") ? "" : "/"}${endpoint}`;
 

@@ -7,7 +7,7 @@ COMPOSE := docker compose --env-file "$(ENV_FILE)" -f docker-compose.yml -f dock
 .PHONY: help config up down logs ps psql \
 	docker-up docker-down docker-logs \
 	backend frontend dev build lint seed-demo-products reset re build-local \
-	backup backup-list restore
+	backup backup-list restore env-check
 
 help:
 	@echo "make config              Validate Docker Compose configuration"
@@ -28,11 +28,15 @@ help:
 	@echo "make backup-list         List existing backups"
 	@echo "make restore F=<file>    Restore from a backup file"
 
-config:
+config:	env-check
 	$(COMPOSE) config --quiet
 
-up:
+up:	 env-check
 	$(COMPOSE) up -d --build
+
+env-check:
+	@test -f .env || (echo 'Missing .env: cp .env.example .env and fill it' && exit 1)
+	@test -f .env.backend || (cp .env.backend.example .env.backend && echo 'Created .env.backend from .env.backend.example')
 
 down:
 	$(COMPOSE) down
