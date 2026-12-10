@@ -1,8 +1,7 @@
+'use client';
 
-"use client";
-
-import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
     Building2,
     Search,
@@ -13,9 +12,9 @@ import {
     Phone,
     CalendarDays,
     Users,
-    Eye,
-} from "lucide-react";
-import { useApiCall } from "@/lib/APICall";
+    Eye
+} from 'lucide-react';
+import { useApiCall } from '@/lib/APICall';
 
 type Organization = {
     id: number;
@@ -43,41 +42,38 @@ type OrganizationsResponse = {
 export default function OrganizationsPage() {
     const router = useRouter();
     const [organizations, setOrganizations] = useState<Organization[]>([]);
-    const [searchInput, setSearchInput] = useState("");
-    const [search, setSearch] = useState("");
+    const [searchInput, setSearchInput] = useState('');
+    const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
     const [pagination, setPagination] = useState({
         total: 0,
         page: 1,
         limit: 10,
-        totalPages: 0,
+        totalPages: 0
     });
 
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const [error, setError] = useState('');
     const apiCall = useApiCall();
 
     const fetchOrganizations = useCallback(async () => {
         try {
             setLoading(true);
-            setError("");
+            setError('');
 
             const params = new URLSearchParams({
                 page: String(page),
-                limit: "10",
-                search,
+                limit: '10',
+                search
             });
 
-            const response = await apiCall(
-                `/api/super-admin/organizations?${params.toString()}`,
-                {
-                    method: "GET",
-                    credentials: "include",
-                }
-            );
+            const response = await apiCall(`/api/super-admin/organizations?${params.toString()}`, {
+                method: 'GET',
+                credentials: 'include'
+            });
 
             if (!response.ok) {
-                throw new Error("Failed to fetch organizations.");
+                throw new Error('Failed to fetch organizations.');
             }
 
             const result: OrganizationsResponse = await response.json();
@@ -85,9 +81,7 @@ export default function OrganizationsPage() {
             setOrganizations(result.data);
             setPagination(result.pagination);
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Something went wrong."
-            );
+            setError(err instanceof Error ? err.message : 'Something went wrong.');
         } finally {
             setLoading(false);
         }
@@ -104,10 +98,10 @@ export default function OrganizationsPage() {
     };
 
     const formatDate = (date: string) => {
-        return new Date(date).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
+        return new Date(date).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
         });
     };
 
@@ -119,14 +113,10 @@ export default function OrganizationsPage() {
                     <div className="flex items-center gap-2 text-sm text-[var(--muted-foreground)] mb-2">
                         <span>Platform</span>
                         <span>/</span>
-                        <span className="text-[var(--primary)] font-medium">
-                            Organizations
-                        </span>
+                        <span className="text-[var(--primary)] font-medium">Organizations</span>
                     </div>
 
-                    <h1 className="text-2xl font-bold text-[var(--foreground)]">
-                        Organizations
-                    </h1>
+                    <h1 className="text-2xl font-bold text-[var(--foreground)]">Organizations</h1>
 
                     <p className="text-sm text-[var(--muted-foreground)] mt-1">
                         Manage and monitor all SellerFlow organizations.
@@ -138,10 +128,7 @@ export default function OrganizationsPage() {
                     disabled={loading}
                     className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm font-medium text-[var(--primary)] hover:bg-[var(--accent)] disabled:opacity-50 transition"
                 >
-                    <RefreshCw
-                        size={16}
-                        className={loading ? "animate-spin" : ""}
-                    />
+                    <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
                     Refresh
                 </button>
             </div>
@@ -153,22 +140,15 @@ export default function OrganizationsPage() {
                 </div>
 
                 <div>
-                    <p className="text-sm text-[var(--muted-foreground)]">
-                        Total organizations
-                    </p>
+                    <p className="text-sm text-[var(--muted-foreground)]">Total organizations</p>
                     <p className="text-2xl font-bold text-[var(--foreground)]">
-                        {loading && pagination.total === 0
-                            ? "—"
-                            : pagination.total.toLocaleString()}
+                        {loading && pagination.total === 0 ? ' ' : pagination.total.toLocaleString()}
                     </p>
                 </div>
             </div>
 
             {/* Search */}
-            <form
-                onSubmit={handleSearch}
-                className="flex flex-col sm:flex-row gap-3"
-            >
+            <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
                     <Search
                         size={18}
@@ -196,13 +176,8 @@ export default function OrganizationsPage() {
             {/* Error */}
             {error && (
                 <div className="bg-[var(--destructive)]/10 border border-[var(--destructive)]/30 rounded-xl p-4 flex items-center justify-between gap-3">
-                    <p className="text-sm text-[var(--destructive)]">
-                        {error}
-                    </p>
-                    <button
-                        onClick={fetchOrganizations}
-                        className="text-sm font-semibold text-[var(--destructive)]"
-                    >
+                    <p className="text-sm text-[var(--destructive)]">{error}</p>
+                    <button onClick={fetchOrganizations} className="text-sm font-semibold text-[var(--destructive)]">
                         Retry
                     </button>
                 </div>
@@ -212,9 +187,7 @@ export default function OrganizationsPage() {
             <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-sm overflow-hidden">
                 <div className="p-5 border-b border-[var(--border)] flex items-center justify-between">
                     <div>
-                        <h2 className="font-bold text-[var(--card-foreground)]">
-                            All Organizations
-                        </h2>
+                        <h2 className="font-bold text-[var(--card-foreground)]">All Organizations</h2>
                         <p className="text-xs text-[var(--muted-foreground)] mt-1">
                             {pagination.total} registered organizations
                         </p>
@@ -230,24 +203,12 @@ export default function OrganizationsPage() {
                     <table className="w-full text-left">
                         <thead>
                             <tr className="bg-[var(--muted)] text-xs uppercase tracking-wide text-[var(--muted-foreground)]">
-                                <th className="px-6 py-4 font-semibold">
-                                    Organization
-                                </th>
-                                <th className="px-6 py-4 font-semibold">
-                                    Owner
-                                </th>
-                                <th className="px-6 py-4 font-semibold">
-                                    Location
-                                </th>
-                                <th className="px-6 py-4 font-semibold">
-                                    Phone
-                                </th>
-                                <th className="px-6 py-4 font-semibold">
-                                    Created
-                                </th>
-                                <th className="px-6 py-4 font-semibold">
-                                    Actions
-                                </th>
+                                <th className="px-6 py-4 font-semibold">Organization</th>
+                                <th className="px-6 py-4 font-semibold">Owner</th>
+                                <th className="px-6 py-4 font-semibold">Location</th>
+                                <th className="px-6 py-4 font-semibold">Phone</th>
+                                <th className="px-6 py-4 font-semibold">Created</th>
+                                <th className="px-6 py-4 font-semibold">Actions</th>
                             </tr>
                         </thead>
 
@@ -276,14 +237,8 @@ export default function OrganizationsPage() {
                                 </tr>
                             ) : organizations.length === 0 ? (
                                 <tr>
-                                    <td
-                                        colSpan={5}
-                                        className="px-6 py-16 text-center"
-                                    >
-                                        <Building2
-                                            size={28}
-                                            className="mx-auto mb-3 text-[var(--muted-foreground)]"
-                                        />
+                                    <td colSpan={5} className="px-6 py-16 text-center">
+                                        <Building2 size={28} className="mx-auto mb-3 text-[var(--muted-foreground)]" />
                                         <p className="text-sm font-semibold text-[var(--foreground)]">
                                             No organizations found
                                         </p>
@@ -294,10 +249,7 @@ export default function OrganizationsPage() {
                                 </tr>
                             ) : (
                                 organizations.map((org) => (
-                                    <tr
-                                        key={org.id}
-                                        className="hover:bg-[var(--accent)]/40 transition cursor-pointer"
-                                    >
+                                    <tr key={org.id} className="hover:bg-[var(--accent)]/40 transition cursor-pointer">
                                         {/* Organization */}
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3 min-w-[190px]">
@@ -307,8 +259,7 @@ export default function OrganizationsPage() {
 
                                                 <div>
                                                     <p className="text-sm font-semibold text-[var(--foreground)]">
-                                                        {org.name ||
-                                                            "Unnamed organization"}
+                                                        {org.name || 'Unnamed organization'}
                                                     </p>
                                                     <p className="text-xs text-[var(--muted-foreground)] mt-1">
                                                         ID: #{org.id}
@@ -322,17 +273,14 @@ export default function OrganizationsPage() {
                                             {org.owner ? (
                                                 <div className="min-w-[180px]">
                                                     <p className="text-sm font-medium text-[var(--foreground)]">
-                                                        {org.owner.name ||
-                                                            "Unnamed owner"}
+                                                        {org.owner.name || 'Unnamed owner'}
                                                     </p>
                                                     <p className="text-xs text-[var(--muted-foreground)] mt-1">
                                                         {org.owner.email}
                                                     </p>
                                                 </div>
                                             ) : (
-                                                <span className="text-sm text-[var(--muted-foreground)]">
-                                                    No owner
-                                                </span>
+                                                <span className="text-sm text-[var(--muted-foreground)]">No owner</span>
                                             )}
                                         </td>
 
@@ -340,7 +288,7 @@ export default function OrganizationsPage() {
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
                                                 <MapPin size={15} />
-                                                {org.city || "Not provided"}
+                                                {org.city || 'Not provided'}
                                             </div>
                                         </td>
 
@@ -348,7 +296,7 @@ export default function OrganizationsPage() {
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
                                                 <Phone size={14} />
-                                                {org.phoneNumber || "—"}
+                                                {org.phoneNumber || ' '}
                                             </div>
                                         </td>
 
@@ -382,29 +330,19 @@ export default function OrganizationsPage() {
                 {/* Pagination */}
                 <div className="px-5 py-4 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4">
                     <p className="text-xs text-[var(--muted-foreground)]">
-                        Showing{" "}
+                        Showing{' '}
                         <span className="font-semibold text-[var(--foreground)]">
-                            {pagination.total === 0
-                                ? 0
-                                : (page - 1) * pagination.limit + 1}
-                            {" - "}
-                            {Math.min(
-                                page * pagination.limit,
-                                pagination.total
-                            )}
-                        </span>{" "}
-                        of{" "}
-                        <span className="font-semibold text-[var(--foreground)]">
-                            {pagination.total}
-                        </span>{" "}
+                            {pagination.total === 0 ? 0 : (page - 1) * pagination.limit + 1}
+                            {' - '}
+                            {Math.min(page * pagination.limit, pagination.total)}
+                        </span>{' '}
+                        of <span className="font-semibold text-[var(--foreground)]">{pagination.total}</span>{' '}
                         organizations
                     </p>
 
                     <div className="flex items-center gap-2">
                         <button
-                            onClick={() =>
-                                setPage((prev) => Math.max(1, prev - 1))
-                            }
+                            onClick={() => setPage((prev) => Math.max(1, prev - 1))}
                             disabled={page <= 1 || loading}
                             className="w-9 h-9 rounded-lg border border-[var(--border)] flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed transition"
                             aria-label="Previous page"
@@ -413,24 +351,12 @@ export default function OrganizationsPage() {
                         </button>
 
                         <span className="text-sm text-[var(--foreground)] px-2">
-                            Page <strong>{page}</strong> of{" "}
-                            <strong>
-                                {Math.max(1, pagination.totalPages)}
-                            </strong>
+                            Page <strong>{page}</strong> of <strong>{Math.max(1, pagination.totalPages)}</strong>
                         </span>
 
                         <button
-                            onClick={() =>
-                                setPage((prev) =>
-                                    Math.min(
-                                        pagination.totalPages,
-                                        prev + 1
-                                    )
-                                )
-                            }
-                            disabled={
-                                page >= pagination.totalPages || loading
-                            }
+                            onClick={() => setPage((prev) => Math.min(pagination.totalPages, prev + 1))}
+                            disabled={page >= pagination.totalPages || loading}
                             className="w-9 h-9 rounded-lg border border-[var(--border)] flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed transition"
                             aria-label="Next page"
                         >

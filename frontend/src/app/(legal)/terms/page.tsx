@@ -3,7 +3,7 @@ import LegalPage from "@/components/legal/LegalPage";
 import { termsOfService } from "@/data/legal/terms";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — SellerFlow",
+  title: "Terms of Service  SellerFlow",
   description: termsOfService.description,
 };
 

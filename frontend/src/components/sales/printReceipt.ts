@@ -1,34 +1,41 @@
-import type { Order } from "./types";
+import type { Order } from './types';
 
 function esc(str: string): string {
-  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function fmt(n: number): string {
-  return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 export default function printReceipt(order: Order) {
-  const currency = order.currency ?? "MAD";
-  const items = order.items ?? [];
-  const subtotal = order.subtotal ?? order.total;
-  const discount = order.discount ?? 0;
-  const isRefunded = order.status === "refunded";
-  const dateStr = new Date(order.date).toLocaleString("en-GB", {
-    day: "2-digit", month: "short", year: "numeric",
-    hour: "2-digit", minute: "2-digit",
-  });
+    const currency = order.currency ?? 'MAD';
+    const items = order.items ?? [];
+    const subtotal = order.subtotal ?? order.total;
+    const discount = order.discount ?? 0;
+    const isRefunded = order.status === 'refunded';
+    const dateStr = new Date(order.date).toLocaleString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
 
-  const itemRows = items.map((item, i) => `
+    const itemRows = items
+        .map(
+            (item, i) => `
     <tr>
       <td class="cell">${i + 1}</td>
       <td class="cell">${esc(item.productName)}</td>
       <td class="cell-right">${item.quantity}</td>
       <td class="cell-right">${fmt(item.unitPrice)}</td>
       <td class="cell-right">${fmt(item.lineTotal)}</td>
-    </tr>`).join("");
+    </tr>`
+        )
+        .join('');
 
-  const journalRows = `
+    const journalRows = `
     <tr>
       <td class="jcell jdate">${dateStr}</td>
       <td class="jcell jref">${esc(order.id)}</td>
@@ -39,7 +46,9 @@ export default function printReceipt(order: Order) {
       <td class="jcell-right">${fmt(order.total)}</td>
       <td class="jcell-right"></td>
     </tr>
-    ${discount > 0 ? `
+    ${
+        discount > 0
+            ? `
     <tr>
       <td class="jcell"></td>
       <td class="jcell"></td>
@@ -49,7 +58,9 @@ export default function printReceipt(order: Order) {
       </td>
       <td class="jcell-right">${fmt(discount)}</td>
       <td class="jcell-right"></td>
-    </tr>` : ""}
+    </tr>`
+            : ''
+    }
     <tr>
       <td class="jcell"></td>
       <td class="jcell"></td>
@@ -61,7 +72,7 @@ export default function printReceipt(order: Order) {
       <td class="jcell-right">${fmt(subtotal)}</td>
     </tr>`;
 
-  const html = `<!DOCTYPE html>
+    const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -127,7 +138,9 @@ export default function printReceipt(order: Order) {
     <div class="header-right">
       <div style="font-size:12px;font-weight:600;color:#1e293b;">${esc(order.id)}</div>
       <div>${dateStr}</div>
-      <div><span class="status-badge ${isRefunded ? "status-refunded" : "status-paid"}">${isRefunded ? "Refunded" : "Paid"}</span></div>
+      <div><span class="status-badge ${isRefunded ? 'status-refunded' : 'status-paid'}">${
+        isRefunded ? 'Refunded' : 'Paid'
+    }</span></div>
     </div>
   </div>
 
@@ -138,7 +151,9 @@ export default function printReceipt(order: Order) {
     <div><div class="meta-label">Currency</div><div class="meta-value">${esc(currency)}</div></div>
   </div>
 
-  ${items.length > 0 ? `
+  ${
+      items.length > 0
+          ? `
   <div class="section-title">Items Detail</div>
   <table class="items">
     <thead>
@@ -151,16 +166,24 @@ export default function printReceipt(order: Order) {
       </tr>
     </thead>
     <tbody>${itemRows}</tbody>
-  </table>` : ""}
+  </table>`
+          : ''
+  }
 
   <div class="totals">
     <div class="totals-row"><span>Subtotal</span><span>${fmt(subtotal)} ${esc(currency)}</span></div>
-    ${discount > 0 ? `<div class="totals-row"><span>Discount</span><span>−${fmt(discount)} ${esc(currency)}</span></div>` : ""}
-    <div class="totals-row grand ${isRefunded ? "refund" : ""}"><span>Total</span><span>${isRefunded ? "−" : ""}${fmt(order.total)} ${esc(currency)}</span></div>
+    ${
+        discount > 0
+            ? `<div class="totals-row"><span>Discount</span><span>−${fmt(discount)} ${esc(currency)}</span></div>`
+            : ''
+    }
+    <div class="totals-row grand ${isRefunded ? 'refund' : ''}"><span>Total</span><span>${isRefunded ? '−' : ''}${fmt(
+        order.total
+    )} ${esc(currency)}</span></div>
   </div>
 
   <div class="journal-wrap">
-    <div class="section-title">Journal Entry — Écriture comptable</div>
+    <div class="section-title">Journal Entry   Écriture comptable</div>
     <table class="journal">
       <thead>
         <tr>
@@ -184,7 +207,7 @@ export default function printReceipt(order: Order) {
   </div>
 
   <div class="footer">
-    <span>Generated by SellerFlow — ${new Date().toLocaleDateString("en-GB")}</span>
+    <span>Generated by SellerFlow   ${new Date().toLocaleDateString('en-GB')}</span>
     <span>Comptabilité analytique</span>
   </div>
 
@@ -192,9 +215,9 @@ export default function printReceipt(order: Order) {
 </body>
 </html>`;
 
-  const win = window.open("", "_blank");
-  if (win) {
-    win.document.write(html);
-    win.document.close();
-  }
+    const win = window.open('', '_blank');
+    if (win) {
+        win.document.write(html);
+        win.document.close();
+    }
 }
