@@ -2,13 +2,7 @@
 
 set -e
 
-TRIES=0
 until vault status -format=json > /tmp/status.json 2>/dev/null || [ -s /tmp/status.json ]; do
-    TRIES=$((TRIES + 1))
-    if [ "$TRIES" -ge 30 ]; then
-        echo "vault not reachable after 60 s (check the vault container logs and vault/tls)"
-        exit 1
-    fi
     echo "waiting for vault..."
     sleep 2
 done
@@ -41,11 +35,11 @@ if [ $SEALED = "true" ]; then
         done
         echo "vault unsealed..."
     else
-        echo "Vault data is initialized but vault/keys/init.json is missing."
-        echo "Copy init.json from the folder that created this Docker volume,"
-        echo "or start this clone under another project name (COMPOSE_PROJECT_NAME or a different folder name)."
-        echo "See vault/README.md to unseal manually."
-        exit 1
+        echo "no keys file: unseal manually (see vault/README.md)"
+        until vault status > /dev/null 2>&1; do
+          sleep 5
+        done
+        echo "vault unsealed manually"
     fi
 else
     echo "vault already unsealed"

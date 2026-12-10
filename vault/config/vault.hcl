@@ -1,3 +1,4 @@
+disable_mlock = true
 ui= true
 api_addr = "https://vault:8200"
 
