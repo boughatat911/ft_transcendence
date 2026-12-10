@@ -1,21 +1,10 @@
+'use client';
 
-"use client";
+import { useApiCall } from '@/lib/APICall';
+import { useCallback, useEffect, useState } from 'react';
+import { Users, Search, RefreshCw, ChevronLeft, ChevronRight, Mail, Building2, ShieldCheck, Eye } from 'lucide-react';
 
-import { useApiCall } from "@/lib/APICall";
-import { useCallback, useEffect, useState } from "react";
-import {
-    Users,
-    Search,
-    RefreshCw,
-    ChevronLeft,
-    ChevronRight,
-    Mail,
-    Building2,
-    ShieldCheck,
-    Eye,
-} from "lucide-react";
-
-import Link from "next/link";
+import Link from 'next/link';
 type PlatformUser = {
     id: number;
     FullName: string | null;
@@ -48,54 +37,51 @@ type UsersResponse = {
 };
 
 const roleStyles: Record<string, string> = {
-    admin: "bg-[var(--primary)]/10 text-[var(--primary)]",
-    manager: "bg-[var(--info-muted)] text-[var(--info)]",
-    cachier: "bg-[var(--success-muted)] text-[var(--success)]",
-    accountant: "bg-[var(--warning-muted)] text-[var(--warning-foreground)]",
-    super_admin: "bg-[var(--accent)] text-[var(--accent-foreground)]",
+    admin: 'bg-[var(--primary)]/10 text-[var(--primary)]',
+    manager: 'bg-[var(--info-muted)] text-[var(--info)]',
+    cachier: 'bg-[var(--success-muted)] text-[var(--success)]',
+    accountant: 'bg-[var(--warning-muted)] text-[var(--warning-foreground)]',
+    super_admin: 'bg-[var(--accent)] text-[var(--accent-foreground)]'
 };
 
 export default function SuperAdminUsersPage() {
     const apiCall = useApiCall();
 
     const [users, setUsers] = useState<PlatformUser[]>([]);
-    const [searchInput, setSearchInput] = useState("");
-    const [search, setSearch] = useState("");
-    const [role, setRole] = useState("");
+    const [searchInput, setSearchInput] = useState('');
+    const [search, setSearch] = useState('');
+    const [role, setRole] = useState('');
 
     const [page, setPage] = useState(1);
     const [pagination, setPagination] = useState({
         total: 0,
         page: 1,
         limit: 10,
-        totalPages: 0,
+        totalPages: 0
     });
 
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const [error, setError] = useState('');
 
     const fetchUsers = useCallback(async () => {
         try {
             setLoading(true);
-            setError("");
+            setError('');
 
             const params = new URLSearchParams({
                 page: String(page),
-                limit: "10",
+                limit: '10',
                 search,
-                role,
+                role
             });
 
-            const response = await apiCall(
-                `/api/super-admin/users?${params.toString()}`,
-                {
-                    method: "GET",
-                    credentials: "include",
-                }
-            );
+            const response = await apiCall(`/api/super-admin/users?${params.toString()}`, {
+                method: 'GET',
+                credentials: 'include'
+            });
 
             if (!response.ok) {
-                throw new Error("Failed to fetch users.");
+                throw new Error('Failed to fetch users.');
             }
 
             const result: UsersResponse = await response.json();
@@ -103,11 +89,7 @@ export default function SuperAdminUsersPage() {
             setUsers(result.data);
             setPagination(result.pagination);
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Something went wrong."
-            );
+            setError(err instanceof Error ? err.message : 'Something went wrong.');
         } finally {
             setLoading(false);
         }
@@ -129,21 +111,21 @@ export default function SuperAdminUsersPage() {
     };
 
     const formatDate = (date: string) =>
-        new Date(date).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
+        new Date(date).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
         });
 
     const getInitials = (name: string | null) => {
-        if (!name?.trim()) return "?";
+        if (!name?.trim()) return '?';
 
         return name
             .trim()
             .split(/\s+/)
             .slice(0, 2)
             .map((part) => part[0].toUpperCase())
-            .join("");
+            .join('');
     };
 
     return (
@@ -154,14 +136,10 @@ export default function SuperAdminUsersPage() {
                     <div className="flex items-center gap-2 text-sm text-[var(--muted-foreground)] mb-2">
                         <span>Platform</span>
                         <span>/</span>
-                        <span className="text-[var(--primary)] font-medium">
-                            Users
-                        </span>
+                        <span className="text-[var(--primary)] font-medium">Users</span>
                     </div>
 
-                    <h1 className="text-2xl font-bold text-[var(--foreground)]">
-                        Platform Users
-                    </h1>
+                    <h1 className="text-2xl font-bold text-[var(--foreground)]">Platform Users</h1>
 
                     <p className="text-sm text-[var(--muted-foreground)] mt-1">
                         View and manage users across SellerFlow.
@@ -173,10 +151,7 @@ export default function SuperAdminUsersPage() {
                     disabled={loading}
                     className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm font-medium text-[var(--primary)] hover:bg-[var(--accent)] disabled:opacity-50 transition"
                 >
-                    <RefreshCw
-                        size={16}
-                        className={loading ? "animate-spin" : ""}
-                    />
+                    <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
                     Refresh
                 </button>
             </div>
@@ -188,23 +163,16 @@ export default function SuperAdminUsersPage() {
                 </div>
 
                 <div>
-                    <p className="text-sm text-[var(--muted-foreground)]">
-                        Total platform users
-                    </p>
+                    <p className="text-sm text-[var(--muted-foreground)]">Total platform users</p>
                     <p className="text-2xl font-bold text-[var(--foreground)]">
-                        {loading && pagination.total === 0
-                            ? "—"
-                            : pagination.total.toLocaleString()}
+                        {loading && pagination.total === 0 ? ' ' : pagination.total.toLocaleString()}
                     </p>
                 </div>
             </div>
 
             {/* Search and filters */}
             <div className="flex flex-col sm:flex-row gap-3">
-                <form
-                    onSubmit={handleSearch}
-                    className="relative flex-1"
-                >
+                <form onSubmit={handleSearch} className="relative flex-1">
                     <Search
                         size={18}
                         className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"
@@ -247,13 +215,8 @@ export default function SuperAdminUsersPage() {
             {/* Error */}
             {error && (
                 <div className="bg-[var(--destructive)]/10 border border-[var(--destructive)]/30 rounded-xl p-4 flex items-center justify-between gap-3">
-                    <p className="text-sm text-[var(--destructive)]">
-                        {error}
-                    </p>
-                    <button
-                        onClick={fetchUsers}
-                        className="text-sm font-semibold text-[var(--destructive)]"
-                    >
+                    <p className="text-sm text-[var(--destructive)]">{error}</p>
+                    <button onClick={fetchUsers} className="text-sm font-semibold text-[var(--destructive)]">
                         Retry
                     </button>
                 </div>
@@ -262,9 +225,7 @@ export default function SuperAdminUsersPage() {
             {/* Users table */}
             <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-sm overflow-hidden">
                 <div className="p-5 border-b border-[var(--border)]">
-                    <h2 className="font-bold text-[var(--foreground)]">
-                        All Users
-                    </h2>
+                    <h2 className="font-bold text-[var(--foreground)]">All Users</h2>
                     <p className="text-xs text-[var(--muted-foreground)] mt-1">
                         Platform accounts and their organization roles.
                     </p>
@@ -287,7 +248,10 @@ export default function SuperAdminUsersPage() {
                         <tbody className="divide-y divide-[var(--border)]">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={4} className="px-6 py-16 text-center text-sm text-[var(--muted-foreground)]">
+                                    <td
+                                        colSpan={4}
+                                        className="px-6 py-16 text-center text-sm text-[var(--muted-foreground)]"
+                                    >
                                         <RefreshCw
                                             size={20}
                                             className="animate-spin mx-auto mb-3 text-[var(--primary)]"
@@ -297,20 +261,18 @@ export default function SuperAdminUsersPage() {
                                 </tr>
                             ) : error ? (
                                 <tr>
-                                    <td colSpan={4} className="px-6 py-16 text-center text-sm text-[var(--muted-foreground)]">
+                                    <td
+                                        colSpan={4}
+                                        className="px-6 py-16 text-center text-sm text-[var(--muted-foreground)]"
+                                    >
                                         Unable to display users.
                                     </td>
                                 </tr>
                             ) : users.length === 0 ? (
                                 <tr>
                                     <td colSpan={4} className="px-6 py-16 text-center">
-                                        <Users
-                                            size={28}
-                                            className="mx-auto mb-3 text-[var(--muted-foreground)]"
-                                        />
-                                        <p className="text-sm font-semibold text-[var(--foreground)]">
-                                            No users found
-                                        </p>
+                                        <Users size={28} className="mx-auto mb-3 text-[var(--muted-foreground)]" />
+                                        <p className="text-sm font-semibold text-[var(--foreground)]">No users found</p>
                                         <p className="text-xs text-[var(--muted-foreground)] mt-1">
                                             Try changing your search or role filter.
                                         </p>
@@ -318,22 +280,23 @@ export default function SuperAdminUsersPage() {
                                 </tr>
                             ) : (
                                 users.map((user) => (
-                                    <tr
-                                        key={user.id}
-                                        className="hover:bg-[var(--accent)]/50 transition cursor-pointer"
-                                    >
+                                    <tr key={user.id} className="hover:bg-[var(--accent)]/50 transition cursor-pointer">
                                         {/* User */}
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3 min-w-[210px]">
                                                 <div className="w-10 h-10 shrink-0 text-[var(--primary)] flex items-center justify-center text-sm font-bold">
-                                                    {user.profile_picture ? <img
-                                                        src={user.profile_picture}
-                                                        alt="Profile picture"
-                                                        className="size-full object-cover rounded-full"
-                                                    /> : ""}
+                                                    {user.profile_picture ? (
+                                                        <img
+                                                            src={user.profile_picture}
+                                                            alt="Profile picture"
+                                                            className="size-full object-cover rounded-full"
+                                                        />
+                                                    ) : (
+                                                        ''
+                                                    )}
                                                 </div>
                                                 <div>
-                                                    {user.FullName || "Unnamed user"}
+                                                    {user.FullName || 'Unnamed user'}
                                                     <p className="text-xs text-[var(--muted-foreground)] mt-1 flex items-center gap-1.5">
                                                         <Mail size={12} />
                                                         {user.email}
@@ -345,9 +308,10 @@ export default function SuperAdminUsersPage() {
                                         {/* Role */}
                                         <td className="px-6 py-4">
                                             <span
-                                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold capitalize ${roleStyles[user.role] ||
-                                                    "bg-[var(--muted)] text-[var(--muted-foreground)]"
-                                                    }`}
+                                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold capitalize ${
+                                                    roleStyles[user.role] ||
+                                                    'bg-[var(--muted)] text-[var(--muted-foreground)]'
+                                                }`}
                                             >
                                                 <ShieldCheck size={13} />
                                                 {user.role}
@@ -358,10 +322,7 @@ export default function SuperAdminUsersPage() {
                                         <td className="px-6 py-4">
                                             {user.organization ? (
                                                 <div className="flex items-center gap-2 text-sm text-[var(--muted-foreground)] min-w-[150px]">
-                                                    <Building2
-                                                        size={15}
-                                                        className="text-[var(--primary)]"
-                                                    />
+                                                    <Building2 size={15} className="text-[var(--primary)]" />
                                                     {user.organization.name}
                                                 </div>
                                             ) : (
@@ -395,29 +356,18 @@ export default function SuperAdminUsersPage() {
                 {/* Pagination */}
                 <div className="px-5 py-4 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4">
                     <p className="text-xs text-[var(--muted-foreground)]">
-                        Showing{" "}
+                        Showing{' '}
                         <span className="font-semibold text-[var(--foreground)]">
-                            {pagination.total === 0
-                                ? 0
-                                : (page - 1) * pagination.limit + 1}
-                            {" - "}
-                            {Math.min(
-                                page * pagination.limit,
-                                pagination.total
-                            )}
-                        </span>{" "}
-                        of{" "}
-                        <span className="font-semibold text-[var(--foreground)]">
-                            {pagination.total}
-                        </span>{" "}
-                        users
+                            {pagination.total === 0 ? 0 : (page - 1) * pagination.limit + 1}
+                            {' - '}
+                            {Math.min(page * pagination.limit, pagination.total)}
+                        </span>{' '}
+                        of <span className="font-semibold text-[var(--foreground)]">{pagination.total}</span> users
                     </p>
 
                     <div className="flex items-center gap-2">
                         <button
-                            onClick={() =>
-                                setPage((prev) => Math.max(1, prev - 1))
-                            }
+                            onClick={() => setPage((prev) => Math.max(1, prev - 1))}
                             disabled={page <= 1 || loading}
                             className="w-9 h-9 rounded-lg border border-[var(--border)] flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed transition"
                             aria-label="Previous page"
@@ -426,24 +376,12 @@ export default function SuperAdminUsersPage() {
                         </button>
 
                         <span className="text-sm text-[var(--foreground)] px-2">
-                            Page <strong>{page}</strong> of{" "}
-                            <strong>
-                                {Math.max(1, pagination.totalPages)}
-                            </strong>
+                            Page <strong>{page}</strong> of <strong>{Math.max(1, pagination.totalPages)}</strong>
                         </span>
 
                         <button
-                            onClick={() =>
-                                setPage((prev) =>
-                                    Math.min(
-                                        pagination.totalPages,
-                                        prev + 1
-                                    )
-                                )
-                            }
-                            disabled={
-                                page >= pagination.totalPages || loading
-                            }
+                            onClick={() => setPage((prev) => Math.min(pagination.totalPages, prev + 1))}
+                            disabled={page >= pagination.totalPages || loading}
                             className="w-9 h-9 rounded-lg border border-[var(--border)] flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed transition"
                             aria-label="Next page"
                         >

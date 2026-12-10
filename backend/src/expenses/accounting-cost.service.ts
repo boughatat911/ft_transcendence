@@ -4,7 +4,10 @@ import { Repository } from 'typeorm';
 import { Expense } from './entities/expense.entity.js';
 import { ExpenseAllocation } from './entities/expense-allocation.entity.js';
 import { ChargeType, CostBehavior } from './expense.enums.js';
-import { depreciationExpenseAccount, findChartAccount } from './chart-of-accounts.js';
+import {
+  depreciationExpenseAccount,
+  findChartAccount,
+} from './chart-of-accounts.js';
 import { toDay } from './journal.js';
 
 // Cost accounting: each cost is split between the shop's activities (cost centres)
@@ -45,7 +48,10 @@ function getAccountName(expense: Expense): string {
 
 // Splits an amount by percentages. The last activity gets what is left,
 // so the parts always add up to the exact amount (no lost cents).
-function splitAmount(amount: number, allocations: ExpenseAllocation[]): number[] {
+function splitAmount(
+  amount: number,
+  allocations: ExpenseAllocation[],
+): number[] {
   const parts: number[] = [];
   let given = 0;
 
@@ -122,7 +128,10 @@ export class AccountingCostService {
 
   // Equipment: cost / (years × 12) each month, from the purchase month up to this month.
   // Depreciation is always a fixed cost.
-  private buildMonthlyDepreciationLines(expense: Expense, today: string): CostLine[] {
+  private buildMonthlyDepreciationLines(
+    expense: Expense,
+    today: string,
+  ): CostLine[] {
     const totalMonths = expense.usefulLifeYears * 12;
     if (totalMonths <= 0) {
       return [];
@@ -147,7 +156,7 @@ export class AccountingCostService {
         lines.push({
           id: `${expense.id}-depreciation-${monthText}-${allocation.costCenterId}`,
           date: `${monthText}-01`,
-          label: `Depreciation — ${getLabel(expense)}`,
+          label: `Depreciation   ${getLabel(expense)}`,
           accountCode: depreciationExpenseAccount.code,
           accountName: depreciationExpenseAccount.name,
           activityId: String(allocation.costCenterId),
@@ -172,7 +181,8 @@ export class AccountingCostService {
   // Charges kept out of cost accounting (for example: fines, owner's personal costs).
   private buildExcludedCharges(expenses: Expense[]) {
     const excluded = expenses.filter(
-      (expense) => expense.chargeType === ChargeType.EXCLUDED && !expense.isEquipment,
+      (expense) =>
+        expense.chargeType === ChargeType.EXCLUDED && !expense.isEquipment,
     );
     return excluded.map((expense) => ({
       id: String(expense.id),

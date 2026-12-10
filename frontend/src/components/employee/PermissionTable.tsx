@@ -71,7 +71,7 @@ export default function PermissionTable() {
             setError("");
 
             try {
-                const response = await apiCall(`http://localhost:5000/permissions/${selectedRole}`, {
+                const response = await apiCall(`/api/permissions/${selectedRole}`, {
                     method: "GET",
                     credentials: "include",
                     signal: controller.signal,

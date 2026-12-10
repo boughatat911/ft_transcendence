@@ -13,7 +13,8 @@ export default function SocialLogin({invitationtoken,}: socialLoginProps){
 
     const HandlegooleSingin = () => {
         
-        const url = new URL("/users/google", process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000");
+        // const url = new URL("/users/google", process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000");
+		const url = new URL("/api/users/google", window.location.origin);
 
         if (invitationtoken !== undefined) {
             url.searchParams.set("invitationToken", invitationtoken);
