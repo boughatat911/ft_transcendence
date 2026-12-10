@@ -1,0 +1,26 @@
+# Extra nginx protections, loaded inside the http { } block of the WAF.
+
+# 1. Security headers on every answer, including the WAF's own 403 pages.
+more_set_headers 'Strict-Transport-Security: max-age=${WAF_HSTS_MAX_AGE}';
+more_set_headers 'X-Content-Type-Options: nosniff';
+more_set_headers 'X-Frame-Options: DENY';
+more_set_headers 'Referrer-Policy: strict-origin-when-cross-origin';
+more_set_headers 'Permissions-Policy: camera=(), microphone=(), geolocation=()';
+more_set_headers "Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'";
+more_set_headers 'Cross-Origin-Opener-Policy: same-origin';
+
+# 2. Rate limits per IP (used in default.conf): login/register, API, pages.
+limit_req_zone $binary_remote_addr zone=auth_per_ip:10m rate=10r/m;
+limit_req_zone $binary_remote_addr zone=api_per_ip:10m  rate=30r/s;
+limit_req_zone $binary_remote_addr zone=web_per_ip:10m  rate=60r/s;
+limit_req_status 429;
+
+# 3. Connection limit: at most 100 open connections per IP.
+limit_conn_zone $binary_remote_addr zone=conn_per_ip:10m;
+limit_conn conn_per_ip 100;
+limit_conn_status 429;
+
+# 4. Slow or oversized requests are cut early (slowloris). Body timeout: 10s, set by the image (CLIENT_BODY_TIMEOUT).
+client_header_timeout 10s;
+send_timeout          30s;
+large_client_header_buffers 4 16k;
