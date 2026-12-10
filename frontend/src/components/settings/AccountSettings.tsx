@@ -157,6 +157,7 @@ export default function AccountSettings() {
     const trimmed = name.trim();
     if (trimmed.length === 0) return "Display name is required";
     if (trimmed.length < 2) return "Display name must have at least 2 characters";
+    if (trimmed.length > 50) return "Display name must have at most 50 characters";
     if (/\s{2,}/.test(name)) return "Display name should not contain multiple consecutive spaces";
     if (name !== trimmed) return "Display name should not have leading or trailing spaces";
     return undefined;
@@ -257,7 +258,7 @@ export default function AccountSettings() {
             />
           </div>
           <div className="min-w-0">
-            <h4 className="text-lg font-semibold text-slate-900">
+            <h4 className="text-lg font-semibold text-slate-900 overflow-hidden">
               {fullName}
             </h4>
             <hr className="p-0.5 border-t"/>
