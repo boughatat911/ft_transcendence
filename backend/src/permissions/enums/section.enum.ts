@@ -4,5 +4,5 @@ export enum Section {
     SALES = "sales",
     INVENTORY = "inventory",
     EXPENSES = "expenses",
-    ANALYTICS = "analitycs", 
+    ANALYTICS = "accounting", 
 }

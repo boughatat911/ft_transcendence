@@ -33,7 +33,7 @@ const section = [
     "sales",
     "Inventory",
     "expenses",
-    "analytics",
+    "accounting",
 ]
 
 function CreateDefaultPermission(): Permission[] {
