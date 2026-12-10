@@ -1,10 +1,16 @@
+
 "use client";
 
 import { useState, useId } from "react";
-import SettingsCard from "./SettingsCard";
-import { useToast } from "@/components/ui/ToastProvider";
-import { changePassword } from "@/lib/api/settings";
-import { Eye, EyeOff, KeyRound, Check, X } from "lucide-react";
+import { useApiCall } from "@/lib/APICall";
+import { Eye, EyeOff, Check, X } from "lucide-react";
+
+const requirements = [
+  { label: "8+ characters", test: (p: string) => p.length >= 8 },
+  { label: "Uppercase (A-Z)", test: (p: string) => /[A-Z]/.test(p) },
+  { label: "Lowercase (a-z)", test: (p: string) => /[a-z]/.test(p) },
+  { label: "Number (0-9)", test: (p: string) => /\d/.test(p) },
+];
 
 function PasswordInput({
   label,
@@ -12,14 +18,12 @@ function PasswordInput({
   onChange,
   placeholder,
   error,
-  autoFocus,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   placeholder: string;
   error?: string;
-  autoFocus?: boolean;
 }) {
   const id = useId();
   const [visible, setVisible] = useState(false);
@@ -29,6 +33,7 @@ function PasswordInput({
       <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-slate-700">
         {label}
       </label>
+
       <div className="relative">
         <input
           id={id}
@@ -37,15 +42,14 @@ function PasswordInput({
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           maxLength={64}
-          autoFocus={autoFocus}
           autoComplete="off"
           aria-invalid={!!error}
-          className={`h-[38px] w-full rounded-lg border bg-white px-3 pr-9 text-[13.5px] outline-none transition-colors focus:ring-[3px] ${
-            error
-              ? "border-red-400 focus:ring-red-50"
-              : "border-slate-200 focus:border-indigo-600 focus:ring-indigo-50"
-          }`}
+          className={`h-[38px] w-full rounded-lg border bg-white px-3 pr-9 text-[13.5px] outline-none transition-colors focus:ring-[3px] ${error
+            ? "border-red-400 focus:ring-red-50"
+            : "border-slate-200 focus:border-indigo-600 focus:ring-indigo-50"
+            }`}
         />
+
         <button
           type="button"
           tabIndex={-1}
@@ -56,17 +60,11 @@ function PasswordInput({
           {visible ? <EyeOff size={15} /> : <Eye size={15} />}
         </button>
       </div>
+
       {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
     </div>
   );
 }
-
-const requirements = [
-  { label: "8+ characters", test: (p: string) => p.length >= 8 },
-  { label: "Uppercase (A-Z)", test: (p: string) => /[A-Z]/.test(p) },
-  { label: "Lowercase (a-z)", test: (p: string) => /[a-z]/.test(p) },
-  { label: "Number (0-9)", test: (p: string) => /\d/.test(p) },
-];
 
 function RequirementChecks({ password }: { password: string }) {
   if (!password) return null;
@@ -75,12 +73,12 @@ function RequirementChecks({ password }: { password: string }) {
     <div className="flex flex-wrap gap-x-3 gap-y-1">
       {requirements.map((req) => {
         const met = req.test(password);
+
         return (
           <span
             key={req.label}
-            className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors ${
-              met ? "text-emerald-600" : "text-slate-400"
-            }`}
+            className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors ${met ? "text-emerald-600" : "text-slate-400"
+              }`}
           >
             {met ? <Check size={12} /> : <X size={12} />}
             {req.label}
@@ -91,136 +89,243 @@ function RequirementChecks({ password }: { password: string }) {
   );
 }
 
-export default function SecuritySettings() {
-  const { toast } = useToast();
-
-  const [isOpen, setIsOpen] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
+export default function SingupForm() {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
+
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState("");
+  const [accepteTerms, setAccepteTerms] = useState(false);
 
-  const reset = () => {
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-    setErrors({});
-  };
+  const apiCall = useApiCall();
 
-  const handleCancel = () => {
-    reset();
-    setIsOpen(false);
-  };
+  const inputStyle =
+    "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[#5048E4] focus:ring-2 focus:ring-indigo-100";
+
+  const labelStyle =
+    "mb-1.5 block text-sm font-medium text-slate-700";
 
   const validate = (): boolean => {
     const errs: Record<string, string | undefined> = {};
-    if (!currentPassword) errs.currentPassword = "Current password is required";
-    if (!newPassword) errs.newPassword = "New password is required";
-    else if (newPassword.length < 8) errs.newPassword = "At least 8 characters";
-    else if (newPassword.length > 64) errs.newPassword = "Maximum 64 characters";
-    else if (!/[A-Z]/.test(newPassword)) errs.newPassword = "Needs an uppercase letter";
-    else if (!/[a-z]/.test(newPassword)) errs.newPassword = "Needs a lowercase letter";
-    else if (!/\d/.test(newPassword)) errs.newPassword = "Needs a number";
+
+    if (!password) errs.password = "New password is required";
+    else if (password.length < 8) errs.password = "At least 8 characters";
+    else if (password.length > 64) errs.password = "Maximum 64 characters";
+    else if (!/[A-Z]/.test(password)) errs.password = "Needs an uppercase letter";
+    else if (!/[a-z]/.test(password)) errs.password = "Needs a lowercase letter";
+    else if (!/\d/.test(password)) errs.password = "Needs a number";
+
     if (!confirmPassword) errs.confirmPassword = "Please confirm your password";
-    else if (newPassword !== confirmPassword) errs.confirmPassword = "Passwords don't match";
+    else if (password !== confirmPassword) errs.confirmPassword = "Passwords don't match";
+
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
-  const handleSave = async () => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    setErrors({});
+    setSuccess("");
+
     if (!validate()) return;
+
+    if (!accepteTerms) {
+      setErrors({ terms: "You must accept the terms and conditions." });
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      setIsSaving(true);
-      await changePassword({ currentPassword, newPassword });
-      toast("Password changed successfully", "success");
-      reset();
-      setIsOpen(false);
-    } catch (error: any) {
-      toast(error?.message || "Failed to change password", "error");
+      const response = await apiCall("/api/users/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          FullName: fullName.trim(),
+          email: email.trim(),
+          password,
+        }),
+      });
+
+      if (!response.ok) {
+        if (response.status === 409) {
+          throw new Error("An account with this email already exists.");
+        }
+
+        if (response.status === 400) {
+          throw new Error("Invalid registration details.");
+        }
+
+        throw new Error("Registration failed, please try again.");
+      }
+
+      setSuccess(
+        "Account created successfully, please check your email to verify your account."
+      );
+
+    } catch (err) {
+      setErrors({
+        submit: err instanceof Error
+          ? err.message
+          : "Something went wrong, please try again.",
+      });
     } finally {
-      setIsSaving(false);
+      setLoading(false);
     }
   };
 
-  const allRequirementsMet = requirements.every((r) => r.test(newPassword));
-  const passwordsMatch = newPassword === confirmPassword && confirmPassword !== "";
-  const canSave = currentPassword !== "" && allRequirementsMet && passwordsMatch;
+  const allRequirementsMet = requirements.every((r) => r.test(password));
+  const passwordsMatch = password === confirmPassword && confirmPassword !== "";
+  const canSubmit = allRequirementsMet && passwordsMatch;
 
   return (
-    <SettingsCard title="Security & Access" subtitle="Password security and session authentication">
-      <div className="space-y-4 flex justify-center">
-        {!isOpen ? (
-          <button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 hover:border-slate-300 transition-colors"
-          >
-            <KeyRound size={14} className="text-slate-500" />
-            Change Password
-          </button>
-        ) : (
-          <div className="rounded-xl border border-slate-200 bg-slate-50/50 w-full h-full p-6">
-            <PasswordInput
-              label="Current Password"
-              value={currentPassword}
-              onChange={(v) => { setCurrentPassword(v); setErrors((e) => ({ ...e, currentPassword: undefined })); }}
-              placeholder="Enter your current password"
-              error={errors.currentPassword}
-              autoFocus
-            />
-            <div className="grid gap-3.5 sm:grid-cols-2 pt-4 pb-4">
-              <div className="space-y-2">
-                <PasswordInput
-                  label="New Password"
-                  value={newPassword}
-                  onChange={(v) => { setNewPassword(v); setErrors((e) => ({ ...e, newPassword: undefined })); }}
-                  placeholder="Enter new password"
-                  error={errors.newPassword}
-                />
-                <RequirementChecks password={newPassword} />
-              </div>
-              <PasswordInput
-                label="Confirm New Password"
-                value={confirmPassword}
-                onChange={(v) => { setConfirmPassword(v); setErrors((e) => ({ ...e, confirmPassword: undefined })); }}
-                placeholder="Re-enter new password"
-                error={errors.confirmPassword}
-              />
-            </div>
+    <form onSubmit={handleSubmit} className="mt-7 space-y-4">
 
-            {confirmPassword && (
-              <span
-                className={`inline-flex items-center gap-1 text-[11px] font-medium ${
-                  passwordsMatch ? "text-emerald-600" : "text-red-500"
-                }`}
-              >
-                {passwordsMatch ? <Check size={12} /> : <X size={12} />}
-                {passwordsMatch ? "Passwords match" : "Passwords don't match"}
-              </span>
-            )}
+      <div>
+        <label htmlFor="fullName" className={labelStyle}>
+          Full Name
+        </label>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
-              <button
-                type="button"
-                onClick={handleCancel}
-                disabled={isSaving}
-                className="inline-flex h-8 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={isSaving || !canSave}
-                className="inline-flex h-8 items-center justify-center rounded-lg bg-indigo-600 px-3 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50 transition-colors"
-              >
-                {isSaving ? "Saving..." : "Update Password"}
-              </button>
-            </div>
-          </div>
+        <input
+          id="fullName"
+          type="text"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          placeholder="Enter your full name"
+          autoComplete="name"
+          required
+          className={inputStyle}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="email" className={labelStyle}>
+          Email
+        </label>
+
+        <input
+          id="email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="name@business.com"
+          autoComplete="email"
+          className={inputStyle}
+          required
+        />
+      </div>
+
+      <div className="space-y-2">
+        <PasswordInput
+          label="Password"
+          value={password}
+          onChange={(v) => {
+            setPassword(v);
+            setErrors((e) => ({ ...e, password: undefined, submit: undefined }));
+          }}
+          placeholder="Enter your password"
+          error={errors.password}
+        />
+
+        <RequirementChecks password={password} />
+      </div>
+
+      <div>
+        <PasswordInput
+          label="Confirm password"
+          value={confirmPassword}
+          onChange={(v) => {
+            setConfirmPassword(v);
+            setErrors((e) => ({ ...e, confirmPassword: undefined, submit: undefined }));
+          }}
+          placeholder="Confirm your password"
+          error={errors.confirmPassword}
+        />
+
+        {confirmPassword && (
+          <span className={`mt-2 inline-flex items-center gap-1 text-[11px] font-medium ${passwordsMatch ? "text-emerald-600" : "text-red-500"
+            }`}>
+            {passwordsMatch ? <Check size={12} /> : <X size={12} />}
+            {passwordsMatch ? "Passwords match" : "Passwords don't match"}
+          </span>
         )}
       </div>
-    </SettingsCard>
+
+      <div className="flex items-start gap-2">
+        <input
+          id="accepteTerms"
+          type="checkbox"
+          checked={accepteTerms}
+          onChange={(e) => {
+            setAccepteTerms(e.target.checked);
+            setErrors((errors) => ({ ...errors, terms: undefined }));
+          }}
+          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-[#5048E4]"
+        />
+
+        <label
+          htmlFor="accepteTerms"
+          className={`cursor-pointer text-sm ${errors.terms
+            ? "text-red-500"
+            : "text-slate-600"
+            }`}
+        >
+          I agree to the{" "}
+          <a
+            href="/terms"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[#5048E4] hover:underline"
+          >
+            Terms and conditions
+          </a>
+          {" "}and{" "}
+          <a
+            href="/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[#5048E4] hover:underline"
+          >
+            Privacy Policy
+          </a>
+          .
+        </label>
+      </div>
+
+      {errors.terms && (
+        <p role="alert" className="text-xs text-red-600">
+          {errors.terms}
+        </p>
+      )}
+
+      {errors.submit && (
+        <p role="alert" className="text-sm text-red-500">
+          {errors.submit}
+        </p>
+      )}
+
+      {success && (
+        <div
+          role="status"
+          className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+        >
+          {success}
+        </div>
+      )}
+
+      <button
+        type="submit"
+        disabled={loading || !canSubmit}
+        className="w-full rounded-lg bg-[#5048E4] py-3 text-sm font-semibold text-white hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {loading ? "Creating account..." : "Create account"}
+      </button>
+    </form>
   );
 }

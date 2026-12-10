@@ -5,15 +5,27 @@ import { useContext, useEffect, useState } from "react";
 import {
   CircleCheck,
   Clock,
+  Download,
   PackageQuestionMark,
   ReceiptText,
   RefreshCw,
   SheetIcon,
   Wallet,
+  BarChart3,
 } from "lucide-react";
 import StatisticCard from "@/components/sales/StatisticCard";
 
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Line,
+  LineChart,
+  XAxis,
+  YAxis,
+} from "recharts";
 import {
   ChartConfig,
   ChartContainer,
@@ -22,7 +34,7 @@ import {
 } from "@/components/ui/chart";
 import { AuthContext } from "@/contexts/AuthContext";
 import Link from "next/link";
-import { Data, Activity, RecentSale } from "@/types/dashboard";
+import { Data, Activity, RecentSale, ProfitChartItem } from "@/types/dashboard";
 import PieActiveArc from "@/components/dashboard/CircularGraph";
 import EmptyState from "@/components/dashboard/NoProducts";
 import Tabs from "@/components/dashboard/Tabs";
@@ -31,6 +43,11 @@ import { buttons, buttons2, Stats } from "@/data/dashboard";
 import { useApiCall } from "@/lib/APICall";
 import AccessDenied from "@/components/shared/AccessDenied";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
+import {
+  AreaChart as AreaChartIcon,
+  LineChart as LineChartIcon,
+} from "lucide-react";
+
 
 
 
@@ -70,6 +87,36 @@ const getRelativeTime = (date: string) => {
 export default function DashboardPage() {
   const [st, setst] = useState("revenue");
   const [d, setD] = useState("week");
+  const [chartType, setChartType] = useState<"area" | "line" | "bar">("area");
+  const exportCSV = () => {
+    if (!data?.profitchart?.length) return;
+
+    const headers = ["Date", "Revenue", "Profit"];
+
+    const rows = data.profitchart.map((item: ProfitChartItem) => [
+      item.date,
+      item.revenue,
+      item.profit,
+    ]);
+
+    const csv = [
+      headers.join(","),
+      ...rows.map((row: (string | number)[]) => row.join(",")),
+    ].join("\n");
+
+    const blob = new Blob([csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "sellerflow-analytics.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+  };
   const d1: Data = {
     value: "week",
     sales: {
@@ -203,7 +250,6 @@ export default function DashboardPage() {
   }, []);
 
 
-  // console.log("activity ", actvity);
   const [data, setData] = useState(d1);
 
   const cont = useContext(AuthContext);
@@ -262,7 +308,6 @@ export default function DashboardPage() {
       cancelled = true;
     };
   }, [d, user?.id, user?.organization_id]);
-  // console.log(data, user);
   const firstname = user?.FullName?.trim().split(/\s+/)[0] || "User";
   const realDAta =
     firstname.charAt(0).toUpperCase() + firstname.slice(1);
@@ -279,7 +324,6 @@ export default function DashboardPage() {
     );
   }
   const lowStockProducts = [{ id: -1, name: "Product's Name", stock_quantity: 0, minimum_stock: 0 }, ...data.lowStock.array];
-  console.log(data);
   if (res) {
     return <AccessDenied />;
   }
@@ -287,25 +331,34 @@ export default function DashboardPage() {
     <>
       {/* Header: greeting on the left, the period filter (drives every figure below) on the right */}
       <div className={"page-header " + itr}>
+
         <div className="page-header-left flex flex-col sm:flex-row sm:justify-between w-full sm:items-center gap-3">
           <div>
             <h1>Good evening {realDAta}</h1>
             <p>Here's what's happening with your business today.</p>
           </div>
-          <div className="flex items-center font-semibold text-xs">
+          <div className="flex items-center font-semibold text-xs gap-3">
             <Tabs
               tabs={buttons2}
               activeTab={d}
               onChange={setD}
               className=" "
             />
+            <button
+              onClick={exportCSV}
+              type="button"
+              className="flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-2 text-sm font-medium text-slate-500 shadow-sm transition-all duration-200 ease-in-out hover:bg-slate-100 hover:text-slate-900 sm:px-3"
+            >
+              <Download size={15} />
+              <span className="hidden sm:inline">Export CSV</span>
+            </button>
           </div>
         </div>
       </div>
 
       <div className="flex flex-col gap-6">
         {/* KPIs: Revenue leads, the other four share the remaining width evenly */}
-        <div className="grid grid-flow-dense grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+        <div className="grid grid-flow-dense grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5 flex-1">
           {Stats.map((s) => (
             <StatisticCard
               key={s.title}
@@ -326,7 +379,7 @@ export default function DashboardPage() {
               tone={s.tone}
               icon={s.icon}
               stats={s.stats}
-              className={s.title === "Revenue" ? "col-span-2" : ""}
+              className={""}
               trendDirection={s.trendDirection}
             />
           ))}
@@ -337,7 +390,32 @@ export default function DashboardPage() {
           <div className="p-5 lg:col-span-3">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-base font-semibold tracking-tight">Sales Overview</h2>
-              <div className="flex items-center text-xs font-semibold">
+              <div className="flex items-center text-xs font-semibold gap-2">
+                <div className="flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-sm">
+
+                  {([
+                    { type: "area", icon: AreaChartIcon, label: "Area" },
+                    { type: "line", icon: LineChartIcon, label: "Line" },
+                    { type: "bar", icon: BarChart3, label: "Bar" },
+                  ] as const).map(({ type, icon: Icon, label }) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setChartType(type)}
+                      className={`
+      flex items-center justify-center gap-2 rounded-md px-3 py-2
+      text-sm font-medium transition-all duration-200 ease-in-out
+      ${chartType === type
+                          ? "bg-indigo-600 text-white shadow-sm"
+                          : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                        }
+    `}
+                    >
+                      <Icon size={16} strokeWidth={2} />
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                </div>
                 <Tabs
                   tabs={buttons}
                   activeTab={st}
@@ -348,67 +426,53 @@ export default function DashboardPage() {
             </div>
             <div className="mt-5">
               <ChartContainer config={chartConfig} className="h-[250px] w-full">
-                <AreaChart data={data.profitchart} margin={{ left: -20, right: 20, top: 15 }}>
-                  <CartesianGrid vertical={true} strokeDasharray="3 3" />
-                  <XAxis
-                    dataKey="date"
-                    tickLine={false}
-                    axisLine={false}
-                    tickMargin={8}
-                    tickFormatter={(value) =>
-                      new Date(value).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                      })
-                    }
-                  />
-                  <YAxis
-                    domain={[0, yAxisMax]}
-                    tickLine={false}
-                    axisLine={false}
-                    tickFormatter={(value) => {
-                      if (maxValue >= 1_000_000)
-                        return `${(value / 1_000_000).toFixed(1)}M`;
+                {chartType === "area" && (
+                  <AreaChart data={data.profitchart}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <ChartTooltip content={<ChartTooltipContent />} />
 
-                      if (maxValue >= 1_000)
-                        return `${(value / 1_000).toFixed(1)}k`;
-
-                      return value.toString();
-                    }}
-                  />
-                  <ChartTooltip
-                    cursor={{ strokeDasharray: "3 3" }}
-                    content={<ChartTooltipContent indicator="dot" />}
-                  />
-                  {(st === "revenue") && (<Area
-                    dataKey="revenue"
-                    type="monotone"
-                    fill="url(#fillRevenue)"
-                    fillOpacity={0.4}
-                    stroke="var(--color-revenue)"
-                    strokeWidth={2}
-                  />)}
-                  {(st === "profit") && (
                     <Area
-                      dataKey="profit"
+                      dataKey={st}
                       type="monotone"
-                      fill="url(#fillProfit)"
+                      stroke={st === "revenue" ? "#5048E4" : "#10b981"}
+                      fill={st === "revenue" ? "#5048E4" : "#10b981"}
                       fillOpacity={0.2}
-                      stroke="var(--color-profit)"
+                    />
+                  </AreaChart>
+                )}
+
+                {chartType === "line" && (
+                  <LineChart data={data.profitchart}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+
+                    <Line
+                      dataKey={st}
+                      type="monotone"
+                      stroke={st === "revenue" ? "#5048E4" : "#10b981"}
                       strokeWidth={2}
-                      strokeDasharray="5 5"
-                    />)}
-                  <defs>
-                    <linearGradient id="fillRevenue" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--color-revenue)" stopOpacity={0.8} />
-                      <stop offset="95%" stopColor="var(--color-revenue)" stopOpacity={0.1} />
-                    </linearGradient>
-                    <linearGradient id="fillProfit" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--color-profit)" stopOpacity={0.8} />
-                      <stop offset="95%" stopColor="var(--color-profit)" stopOpacity={0.1} />
-                    </linearGradient>
-                  </defs>
-                </AreaChart>
+                    />
+                  </LineChart>
+                )}
+
+                {chartType === "bar" && (
+                  <BarChart data={data.profitchart}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+
+                    <Bar
+                      dataKey={st}
+                      fill={st === "revenue" ? "#5048E4" : "#10b981"}
+                      radius={[5, 5, 0, 0]}
+                    />
+                  </BarChart>
+                )}
               </ChartContainer>
             </div>
           </div>
