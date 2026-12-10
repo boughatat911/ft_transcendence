@@ -38,7 +38,8 @@ async function getApiError(response: Response): Promise<Error> {
 
 export async function apiGet<T>(path: string): Promise<T> {
     const response = await fetch(`${API_URL}${path}`, {
-        cache: 'no-store'
+        cache: 'no-store',
+        credentials: 'include'
     });
 
     if (!response.ok) {
@@ -56,7 +57,8 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
         headers: {
             'Content-Type': 'application/json'
         },
-        body: JSON.stringify(body)
+        body: JSON.stringify(body),
+        credentials: 'include',
     });
 
     if (!response.ok) {
@@ -74,7 +76,8 @@ export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
         headers: {
             'Content-Type': 'application/json'
         },
-        body: JSON.stringify(body)
+        body: JSON.stringify(body),
+        credentials: 'include'
     });
 
     if (!response.ok) {
@@ -93,6 +96,7 @@ export async function apiPut<T>(path: string, body: unknown): Promise<T> {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),
+    credentials: 'include'
   });
 
   if (!response.ok) {
@@ -105,7 +109,7 @@ export async function apiPut<T>(path: string, body: unknown): Promise<T> {
 }
 
 export async function apiDelete<T>(path: string): Promise<T> {
-    const response = await fetch(`${API_URL}${path}`, { method: 'DELETE' });
+    const response = await fetch(`${API_URL}${path}`, { method: 'DELETE', credentials: 'include' });
     if (!response.ok) throw await getApiError(response);
     return response.json();
 }
