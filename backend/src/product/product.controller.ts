@@ -121,7 +121,7 @@ export class ProductController {
   }
 
   @Patch('bulk')
-  @UseGuards(PermissionsGuard('inventory', 'update'))
+  @UseGuards(PermissionsGuard('inventory', 'edit'))
   async bulkUpdate(
     @Body() dto: BulkUpdateProductsDto,
     @CurrentUser() payload: JWTpayloadtypes,
@@ -133,7 +133,7 @@ export class ProductController {
   }
 
   @Patch(':id')
-  @UseGuards(PermissionsGuard('inventory', 'update'))
+  @UseGuards(PermissionsGuard('inventory', 'edit'))
   async updateProduct(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateProductDto,
