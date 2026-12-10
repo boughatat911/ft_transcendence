@@ -13,6 +13,8 @@ import {
 } from '@nestjs/common';
 import { CreateStockMovementDto } from './dto/create-stock-movement.dto.js';
 import { StockMovementService } from './stock-movement.service.js';
+import { User } from '../users/user.Entity.js';
+import { PermissionsGuard } from '../permissions/Guards/permissions.guard.js';
 
 @UseGuards(AuthGuard)
 @Controller('product/:productId/stock-movements')
@@ -23,6 +25,7 @@ export class StockMovementController {
   ) {}
 
   @Get()
+  @UseGuards(PermissionsGuard('inventory', 'view'))
   async findByProduct(
     @Param('productId', ParseIntPipe) productId: number,
     @CurrentUser() payload: JWTpayloadtypes,
@@ -34,6 +37,7 @@ export class StockMovementController {
   }
 
   @Post()
+  @UseGuards(PermissionsGuard('inventory', 'edit'))
   async create(
     @Param('productId', ParseIntPipe) productId: number,
     @Body() dto: CreateStockMovementDto,

@@ -16,6 +16,8 @@ import {
 import { CategoriesService } from './categories.service.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { UpdateCategoryDto } from './dto/update-category.dto.js';
+// import { UserGard } from '../users/Guards/user.guard.js';
+import { PermissionsGuard } from '../permissions/Guards/permissions.guard.js';
 
 @UseGuards(AuthGuard)
 @Controller('categories')
@@ -26,6 +28,7 @@ export class CategoriesController {
   ) {}
 
   @Get()
+  @UseGuards(PermissionsGuard('inventory', 'view'))
   async findAll(@CurrentUser() payload: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(
       payload.id,
@@ -34,6 +37,7 @@ export class CategoriesController {
   }
 
   @Get(':id')
+  @UseGuards(PermissionsGuard('inventory', 'view'))
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() payload: JWTpayloadtypes,
@@ -45,6 +49,7 @@ export class CategoriesController {
   }
 
   @Post()
+  @UseGuards(PermissionsGuard('inventory', 'create'))
   async create(
     @Body() dto: CreateCategoryDto,
     @CurrentUser() payload: JWTpayloadtypes,
@@ -56,6 +61,7 @@ export class CategoriesController {
   }
 
   @Patch(':id')
+  @UseGuards(PermissionsGuard('inventory', 'edit'))
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateCategoryDto,
@@ -68,6 +74,7 @@ export class CategoriesController {
   }
 
   @Delete(':id')
+  @UseGuards(PermissionsGuard('inventory', 'delete'))
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() payload: JWTpayloadtypes,
