@@ -1,6 +1,7 @@
 'use client';
 
 import { Check } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslation } from '@/i18n/TranslationContext';
 
 
@@ -72,9 +73,9 @@ function Business() {
                         {Done(t('pub.aiQ3'))}
                     </div>
 
-                    <button className="mt-2 flex h-[clamp(2.75rem,3.5vw,4rem)] w-fit min-w-[clamp(10rem,13vw,17rem)] items-center justify-center rounded-xl bg-[#5048e4] px-6 text-[clamp(0.85rem,1vw,1.2rem)] font-semibold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#6860ff] hover:shadow-lg hover:shadow-[#5048e4]/50">
+                    <Link href="/signup" className="mt-2 flex h-[clamp(2.75rem,3.5vw,4rem)] w-fit min-w-[clamp(10rem,13vw,17rem)] items-center justify-center rounded-xl bg-[#5048e4] px-6 text-[clamp(0.85rem,1vw,1.2rem)] font-semibold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#6860ff] hover:shadow-lg hover:shadow-[#5048e4]/50">
                         {t('pub.tryAssistant')}
-                    </button>
+                    </Link>
                 </div>
 
                 {/* AI demo */}

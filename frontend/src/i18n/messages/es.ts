@@ -257,6 +257,7 @@ const es = {
     uploadedImage: "Imagen subida",
     conversations: "Conversaciones",
     noConversationsYet: "Aún no hay conversaciones",
+    disclaimer: "La IA puede cometer errores. Verifica siempre la información importante.",
   },
   dashboard: {
     goodMorning: "Buenos días {name}",

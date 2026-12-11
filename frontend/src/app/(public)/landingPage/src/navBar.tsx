@@ -50,7 +50,7 @@ export default function NavBar() {
                     </span>
                     <Link
                         href="/signin"
-                        className="flex h-[clamp(2.25rem,3vw,3.5rem)] items-center justify-center rounded-lg border border-indigo-500 bg-[#131825] px-[clamp(0.8rem,1.3vw,1.5rem)] text-[clamp(0.8rem,0.95vw,1.15rem)] font-semibold text-white transition-colors hover:bg-[#181e34] hover:text-[#4c45d7"
+                        className="flex h-[clamp(2.25rem,3vw,3.5rem)] items-center justify-center rounded-lg border border-indigo-500 bg-[#131825] px-[clamp(0.8rem,1.3vw,1.5rem)] text-[clamp(0.8rem,0.95vw,1.15rem)] font-semibold text-white transition-colors hover:bg-[#181e34] hover:text-[#4c45d7]"
                     >
                         {t('nav.login')}
                     </Link>
