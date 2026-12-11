@@ -65,7 +65,7 @@ export class DashboardController {
     });
 
     if (!user || user.role !== userType.ADMIN) {
-      return null;
+      throw new ForbiddenException('You do not have permission to access the dashboard');
     }
 
     if (
@@ -100,7 +100,7 @@ export class DashboardController {
     });
 
     if (!user || user.role !== userType.ADMIN) {
-      return null;
+      throw new ForbiddenException('You do not have permission to access the dashboard');
     }
 
     if (!user.organization_id) {

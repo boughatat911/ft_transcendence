@@ -19,7 +19,11 @@ export default function EmployeesPage() {
     const isAdmin = authUser?.role === 'admin';
 
     const [IsInvitationOpen, setIsInvitationOpen] = useState(false);
-
+    if (!isAdmin) {
+        return (
+            <AccessDenied message="Only the organization administrator can manage employees and role permissions." />
+        )
+    }
     return (
         <div className="w-full min-w-0 space-y-6">
             <div className="page-header">
@@ -45,16 +49,10 @@ export default function EmployeesPage() {
                     )}
                 </div>
             </div>
-
-            {isAdmin ? (
-                <>
-                    <EmployeeTable />
-                    <PermissionTable />
-                </>
-            ) : (
-                <AccessDenied message="Only the organization administrator can manage employees and role permissions." />
-            )}
-
+            <>
+                <EmployeeTable />
+                <PermissionTable />
+            </>
             <InviteEmployeeModal isOpen={IsInvitationOpen} onClose={() => setIsInvitationOpen(false)} />
         </div>
     );
