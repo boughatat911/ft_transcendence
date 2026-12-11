@@ -7,6 +7,7 @@ import { messages as caisseSalesMessages } from './caisseSales';
 import { messages as publicLegalMessages } from './publicLegal';
 import { messages as employeesExpensesMessages } from './employeesExpenses';
 import { messages as miscProtectedMessages } from './miscProtected';
+import { messages as activityMessages } from './activity';
 
 function simpleMerge(
   target: ContribLocaleMessages,
@@ -29,8 +30,11 @@ const withCaisseSales = simpleMerge(withSuperAdmin, caisseSalesMessages);
 
 export const contribMessages: ContribLocaleMessages = simpleMerge(
   simpleMerge(
-    simpleMerge(withCaisseSales, publicLegalMessages),
-    employeesExpensesMessages
+    simpleMerge(
+      simpleMerge(withCaisseSales, publicLegalMessages),
+      employeesExpensesMessages
+    ),
+    miscProtectedMessages
   ),
-  miscProtectedMessages
+  activityMessages
 );

@@ -71,7 +71,7 @@ export default function OpeningBalanceGate({ isHomePage, children }: OpeningBala
                 <>
                     <div className="page-header">
                         <div className="page-header-left">
-                            <h1>Accounting</h1>
+                            <h1>{t('accounting.title')}</h1>
                         </div>
                     </div>
                     <p className="mb-4 text-[0.84rem] text-slate-500">
