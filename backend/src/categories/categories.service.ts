@@ -9,6 +9,7 @@ import { Category } from './entities/category.entity.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { UpdateCategoryDto } from './dto/update-category.dto.js';
 import { Organization } from '../organization/entities/organization.entity.js';
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js';
 
 @Injectable()
 export class CategoriesService {
@@ -17,6 +18,8 @@ export class CategoriesService {
     private readonly categoryRepository: Repository<Category>,
     @InjectRepository(Organization)
     private readonly organizationRepository: Repository<Organization>,
+    @InjectRepository(Activity)
+    private readonly activityRepo: Repository<Activity>,
   ) {}
 
   findAll(organizationId: number) {
@@ -38,7 +41,7 @@ export class CategoriesService {
     return category;
   }
 
-  async create(dto: CreateCategoryDto, organizationId: number) {
+  async create(dto: CreateCategoryDto, organizationId: number, userId: number) {
     const organization = await this.organizationRepository.findOne({
       where: { id: organizationId },
     });
@@ -52,26 +55,56 @@ export class CategoriesService {
         organization_id: organizationId,
         name: dto.name,
       });
-      return await this.categoryRepository.save(category);
+      const saved = await this.categoryRepository.save(category);
+      await this.activityRepo.save(
+        this.activityRepo.create({
+          organization_id: organizationId,
+          user_id: userId,
+          type: 'category_created',
+          description: `created category "${saved.name}"`,
+          metadata: { categoryId: saved.id },
+        }),
+      );
+      return saved;
     } catch (error) {
       this.handleConstraintError(error);
     }
   }
 
-  async update(id: number, dto: UpdateCategoryDto, organizationId: number) {
+  async update(id: number, dto: UpdateCategoryDto, organizationId: number, userId: number) {
     const category = await this.findOne(id, organizationId);
     Object.assign(category, dto);
 
     try {
-      return await this.categoryRepository.save(category);
+      const saved = await this.categoryRepository.save(category);
+      await this.activityRepo.save(
+        this.activityRepo.create({
+          organization_id: organizationId,
+          user_id: userId,
+          type: 'category_updated',
+          description: `updated category "${saved.name}"`,
+          metadata: { categoryId: saved.id },
+        }),
+      );
+      return saved;
     } catch (error) {
       this.handleConstraintError(error);
     }
   }
 
-  async remove(id: number, organizationId: number) {
+  async remove(id: number, organizationId: number, userId: number) {
     const category = await this.findOne(id, organizationId);
+    const categoryName = category.name;
     await this.categoryRepository.remove(category);
+    await this.activityRepo.save(
+      this.activityRepo.create({
+        organization_id: organizationId,
+        user_id: userId,
+        type: 'category_deleted',
+        description: `deleted category "${categoryName}"`,
+        metadata: { categoryId: id },
+      }),
+    );
     return { deleted: true, id };
   }
 

@@ -82,7 +82,7 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
               }
     `}
             role="menu"
-            aria-hidden={!isOpen}
+            inert={!isOpen ? true : undefined}
           >
             <Link
               href="/profile"

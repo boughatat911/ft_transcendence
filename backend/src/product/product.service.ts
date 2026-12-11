@@ -297,6 +297,20 @@ export class ProductService {
         productIds: savedProducts.map((product) => product.id),
       };
       await imports.save(imports.create({ ...key, fingerprint, result }));
+
+      await manager.getRepository(Activity).save(
+        manager.getRepository(Activity).create({
+          organization_id: organizationId,
+          user_id: userId,
+          type: 'product_imported',
+          description: `imported ${savedProducts.length} products`,
+          metadata: {
+            importedCount: savedProducts.length,
+            requestId: dto.request_id,
+          },
+        }),
+      );
+
       return result;
     });
   }
@@ -460,7 +474,7 @@ export class ProductService {
     return updated;
   }
 
-  async bulkUpdate(dto: BulkUpdateProductsDto, organizationId: number) {
+  async bulkUpdate(dto: BulkUpdateProductsDto, organizationId: number, userId: number) {
     const update = this.toBulkUpdateValues(dto.changes);
     if (Object.keys(update).length === 0) {
       throw new BadRequestException('At least one product change is required');
@@ -509,6 +523,19 @@ export class ProductService {
 
       await manager.getRepository(Product).update(dto.product_ids, update);
 
+      await manager.getRepository(Activity).save(
+        manager.getRepository(Activity).create({
+          organization_id: organizationId,
+          user_id: userId ?? null,
+          type: 'product_bulk_updated',
+          description: `bulk updated ${products.length} products`,
+          metadata: {
+            productIds: dto.product_ids,
+            changes: Object.keys(dto.changes).filter((k) => (dto.changes as Record<string, unknown>)[k] !== undefined),
+          },
+        }),
+      );
+
       return {
         updated_count: products.length,
         product_ids: dto.product_ids,
@@ -516,8 +543,9 @@ export class ProductService {
     });
   }
 
-  async remove(id: number, organizationId: number) {
+  async remove(id: number, organizationId: number, userId: number) {
     const product = await this.findOne(id, organizationId);
+    const productName = product.name;
     try {
       await this.productRepository.remove(product);
     } catch (error) {
@@ -531,6 +559,16 @@ export class ProductService {
       }
       throw error;
     }
+
+    await this.activityRepo.save(
+      this.activityRepo.create({
+        organization_id: organizationId,
+        user_id: userId ?? null,
+        type: 'product_deleted',
+        description: `deleted product "${productName}"`,
+        metadata: { productId: id },
+      }),
+    );
 
     return { deleted: true, id };
   }

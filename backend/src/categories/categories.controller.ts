@@ -57,7 +57,7 @@ export class CategoriesController {
     const organizationId = await this.usersService.getOrganizationId(
       payload.id,
     );
-    return this.categoriesService.create(dto, organizationId);
+    return this.categoriesService.create(dto, organizationId, payload.id);
   }
 
   @Patch(':id')
@@ -70,7 +70,7 @@ export class CategoriesController {
     const organizationId = await this.usersService.getOrganizationId(
       payload.id,
     );
-    return this.categoriesService.update(id, dto, organizationId);
+    return this.categoriesService.update(id, dto, organizationId, payload.id);
   }
 
   @Delete(':id')
@@ -82,6 +82,6 @@ export class CategoriesController {
     const organizationId = await this.usersService.getOrganizationId(
       payload.id,
     );
-    return this.categoriesService.remove(id, organizationId);
+    return this.categoriesService.remove(id, organizationId, payload.id);
   }
 }

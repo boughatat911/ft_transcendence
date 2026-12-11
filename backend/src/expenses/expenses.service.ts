@@ -15,6 +15,7 @@ import { ChargeType, CostBehavior, PaymentStatus } from './expense.enums.js';
 import { defaultCategories } from './default-categories.js';
 import { equipmentAccounts, expenseAccounts } from './chart-of-accounts.js';
 import { defaultCostCenterNames } from './default-cost-centers.js';
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js';
 
 type PostgresError = {
   code: string;
@@ -41,6 +42,8 @@ export class ExpensesService {
     private readonly costCentersRepository: Repository<CostCenter>,
     @InjectRepository(Supplier)
     private readonly suppliersRepository: Repository<Supplier>,
+    @InjectRepository(Activity)
+    private readonly activityRepo: Repository<Activity>,
   ) {}
 
   async findCategories(organizationId: number) {
@@ -62,7 +65,7 @@ export class ExpensesService {
     });
   }
 
-  async createCategory(dto: CreateCategoryDto, organizationId: number) {
+  async createCategory(dto: CreateCategoryDto, organizationId: number, userId?: number) {
     const isInChart = expenseAccounts.some((account) => account.code === dto.accountCode);
     if (!isInChart) {
       throw new BadRequestException('This account is not an expense account of the chart of accounts');
@@ -87,7 +90,17 @@ export class ExpensesService {
     });
 
     try {
-      return await this.categoriesRepository.save(category);
+      const saved = await this.categoriesRepository.save(category);
+      await this.activityRepo.save(
+        this.activityRepo.create({
+          organization_id: organizationId,
+          user_id: userId ?? null,
+          type: 'expense_category_created',
+          description: `created expense category "${saved.name}"`,
+          metadata: { categoryId: saved.id, accountCode: saved.accountCode },
+        }),
+      );
+      return saved;
     } catch (error) {
       if (this.isDuplicate(error)) {
         throw new ConflictException('This category already exists');
@@ -120,7 +133,7 @@ export class ExpensesService {
     });
   }
 
-  async createCostCenter(dto: CreateCostCenterDto, organizationId: number) {
+  async createCostCenter(dto: CreateCostCenterDto, organizationId: number, userId?: number) {
     const name = dto.name.trim();
     const nameTaken = await this.costCentersRepository
       .createQueryBuilder('center')
@@ -137,7 +150,17 @@ export class ExpensesService {
     });
 
     try {
-      return await this.costCentersRepository.save(costCenter);
+      const saved = await this.costCentersRepository.save(costCenter);
+      await this.activityRepo.save(
+        this.activityRepo.create({
+          organization_id: organizationId,
+          user_id: userId ?? null,
+          type: 'expense_cost_center_created',
+          description: `created cost center "${saved.name}"`,
+          metadata: { costCenterId: saved.id },
+        }),
+      );
+      return saved;
     } catch (error) {
       if (this.isDuplicate(error)) {
         throw new ConflictException('This activity already exists');
@@ -198,7 +221,7 @@ export class ExpensesService {
     });
   }
 
-  async remove(id: number, organizationId: number) {
+  async remove(id: number, organizationId: number, userId?: number) {
     const expense = await this.expensesRepository.findOneBy({
       id: id,
       organizationId: organizationId,
@@ -208,10 +231,22 @@ export class ExpensesService {
     }
     this.assertOpenMonth(expense.date);
 
+    const expenseDescription = expense.categoryName || 'expense';
+    const expenseAmount = expense.amountTTC;
     await this.expensesRepository.remove(expense);
+
+    await this.activityRepo.save(
+      this.activityRepo.create({
+        organization_id: organizationId,
+        user_id: userId ?? null,
+        type: 'expense_deleted',
+        description: `deleted expense "${expenseDescription}" (${expenseAmount})`,
+        metadata: { expenseId: id, category: expenseDescription, amount: expenseAmount },
+      }),
+    );
   }
 
-  async markAsPaid(id: number, dto: PayExpenseDto, organizationId: number) {
+  async markAsPaid(id: number, dto: PayExpenseDto, organizationId: number, userId?: number) {
     const expense = await this.expensesRepository.findOne({
       where: { id: id, organizationId: organizationId },
       relations: { allocations: true },
@@ -230,10 +265,22 @@ export class ExpensesService {
     expense.paymentMethod = dto.paymentMethod;
     expense.paidAt = dto.paidAt;
 
-    return this.expensesRepository.save(expense);
+    const saved = await this.expensesRepository.save(expense);
+
+    await this.activityRepo.save(
+      this.activityRepo.create({
+        organization_id: organizationId,
+        user_id: userId ?? null,
+        type: 'expense_paid',
+        description: `marked expense "${expense.categoryName || 'expense'}" as paid`,
+        metadata: { expenseId: id, amount: expense.amountTTC, paymentMethod: dto.paymentMethod },
+      }),
+    );
+
+    return saved;
   }
 
-  async create(dto: CreateExpenseDto, organizationId: number) {
+  async create(dto: CreateExpenseDto, organizationId: number, userId?: number) {
     const fields = await this.buildExpenseFields(dto, organizationId);
 
     const expense = this.expensesRepository.create({
@@ -241,10 +288,22 @@ export class ExpensesService {
       organizationId: organizationId,
     });
 
-    return this.expensesRepository.save(expense);
+    const saved = await this.expensesRepository.save(expense);
+
+    await this.activityRepo.save(
+      this.activityRepo.create({
+        organization_id: organizationId,
+        user_id: userId ?? null,
+        type: 'expense_created',
+        description: `created expense "${fields.categoryName}" for ${fields.amountTTC}`,
+        metadata: { expenseId: saved.id, category: fields.categoryName, amount: fields.amountTTC },
+      }),
+    );
+
+    return saved;
   }
 
-  async update(id: number, dto: CreateExpenseDto, organizationId: number) {
+  async update(id: number, dto: CreateExpenseDto, organizationId: number, userId?: number) {
     const existing = await this.expensesRepository.findOneBy({
       id: id,
       organizationId: organizationId,
@@ -270,6 +329,16 @@ export class ExpensesService {
     });
 
     await this.expensesRepository.save(expense);
+
+    await this.activityRepo.save(
+      this.activityRepo.create({
+        organization_id: organizationId,
+        user_id: userId ?? null,
+        type: 'expense_updated',
+        description: `updated expense "${fields.categoryName}" (${fields.amountTTC})`,
+        metadata: { expenseId: existing.id, category: fields.categoryName, amount: fields.amountTTC },
+      }),
+    );
 
     return this.expensesRepository.findOne({
       where: { id: existing.id },

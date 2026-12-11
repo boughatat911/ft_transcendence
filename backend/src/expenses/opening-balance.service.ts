@@ -6,12 +6,15 @@ import { capitalAccounts, tradeAccounts } from './chart-of-accounts.js';
 import { credit, debit, toDay } from './journal.js';
 import type { JournalEntry, JournalLine } from './journal.js';
 import { CreateOpeningBalanceDto } from './dto/create-opening-balance.dto.js';
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js';
 
 @Injectable()
 export class OpeningBalanceService {
   constructor(
     @InjectRepository(OpeningBalance)
     private readonly openingBalancesRepository: Repository<OpeningBalance>,
+    @InjectRepository(Activity)
+    private readonly activityRepo: Repository<Activity>,
   ) {}
 
   // Returns the shop's starting balances, or null if not entered yet.
@@ -57,7 +60,7 @@ export class OpeningBalanceService {
   }
 
   // Saved once. Accounting entries must not be rewritten afterwards.
-  async create(dto: CreateOpeningBalanceDto, organizationId: number) {
+  async create(dto: CreateOpeningBalanceDto, organizationId: number, userId?: number) {
     const existing = await this.findOne(organizationId);
     if (existing !== null) {
       throw new ConflictException('Starting balances are already set');
@@ -70,6 +73,24 @@ export class OpeningBalanceService {
       cashAmount: dto.cashAmount,
       bankAmount: dto.bankAmount,
     });
-    return this.openingBalancesRepository.save(openingBalance);
+    const saved = await this.openingBalancesRepository.save(openingBalance);
+
+    await this.activityRepo.save(
+      this.activityRepo.create({
+        organization_id: organizationId,
+        user_id: userId ?? null,
+        type: 'opening_balance_created',
+        description: `set opening balances (cash: ${dto.cashAmount}, bank: ${dto.bankAmount})`,
+        metadata: {
+          openingBalanceId: saved.id,
+          legalForm: dto.legalForm,
+          startDate: dto.startDate,
+          cashAmount: dto.cashAmount,
+          bankAmount: dto.bankAmount,
+        },
+      }),
+    );
+
+    return saved;
   }
 }

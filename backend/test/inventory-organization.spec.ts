@@ -78,10 +78,15 @@ function setup() {
     orgRepo as unknown as Repository<Organization>,
     products as unknown as Repository<Product>,
   );
+  const activityRepo = {
+    create: vi.fn((data) => data),
+    save: vi.fn(async (data) => data),
+  };
   const product = new ProductService(
     products as unknown as Repository<Product>,
     inventoryRepo as unknown as Repository<Inventory>,
     categories as unknown as Repository<Category>,
+    activityRepo as any,
     {} as DataSource,
     inventory,
   );
@@ -181,9 +186,9 @@ describe('product organization isolation', () => {
       NotFoundException,
     );
     await expect(
-      product.update(100, { name: 'changed' }, 2),
+      product.update(100, { name: 'changed' }, 2, 1),
     ).rejects.toBeInstanceOf(NotFoundException);
-    await expect(product.remove(100, 2)).rejects.toBeInstanceOf(
+    await expect(product.remove(100, 2, 1)).rejects.toBeInstanceOf(
       NotFoundException,
     );
     expect(products.update).not.toHaveBeenCalled();
@@ -193,15 +198,15 @@ describe('product organization isolation', () => {
   it('assigns new products to authenticated warehouse and rejects foreign references', async () => {
     const { product, products, categories } = setup();
     const dto = { name: 'Mouse', purchase_price: 5, selling_price: 10 };
-    await expect(product.create(dto, 2)).resolves.toMatchObject({
+    await expect(product.create(dto, 2, 1)).resolves.toMatchObject({
       inventory_id: 20,
     });
     products.save.mockClear();
     await expect(
-      product.create({ ...dto, inventory_id: 10 }, 2),
+      product.create({ ...dto, inventory_id: 10 }, 2, 1),
     ).rejects.toBeInstanceOf(NotFoundException);
     await expect(
-      product.create({ ...dto, category_id: 9 }, 2),
+      product.create({ ...dto, category_id: 9 }, 2, 1),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(categories.existsBy).toHaveBeenCalledWith({
       id: 9,
@@ -227,6 +232,6 @@ describe('product organization isolation', () => {
       changes: { name: 'Changed' },
     };
     await controller.bulkUpdate(dto, payload);
-    expect(service.bulkUpdate).toHaveBeenCalledWith(dto, 2);
+    expect(service.bulkUpdate).toHaveBeenCalledWith(dto, 2, 42);
   });
 });

@@ -4,6 +4,7 @@ import { PermissionsController } from './permissions.controller.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Permission } from './entities/permission.entity.js';
 import { User } from '../users/user.Entity.js';
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js';
 
 @Module({
 
@@ -11,6 +12,7 @@ import { User } from '../users/user.Entity.js';
     TypeOrmModule.forFeature([
       Permission,
       User,
+      Activity,
     ])
   ],
   providers: [PermissionsService],

@@ -19,6 +19,7 @@ import { MailService } from '../mail/mail.service.js';
 import * as bcrypt from 'bcrypt';
 import { GoogleUser } from '../users/auth.provider.js';
 import { archiveUser } from '../users/archive-user.js';
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js';
 
 @Injectable()
 export class EmployeeService {
@@ -27,6 +28,8 @@ export class EmployeeService {
     private readonly invitationRepository: Repository<invitation>,
 
     @InjectRepository(User) private readonly userRepository: Repository<User>,
+    @InjectRepository(Activity)
+    private readonly activityRepo: Repository<Activity>,
     private readonly config: ConfigService,
     private readonly mailService: MailService,
     private readonly dataSource: DataSource,
@@ -80,6 +83,16 @@ export class EmployeeService {
     const invitationLink = `${this.config.get<string>('CLIENT_DOMAIN')}/accept-invitation?token=${token}`;
 
     await this.mailService.sendInvitationtemplate(email, invitationLink);
+
+    await this.activityRepo.save(
+      this.activityRepo.create({
+        organization_id: owner.organization_id,
+        user_id: ownerId,
+        type: 'employee_invited',
+        description: `invited ${email} as ${dto.role}`,
+        metadata: { email, role: dto.role },
+      }),
+    );
 
     return { message: 'Employee invitations sent successfully' };
   }
@@ -146,6 +159,16 @@ export class EmployeeService {
       employeeInvitation.token = null;
 
       await invitationRepo.save(employeeInvitation);
+
+      await manager.getRepository(Activity).save(
+        manager.getRepository(Activity).create({
+          organization_id: employeeInvitation.organization_id,
+          user_id: employee.id,
+          type: 'employee_joined',
+          description: `${fullName} accepted invitation and joined as ${employeeInvitation.role}`,
+          metadata: { employeeId: employee.id, role: employeeInvitation.role },
+        }),
+      );
 
       return { message: 'invitation accepted successfully, please sign in' };
     });
@@ -303,6 +326,16 @@ export class EmployeeService {
       employeeInvitation.acceptedAt = new Date();
       await invitationRepo.save(employeeInvitation);
 
+      await manager.getRepository(Activity).save(
+        manager.getRepository(Activity).create({
+          organization_id: employeeInvitation.organization_id,
+          user_id: savedEmployee.id,
+          type: 'employee_joined',
+          description: `${fullName} accepted Google invitation and joined as ${employeeInvitation.role}`,
+          metadata: { employeeId: savedEmployee.id, role: employeeInvitation.role },
+        }),
+      );
+
       return savedEmployee;
     });
   }
@@ -352,9 +385,18 @@ export class EmployeeService {
       throw new ForbiddenException('you cannot remove an owner account');
     }
 
-    // await this.userRepository.remove(employee);
     await this.dataSource.transaction((manager) =>
       archiveUser(manager, employee),
+    );
+
+    await this.activityRepo.save(
+      this.activityRepo.create({
+        organization_id: owner.organization_id!,
+        user_id: ownerId,
+        type: 'employee_removed',
+        description: `removed employee "${employee.FullName || employee.email}"`,
+        metadata: { employeeId, employeeName: employee.FullName, employeeEmail: employee.email },
+      }),
     );
 
     return {

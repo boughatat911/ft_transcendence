@@ -14,6 +14,7 @@ import { invitation } from '../employee/entities/invitation.entity.js';
 export class OrganizationService {
   @InjectRepository(Organization) private readonly organizationRepository: Repository<Organization>;
   @InjectRepository(User) private readonly userRepository: Repository<User>;
+  @InjectRepository(Activity) private readonly activityRepo: Repository<Activity>;
 
 
   async create(createOrganizationDto: CreateOrganizationDto, id: number) {
@@ -40,7 +41,17 @@ export class OrganizationService {
     }
 
     user.organization_id = NewOrganization.id;
-    this.userRepository.save(user);
+    await this.userRepository.save(user);
+
+    await this.activityRepo.save(
+      this.activityRepo.create({
+        organization_id: NewOrganization.id,
+        user_id: id,
+        type: 'organization_created',
+        description: `created organization "${organization_name}"`,
+        metadata: { organizationId: NewOrganization.id, organizationName: organization_name },
+      }),
+    );
 
     return { NewOrganizationId: NewOrganization.id, message: 'new organization created successfully' };
   }

@@ -2,9 +2,93 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useState, useId } from "react";
+import { Eye, EyeOff, Check, X } from "lucide-react";
 import SocialLogin from "@/components/auth/SocialLogin";
 
+const requirements = [
+    { label: "8+ characters", test: (p: string) => p.length >= 8 },
+    { label: "Uppercase (A-Z)", test: (p: string) => /[A-Z]/.test(p) },
+    { label: "Lowercase (a-z)", test: (p: string) => /[a-z]/.test(p) },
+    { label: "Number (0-9)", test: (p: string) => /\d/.test(p) },
+];
+
+function PasswordInput({
+    label,
+    value,
+    onChange,
+    placeholder,
+    error,
+}: {
+    label: string;
+    value: string;
+    onChange: (v: string) => void;
+    placeholder: string;
+    error?: string;
+}) {
+    const id = useId();
+    const [visible, setVisible] = useState(false);
+
+    return (
+        <div>
+            <label htmlFor={id} className="mb-2 block text-sm font-medium text-slate-700">
+                {label}
+            </label>
+
+            <div className="relative">
+                <input
+                    id={id}
+                    type={visible ? "text" : "password"}
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    placeholder={placeholder}
+                    maxLength={64}
+                    autoComplete="new-password"
+                    aria-invalid={!!error}
+                    className={`w-full rounded-lg border bg-white px-4 py-3 pr-10 text-sm text-[#141827] outline-none transition focus:ring-2 ${error
+                        ? "border-red-400 focus:ring-red-50"
+                        : "border-slate-200 focus:border-[#5048E4] focus:ring-indigo-100"
+                        }`}
+                />
+
+                <button
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => setVisible((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                    aria-label={visible ? "Hide password" : "Show password"}
+                >
+                    {visible ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+            </div>
+
+            {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+        </div>
+    );
+}
+
+function RequirementChecks({ password }: { password: string }) {
+    if (!password) return null;
+
+    return (
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
+            {requirements.map((req) => {
+                const met = req.test(password);
+
+                return (
+                    <span
+                        key={req.label}
+                        className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors ${met ? "text-emerald-600" : "text-slate-400"
+                            }`}
+                    >
+                        {met ? <Check size={12} /> : <X size={12} />}
+                        {req.label}
+                    </span>
+                );
+            })}
+        </div>
+    );
+}
 
 export default function AccepteInvitationPage() {
 
@@ -21,6 +105,9 @@ export default function AccepteInvitationPage() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
+    const allRequirementsMet = requirements.every((r) => r.test(password));
+    const passwordsMatch = password === confirmPassword && confirmPassword !== "";
+
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
 
         e.preventDefault();
@@ -34,17 +121,17 @@ export default function AccepteInvitationPage() {
         }
 
         if (!fullName.trim()) {
-            setError("please enter you full name");
+            setError("please enter your full name");
             return;
         }
 
-        if (password.length < 8) {
-            setError("password must contain at least 8 chracters.");
+        if (!allRequirementsMet) {
+            setError("Password must be 8–64 characters and include an uppercase letter, a lowercase letter, and a number");
             return;
         }
 
         if (password !== confirmPassword) {
-            setError("password do not match");
+            setError("passwords do not match");
             return;
         }
 
@@ -163,46 +250,31 @@ export default function AccepteInvitationPage() {
                                 />
                             </div>
 
-                            <div>
-                                <label
-                                    htmlFor="password"
-                                    className="mb-2 block text-sm font-medium text-slate-700"
-                                >
-                                    password
-                                </label>
-
-                                <input
-                                    id="password"
-                                    type="password"
+                            <div className="space-y-2">
+                                <PasswordInput
+                                    label="Password"
                                     value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    placeholder="at least 8 characters"
-                                    autoComplete="new-password"
-                                    minLength={8}
-                                    className={inputStyle}
-                                    required
+                                    onChange={(v) => { setPassword(v); setError(""); }}
+                                    placeholder="Enter your password"
                                 />
+
+                                <RequirementChecks password={password} />
                             </div>
 
                             <div>
-                                <label
-                                    htmlFor="confirmPassword"
-                                    className="mb-2 block text-sm font-medium text-slate-700"
-                                >
-                                    Confirm password
-                                </label>
-
-                                <input
-                                    id="confirmPassword"
-                                    type="password"
+                                <PasswordInput
+                                    label="Confirm password"
                                     value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                    placeholder="confirm your password"
-                                    autoComplete="new-password"
-                                    minLength={8}
-                                    className={inputStyle}
-                                    required
+                                    onChange={(v) => { setConfirmPassword(v); setError(""); }}
+                                    placeholder="Confirm your password"
                                 />
+
+                                {confirmPassword && (
+                                    <span className={`mt-2 inline-flex items-center gap-1 text-[11px] font-medium ${passwordsMatch ? "text-emerald-600" : "text-red-500"}`}>
+                                        {passwordsMatch ? <Check size={12} /> : <X size={12} />}
+                                        {passwordsMatch ? "Passwords match" : "Passwords don't match"}
+                                    </span>
+                                )}
                             </div>
 
                             {error && (
@@ -217,10 +289,10 @@ export default function AccepteInvitationPage() {
 
                             <button
                                 type="submit"
-                                disabled={loading}
-                                className="w-full rounded-lg bg-[#5048E4] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-60"
+                                disabled={loading || !allRequirementsMet || !passwordsMatch}
+                                className="w-full rounded-lg bg-[#5048E4] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                {loading ? "accepting invitaion ..." :
+                                {loading ? "accepting invitation ..." :
                                     "Accept invitation"}
                             </button>
                         </form>

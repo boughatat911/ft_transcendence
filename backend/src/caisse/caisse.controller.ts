@@ -25,7 +25,7 @@ export class CaisseController {
   constructor(
     private readonly caisseService: CaisseService,
     private readonly usersService: UsersService,
-  ) {}
+  ) { }
 
   @Post('sessions')
   @UseGuards(PermissionsGuard('caisse', 'create'))
@@ -110,6 +110,12 @@ export class CaisseController {
       payload.id,
     );
 
-    return this.caisseService.closeCaisseSession(id, dto, organizationId);
+    this.caisseService.closeCaisseSession(
+      id,
+      dto,
+      organizationId,
+      payload.id,
+    );
+    // return this.caisseService.closeCaisseSession(id, dto, organizationId);
   }
 }
