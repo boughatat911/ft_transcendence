@@ -16,6 +16,7 @@ import { Order } from "./types";
 import { getApiBase, authFetch } from "@/utils/api";
 import printReceipt from "./printReceipt";
 import { useTranslation, useLocale } from "@/i18n/TranslationContext";
+import { translateCustomer, translatePayment } from "@/i18n/display";
 
 type Props = {
   order: Order | null;
@@ -68,7 +69,7 @@ export default function OrderDetailsDialog({ order, onClose, onRefund }: Props) 
             <div className="space-y-3 text-[13px] py-1">
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">{t("caisseSales.customerLabel")}</span>
-                <span className="font-semibold text-slate-800">{order.customer}</span>
+                <span className="font-semibold text-slate-800">{translateCustomer(order.customer, t)}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">{t("caisseSales.dateTimeLabel")}</span>
@@ -83,7 +84,7 @@ export default function OrderDetailsDialog({ order, onClose, onRefund }: Props) 
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">{t("caisseSales.paymentMethodLabel")}</span>
-                <StatusBadge status="neutral" label={order.payment} showDot={false} />
+                <StatusBadge status="neutral" label={translatePayment(order.payment, t)} showDot={false} />
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">{t("caisseSales.paymentStatusLabel")}</span>

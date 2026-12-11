@@ -5,7 +5,7 @@ import CostAccountingLoader from '@/components/accounting/cost/CostAccountingLoa
 import OpeningBalanceGate from '@/components/accounting/OpeningBalanceGate';
 
 export const metadata: Metadata = {
-    title: 'Cost accounting   SellerFlow',
+    title: 'Cost accounting SellerFlow',
     description: costSection.description
 };
 

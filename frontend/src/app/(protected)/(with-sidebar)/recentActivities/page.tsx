@@ -21,6 +21,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import { useTranslation } from "@/i18n/TranslationContext";
+import { translateActivity, translateActivityType, translatePayment } from "@/i18n/display";
 
 export default function RecentActivities() {
     const [activities, setActivities] = useState<Activity[]>([]);
@@ -225,7 +226,7 @@ export default function RecentActivities() {
                             <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium capitalize text-gray-600">
-                                        {(() => { switch (item.type.toLowerCase()) { case "sale": return t("misc.activitySale"); case "product": return t("misc.activityProduct"); case "stock": return t("misc.activityStock"); case "purchase": return t("misc.activityPurchase"); case "expense": return t("misc.activityExpense"); case "employee": return t("misc.activityEmployee"); default: return item.type.replaceAll("_", " "); } })()}
+                                        {(() => { switch (item.type.toLowerCase()) { case "product": return t("misc.activityProduct"); case "stock": return t("misc.activityStock"); case "purchase": return t("misc.activityPurchase"); case "expense": return t("misc.activityExpense"); case "employee": return t("misc.activityEmployee"); default: return translateActivityType(item.type, t); } })()}
                                     </span>
 
                                     <span className="flex items-center gap-1 text-xs text-gray-400">
@@ -235,7 +236,7 @@ export default function RecentActivities() {
                                 </div>
 
                                 <p className="mt-2 text-sm font-medium text-gray-800">
-                                    {item.description}
+                                    {translateActivity(item.type, item.description, t)}
                                 </p>
 
                                 <p className="mt-2 text-xs text-gray-500">
@@ -260,7 +261,7 @@ export default function RecentActivities() {
 
                                         {item.metadata.paymentMethod && (
                                             <span className="capitalize">
-                                                {item.metadata.paymentMethod}
+                                                {translatePayment(item.metadata.paymentMethod, t)}
                                             </span>
                                         )}
                                     </div>

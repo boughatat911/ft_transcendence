@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import ChatArea from './component/chatarea';
 
 export const metadata: Metadata = {
-    title: 'AI Assistant   SellerFlow',
+    title: 'AI Assistant SellerFlow',
     description: 'Your intelligent business assistant powered by AI.'
 };
 

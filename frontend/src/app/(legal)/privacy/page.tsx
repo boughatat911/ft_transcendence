@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     const locale = await currentLocale();
     const doc = privacyPolicy[locale];
     return {
-        title: `${doc.title}   SellerFlow`,
+        title: `${doc.title} SellerFlow`,
         description: doc.description
     };
 }
