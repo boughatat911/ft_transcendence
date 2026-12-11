@@ -32,7 +32,7 @@ export default function DebtsTab({ debts, supplierDebts }: DebtsTabProps) {
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_340px]">
         <ReportPanel
           title={t("acct.unpaidBills")}
-          description={`Total owed today: ${formatMoney(sumDebts(debts))}. The most urgent first.`}
+          description={t("acct.totalOwedToday", { amount: formatMoney(sumDebts(debts)) })}
         >
           <DebtList debts={debts} emptyText={t("acct.nothingToPay")} />
         </ReportPanel>

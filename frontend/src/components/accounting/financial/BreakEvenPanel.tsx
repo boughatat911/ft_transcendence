@@ -45,11 +45,11 @@ export default function BreakEvenPanel({ period }: BreakEvenPanelProps) {
       description={t("acct.breakEvenDesc")}
     >
       <StatementLine label={t("acct.sales")} amount={breakEven.sales} isTotal={false} />
-      <StatementLine label="− Goods bought for resale" amount={breakEven.goodsPurchases} isTotal={false} />
+      <StatementLine label={t("acct.goodsBoughtForResale")} amount={breakEven.goodsPurchases} isTotal={false} />
       {breakEven.stockChange !== 0 && (
-        <StatementLine label="− Change in stock (opening − closing)" amount={breakEven.stockChange} isTotal={false} />
+        <StatementLine label={t("acct.changeInStockLine")} amount={breakEven.stockChange} isTotal={false} />
       )}
-      <StatementLine label="− Variable expenses" amount={breakEven.variableExpenses} isTotal={false} />
+      <StatementLine label={t("acct.variableExpensesLine")} amount={breakEven.variableExpenses} isTotal={false} />
       <StatementLine label={t("acct.marginOnVariableCosts")} amount={breakEven.margin} isTotal={true} />
       <StatementLine label={t("accounting.fixedCosts")} amount={breakEven.fixedCosts} isTotal={false} />
 
@@ -67,8 +67,7 @@ export default function BreakEvenPanel({ period }: BreakEvenPanelProps) {
           </div>
         ) : (
           <p className="rounded-lg bg-amber-50 px-4 py-3 text-[13px] text-amber-800">
-            No break-even point: your sales do not cover your variable costs yet, so selling more of the same
-            way does not pay your fixed costs.
+            {t("acct.noBreakEven")}
           </p>
         )}
       </div>
