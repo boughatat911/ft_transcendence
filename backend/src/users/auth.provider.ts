@@ -35,7 +35,7 @@ export class AuthProvider {
 
         const { email, password, FullName } = registerdto;
         const UserfromDb = await this.usersRepository.findOne({ where: { email } });
-        if (UserfromDb) throw new BadRequestException("user already exist");
+        if (UserfromDb) throw new ConflictException("user already exist");
 
         const passwordHach = await bcrypt.hash(password, 12);
         let newUser = this.usersRepository.create({
@@ -119,7 +119,7 @@ export class AuthProvider {
         })
 
         if (existingUser) {
-            throw new ConflictException("please sign in to you existing account to link google");
+            throw new ConflictException("An account already exists with this email. Sign in with your email and password.");
         }
 
         if (!googleUser.fullName?.trim()) {

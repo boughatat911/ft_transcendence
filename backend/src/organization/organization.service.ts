@@ -56,19 +56,11 @@ export class OrganizationService {
     return { NewOrganizationId: NewOrganization.id, message: 'new organization created successfully' };
   }
 
-  findAll() {
-    return `This action returns all organization`;
-  }
-
   async findOne(id: number) {
     const org = await this.organizationRepository.findOne({
       where: { id }
     });
     return (org);
-  }
-
-  update(id: number, updateOrganizationDto: UpdateOrganizationDto) {
-    return `This action updates a #${id} organization`;
   }
 
   async remove(organizationId: number, actorId: number): Promise<void> {

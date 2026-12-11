@@ -9,10 +9,6 @@ import { AuthContext } from '@/contexts/AuthContext';
 import AccessDenied from '@/components/shared/AccessDenied';
 import RemoveOrgButton from '@/components/employee/RemoveOrgButton';
 
-// export const metadata: Metadata = {
-//   title: 'Employees   SellerFlow',
-//   description: 'Manage your team and employee information.',
-// };
 
 export default function EmployeesPage() {
     const { authUser, isLoggedIn, isAuthLoaded } = useContext(AuthContext);
@@ -27,10 +23,6 @@ export default function EmployeesPage() {
     return (
         <div className="w-full min-w-0 space-y-6">
             <div className="page-header">
-                <div className="page-header-left">
-                    <h1>Employees</h1>
-                    <p>Manage your team and employee information. and what each person can access.</p>
-                </div>
 
                 <div className="flex items-center gap-3">
                     {isAdmin && (

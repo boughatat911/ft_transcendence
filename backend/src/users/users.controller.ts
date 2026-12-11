@@ -59,7 +59,7 @@ export class UsersController {
 
         res.cookie("accessToken", result.accessToken, {
             httpOnly: true,
-            // secure: process.env === "production",
+            secure: process.env.NODE_ENV === "production",
             sameSite: 'lax',
             path: '/',
             maxAge: 1000 * 60 * 60 * 24
@@ -75,13 +75,6 @@ export class UsersController {
 
         return this.userservice.getcurrentUser(payload.id);
     }
-
-    // @Get()
-    // @Roles(userType.ADMIN)
-    // @UseGuards(AuthRoleGuard)
-    // public getallUsers() {
-    //     return this.userservice.getall();
-    // }
 
     @Put()
     @Roles(userType.ADMIN, userType.CACHIER, userType.MANAGER, userType.ACCOUNTANT)
@@ -164,7 +157,7 @@ export class UsersController {
 
         res.cookie("accessToken", result.accessToken, {
             httpOnly: true,
-            // secure: process.env.NODE_ENV === "production",
+            secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
             path: "/",
             maxAge: 1000 * 60 * 60 * 24,
