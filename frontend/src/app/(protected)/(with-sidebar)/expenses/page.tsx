@@ -9,15 +9,5 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default function ExpensesPage() {
-    return (
-        <>
-            <div className="page-header">
-                <div className="page-header-left">
-                    <h1>Expenses</h1>
-                    <p>Record and categorize everything your business spends.</p>
-                </div>
-            </div>
-            <ExpenseManager />
-        </>
-    );
+    return <ExpenseManager />;
 }

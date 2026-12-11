@@ -238,11 +238,15 @@ export default function DashboardPage() {
           }
         );
 
+        if (response.status === 403) {
+          if (!cancelled) setRes(true);
+          return;
+        }
+
         if (!response.ok) {
           throw new Error("Failed to fetch dashboard statistics");
         }
 
-        // Read the response body before checking its value
         const body = await response.text();
 
         const extracted: Data | null = body
@@ -251,9 +255,8 @@ export default function DashboardPage() {
 
         if (cancelled) return;
 
-        if (extracted === null) {
-          setRes(true);
-          return;
+        if (!extracted) {
+          throw new Error("No data returned");
         }
 
         setData(extracted);
