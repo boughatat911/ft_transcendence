@@ -87,8 +87,7 @@ export default function StockCountForm({ inventoryValue, onSaved }: StockCountFo
       <div>
         <h2 className="text-[15px] font-semibold text-slate-900">{t("acct.recordStockCount")}</h2>
         <p className="text-[13px] text-slate-600">
-          The value of the goods in your shop, at purchase price. A count on your start date is
-          your opening stock; a count on 31 Dec closes the year.
+          {t("acct.stockCountHelp")}
         </p>
       </div>
 

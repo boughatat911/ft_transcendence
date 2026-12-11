@@ -4,7 +4,7 @@ import SectionCard from '@/components/accounting/SectionCard';
 import OpeningBalanceGate from '@/components/accounting/OpeningBalanceGate';
 
 export const metadata: Metadata = {
-    title: 'Accounting   SellerFlow',
+    title: 'Accounting SellerFlow',
     description: 'Your accounting, organized in simple sections.'
 };
 

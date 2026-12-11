@@ -28,7 +28,7 @@ export default function CostGroupList({ title, description, groups, total }: Cos
       </ul>
       {groups.length > 0 && (
         <div className="flex justify-between border-t-2 border-slate-200 bg-slate-50 px-5 py-2.5 text-[13px] font-semibold">
-          <span>Total</span>
+          <span>{t("common.total")}</span>
           <span className="tabular-nums">{formatNumber(total)}</span>
         </div>
       )}

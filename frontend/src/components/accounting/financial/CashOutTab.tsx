@@ -22,7 +22,7 @@ export default function CashOutTab({ methodTotals, paidOut, monthlyCashOut }: Ca
     <div className="space-y-5">
       <ReportPanel
         title={t("acct.moneyOutByPaymentMethod")}
-        description={`Payments made in this period: ${formatMoney(paidOut)} (VAT included).`}
+        description={t("acct.paymentsMadeInPeriod", { amount: formatMoney(paidOut) })}
       >
         <div className="space-y-3 p-5">
           {methodTotals.length === 0 && (

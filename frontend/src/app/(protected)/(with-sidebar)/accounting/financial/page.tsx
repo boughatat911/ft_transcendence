@@ -5,7 +5,7 @@ import FinancialLoader from '@/components/accounting/financial/FinancialLoader';
 import OpeningBalanceGate from '@/components/accounting/OpeningBalanceGate';
 
 export const metadata: Metadata = {
-    title: 'Financial management   SellerFlow',
+    title: 'Financial management SellerFlow',
     description: financialSection.description
 };
 

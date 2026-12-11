@@ -5,7 +5,7 @@ import GeneralAccountingLoader from '@/components/accounting/general/GeneralAcco
 import OpeningBalanceGate from '@/components/accounting/OpeningBalanceGate';
 
 export const metadata: Metadata = {
-    title: 'General accounting   SellerFlow',
+    title: 'General accounting SellerFlow',
     description: generalSection.description
 };
 

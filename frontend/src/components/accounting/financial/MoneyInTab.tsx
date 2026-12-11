@@ -59,7 +59,7 @@ export default function MoneyInTab({ receipts, moneyIn, customersOwe }: MoneyInT
                     <td className={`${cellClass} whitespace-nowrap`}>{receipt.date}</td>
                     <td className={`${cellClass} text-slate-500`}>{receipt.reference}</td>
                     <td className={cellClass}>{receipt.label}</td>
-                    <td className={cellClass}>{receipt.method === "cash" ? "Cash" : "Bank"}</td>
+                    <td className={cellClass}>{receipt.method === "cash" ? t("sales.cash") : t("extra.dashboard.bank")}</td>
                     <td className={cellRightClass}>{formatNumber(receipt.amount)}</td>
                   </tr>
                 ))}

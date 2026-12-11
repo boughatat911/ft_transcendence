@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import ExpenseManager from '@/components/expenses/ExpenseManager';
 
 export const metadata: Metadata = {
-    title: 'Expenses   SellerFlow',
+    title: 'Expenses SellerFlow',
     description: 'Record and categorize everything your business spends.'
 };
 
