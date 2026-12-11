@@ -14,7 +14,7 @@ map $http_upgrade $connection_upgrade {
 server {
     listen ${PORT} default_server;
     server_name _;
-    client_max_body_size 12M;
+
     location / {
         return 301 https://${SERVER_NAME}$request_uri;
     }
