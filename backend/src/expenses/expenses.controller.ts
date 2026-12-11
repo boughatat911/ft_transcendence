@@ -51,7 +51,7 @@ export class ExpensesController {
   ) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
-    return this.expensesService.createCategory(dto, organizationId);
+    return this.expensesService.createCategory(dto, organizationId, user.id);
   }
 
   @Get('accounting/expense-entries')
@@ -107,7 +107,7 @@ export class ExpensesController {
   async createStockCount(@Body() dto: CreateStockCountDto, @CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
-    return this.stockCountService.create(dto, organizationId);
+    return this.stockCountService.create(dto, organizationId, user.id);
   }
 
   @Get('accounting/inventory-value')
@@ -164,7 +164,7 @@ export class ExpensesController {
   async createOpeningBalance(@Body() dto: CreateOpeningBalanceDto, @CurrentUser() user: JWTpayloadtypes) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
-    return this.openingBalanceService.create(dto, organizationId);
+    return this.openingBalanceService.create(dto, organizationId, user.id);
   }
 
   @Get('accounting/fixed-assets')
@@ -207,7 +207,7 @@ export class ExpensesController {
   ) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
-    return this.expensesService.createCostCenter(dto, organizationId);
+    return this.expensesService.createCostCenter(dto, organizationId, user.id);
   }
 
   @Get()
@@ -227,7 +227,7 @@ export class ExpensesController {
   ) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
-    return this.expensesService.update(id, dto, organizationId);
+    return this.expensesService.update(id, dto, organizationId, user.id);
   }
 
   @Delete(':id')
@@ -239,7 +239,7 @@ export class ExpensesController {
   ) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
-    await this.expensesService.remove(id, organizationId);
+    await this.expensesService.remove(id, organizationId, user.id);
   }
 
   @Patch(':id/pay')
@@ -251,7 +251,7 @@ export class ExpensesController {
   ) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
-    return this.expensesService.markAsPaid(id, dto, organizationId);
+    return this.expensesService.markAsPaid(id, dto, organizationId, user.id);
   }
 
   @Post()
@@ -262,6 +262,6 @@ export class ExpensesController {
   ) {
     const organizationId = await this.usersService.getOrganizationId(user.id);
 
-    return this.expensesService.create(dto, organizationId);
+    return this.expensesService.create(dto, organizationId, user.id);
   }
 }

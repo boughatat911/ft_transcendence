@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Organization } from './entities/organization.entity.js';
 import { UsersModule } from '../users/users.module.js';
 import { User } from '../users/user.Entity.js';
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js';
 
 @Module({
   controllers: [OrganizationController],
@@ -12,8 +13,7 @@ import { User } from '../users/user.Entity.js';
   providers: [OrganizationService],
 
   imports: [
-    TypeOrmModule.forFeature([Organization]),
-    TypeOrmModule.forFeature([User]),
+    TypeOrmModule.forFeature([Organization, User, Activity]),
     UsersModule,
   ],
 })

@@ -709,6 +709,26 @@ export class SalesService {
                 await saleRepo.save(sale);
             }
 
+            await manager.getRepository(Activity).save(
+                manager.getRepository(Activity).create({
+                    organization_id: orgId,
+                    user_id: user.id,
+                    type: 'sale_refunded',
+                    description: `Refunded ${requestedCents / 100} ${"MAD"} for sale ${sale.order_number}`,
+                    metadata: {
+                        saleId: sale.id,
+                        orderNumber: sale.order_number,
+                        refundAmount: requestedCents / 100,
+                        originalTotal: Number(sale.total),
+                        reason,
+                        paymentMethod: sale.payment_method,
+                        stockRestored: restoresStock,
+                        cashReturned: cashReturnedCents / 100,
+                        completesRefund,
+                    },
+                }),
+            );
+
             return {
                 message: `Sale ${orderIdentifier} refunded successfully`,
                 refund: {

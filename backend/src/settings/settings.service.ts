@@ -5,6 +5,7 @@ import { Organization } from "../organization/entities/organization.entity.js";
 import { User } from "../users/user.Entity.js";
 import { UpdateSettingsDto } from "./dto/update-settings.dto.js";
 import { UpdateAccountDto, ChangePasswordDto } from "./dto/update-account.dto.js";
+import { Activity } from "../recent-activities/entities/recent-activity.entity.js";
 import * as bcrypt from "bcrypt";
 
 @Injectable()
@@ -14,6 +15,8 @@ export class SettingsService {
         private readonly orgRepo: Repository<Organization>,
         @InjectRepository(User)
         private readonly userRepo: Repository<User>,
+        @InjectRepository(Activity)
+        private readonly activityRepo: Repository<Activity>,
     ) {}
 
     private async getUserWithOrg(userId: number): Promise<{ user: User; org: Organization }> {
@@ -83,6 +86,18 @@ export class SettingsService {
 
         await this.orgRepo.save(org);
 
+        await this.activityRepo.save(
+            this.activityRepo.create({
+                organization_id: org.id,
+                user_id: userId,
+                type: 'settings_updated',
+                description: `updated organization settings`,
+                metadata: {
+                    fields: Object.keys(dto).filter((k) => (dto as Record<string, unknown>)[k] !== undefined),
+                },
+            }),
+        );
+
         return {
             message: "Settings saved successfully",
             settings: await this.getSettings(userId),
@@ -124,6 +139,21 @@ export class SettingsService {
         }
 
         await this.userRepo.save(user);
+
+        if (user.organization_id) {
+            await this.activityRepo.save(
+                this.activityRepo.create({
+                    organization_id: user.organization_id,
+                    user_id: userId,
+                    type: 'account_updated',
+                    description: `updated account profile`,
+                    metadata: {
+                        fields: Object.keys(dto).filter((k) => (dto as Record<string, unknown>)[k] !== undefined),
+                    },
+                }),
+            );
+        }
+
         return { message: "Account profile updated successfully", user };
     }
 
@@ -138,6 +168,18 @@ export class SettingsService {
 
         user.password = await bcrypt.hash(dto.newPassword, 12);
         await this.userRepo.save(user);
+
+        if (user.organization_id) {
+            await this.activityRepo.save(
+                this.activityRepo.create({
+                    organization_id: user.organization_id,
+                    user_id: userId,
+                    type: 'password_changed',
+                    description: `changed account password`,
+                    metadata: {},
+                }),
+            );
+        }
 
         return { message: "Password updated successfully" };
     }

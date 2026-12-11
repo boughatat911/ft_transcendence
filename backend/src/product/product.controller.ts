@@ -129,7 +129,7 @@ export class ProductController {
     const organizationId = await this.usersService.getOrganizationId(
       payload.id,
     );
-    return this.productService.bulkUpdate(dto, organizationId);
+    return this.productService.bulkUpdate(dto, organizationId, payload.id);
   }
 
   @Patch(':id')
@@ -154,6 +154,6 @@ export class ProductController {
     const organizationId = await this.usersService.getOrganizationId(
       payload.id,
     );
-    return this.productService.remove(id, organizationId);
+    return this.productService.remove(id, organizationId, payload.id);
   }
 }

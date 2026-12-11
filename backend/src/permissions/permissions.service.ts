@@ -6,15 +6,18 @@ import { Repository } from 'typeorm';
 import { User } from '../users/user.Entity.js';
 import { Section } from './enums/section.enum.js';
 import { updatePermissionDto } from './dto/update-permission.dto.js';
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js';
 
 @Injectable()
 export class PermissionsService {
 
     constructor(
-        @InjectRepository(Permission) 
+        @InjectRepository(Permission)
         private readonly permissionRepository : Repository<Permission>,
         @InjectRepository(User)
-        private readonly userRepository: Repository<User>
+        private readonly userRepository: Repository<User>,
+        @InjectRepository(Activity)
+        private readonly activityRepo: Repository<Activity>,
     ) {}
 
     async hasPermission(userId: number, section: string, perm: string) {
@@ -110,6 +113,16 @@ export class PermissionsService {
         })
     );
         await this.permissionRepository.upsert(permission, ["organization_id", "role", "section"]);
+
+        await this.activityRepo.save(
+            this.activityRepo.create({
+                organization_id: owner.organization_id,
+                user_id: ownerId,
+                type: 'permissions_updated',
+                description: `updated permissions for role "${dto.role}"`,
+                metadata: { role: dto.role, sections: dto.permission.map((p) => p.section) },
+            }),
+        );
 
         return {
             message: "permission updated successfully",

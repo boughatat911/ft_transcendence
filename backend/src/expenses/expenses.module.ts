@@ -11,6 +11,7 @@ import { Refund } from '../sales/entities/refund.entity.js';
 import { Purchase } from '../purchases/entities/purchase.entity.js';
 import { OpeningBalance } from './entities/opening-balance.entity.js';
 import { StockCount } from './entities/stock-count.entity.js';
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js';
 import { ExpensesService } from './expenses.service.js';
 import { ExpensesController } from './expenses.controller.js';
 import { AccountingTradesService } from './accounting-trades.service.js';
@@ -23,7 +24,7 @@ import { AccountingStatementsService } from './accounting-statements.service.js'
 import { PermissionsModule } from '../permissions/permissions.module.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Expense, ExpenseAllocation, ExpenseCategory, CostCenter, Supplier, Sale, Refund, Purchase, OpeningBalance, StockCount, Product]), PermissionsModule],
+  imports: [TypeOrmModule.forFeature([Expense, ExpenseAllocation, ExpenseCategory, CostCenter, Supplier, Sale, Refund, Purchase, OpeningBalance, StockCount, Product, Activity]), PermissionsModule],
   controllers: [ExpensesController],
   providers: [ExpensesService, AccountingTradesService, AccountingExpensesService, OpeningBalanceService, AccountingFinancialService, AccountingCostService, StockCountService, AccountingStatementsService],
 })

@@ -11,6 +11,7 @@ import {
   StockMovementType,
 } from './entities/stock-movement.entity.js';
 import { CreateStockMovementDto } from './dto/create-stock-movement.dto.js';
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js';
 
 @Injectable()
 export class StockMovementService {
@@ -20,7 +21,7 @@ export class StockMovementService {
     private readonly movementRepository: Repository<StockMovement>,
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
-  ) {}
+  ) { }
 
   async findByProduct(productId: number, organizationId: number) {
     await this.ensureProduct(productId, organizationId);
@@ -73,6 +74,27 @@ export class StockMovementService {
         reference_id: dto.reference_id ?? null,
         note: dto.note ?? null,
       });
+
+      const previousStock = product.stock_quantity - delta;
+
+      await manager.getRepository(Activity).save(
+        manager.getRepository(Activity).create({
+          organization_id: organizationId,
+          user_id: userId,
+          type: 'stock_adjusted',
+          description: `Adjusted stock for ${product.name} from ${previousStock} to ${nextStock}`,
+          metadata: {
+            productId,
+            productName: product.name,
+            movementType: dto.type,
+            quantity: dto.quantity,
+            previousStock,
+            newStock: nextStock,
+            note: dto.note ?? null,
+            referenceId: dto.reference_id ?? null,
+          },
+        }),
+      );
 
       return manager.getRepository(StockMovement).save(movement);
     });

@@ -8,6 +8,7 @@ import { CreateStockCountDto } from './dto/create-stock-count.dto.js';
 import { capitalAccounts, stockAccounts } from './chart-of-accounts.js';
 import { credit, debit, toDay } from './journal.js';
 import type { JournalEntry, JournalLine } from './journal.js';
+import { Activity } from '../recent-activities/entities/recent-activity.entity.js';
 
 // Stock is counted, not followed line by line (CGNC "inventaire intermittent"):
 // - a count on the start date is the opening stock: D 3111 / C capital
@@ -29,6 +30,8 @@ export class StockCountService {
     private readonly openingBalancesRepository: Repository<OpeningBalance>,
     @InjectRepository(Product)
     private readonly productsRepository: Repository<Product>,
+    @InjectRepository(Activity)
+    private readonly activityRepo: Repository<Activity>,
   ) {}
 
   // Reads the inventory module (read only): units left × purchase price, for every product of the shop.
@@ -58,7 +61,7 @@ export class StockCountService {
   }
 
   // Saved once per day, like the starting balances: accounting entries are not rewritten.
-  async create(dto: CreateStockCountDto, organizationId: number) {
+  async create(dto: CreateStockCountDto, organizationId: number, userId?: number) {
     const openingBalance = await this.openingBalancesRepository.findOneBy({ organizationId: organizationId });
     if (openingBalance === null) {
       throw new BadRequestException('Set your starting balances first');
@@ -84,7 +87,19 @@ export class StockCountService {
       countDate: dto.countDate,
       stockValue: dto.stockValue,
     });
-    return this.stockCountsRepository.save(stockCount);
+    const saved = await this.stockCountsRepository.save(stockCount);
+
+    await this.activityRepo.save(
+      this.activityRepo.create({
+        organization_id: organizationId,
+        user_id: userId ?? null,
+        type: 'stock_count_created',
+        description: `recorded stock count of ${dto.stockValue} for ${dto.countDate}`,
+        metadata: { stockCountId: saved.id, countDate: dto.countDate, stockValue: dto.stockValue },
+      }),
+    );
+
+    return saved;
   }
 
   async findStockEntries(organizationId: number): Promise<JournalEntry[]> {

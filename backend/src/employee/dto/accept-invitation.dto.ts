@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, maxLength, MaxLength, MinLength } from "class-validator";
+import { IsNotEmpty, IsString, Length, Matches, MaxLength } from "class-validator";
 
 
 export class AcceptInvitationDto {
@@ -9,11 +9,14 @@ export class AcceptInvitationDto {
 
     @IsString()
     @IsNotEmpty()
-    @MaxLength(30)
+    @Length(2, 150)
     fullName: string;
 
     @IsString()
-    @MinLength(8)
-    @MaxLength(30)
+    @IsNotEmpty({ message: "Password is required" })
+    @Matches(/^(?=[\s\S]*[A-Z])(?=[\s\S]*[a-z])(?=[\s\S]*[0-9])[\s\S]{8,64}$/, {
+        message:
+            "Password must be 8–64 characters and include an uppercase letter (A–Z), a lowercase letter (a–z), and a number (0–9)",
+    })
     password: string;
 }
