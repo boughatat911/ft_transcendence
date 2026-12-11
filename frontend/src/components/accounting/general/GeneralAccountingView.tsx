@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { FixedAsset, JournalEntry, SelectOption } from "@/types/accounting";
+import type { FixedAsset, JournalEntry, SelectOption, VatMonth } from "@/types/accounting";
 import {
   buildLedger,
   getAmountOwed,
@@ -9,6 +9,7 @@ import {
   isInPeriod,
   isUpToPeriodEnd,
   sumAccounts,
+  withoutVatSettlements,
 } from "@/lib/generalAccounting";
 import TabBar from "@/components/accounting/TabBar";
 import PeriodSelect from "@/components/accounting/PeriodSelect";
@@ -17,10 +18,12 @@ import JournalTab from "@/components/accounting/general/JournalTab";
 import LedgerTab from "@/components/accounting/general/LedgerTab";
 import TrialBalanceTab from "@/components/accounting/general/TrialBalanceTab";
 import FixedAssetsTab from "@/components/accounting/general/FixedAssetsTab";
+import VatTab from "@/components/accounting/general/VatTab";
 
 type GeneralAccountingViewProps = {
   entries: JournalEntry[];
   fixedAssets: FixedAsset[];
+  vatMonths: VatMonth[];
   periodOptions: SelectOption[];
   defaultPeriod: string;
   currentYear: string;
@@ -32,11 +35,13 @@ const tabs: SelectOption[] = [
   { value: "ledger", label: "Ledger" },
   { value: "trial-balance", label: "Trial balance" },
   { value: "fixed-assets", label: "Fixed assets" },
+  { value: "vat", label: "VAT" },
 ];
 
 export default function GeneralAccountingView({
   entries,
   fixedAssets,
+  vatMonths,
   periodOptions,
   defaultPeriod,
   currentYear,
@@ -60,7 +65,7 @@ export default function GeneralAccountingView({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <TabBar tabs={tabs} activeTab={activeTab} onSelect={handleTabSelect} />
-        {activeTab !== "fixed-assets" && (
+        {activeTab !== "fixed-assets" && activeTab !== "vat" && (
           <PeriodSelect options={periodOptions} value={period} onChange={handlePeriodChange} />
         )}
       </div>
@@ -68,7 +73,7 @@ export default function GeneralAccountingView({
       {activeTab === "overview" && (
         <OverviewTab
           chargesTotal={sumAccounts(periodEntries, "6")}
-          recoverableVat={sumAccounts(periodEntries, "3455")}
+          recoverableVat={sumAccounts(withoutVatSettlements(periodEntries), "3455")}
           amountOwed={getAmountOwed(entriesToPeriodEnd)}
           equipmentValue={sumAccounts(entriesToPeriodEnd, "2")}
           chargeAccounts={getChargeAccounts(periodLedger)}
@@ -80,6 +85,7 @@ export default function GeneralAccountingView({
       {activeTab === "fixed-assets" && (
         <FixedAssetsTab assets={fixedAssets} currentYear={currentYear} />
       )}
+      {activeTab === "vat" && <VatTab months={vatMonths} />}
     </div>
   );
 }
