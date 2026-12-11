@@ -7,11 +7,12 @@ import SocialLogin from "./SocialLogin";
 import { useContext } from "react";
 import { AuthContext } from "@/contexts/AuthContext";
 import { useApiCall } from "@/lib/APICall";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 
 
 export default function LoginForm() {
-
+    const { t } = useTranslation();
     const router = useRouter();
     const { isLoggedIn, setIsLoggedIn, authUser, setAuthUser, setHasOrg } = useContext(AuthContext)
 
@@ -50,7 +51,7 @@ export default function LoginForm() {
             if (!response.ok) {
 
                 if (response.status === 401 || response.status === 400) {
-                    throw new Error("Invalid email or password");
+                    throw new Error(t("auth.invalidEmailOrPassword"));
                 }
             }
 
@@ -63,7 +64,7 @@ export default function LoginForm() {
         }
         catch (err) {
             setError(
-                err instanceof Error ? err.message : "Something went wrong, please try again"
+                err instanceof Error ? err.message : t("auth.somethingWentWrong")
             );
         } finally {
             setLoading(false);
@@ -75,25 +76,25 @@ export default function LoginForm() {
             className="auth-form"
         >
             <div className="form-group">
-                <label htmlFor="email">Email</label>
+                <label htmlFor="email">{t("auth.email")}</label>
                 <input
                     id="email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@business.com"
+                    placeholder={t("auth.emailPlaceholder")}
                     autoComplete="email"
                     required
                 />
             </div>
             <div>
-                <label htmlFor="password">Password</label>
+                <label htmlFor="password">{t("auth.password")}</label>
                 <input
                     id="password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
+                    placeholder={t("auth.passwordPlaceholder")}
                     autoComplete="current-password"
                     required
                 />
@@ -106,14 +107,14 @@ export default function LoginForm() {
                         onChange={(e) => setrememberMe(e.target.checked)}
                     />
                     <span className="custum-checkbox" />
-                    <span> Remember me </span>
+                    <span> {t("auth.rememberMe")} </span>
                 </label>
 
                 <Link
                     href="/forgot-password"
                     className="text-sm font-medium text-[#5048E4] hover:underline"
                 >
-                    Forgot password?
+                    {t("auth.forgotPassword")}
                 </Link>
             </div>
 
@@ -131,7 +132,7 @@ export default function LoginForm() {
                 className="auth-btn-submit"
                 disabled={loading}
             >
-                {loading ? "Signing in ..." : "Sign in"}
+                {loading ? t("auth.signingIn") : t("auth.signIn")}
                 {/* sign in */}
             </button>
 

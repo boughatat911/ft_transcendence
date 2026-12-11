@@ -11,6 +11,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import type { Purchase } from "./types";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type StockProduct = { id: number; name: string; stock: number };
 
@@ -25,6 +26,7 @@ type Props = {
 };
 
 export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppliers, products }: Props) {
+  const { t } = useTranslation();
   const [supplier, setSupplier] = useState("");
   const [product, setProduct] = useState("");
   const [items, setItems] = useState("4");
@@ -48,9 +50,9 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
 
     const supplierTrimmed = supplier.trim();
     if (supplierTrimmed.length === 0) {
-      newErrors.supplier = "Supplier name is required.";
+      newErrors.supplier = t("purch.newPurchaseDialog.validation.supplierRequired");
     } else if (supplierTrimmed.length > 150) {
-      newErrors.supplier = "Supplier name must be at most 150 characters.";
+      newErrors.supplier = t("purch.newPurchaseDialog.validation.supplierMaxLength");
     }
 
     const productTrimmed = product.trim().replace(/\s+/g, " ");
@@ -59,13 +61,13 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
     );
     if (!chosenProduct) {
       if (productTrimmed.length === 0) {
-        newErrors.product = "Choose a product or type a new product name.";
+        newErrors.product = t("purch.newPurchaseDialog.validation.productRequired");
       } else if (productTrimmed.length < 2) {
-        newErrors.product = "Product name must be at least 2 characters.";
+        newErrors.product = t("purch.newPurchaseDialog.validation.productMinLength");
       } else if (productTrimmed.length > 100) {
-        newErrors.product = "Product name must be at most 100 characters.";
+        newErrors.product = t("purch.newPurchaseDialog.validation.productMaxLength");
       } else if (!/^[A-Za-z0-9 ]+$/.test(productTrimmed)) {
-        newErrors.product = "New product names can only use letters, numbers and spaces.";
+        newErrors.product = t("purch.newPurchaseDialog.validation.productInvalidChars");
       }
     }
 
@@ -73,34 +75,34 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
     const numSellingPrice = Number(sellingPrice);
     if (!chosenProduct) {
       if (sellingPrice.trim() === "" || !Number.isFinite(numSellingPrice)) {
-        newErrors.sellingPrice = "Selling price is required for a new product.";
+        newErrors.sellingPrice = t("purch.newPurchaseDialog.validation.sellingPriceRequired");
       } else if (numSellingPrice < 0.01) {
-        newErrors.sellingPrice = "Selling price must be at least 0.01 MAD.";
+        newErrors.sellingPrice = t("purch.newPurchaseDialog.validation.sellingPriceMin");
       } else if (numSellingPrice > 99999999.99) {
-        newErrors.sellingPrice = "Selling price is too large.";
+        newErrors.sellingPrice = t("purch.newPurchaseDialog.validation.sellingPriceMax");
       }
     }
 
     const numItems = Number(items);
     if (!Number.isInteger(numItems)) {
-      newErrors.items = "Items count must be a whole number.";
+      newErrors.items = t("purch.newPurchaseDialog.validation.itemsInteger");
     } else if (numItems < 1) {
-      newErrors.items = "Items count must be at least 1.";
+      newErrors.items = t("purch.newPurchaseDialog.validation.itemsMin");
     } else if (numItems > 10000) {
-      newErrors.items = "Items count is too large.";
+      newErrors.items = t("purch.newPurchaseDialog.validation.itemsMax");
     }
 
     const numTotal = Number(total);
     if (!Number.isFinite(numTotal)) {
-      newErrors.total = "Total purchase cost must be a valid number.";
+      newErrors.total = t("purch.newPurchaseDialog.validation.totalValid");
     } else if (numTotal < 0.01) {
-      newErrors.total = "Total purchase cost must be at least 0.01 MAD.";
+      newErrors.total = t("purch.newPurchaseDialog.validation.totalMin");
     } else if (numTotal > 9_999_999_999.99) {
-      newErrors.total = "Total purchase cost is too large.";
+      newErrors.total = t("purch.newPurchaseDialog.validation.totalMax");
     }
 
     if (vatRate !== "0" && vatDeductible === "") {
-      newErrors.vatDeductible = "Say if you can recover this VAT.";
+      newErrors.vatDeductible = t("purch.newPurchaseDialog.validation.vatDeductibleRequired");
     }
 
     setErrors(newErrors);
@@ -174,8 +176,8 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>New Purchase Order</DialogTitle>
-          <DialogDescription>Create a new purchase order for a supplier.</DialogDescription>
+          <DialogTitle>{t("purch.newPurchaseDialog.title")}</DialogTitle>
+          <DialogDescription>{t("purch.newPurchaseDialog.description")}</DialogDescription>
         </DialogHeader>
 
         {success ? (
@@ -183,22 +185,22 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
               <CheckCircle2 className="h-6 w-6" />
             </div>
-            <h4 className="text-[15px] font-semibold text-slate-900">Purchase Order Created</h4>
-            <p className="text-[13px] text-slate-500">The purchase order has been successfully logged.</p>
+            <h4 className="text-[15px] font-semibold text-slate-900">{t("purch.newPurchaseDialog.successTitle")}</h4>
+            <p className="text-[13px] text-slate-500">{t("purch.newPurchaseDialog.successDescription")}</p>
             <DialogFooter>
               <button
                 type="button"
                 onClick={handleClose}
                 className="w-full rounded-lg bg-indigo-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-indigo-700"
               >
-                Done
+                {t("purch.newPurchaseDialog.doneBtn")}
               </button>
             </DialogFooter>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 pt-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Supplier</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t("purch.newPurchaseDialog.supplierLabel")}</label>
               <select
                 value={supplier}
                 onChange={(e) => {
@@ -207,7 +209,7 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
                 }}
                 className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
               >
-                <option value="">Choose...</option>
+                <option value="">{t("purch.newPurchaseDialog.supplierChoose")}</option>
                 {supplierList.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
@@ -216,7 +218,7 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Product</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">{t("purch.newPurchaseDialog.productLabel")}</label>
               <input
                 list="purchase-product-options"
                 value={product}
@@ -225,7 +227,7 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
                   setProduct(e.target.value);
                   if (errors.product) setErrors(p => ({ ...p, product: "" }));
                 }}
-                placeholder="Choose a product or type a new one..."
+                placeholder={t("purch.newPurchaseDialog.productPlaceholder")}
                 className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
               />
               <datalist id="purchase-product-options">
@@ -235,7 +237,7 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
               </datalist>
               {isNewProduct && (
                 <p className="mt-1 text-xs text-slate-500">
-                  New product: it will be added to Inventory with {Number(items) > 0 ? items : "the"} items in stock.
+                  {t("purch.newPurchaseDialog.newProductInfo", { items: Number(items) > 0 ? items : "1" })}
                 </p>
               )}
               {errors.product && <p className="mt-1 text-xs text-red-600">{errors.product}</p>}
@@ -243,23 +245,23 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">VAT rate (included in cost)</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">{t("purch.newPurchaseDialog.vatRateLabel")}</label>
                 <select
                   value={vatRate}
                   onChange={(e) => setVatRate(e.target.value)}
                   className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
                 >
-                  <option value="20">20%</option>
-                  <option value="14">14%</option>
-                  <option value="10">10%</option>
-                  <option value="7">7%</option>
-                  <option value="0">0% (no VAT)</option>
+                  <option value="20">{t("purch.newPurchaseDialog.vatRateOptions.20")}</option>
+                  <option value="14">{t("purch.newPurchaseDialog.vatRateOptions.14")}</option>
+                  <option value="10">{t("purch.newPurchaseDialog.vatRateOptions.10")}</option>
+                  <option value="7">{t("purch.newPurchaseDialog.vatRateOptions.7")}</option>
+                  <option value="0">{t("purch.newPurchaseDialog.vatRateOptions.0")}</option>
                 </select>
               </div>
 
               {vatRate !== "0" && (
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Can you recover this VAT?</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">{t("purch.newPurchaseDialog.vatRecoverableLabel")}</label>
                   <select
                     value={vatDeductible}
                     onChange={(e) => {
@@ -268,9 +270,9 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
                     }}
                     className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
                   >
-                    <option value="">Choose...</option>
-                    <option value="yes">Yes (recoverable)</option>
-                    <option value="no">No (part of the cost)</option>
+                    <option value="">{t("purch.newPurchaseDialog.vatRecoverableChoose")}</option>
+                    <option value="yes">{t("purch.newPurchaseDialog.vatRecoverableYes")}</option>
+                    <option value="no">{t("purch.newPurchaseDialog.vatRecoverableNo")}</option>
                   </select>
                   {errors.vatDeductible && <p className="mt-1 text-xs text-red-600">{errors.vatDeductible}</p>}
                 </div>
@@ -279,7 +281,7 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Total purchase cost (MAD)</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">{t("purch.newPurchaseDialog.totalCostLabel")}</label>
                 <input
                   type="number"
                   step="0.01"
@@ -288,14 +290,14 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
                     setTotal(e.target.value);
                     if (errors.total) setErrors(p => ({ ...p, total: "" }));
                   }}
-                  placeholder="All items, VAT incl."
+                  placeholder={t("purch.newPurchaseDialog.totalCostPlaceholder")}
                   className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
                 />
                 {errors.total && <p className="mt-1 text-xs text-red-600">{errors.total}</p>}
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Number of items</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">{t("purch.newPurchaseDialog.itemsLabel")}</label>
                 <input
                   type="number"
                   min="1"
@@ -312,7 +314,7 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
 
             {isNewProduct && (
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Selling price per unit (MAD, VAT included)</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">{t("purch.newPurchaseDialog.sellingPriceLabel")}</label>
                 <input
                   type="number"
                   step="0.01"
@@ -322,15 +324,15 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
                     setSellingPrice(e.target.value);
                     if (errors.sellingPrice) setErrors(p => ({ ...p, sellingPrice: "" }));
                   }}
-                  placeholder="Price charged in the Caisse"
+                  placeholder={t("purch.newPurchaseDialog.sellingPricePlaceholder")}
                   className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
                 />
                 {margin && (
                   <p className={`mt-1 text-xs ${margin.perUnit < 0 ? "text-amber-700" : "text-slate-500"}`}>
-                    Cost {margin.unitCost.toFixed(2)} MAD/unit (excl. VAT) ·{" "}
+                    {t("purch.newPurchaseDialog.marginInfo", { unitCost: margin.unitCost.toFixed(2) })}
                     {margin.perUnit < 0
-                      ? `Below cost: you lose ${(-margin.perUnit).toFixed(2)} MAD per unit`
-                      : `Margin ${margin.perUnit.toFixed(2)} MAD/unit (${margin.percent.toFixed(0)}%)`}
+                      ? t("purch.newPurchaseDialog.marginBelowCost", { amount: (-margin.perUnit).toFixed(2) })
+                      : t("purch.newPurchaseDialog.marginProfitable", { amount: margin.perUnit.toFixed(2), percent: margin.percent.toFixed(0) })}
                   </p>
                 )}
                 {errors.sellingPrice && <p className="mt-1 text-xs text-red-600">{errors.sellingPrice}</p>}
@@ -339,37 +341,37 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Payment Status</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">{t("purch.newPurchaseDialog.paymentStatusLabel")}</label>
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as "Paid" | "Pending")}
                   className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
                 >
-                  <option value="Pending">Pending</option>
-                  <option value="Paid">Paid</option>
+                  <option value="Pending">{t("purch.newPurchaseDialog.paymentStatusPending")}</option>
+                  <option value="Paid">{t("purch.newPurchaseDialog.paymentStatusPaid")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  {status === "Paid" ? "Paid by" : "Will be paid by"}
+                  {status === "Paid" ? t("purch.newPurchaseDialog.paidByLabel") : t("purch.newPurchaseDialog.willBePaidByLabel")}
                 </label>
                 <select
                   value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value)}
                   className="h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
                 >
-                  <option value="transfer">Bank transfer</option>
-                  <option value="check">Check</option>
-                  <option value="card">Card</option>
-                  <option value="cash">Cash</option>
+                  <option value="transfer">{t("purch.newPurchaseDialog.paymentMethodTransfer")}</option>
+                  <option value="check">{t("purch.newPurchaseDialog.paymentMethodCheck")}</option>
+                  <option value="card">{t("purch.newPurchaseDialog.paymentMethodCard")}</option>
+                  <option value="cash">{t("purch.newPurchaseDialog.paymentMethodCash")}</option>
                 </select>
               </div>
             </div>
 
             {status === "Pending" && (
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Due date (optional)</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">{t("purch.newPurchaseDialog.dueDateLabel")}</label>
                 <input
                   type="date"
                   value={dueDate}
@@ -389,14 +391,14 @@ export default function NewPurchaseDialog({ open, onClose, onAddPurchase, suppli
                 onClick={handleClose}
                 className="rounded-lg border border-slate-200 px-3.5 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
-                Cancel
+                {t("purch.newPurchaseDialog.cancelBtn")}
               </button>
               <button
                 type="submit"
                 disabled={submitting}
                 className="rounded-lg bg-indigo-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-indigo-700 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {submitting ? "Creating..." : "Create purchase"}
+                {submitting ? t("purch.newPurchaseDialog.creatingBtn") : t("purch.newPurchaseDialog.createBtn")}
               </button>
             </DialogFooter>
           </form>

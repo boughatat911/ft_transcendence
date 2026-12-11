@@ -10,6 +10,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type Props = {
   open: boolean;
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export default function SuppliersDialog({ open, onClose, suppliers, onAddSupplier }: Props) {
+  const { t } = useTranslation();
   const [newSupplierName, setNewSupplierName] = useState("");
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -29,26 +31,26 @@ export default function SuppliersDialog({ open, onClose, suppliers, onAddSupplie
     e.preventDefault();
     const trimmed = newSupplierName.trim();
     if (!trimmed) {
-      setError("Supplier name cannot be empty.");
+      setError(t("purch.suppliersDialog.validation.empty"));
       return;
     }
     if (trimmed.length < 2) {
-      setError("Supplier name must be at least 2 characters.");
+      setError(t("purch.suppliersDialog.validation.minLength"));
       return;
     }
     if (trimmed.length > 50) {
-      setError("Supplier name must be at most 50 characters.");
+      setError(t("purch.suppliersDialog.validation.maxLength"));
       return;
     }
     if (supplierList.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
-      setError("Supplier already exists.");
+      setError(t("purch.suppliersDialog.validation.exists"));
       return;
     }
 
     onAddSupplier(trimmed);
     setNewSupplierName("");
     setError("");
-    setSuccessMsg(`Added supplier "${trimmed}" successfully!`);
+    setSuccessMsg(t("purch.suppliersDialog.successMsg", { name: trimmed }));
     setTimeout(() => setSuccessMsg(null), 3000);
   };
 
@@ -58,9 +60,9 @@ export default function SuppliersDialog({ open, onClose, suppliers, onAddSupplie
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Users className="h-5 w-5 text-indigo-600" />
-            Active Suppliers Management
+            {t("purch.suppliersDialog.title")}
           </DialogTitle>
-          <DialogDescription>View registered suppliers and add new active partners.</DialogDescription>
+          <DialogDescription>{t("purch.suppliersDialog.description")}</DialogDescription>
         </DialogHeader>
 
         {successMsg && (
@@ -75,13 +77,13 @@ export default function SuppliersDialog({ open, onClose, suppliers, onAddSupplie
             {supplierList.map((sup) => (
               <div key={sup} className="flex items-center justify-between py-2 px-3 text-[13px] text-slate-800 font-medium">
                 <span>{sup}</span>
-                <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-600">Active</span>
+                <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-600">{t("purch.suppliersDialog.activeBadge")}</span>
               </div>
             ))}
           </div>
 
           <form onSubmit={handleAdd} className="space-y-2 border-t border-slate-100 pt-3">
-            <label className="block text-xs font-semibold text-slate-700">Add New Supplier</label>
+            <label className="block text-xs font-semibold text-slate-700">{t("purch.suppliersDialog.addSupplierLabel")}</label>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -90,7 +92,7 @@ export default function SuppliersDialog({ open, onClose, suppliers, onAddSupplie
                   setNewSupplierName(e.target.value);
                   if (error) setError("");
                 }}
-                placeholder="Supplier company name..."
+                placeholder={t("purch.suppliersDialog.addSupplierPlaceholder")}
                 className="h-9 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-[13px] outline-none focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50"
               />
               <button
@@ -98,7 +100,7 @@ export default function SuppliersDialog({ open, onClose, suppliers, onAddSupplie
                 className="inline-flex h-9 items-center gap-1 rounded-lg bg-indigo-600 px-3.5 text-[13px] font-semibold text-white hover:bg-indigo-700 cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
-                Add
+                {t("purch.suppliersDialog.addBtn")}
               </button>
             </div>
             {error && <p className="text-xs text-red-600">{error}</p>}
@@ -111,7 +113,7 @@ export default function SuppliersDialog({ open, onClose, suppliers, onAddSupplie
             onClick={onClose}
             className="w-full rounded-lg border border-slate-200 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
           >
-            Close
+            {t("purch.suppliersDialog.closeBtn")}
           </button>
         </DialogFooter>
       </DialogContent>

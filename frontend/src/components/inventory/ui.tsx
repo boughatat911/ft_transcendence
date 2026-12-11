@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import type { Product, StockStatus } from "./types";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export const panelClass =
   "rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6";
@@ -11,10 +12,10 @@ export const buttonClass =
 export const primaryClass = `${buttonClass} !border-indigo-600 !bg-indigo-600 !text-white hover:!bg-indigo-700`;
 export const inputClass =
   "mt-2 min-h-11 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50";
-export const statusNames: Record<StockStatus, string> = {
-  in_stock: "In stock",
-  low_stock: "Low stock",
-  out_of_stock: "Out of stock",
+export const statusKeys: Record<StockStatus, string> = {
+  in_stock: "inventory.inStock",
+  low_stock: "inventory.lowStock",
+  out_of_stock: "inventory.outOfStock",
 };
 export function stockStatus(product: Product): StockStatus {
   return product.stock_quantity === 0
@@ -23,13 +24,11 @@ export function stockStatus(product: Product): StockStatus {
       ? "low_stock"
       : "in_stock";
 }
-export function money(amount: string | number) {
-  return `${Number(amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MAD`;
+export function money(amount: string | number, locale = "en-US") {
+  return `${Number(amount).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MAD`;
 }
-export function errorMessage(error: unknown) {
-  return error instanceof Error
-    ? error.message
-    : "Unable to complete the request. Please try again.";
+export function errorMessage(error: unknown, fallback = "Unable to complete the request. Please try again.") {
+  return error instanceof Error ? error.message : fallback;
 }
 export function Notice({
   children,
@@ -48,12 +47,13 @@ export function Notice({
   );
 }
 export function StockBadge({ product }: { product: Product }) {
+  const { t } = useTranslation();
   const status = stockStatus(product);
   return (
     <span
       className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${status === "in_stock" ? "bg-emerald-50 text-emerald-700" : status === "low_stock" ? "bg-amber-50 text-amber-700" : "bg-rose-50 text-rose-700"}`}
     >
-      {statusNames[status]}
+      {t(statusKeys[status])}
     </span>
   );
 }
@@ -71,6 +71,7 @@ export function InventoryDialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const { t } = useTranslation();
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
@@ -94,7 +95,7 @@ export function InventoryDialog({
         </h2>
         <button
           type="button"
-          aria-label="Close dialog"
+          aria-label={t("common.close")}
           disabled={busy}
           onClick={onClose}
           className={`${buttonClass} shrink-0 !px-3`}

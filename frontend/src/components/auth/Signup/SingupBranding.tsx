@@ -1,6 +1,10 @@
+"use client";
+
 import StatsCards from "../StatsCard";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export default function SingupBranding(){
+    const { t } = useTranslation();
 
     return (
          <aside className="relative hidden min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#4F46E5] to-[#7C3AED] px-10 text-white lg:flex">
@@ -10,13 +14,11 @@ export default function SingupBranding(){
 
             <div className="relative z-10 w-full max-w-sm">
                 <h2 className="text-2xl font-bold">
-                    Every dirham accounted for.
+                    {t("branding.tagline")}
                 </h2>
 
                 <p className="mt-4 text-sm leading-relaxed text-white/80">
-                    SellerFlow keeps your caisse, stock, and profit
-                    in one place - with numbers calculated from real
-                    transaction, never estimated.
+                    {t("branding.description")}
                 </p>
 
                 <StatsCards />

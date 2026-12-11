@@ -12,6 +12,7 @@ import {
     CheckCircle2,
 } from "lucide-react";
 import { useApiCall } from "@/lib/APICall";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type SupportTicket = {
     id: number;
@@ -40,6 +41,8 @@ const priorityStyles = {
 };
 
 export default function TicketsPage() {
+    const { t, locale } = useTranslation();
+    const intlLocale = locale === 'fr' ? 'fr-FR' : locale === 'es' ? 'es-ES' : 'en-US';
     const apiCall = useApiCall();
 
     const [tickets, setTickets] = useState<SupportTicket[]>([]);
@@ -66,7 +69,7 @@ export default function TicketsPage() {
             const result = await response.json();
 
             if (!response.ok) {
-                throw new Error(result.message || "Failed to load tickets.");
+                throw new Error(result.message || t("super.failedLoadTickets"));
             }
 
             const data = result as TicketsResponse;
@@ -74,7 +77,7 @@ export default function TicketsPage() {
             setTotal(data.total || 0);
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Something went wrong."
+                err instanceof Error ? err.message : t("super.somethingWentWrong")
             );
         } finally {
             setLoading(false);
@@ -95,7 +98,7 @@ export default function TicketsPage() {
 
             if (!response.ok) {
                 const result = await response.json();
-                throw new Error(result.message || "Failed to approve ticket.");
+                throw new Error(result.message || t("super.failedApproveTicket"));
             }
 
             setTickets((prev) =>
@@ -110,7 +113,7 @@ export default function TicketsPage() {
             );
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Failed to approve ticket."
+                err instanceof Error ? err.message : t("super.failedApproveTicket")
             );
         } finally {
             setApproving(false);
@@ -125,7 +128,7 @@ export default function TicketsPage() {
         return (
             ticket.user?.FullName ||
             ticket.user?.fullName ||
-            `User #${ticket.user_id}`
+            t("super.userNumber", { id: ticket.user_id })
         );
     }
 
@@ -135,17 +138,17 @@ export default function TicketsPage() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-bold">
-                        Support Tickets
+                        {t('super.supportTickets')}
                     </h1>
                     <p className="text-sm text-[var(--muted-foreground)] mt-1">
-                        Review and manage support requests submitted by users.
+                        {t('super.ticketsSubtitle')}
                     </p>
                 </div>
 
                 <div className="flex items-center gap-2 rounded-xl bg-[var(--card)] border border-[var(--border)] px-4 py-3">
                     <Ticket size={18} className="text-[var(--primary)]" />
                     <span className="text-sm font-medium">
-                        {total} tickets
+                        {t('super.ticketsCount', { count: total })}
                     </span>
                 </div>
             </div>
@@ -157,9 +160,9 @@ export default function TicketsPage() {
                     onChange={(e) => setPriority(e.target.value)}
                     className="w-full sm:w-52 rounded-xl border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] px-4 py-3 text-sm outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)]/20"
                 >
-                    <option value="">All priorities</option>
-                    <option value="high">High priority</option>
-                    <option value="normal">Normal priority</option>
+                    <option value="">{t('super.allPriorities')}</option>
+                    <option value="high">{t('super.highPriority')}</option>
+                    <option value="normal">{t('super.normalPriority')}</option>
                 </select>
 
                 <button
@@ -167,7 +170,7 @@ export default function TicketsPage() {
                     className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm hover:bg-[var(--accent)] transition"
                 >
                     <RefreshCw size={15} />
-                    Reset filters
+                    {t('super.resetFilters')}
                 </button>
             </div>
 
@@ -179,7 +182,7 @@ export default function TicketsPage() {
                             size={20}
                             className="animate-spin mr-2"
                         />
-                        Loading tickets...
+                        {t('super.loadingTickets')}
                     </div>
                 ) : error ? (
                     <div className="py-12 px-6 text-center text-[var(--destructive)]">
@@ -192,10 +195,10 @@ export default function TicketsPage() {
                             className="mx-auto text-[var(--muted-foreground)] mb-3"
                         />
                         <p className="font-medium">
-                            No tickets found
+                            {t('super.noTicketsFound')}
                         </p>
                         <p className="text-sm text-[var(--muted-foreground)] mt-1">
-                            Support requests submitted by users will appear here.
+                            {t('super.ticketsEmptyHint')}
                         </p>
                     </div>
                 ) : (
@@ -204,22 +207,22 @@ export default function TicketsPage() {
                             <thead className="bg-[var(--muted)] border-b border-[var(--border)]">
                                 <tr className="text-xs uppercase tracking-wide text-[var(--muted-foreground)]">
                                     <th className="px-6 py-4 font-semibold">
-                                        User
+                                        {t('super.userColumn')}
                                     </th>
                                     <th className="px-6 py-4 font-semibold">
-                                        Subject
+                                        {t('super.subjectColumn')}
                                     </th>
                                     <th className="px-6 py-4 font-semibold">
-                                        Date
+                                        {t('common.date')}
                                     </th>
                                     <th className="px-6 py-4 font-semibold">
-                                        Priority
+                                        {t('super.priorityColumn')}
                                     </th>
                                     <th className="px-6 py-4 font-semibold">
-                                        Status
+                                        {t('common.status')}
                                     </th>
                                     <th className="px-6 py-4 text-right font-semibold">
-                                        Action
+                                        {t('super.actionColumn')}
                                     </th>
                                 </tr>
                             </thead>
@@ -239,7 +242,7 @@ export default function TicketsPage() {
                                             </p>
                                             <p className="text-xs text-[var(--muted-foreground)] mt-1">
                                                 {ticket.user?.email ||
-                                                    `User ID: ${ticket.user_id}`}
+                                                    t("super.userIdLabel", { id: ticket.user_id })}
                                             </p>
                                         </td>
 
@@ -255,7 +258,7 @@ export default function TicketsPage() {
                                         <td className="px-6 py-4 text-sm text-[var(--muted-foreground)] whitespace-nowrap">
                                             {new Date(
                                                 ticket.created_at
-                                            ).toLocaleDateString()}
+                                            ).toLocaleDateString(intlLocale)}
                                         </td>
 
                                         <td className="px-6 py-4">
@@ -265,7 +268,7 @@ export default function TicketsPage() {
                                                 {ticket.priority === "high" && (
                                                     <AlertCircle size={13} />
                                                 )}
-                                                {ticket.priority}
+                                                {ticket.priority === 'high' ? t('super.priorityHigh') : t('super.priorityNormal')}
                                             </span>
                                         </td>
 
@@ -273,11 +276,11 @@ export default function TicketsPage() {
                                             {ticket.status === "approved" ? (
                                                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--success-muted,#dcfce7)] px-3 py-1 text-xs font-semibold text-[var(--success,#16a34a)]">
                                                     <CheckCircle2 size={13} />
-                                                    Approved
+                                                    {t('super.approvedStatus')}
                                                 </span>
                                             ) : (
                                                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-muted,#fef3c7)] px-3 py-1 text-xs font-semibold text-[var(--warning-foreground,#d97706)]">
-                                                    Open
+                                                    {t('super.openStatus')}
                                                 </span>
                                             )}
                                         </td>
@@ -290,7 +293,7 @@ export default function TicketsPage() {
                                                 className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[var(--primary)] hover:bg-[var(--primary)]/10 transition"
                                             >
                                                 <Eye size={16} />
-                                                View
+                                                {t('super.viewAction')}
                                             </button>
                                         </td>
                                     </tr>
@@ -305,7 +308,7 @@ export default function TicketsPage() {
                     filteredTickets.length > 0 && (
                         <div className="border-t border-[var(--border)] px-6 py-4">
                             <p className="text-xs text-[var(--muted-foreground)]">
-                                Showing {filteredTickets.length} of {total} tickets
+                                {t('super.showingTickets', { shown: filteredTickets.length, total })}
                             </p>
                         </div>
                     )}
@@ -324,10 +327,10 @@ export default function TicketsPage() {
                         <div className="flex items-center justify-between border-b border-[var(--border)] p-6">
                             <div>
                                 <h2 className="text-lg font-bold">
-                                    Ticket details
+                                    {t('super.ticketDetails')}
                                 </h2>
                                 <p className="text-xs text-[var(--muted-foreground)] mt-1">
-                                    Ticket #{selectedTicket.id}
+                                    {t('super.ticketNumber', { id: selectedTicket.id })}
                                 </p>
                             </div>
 
@@ -349,21 +352,21 @@ export default function TicketsPage() {
                                 </div>
                                 <div>
                                     <p className="text-xs text-[var(--muted-foreground)]">
-                                        Submitted by
+                                        {t('super.submittedBy')}
                                     </p>
                                     <p className="font-semibold mt-1">
                                         {getUserName(selectedTicket)}
                                     </p>
                                     <p className="text-sm text-[var(--primary)]">
                                         {selectedTicket.user?.email ||
-                                            `User ID: ${selectedTicket.user_id}`}
+                                            t("super.userIdLabel", { id: selectedTicket.user_id })}
                                     </p>
                                 </div>
                             </div>
 
                             <div>
                                 <p className="text-xs text-[var(--muted-foreground)]">
-                                    Subject
+                                    {t('super.subjectColumn')}
                                 </p>
                                 <p className="font-semibold mt-1">
                                     {selectedTicket.subject}
@@ -372,7 +375,7 @@ export default function TicketsPage() {
 
                             <div>
                                 <p className="text-xs text-[var(--muted-foreground)] mb-2">
-                                    Priority
+                                    {t('super.priorityColumn')}
                                 </p>
                                 <span
                                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold capitalize ${priorityStyles[selectedTicket.priority]}`}
@@ -380,13 +383,13 @@ export default function TicketsPage() {
                                     {selectedTicket.priority === "high" && (
                                         <AlertCircle size={13} />
                                     )}
-                                    {selectedTicket.priority}
+                                    {selectedTicket.priority === 'high' ? t('super.priorityHigh') : t('super.priorityNormal')}
                                 </span>
                             </div>
 
                             <div>
                                 <p className="text-xs text-[var(--muted-foreground)]">
-                                    Message
+                                    {t('super.messageLabel')}
                                 </p>
                                 <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-[var(--foreground)]">
                                     {selectedTicket.message}
@@ -396,16 +399,15 @@ export default function TicketsPage() {
                             <div className="flex items-center justify-between border-t border-[var(--border)] pt-4">
                                 <div className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
                                     <CalendarDays size={15} />
-                                    Submitted on{" "}
-                                    {new Date(
-                                        selectedTicket.created_at
-                                    ).toLocaleString()}
+                                    {t('super.submittedOn', {
+                                        date: new Date(selectedTicket.created_at).toLocaleString(intlLocale),
+                                    })}
                                 </div>
 
                                 {selectedTicket.status === "approved" ? (
                                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--success-muted,#dcfce7)] px-3 py-1 text-xs font-semibold text-[var(--success,#16a34a)]">
                                         <CheckCircle2 size={13} />
-                                        Approved
+                                        {t('super.approvedStatus')}
                                     </span>
                                 ) : (
                                     <button
@@ -416,9 +418,7 @@ export default function TicketsPage() {
                                         className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--primary)]/90 disabled:opacity-50 transition"
                                     >
                                         <CheckCircle2 size={16} />
-                                        {approving
-                                            ? "Approving..."
-                                            : "Approve"}
+                                        {approving ? t('common.approving') : t('common.approve')}
                                     </button>
                                 )}
                             </div>

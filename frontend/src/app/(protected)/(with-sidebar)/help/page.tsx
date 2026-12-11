@@ -11,6 +11,7 @@ import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import { getTickets, type SupportTicket } from "@/lib/api/help";
 import { formatDateTime } from "@/utils/dateFormat";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type ExtendedTicket = Ticket & {
   status: "open" | "approved";
@@ -36,6 +37,7 @@ export default function HelpPage() {
   const [tickets, setTickets] = useState<ExtendedTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const { t: tr } = useTranslation();
 
   const fetchTickets = async () => {
     try {
@@ -44,7 +46,7 @@ export default function HelpPage() {
       if (Array.isArray(data))
         setTickets(data.map(mapTicket));
     } catch {
-      toast("Failed to load support tickets", "error");
+      toast(tr("misc.failedLoadTickets"), "error");
     } finally {
       setLoading(false);
     }
@@ -60,7 +62,7 @@ export default function HelpPage() {
       status: "open",
     };
     setTickets((prev) => [extended, ...prev]);
-    toast("Support ticket submitted successfully", "success");
+    toast(tr("misc.ticketSubmittedSuccess"), "success");
   };
 
   const openTickets = tickets.filter((t) => t.status === "open");
@@ -69,8 +71,8 @@ export default function HelpPage() {
   return (
     <div className="space-y-6">
       <PageHead
-        title="Help & Support"
-        subtitle="Guides, answers, and a direct line to our team."
+        title={tr("nav.helpSupport")}
+        subtitle={tr("misc.helpSubtitle")}
       >
         <button
           type="button"
@@ -78,13 +80,13 @@ export default function HelpPage() {
           className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-indigo-700"
         >
           <Send className="h-3.5 w-3.5" />
-          Contact support
+          {tr("misc.contactSupport")}
         </button>
       </PageHead>
 
       <div>
         <h2 className="mb-3 text-[15px] font-semibold text-slate-800">
-          Knowledge Base & Guides
+          {tr("misc.knowledgeBaseGuides")}
         </h2>
         <Guides />
       </div>
@@ -95,7 +97,7 @@ export default function HelpPage() {
         <div className="flex min-h-[160px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-8 shadow-card">
           <BouncingDots className="w-16 text-indigo-600" />
           <p className="mt-4 text-xs font-medium text-slate-400">
-            Loading support tickets...
+            {tr("misc.loadingTickets")}
           </p>
         </div>
       ) : openTickets.length === 0 ? (
@@ -104,19 +106,19 @@ export default function HelpPage() {
             <>
               <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-emerald-500" />
               <h4 className="mb-1 text-[14.5px] font-semibold text-slate-900">
-                All tickets approved
+                {tr("misc.allTicketsApproved")}
               </h4>
               <p className="mx-auto mb-4 max-w-sm text-[13px] text-slate-500">
-                All your support tickets have been reviewed and approved.
+                {tr("misc.allTicketsApprovedSub")}
               </p>
             </>
           ) : (
             <>
               <h4 className="mb-1 text-[14.5px] font-semibold text-slate-900">
-                No open support tickets
+                {tr("misc.noOpenTickets")}
               </h4>
               <p className="mx-auto mb-4 max-w-sm text-[13px] text-slate-500">
-                When you contact support, your ticket status will appear here.
+                {tr("misc.noOpenTicketsSub")}
               </p>
             </>
           )}
@@ -125,21 +127,21 @@ export default function HelpPage() {
             onClick={() => setIsSupportOpen(true)}
             className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 text-[13px] font-semibold text-slate-700 hover:bg-slate-50"
           >
-            Contact support
+            {tr("misc.contactSupport")}
           </button>
         </div>
       ) : (
         <div className="overflow-hidden rounded-[14px] border border-slate-200 bg-white shadow-card">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <h3 className="text-[14.5px] font-semibold text-slate-900">
-              Open Support Tickets
+              {tr("misc.openSupportTickets")}
             </h3>
             <button
               type="button"
               onClick={() => setIsSupportOpen(true)}
               className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
             >
-              + New ticket
+              {tr("misc.newTicket")}
             </button>
           </div>
 
@@ -159,7 +161,7 @@ export default function HelpPage() {
                     </span>
                     {t.priority === "high" && (
                       <span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-[10.5px] font-semibold text-red-600">
-                        Urgent
+                        {tr("misc.urgent")}
                       </span>
                     )}
                   </div>
@@ -181,8 +183,7 @@ export default function HelpPage() {
             <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-3 text-xs text-slate-500">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
               <span>
-                {approvedCount} ticket{approvedCount > 1 ? "s" : ""}{" "}
-                reviewed and approved.
+                {tr("misc.ticketsReviewedApproved", { count: approvedCount })}
               </span>
             </div>
           )}
@@ -196,9 +197,9 @@ export default function HelpPage() {
       />
 
       <footer className="flex items-center justify-center gap-4 border-t border-slate-200 pt-5 text-xs text-slate-400">
-        <a href="/privacy" className="hover:text-indigo-600 transition-colors">Privacy Policy</a>
+        <a href="/privacy" className="hover:text-indigo-600 transition-colors">{tr("nav.privacy")}</a>
         <span>·</span>
-        <a href="/terms" className="hover:text-indigo-600 transition-colors">Terms of Service</a>
+        <a href="/terms" className="hover:text-indigo-600 transition-colors">{tr("nav.terms")}</a>
       </footer>
     </div>
   );

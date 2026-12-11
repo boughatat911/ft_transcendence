@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from '@/i18n/TranslationContext';
 
 import { useState } from "react";
 import type {
@@ -38,14 +39,6 @@ type FinancialViewProps = {
   defaultPeriod: string;
 };
 
-const tabs: SelectOption[] = [
-  { value: "overview", label: "Overview" },
-  { value: "money-in", label: "Money in" },
-  { value: "debts", label: "Supplier debts" },
-  { value: "cash-out", label: "Money out" },
-  { value: "structure", label: "Cost structure" },
-];
-
 export default function FinancialView({
   debts,
   supplierDebts,
@@ -57,6 +50,14 @@ export default function FinancialView({
   periodOptions,
   defaultPeriod,
 }: FinancialViewProps) {
+  const { t } = useTranslation();
+  const tabs: SelectOption[] = [
+    { value: 'overview', label: t('accounting.overview') },
+    { value: 'money-in', label: t('acct.moneyIn') },
+    { value: 'debts', label: t('acct.supplierDebts') },
+    { value: 'cash-out', label: t('acct.moneyOut') },
+    { value: 'structure', label: t('acct.costStructure') },
+  ];
   const [activeTab, setActiveTab] = useState("overview");
   const [period, setPeriod] = useState(defaultPeriod);
 

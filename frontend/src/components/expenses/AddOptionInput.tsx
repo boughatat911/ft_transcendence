@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type AddOptionInputProps = {
   buttonLabel: string;
@@ -10,6 +11,7 @@ type AddOptionInputProps = {
 };
 
 export default function AddOptionInput({ buttonLabel, placeholder, onAdd }: AddOptionInputProps) {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState("");
 
@@ -58,14 +60,14 @@ export default function AddOptionInput({ buttonLabel, placeholder, onAdd }: AddO
         onClick={handleAdd}
         className="h-10 rounded-lg bg-indigo-600 px-4 text-[13px] font-medium text-white hover:bg-indigo-700"
       >
-        Add
+        {t("empExp.addOptionAdd")}
       </button>
       <button
         type="button"
         onClick={handleCancel}
         className="h-10 rounded-lg px-3 text-[13px] text-slate-500 hover:bg-slate-100"
       >
-        Cancel
+        {t("empExp.addOptionCancel")}
       </button>
     </div>
   ) : (

@@ -2,6 +2,7 @@
 import { useApiCall } from "@/lib/APICall";
 import { useEffect, useRef, useState } from "react";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type Role = "cachier" | "manager" | "accountant";
 
@@ -36,6 +37,27 @@ const section = [
     "accounting",
 ]
 
+type TranslateFn = (key: string) => string;
+
+function roleLabel(role: Role, t: TranslateFn): string {
+    switch (role) {
+        case "cachier": return t("employees.cashier");
+        case "manager": return t("super.managerRole");
+        case "accountant": return t("employees.accountant");
+    }
+}
+
+function sectionLabel(section: string, t: TranslateFn): string {
+    switch (section.toLowerCase()) {
+        case "caisse": return t("nav.caisse");
+        case "sales": return t("nav.salesOrders");
+        case "inventory": return t("nav.inventory");
+        case "expenses": return t("nav.expenses");
+        case "accounting": return t("nav.accounting");
+        default: return section;
+    }
+}
+
 function CreateDefaultPermission(): Permission[] {
     return section.map((section) => ({
         section,
@@ -47,6 +69,7 @@ function CreateDefaultPermission(): Permission[] {
 }
 
 export default function PermissionTable() {
+    const { t } = useTranslation();
     const [selectedRole, setSelectRole] = useState<Role>("cachier");
     const [permission, setPermission] = useState<Record<Role, Permission[]>>({
         cachier: CreateDefaultPermission(),
@@ -79,7 +102,7 @@ export default function PermissionTable() {
 
                 const data = await response.json();
                 if (!response.ok){
-                    throw new Error (data.message || "Failed to fetch permission");
+                    throw new Error (data.message || t("empExp.failedFetchPermission"));
                 }
 
                 if (controller.signal.aborted) return;
@@ -92,7 +115,7 @@ export default function PermissionTable() {
 
             } catch(err){
                 if (controller.signal.aborted) return;
-                setError(err instanceof Error ? err.message : "something went wrong");
+                setError(err instanceof Error ? err.message : t("misc.somethingWentWrong"));
             }
             finally {
                 if (!controller.signal.aborted)
@@ -123,7 +146,7 @@ export default function PermissionTable() {
         if (loading || saving || error) return;
 
         if (JSON.stringify(currentPermission) === savedSnapshot.current) {
-            toast("No changes to save", "error");
+            toast(t("empExp.noChangesToSave"), "error");
             return;
         }
 
@@ -147,14 +170,14 @@ export default function PermissionTable() {
 
             const result = await response.json();
             if (!response.ok) {
-                throw new Error(result.message || "Failed to save permission");
+                throw new Error(result.message || t("empExp.failedSavePermission"));
             }
             savedSnapshot.current = JSON.stringify(currentPermission);
-            toast("Permissions updated successfully", "success");
+            toast(t("empExp.permissionsUpdated"), "success");
 
         } catch (err) {
             toast(
-                err instanceof Error ? err.message : "Something went wrong",
+                err instanceof Error ? err.message : t("misc.somethingWentWrong"),
                 "error"
             );
         } finally {
@@ -168,15 +191,11 @@ export default function PermissionTable() {
 
                 <div>
                     <h2 className="text-sm font-semibold text-slate-900">
-                        Permission
+                        {t("empExp.permissionTitle")}
                     </h2>
 
                     <p className="mt-1 text-xs text-slate-500">
-                        what the{" "}
-                        <span className="capitalize">
-                            {selectedRole}
-                        </span>{" "}
-                        role can do
+                        {t("empExp.permissionSubtitle", { role: roleLabel(selectedRole, t) })}
                     </p>
                 </div>
 
@@ -190,7 +209,7 @@ export default function PermissionTable() {
                 >
                     {role.map((role) => (
                         <option key={role} value={role}>
-                            {role.charAt(0).toUpperCase() + role.slice(1)}
+                            {roleLabel(role, t)}
                         </option>
                     ))}
                 </select>
@@ -201,7 +220,7 @@ export default function PermissionTable() {
                     disabled={saving || loading || !!error }
                     className="rounded-lg bg-[#5048E4] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4338CA]"
                 >
-                    {saving ? "Saving..." : "Save changes"}
+                    {saving ? t("empExp.saving") : t("empExp.saveChanges")}
                 </button>
             </div>
             </div>
@@ -216,7 +235,7 @@ export default function PermissionTable() {
 
             {loading && (
                 <div className="px-5 py-4 text-sm text-slate-500">
-                    loading permissions...
+                    {t("empExp.loadingPermissions")}
                 </div>
             )}
 
@@ -225,7 +244,7 @@ export default function PermissionTable() {
                     <thead className="bg-slate-50">
                         <tr>
                             <th className="px-5 py-3 text-left text-xs font-semibold uppercase text-slate-500">
-                                Section
+                                {t("empExp.sectionHeader")}
                             </th>
 
                             {action.map((action) => (
@@ -233,7 +252,7 @@ export default function PermissionTable() {
                                     key={action}
                                     className="px-5 py-3 text-center text-xs font-semibold uppercase text-slate-500"
                                 >
-                                    {action}
+                                    {t(`empExp.action${action.charAt(0).toUpperCase() + action.slice(1)}` as `empExp.action${string}`)}
                                 </th>
                             ))}
                         </tr>
@@ -247,8 +266,8 @@ export default function PermissionTable() {
                                 className="transition hover:bg-slate-50"
                             >
 
-                                <td className="px-5 py-4 font-semibold text-slate-700 capitalize">
-                                    {permission.section}
+                                <td className="px-5 py-4 font-semibold text-slate-700">
+                                    {sectionLabel(permission.section, t)}
                                 </td>
 
                                 {action.map((action => (
@@ -262,7 +281,7 @@ export default function PermissionTable() {
                                             role="switch"
                                             disabled={loading || saving || !!error}
                                             aria-checked={permission[action]}
-                                            aria-label={`${permission.section} ${action}`}
+                                            aria-label={`${sectionLabel(permission.section, t)} ${t(`empExp.action${action.charAt(0).toUpperCase() + action.slice(1)}` as `empExp.action${string}`)}`}
                                             onClick={() => togglePermission(
                                                 permission.section,
                                                 action
@@ -277,8 +296,8 @@ export default function PermissionTable() {
                                             <span
                                                 className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
                                                             permission[action]
-                                                            ? "translate-x-[18px]"
-                                                            : "translate-x-[2px]"
+                                                                ? "translate-x-[18px]"
+                                                                : "translate-x-[2px]"
                                                         }`}
                                             />
 

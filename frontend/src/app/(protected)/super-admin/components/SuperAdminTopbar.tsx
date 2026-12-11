@@ -1,23 +1,25 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Bell, Search } from "lucide-react";
+import { useTranslation } from "@/i18n/TranslationContext";
+import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
 
 export default function SuperAdminTopbar() {
     const pathname = usePathname();
+    const { t } = useTranslation();
 
     const title =
         pathname === "/super-admin"
-            ? "Overview"
+            ? t("super.overview")
             : pathname.startsWith("/super-admin/organizations")
-                ? "Organizations"
+                ? t("super.organizations")
                 : pathname.startsWith("/super-admin/messages")
-                    ? "Messages"
+                    ? t("super.messages")
                     : pathname.startsWith("/super-admin/users")
-                        ? "Users"
+                        ? t("super.users")
                         : pathname.startsWith("/super-admin/logs")
-                            ? "Page Status"
-                            : "Platform";
+                            ? t("super.pageStatus")
+                            : t("super.platform");
 
     return (
         <header className="h-20 shrink-0 flex items-center justify-between px-6 lg:px-8 bg-[var(--background)] border-b border-[var(--border)]">
@@ -26,8 +28,11 @@ export default function SuperAdminTopbar() {
                     {title}
                 </h2>
                 <p className="text-xs text-[var(--muted-foreground)]">
-                    Manage and monitor your SellerFlow platform
+                    {t("super.managePlatform")}
                 </p>
+            </div>
+            <div className="flex items-center gap-2">
+                <LanguageSwitcher compact />
             </div>
         </header>
     );

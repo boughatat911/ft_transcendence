@@ -1,3 +1,6 @@
+"use client";
+import { useTranslation } from '@/i18n/TranslationContext';
+
 import type { Debt } from "@/types/accounting";
 import { formatMoney } from "@/lib/format";
 import StatCard from "@/components/accounting/StatCard";
@@ -21,38 +24,39 @@ export default function FinancialOverviewTab({
   fixedCosts,
   upcomingDebts,
 }: FinancialOverviewTabProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <StatCard
-          title="Late payments"
+          title={t("acct.latePayments")}
           value={formatMoney(overdueTotal)}
-          hint="Due date already passed (today)"
+          hint={t("acct.dueDatePassed")}
         />
         <StatCard
-          title="To pay in the next 30 days"
+          title={t("acct.toPayNext30")}
           value={formatMoney(dueSoonTotal)}
-          hint="Unpaid bills coming due"
+          hint={t("acct.unpaidBillsComingDue")}
         />
         <StatCard
-          title="Money in this period"
+          title={t("acct.moneyInThisPeriod")}
           value={formatMoney(moneyIn)}
-          hint="Paid by customers, VAT included, refunds taken off"
+          hint={t("acct.moneyInHint")}
         />
         <StatCard
-          title="Money out this period"
+          title={t("acct.moneyOutThisPeriod")}
           value={formatMoney(paidOut)}
-          hint="Payments made, VAT included"
+          hint={t("acct.moneyOutHint")}
         />
         <StatCard
-          title="Fixed costs this period"
+          title={t("acct.fixedCostsThisPeriod")}
           value={formatMoney(fixedCosts)}
-          hint="Costs you pay even without sales"
+          hint={t("accounting.costsEvenWithoutSales")}
         />
       </div>
 
-      <ReportPanel title="Next payments" description="Your unpaid bills, the most urgent first.">
-        <DebtList debts={upcomingDebts} emptyText="Nothing to pay: all your bills are paid." />
+      <ReportPanel title={t("acct.nextPayments")} description={t("acct.nextPaymentsDesc")}>
+        <DebtList debts={upcomingDebts} emptyText={t("acct.nothingToPay")} />
       </ReportPanel>
     </div>
   );

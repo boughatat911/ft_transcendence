@@ -4,6 +4,7 @@ import { getPercent, getSplitTotal, roundMoney } from "@/lib/expenseHelpers";
 import ChoiceGroup from "@/components/expenses/ChoiceGroup";
 import SplitRow from "@/components/expenses/SplitRow";
 import AddOptionInput from "@/components/expenses/AddOptionInput";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type CostAllocationFieldsProps = {
   costCenters: CostCenter[];
@@ -28,6 +29,7 @@ export default function CostAllocationFields({
   onAddCenter,
   costAmount,
 }: CostAllocationFieldsProps) {
+  const { t } = useTranslation();
   const centerOptions: ChoiceOption[] = costCenters.map((center) => ({
     value: center.id,
     label: center.name,
@@ -42,7 +44,7 @@ export default function CostAllocationFields({
 
       {chargeType === "direct" && (
         <div className="space-y-2">
-          <p className="text-xs text-slate-500">Which activity?</p>
+          <p className="text-xs text-slate-500">{t("empExp.whichActivityLabel")}</p>
           <ChoiceGroup
             options={centerOptions}
             selectedValue={directCenterId}
@@ -53,7 +55,7 @@ export default function CostAllocationFields({
 
       {chargeType === "indirect" && (
         <div className="space-y-2 rounded-lg border border-slate-100 bg-slate-50 p-3">
-          <p className="text-xs text-slate-500">Split the cost (total must be 100%)</p>
+          <p className="text-xs text-slate-500">{t("empExp.splitCostLabel")}</p>
           {costCenters.map((center) => (
             <SplitRow
               key={center.id}
@@ -70,21 +72,19 @@ export default function CostAllocationFields({
                 : "text-[13px] font-medium text-amber-600"
             }
           >
-            Total: {splitTotal}%
+            {t("empExp.splitTotal", { total: splitTotal })}
           </p>
         </div>
       )}
 
       {chargeType === "excluded" && (
-        <p className="text-[13px] text-slate-500">
-          This amount stays in general accounting but is not counted in the cost of your activities.
-        </p>
+        <p className="text-[13px] text-slate-500">{t("empExp.excludedMessage")}</p>
       )}
 
       {chargeType !== "excluded" && (
         <AddOptionInput
-          buttonLabel="+ Add an activity"
-          placeholder="e.g. Delivery, Workshop"
+          buttonLabel={t("empExp.addActivityButton")}
+          placeholder={t("empExp.addActivityPlaceholder")}
           onAdd={onAddCenter}
         />
       )}

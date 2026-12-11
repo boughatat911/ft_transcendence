@@ -1,3 +1,6 @@
+"use client";
+import { useTranslation } from '@/i18n/TranslationContext';
+
 import type { CostGroup } from "@/types/accounting";
 import { formatMoney } from "@/lib/format";
 import { roundMoney } from "@/lib/expenseHelpers";
@@ -20,6 +23,7 @@ export default function CostStructureTab({
   variableCosts,
   period,
 }: CostStructureTabProps) {
+  const { t } = useTranslation();
   const totalCosts = roundMoney(fixedCosts + variableCosts);
   const fixedShare = totalCosts > 0 ? Math.round((fixedCosts / totalCosts) * 100) : 0;
   const variableShare = totalCosts > 0 ? 100 - fixedShare : 0;
@@ -27,7 +31,7 @@ export default function CostStructureTab({
   return (
     <div className="space-y-5">
       <ReportPanel
-        title="Fixed or variable?"
+        title={t("acct.fixedOrVariable")}
         description={`Total costs of this period: ${formatMoney(totalCosts)}.`}
       >
         <div className="space-y-3 p-5 text-[13px]">
@@ -46,21 +50,21 @@ export default function CostStructureTab({
             </span>
           </div>
           <p className="text-xs text-slate-500">
-            The more fixed costs you have, the more you must sell each month before making a profit.
+            {t("acct.fixedCostsExplain")}
           </p>
         </div>
       </ReportPanel>
 
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <CostGroupList
-          title="Fixed costs"
-          description="The same every month, even if you sell nothing (amounts in MAD)."
+          title={t("accounting.fixedCosts")}
+          description={t("acct.fixedCostsDesc")}
           groups={fixedGroups}
           total={fixedCosts}
         />
         <CostGroupList
-          title="Variable costs"
-          description="They go up and down with your activity (amounts in MAD)."
+          title={t("accounting.variableCosts")}
+          description={t("acct.variableCostsDesc")}
           groups={variableGroups}
           total={variableCosts}
         />

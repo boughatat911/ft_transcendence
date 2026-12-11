@@ -1,36 +1,26 @@
+"use client";
 
+import { useTranslation } from "@/i18n/TranslationContext";
 
-const stats = [
-    {
-        label: "Today's sales",
-        value: "12.450 MAD",
-    },
-    {
-        label: "Cash balance",
-        value: "28.650 MAD",
-    },
-    {
-        label: "Estimated profit",
-        value: "9.210 MAD",
-    },
-    {
-        label: "Orders",
-        value: "148 MAD",
-    },
-
+const statKeys = [
+    { labelKey: "branding.todaysSales", value: "12.450 MAD" },
+    { labelKey: "branding.cashBalance", value: "28.650 MAD" },
+    { labelKey: "branding.estimatedProfit", value: "9.210 MAD" },
+    { labelKey: "branding.orders", value: "148 MAD" },
 ];
 
-
 export default function StatsCards() {
+    const { t } = useTranslation();
+
     return (
         <div className="auth-metrics-card">
-            {stats.map((stat) => (
+            {statKeys.map((stat) => (
                 <div
-                    key={stat.label}
+                    key={stat.labelKey}
                     className="metric-row"
                 >
                     <span className="metric-label">
-                        {stat.label}
+                        {t(stat.labelKey)}
                     </span>
 
                     <span className="metric-value">

@@ -3,17 +3,18 @@ import SettingsCard from "./SettingsCard";
 import { EditableFormField } from "./FormField";
 import { updateSettings as updateSettingsApi } from "@/lib/api/settings";
 import { useToast } from "@/components/ui/ToastProvider";
-import type { SettingsData, SettingsErrors } from "./settings";
+import type { SettingsData } from "./settings";
 import AccessDenied from "@/components/shared/AccessDenied";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type Props = {
   data: SettingsData;
-  errors: SettingsErrors;
   onChange: (changes: Partial<SettingsData>) => void;
 };
 
 export default function BusinessProfileForm({ data, onChange }: Props) {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const [originalName, setOriginalName] = useState(data.businessName);
   const [originalPhone, setOriginalPhone] = useState(data.phone ?? "");
@@ -28,20 +29,20 @@ export default function BusinessProfileForm({ data, onChange }: Props) {
 
   const validateDisplayName = (name: string): string | undefined => {
     const trimmed = name.trim();
-    if (trimmed.length === 0) return "Business name is required";
-    if (trimmed.length < 2) return "Business name must have at least 2 characters";
-    if (/\s{2,}/.test(name)) return "Business name should not contain multiple consecutive spaces";
-    if (name !== trimmed) return "Business name should not have leading or trailing spaces";
+    if (trimmed.length === 0) return t("settings.businessNameRequired");
+    if (trimmed.length < 2) return t("settings.businessNameMin");
+    if (/\s{2,}/.test(name)) return t("settings.businessNameNoSpaces");
+    if (name !== trimmed) return t("settings.businessNameNoTrim");
     return undefined;
   };
 
   const validatePhoneField = (phoneValue: string): string | undefined => {
     const trimmed = phoneValue.trim();
     if (trimmed.length === 0) return undefined;
-    if (trimmed.length !== 13) return "Enter a valid phone number, example: +212XXXXXXXXX";
+    if (trimmed.length !== 13) return t("settings.validPhoneNumber");
     const regionPhone = trimmed.slice(0, 4);
     const numbers = trimmed.slice(4, trimmed.length);
-    if (regionPhone !== "+212" || !/^\d{9}$/.test(numbers)) return "Enter a valid phone number, example: +212XXXXXXXXX";
+    if (regionPhone !== "+212" || !/^\d{9}$/.test(numbers)) return t("settings.validPhoneNumber");
     return undefined;
   };
 
@@ -61,7 +62,7 @@ export default function BusinessProfileForm({ data, onChange }: Props) {
     const phoneError = validatePhoneField(phone);
 
     if (nameError || phoneError) {
-      toast("Please fix validation errors before saving", "info");
+      toast(t("settings.fixValidationErrors"), "info");
       return;
     }
 
@@ -85,10 +86,10 @@ export default function BusinessProfileForm({ data, onChange }: Props) {
       setOriginalPhone(phone);
       setOriginalAddress(address);
 
-      toast("Changes saved successfully", "success");
+      toast(t("settings.changesSavedSuccess"), "success");
       setIsEditing({});
     } catch (error: any) {
-      toast(error?.message || "Failed to update business profile", "error");
+      toast(error?.message || t("settings.failedUpdateBusiness"), "error");
     } finally {
       setIsSaving(false);
     }
@@ -99,15 +100,15 @@ export default function BusinessProfileForm({ data, onChange }: Props) {
     phone !== originalPhone ||
     address !== originalAddress;
   if ("admin" !== data.account.role)
-    return (<AccessDenied message="You don't have permission to view Business Profile." />);
+    return (<AccessDenied message={t("settings.noPermissionBusiness")} />);
   return (
-    <SettingsCard title="Business Profile" subtitle="Shown on receipts and reports">
+    <SettingsCard title={t("settings.businessProfile")} subtitle={t("settings.shownOnReceipts")}>
       <div className="space-y-3.5">
         <EditableFormField
-          label="Business name"
+          label={t("settings.businessName")}
           value={businessName}
           onChange={setBusinessName}
-          placeholder="Atlas Cosmetics"
+          placeholder={t("misc.businessNamePlaceholder")}
           error={validateDisplayName(businessName)}
           editKey="businessName"
           isEditing={isEditing}
@@ -118,11 +119,11 @@ export default function BusinessProfileForm({ data, onChange }: Props) {
         />
 
         <EditableFormField
-          label="Phone"
+          label={t("settings.phone")}
           type="tel"
           value={phone}
           onChange={setPhone}
-          placeholder="+212 X XX XX XX XX"
+          placeholder={t("settings.phonePlaceholder")}
           error={validatePhoneField(phone)}
           editKey="phone"
           isEditing={isEditing}
@@ -133,10 +134,10 @@ export default function BusinessProfileForm({ data, onChange }: Props) {
         />
 
         <EditableFormField
-          label="Address"
+          label={t("settings.address")}
           value={address}
           onChange={setAddress}
-          placeholder="Street, district, city"
+          placeholder={t("misc.addressPlaceholder")}
           editKey="address"
           isEditing={isEditing}
           onEditToggle={handleEditToggle}
@@ -153,7 +154,7 @@ export default function BusinessProfileForm({ data, onChange }: Props) {
               disabled={isSaving}
               className="inline-flex h-8 items-center justify-center rounded-lg bg-indigo-600 px-3 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50 transition-colors"
             >
-              {isSaving ? "Saving..." : "Save"}
+              {isSaving ? t("common.saving") : t("common.save")}
             </button>
           </div>
         )}

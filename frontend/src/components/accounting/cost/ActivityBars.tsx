@@ -1,3 +1,6 @@
+"use client";
+import { useTranslation } from '@/i18n/TranslationContext';
+
 import type { ActivityTotal } from "@/types/accounting";
 import { formatMoney } from "@/lib/format";
 import ReportPanel from "@/components/accounting/ReportPanel";
@@ -7,11 +10,12 @@ type ActivityBarsProps = {
 };
 
 export default function ActivityBars({ activities }: ActivityBarsProps) {
+  const { t } = useTranslation();
   return (
-    <ReportPanel title="Cost per activity" description="How the total cost of this period is shared.">
+    <ReportPanel title={t("acct.costPerActivity")} description={t("acct.howTotalCostShared")}>
       <div className="space-y-3 p-5">
         {activities.length === 0 && (
-          <p className="text-[13px] text-slate-500">No costs in this period.</p>
+          <p className="text-[13px] text-slate-500">{t("acct.noCostsInPeriod")}</p>
         )}
         {activities.map((activity) => (
           <div key={activity.id} className="space-y-1">

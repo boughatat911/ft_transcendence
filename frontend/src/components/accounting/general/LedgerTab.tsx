@@ -1,3 +1,6 @@
+"use client";
+import { useTranslation } from '@/i18n/TranslationContext';
+
 import type { LedgerAccount } from '@/types/accounting';
 import { formatBalance, formatNumber } from '@/lib/format';
 import ReportPanel from '@/components/accounting/ReportPanel';
@@ -12,12 +15,13 @@ const cellClass = 'px-4 py-2 text-slate-700';
 const cellRightClass = 'px-4 py-2 text-right tabular-nums text-slate-900';
 
 export default function LedgerTab({ accounts }: LedgerTabProps) {
+  const { t } = useTranslation();
     return (
         <ReportPanel
-            title="General ledger"
-            description="The movements of each account in this period (amounts in MAD). Dr = debit balance, Cr = credit balance."
+            title={t("acct.generalLedger")}
+            description={t("acct.ledgerDesc")}
         >
-            {accounts.length === 0 && <p className="p-5 text-[13px] text-slate-500">No entries in this period.</p>}
+            {accounts.length === 0 && <p className="p-5 text-[13px] text-slate-500">{t("acct.noEntriesPeriod")}</p>}
             <div className="divide-y divide-slate-200">
                 {accounts.map((account) => (
                     <div key={account.accountCode}>

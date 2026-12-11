@@ -1,69 +1,36 @@
+'use client';
+
 import { Archive, Globe, Users, TrendingUp, CreditCard, Server } from 'lucide-react';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 
-const features = [
-    {
-        title: 'Fast, reliable caisse',
-        description:
-            'Open a session, ring up sales with discounts and refunds, and close the day with a report that shows any cash difference.',
-        icon: CreditCard,
-        iconColor: '#793deb',
-        iconBg: 'bg-[#793deb]/15'
-    },
-    {
-        title: 'Inventory that updates itself',
-        description: 'Every sale lowers stock automatically. Set minimums and get low-stock alerts before you run out.',
-        icon: Archive,
-        iconColor: '#FF8C00',
-        iconBg: 'bg-[#FF8C00]/15'
-    },
-    {
-        title: 'Profit you can trust',
-        description: 'Revenue, product cost, expenses, and margin   calculated from real transactions, not estimates.',
-        icon: TrendingUp,
-        iconColor: '#1cab1c',
-        iconBg: 'bg-[#1cab1c]/15'
-    },
-    {
-        title: 'Team roles & permissions',
-        description:
-            'Invite cashiers, managers, and accountants. Each sees only what they should   and you see who sold what.',
-        icon: Users,
-        iconColor: '#800080',
-        iconBg: 'bg-[#800080]/20'
-    },
-    {
-        title: 'Purchases & expenses',
-        description: 'Track suppliers, payments due, and every dirham spent, categorized and compared against sales.',
-        icon: Server,
-        iconColor: '#8B0000',
-        iconBg: 'bg-[#8B0000]/15'
-    },
-    {
-        title: 'Spanish, French or English',
-        description: 'Switch language anytime. Spanish, French, and English are supported.',
-        icon: Globe,
-        iconColor: '#0c0cc6',
-        iconBg: 'bg-[#00008B]/20'
-    }
-];
+
 
 function Features() {
+    const { t } = useTranslation();
+    const features = [
+        { titleKey: 'pub.f1Title', descKey: 'pub.f1Desc', icon: CreditCard, iconColor: '#793deb', iconBg: 'bg-[#793deb]/15' },
+        { titleKey: 'pub.f2Title', descKey: 'pub.f2Desc', icon: Archive, iconColor: '#FF8C00', iconBg: 'bg-[#FF8C00]/15' },
+        { titleKey: 'pub.f3Title', descKey: 'pub.f3Desc', icon: TrendingUp, iconColor: '#1cab1c', iconBg: 'bg-[#1cab1c]/15' },
+        { titleKey: 'pub.f4Title', descKey: 'pub.f4Desc', icon: Users, iconColor: '#800080', iconBg: 'bg-[#800080]/20' },
+        { titleKey: 'pub.f5Title', descKey: 'pub.f5Desc', icon: Server, iconColor: '#8B0000', iconBg: 'bg-[#8B0000]/15' },
+        { titleKey: 'pub.f6Title', descKey: 'pub.f6Desc', icon: Globe, iconColor: '#0c0cc6', iconBg: 'bg-[#00008B]/20' }
+    ];
     return (
         <section id="Features" className={`w-full scroll-mt-24 bg-[#131725]`}>
             <div className="mx-auto flex w-full max-w-[2200px] flex-col items-center px-5 py-[clamp(3.5rem,6vw,6.5rem)] sm:px-8 lg:px-16 2xl:px-24">
                 {/* Heading */}
                 <div className="flex w-full flex-col items-center gap-[clamp(1rem,1.5vw,1.75rem)] text-center">
                     <span className="text-[clamp(0.75rem,0.9vw,1rem)] font-bold text-[#793deb]">
-                        EVERYTHING IN ONE PLACE
+                        {t('pub.featuresEyebrow')}
                     </span>
 
                     <h2 className="max-w-[1500px] text-[clamp(2rem,3.4vw,5rem)] font-bold leading-tight text-white">
-                        Stop juggling notebooks, spreadsheets, and WhatsApp.
+                        {t('pub.featuresHeading')}
                     </h2>
 
                     <p className="max-w-[clamp(40rem,65vw,90rem)] text-[clamp(0.95rem,1.15vw,1.5rem)] leading-relaxed text-white/60">
-                        Every part of your daily business, connected so stock, cash, and profit always agree.
+                        {t('pub.featuresSub')}
                     </p>
                 </div>
 
@@ -74,7 +41,7 @@ function Features() {
 
                         return (
                             <div
-                                key={item.title}
+                                key={item.titleKey}
                                 className="flex min-h-[clamp(15rem,19vw,24rem)] flex-col gap-[clamp(1rem,1.8vw,2rem)] rounded-xl border border-white/[0.025] bg-[#181e34] p-[clamp(1.25rem,2vw,2.5rem)] transition-all duration-300 hover:-translate-y-1 hover:border-[#5048e4]/30 hover:shadow-xl hover:shadow-[#5048e4]/5"
                             >
                                 {/* Icon */}
@@ -85,11 +52,11 @@ function Features() {
                                 </div>
 
                                 {/* Title */}
-                                <h3 className="text-[clamp(1rem,1.3vw,1.65rem)] font-bold text-white">{item.title}</h3>
+                                <h3 className="text-[clamp(1rem,1.3vw,1.65rem)] font-bold text-white">{t(item.titleKey)}</h3>
 
                                 {/* Description */}
                                 <p className="text-[clamp(0.875rem,1.05vw,1.3rem)] leading-[1.8] text-white/80">
-                                    {item.description}
+                                    {t(item.descKey)}
                                 </p>
                             </div>
                         );

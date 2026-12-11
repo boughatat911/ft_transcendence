@@ -18,6 +18,7 @@ import {
     RefreshCw,
 } from "lucide-react";
 import Link from "next/link";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type OrganizationDetails = {
     id: number;
@@ -40,6 +41,8 @@ type OrganizationDetails = {
 };
 
 export default function OrganizationDetailsPage() {
+    const { t, locale } = useTranslation();
+    const intlLocale = locale === 'fr' ? 'fr-FR' : locale === 'es' ? 'es-ES' : 'en-US';
     const apiCall = useApiCall();
     const params = useParams();
     const router = useRouter();
@@ -65,26 +68,26 @@ export default function OrganizationDetailsPage() {
             );
 
             if (!response.ok) {
-                throw new Error("Failed to fetch organization details.");
+                throw new Error(t("super.failedFetchOrgDetails"));
             }
 
             const data: OrganizationDetails = await response.json();
             setOrganization(data);
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Something went wrong."
+                err instanceof Error ? err.message : t("super.somethingWentWrong")
             );
         } finally {
             setLoading(false);
         }
-    }, [apiCall, id]);
+    }, [apiCall, id, t]);
 
     useEffect(() => {
         fetchOrganization();
     }, [fetchOrganization]);
 
     const formatDate = (date: string) =>
-        new Date(date).toLocaleDateString("en-US", {
+        new Date(date).toLocaleDateString(intlLocale, {
             year: "numeric",
             month: "long",
             day: "numeric",
@@ -94,7 +97,7 @@ export default function OrganizationDetailsPage() {
         return (
             <div className="h-full flex items-center justify-center text-[var(--muted-foreground)]">
                 <RefreshCw size={20} className="animate-spin mr-3" />
-                Loading organization...
+                {t('super.loadingOrganization')}
             </div>
         );
     }
@@ -107,18 +110,18 @@ export default function OrganizationDetailsPage() {
                     className="flex items-center gap-2 text-sm text-[var(--primary)] hover:opacity-80 transition"
                 >
                     <ArrowLeft size={17} />
-                    Back to organizations
+                    {t('super.backToOrganizations')}
                 </button>
 
                 <div className="bg-[var(--card)] border border-[var(--destructive)]/30 rounded-2xl p-6">
                     <p className="text-sm text-[var(--destructive)]">
-                        {error || "Organization not found."}
+                        {error || t('super.organizationNotFound')}
                     </p>
                     <button
                         onClick={fetchOrganization}
                         className="mt-3 text-sm font-semibold text-[var(--primary)]"
                     >
-                        Try again
+                        {t('common.retry')}
                     </button>
                 </div>
             </div>
@@ -127,26 +130,26 @@ export default function OrganizationDetailsPage() {
 
     const stats = [
         {
-            label: "Employees",
+            label: t('employees.title'),
             value: organization.stats.employees,
             icon: Users,
             color: "bg-[var(--info-muted)] text-[var(--info)]",
         },
         {
-            label: "Products",
+            label: t('common.products'),
             value: organization.stats.products,
             icon: Package,
             color: "bg-[var(--accent)] text-[var(--accent-foreground)]",
         },
         {
-            label: "Total Sales",
+            label: t('sales.totalSales'),
             value: organization.stats.sales,
             icon: ShoppingCart,
             color: "bg-[var(--warning-muted)] text-[var(--warning-foreground)]",
         },
         {
-            label: "Revenue",
-            value: `${organization.stats.revenue.toLocaleString("en-US")} MAD`,
+            label: t('super.revenueLabel'),
+            value: `${organization.stats.revenue.toLocaleString(intlLocale)} MAD`,
             icon: TrendingUp,
             color: "bg-[var(--success-muted)] text-[var(--success)]",
         },
@@ -161,7 +164,7 @@ export default function OrganizationDetailsPage() {
                     className="flex items-center gap-2 text-sm text-[var(--muted-foreground)] hover:text-[var(--primary)] transition"
                 >
                     <ArrowLeft size={17} />
-                    Back to organizations
+                    {t('super.backToOrganizations')}
                 </button>
 
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -172,10 +175,10 @@ export default function OrganizationDetailsPage() {
 
                         <div>
                             <h1 className="text-2xl font-bold text-[var(--foreground)]">
-                                {organization.name || "Unnamed organization"}
+                                {organization.name || t('super.unnamedOrganization')}
                             </h1>
                             <p className="text-sm text-[var(--muted-foreground)] mt-1">
-                                Organization ID: #{organization.id}
+                                {t('super.organizationIdLabel', { id: organization.id })}
                             </p>
                         </div>
                     </div>
@@ -185,7 +188,7 @@ export default function OrganizationDetailsPage() {
                         className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm font-medium text-[var(--primary)] hover:bg-[var(--accent)] transition"
                     >
                         <RefreshCw size={16} />
-                        Refresh
+                        {t('super.refresh')}
                     </button>
                 </div>
             </div>
@@ -221,7 +224,7 @@ export default function OrganizationDetailsPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <section className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm">
                     <h2 className="font-bold text-[var(--card-foreground)] mb-5">
-                        Organization Information
+                        {t('super.organizationInfo')}
                     </h2>
 
                     <div className="space-y-5">
@@ -232,10 +235,10 @@ export default function OrganizationDetailsPage() {
                             />
                             <div>
                                 <p className="text-xs text-[var(--muted-foreground)]">
-                                    Location
+                                    {t('super.locationColumn')}
                                 </p>
                                 <p className="text-sm font-medium text-[var(--foreground)] mt-1">
-                                    {organization.city || "Not provided"}
+                                    {organization.city || t('super.notProvided')}
                                 </p>
                                 {organization.address && (
                                     <p className="text-sm text-[var(--muted-foreground)] mt-1">
@@ -252,10 +255,10 @@ export default function OrganizationDetailsPage() {
                             />
                             <div>
                                 <p className="text-xs text-[var(--muted-foreground)]">
-                                    Phone number
+                                    {t('super.phoneNumberLabel')}
                                 </p>
                                 <p className="text-sm font-medium text-[var(--foreground)] mt-1">
-                                    {organization.phoneNumber || "Not provided"}
+                                    {organization.phoneNumber || t('super.notProvided')}
                                 </p>
                             </div>
                         </div>
@@ -267,7 +270,7 @@ export default function OrganizationDetailsPage() {
                             />
                             <div>
                                 <p className="text-xs text-[var(--muted-foreground)]">
-                                    Registration date
+                                    {t('super.registrationDate')}
                                 </p>
                                 <p className="text-sm font-medium text-[var(--foreground)] mt-1">
                                     {formatDate(organization.createdAt)}
@@ -280,7 +283,7 @@ export default function OrganizationDetailsPage() {
                 {/* Owner */}
                 <section className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm">
                     <h2 className="font-bold text-[var(--card-foreground)] mb-5">
-                        Organization Owner
+                        {t('super.organizationOwner')}
                     </h2>
 
                     {organization.owner ? (
@@ -294,7 +297,7 @@ export default function OrganizationDetailsPage() {
                                     href={`/super-admin/users/${organization.owner.id}`}
                                     className="font-semibold text-[var(--foreground)] transition-colors hover:text-[var(--primary)]"
                                 >
-                                    {organization.owner.name || "Unnamed owner"}
+                                    {organization.owner.name || t('super.unnamedOwner')}
                                 </Link>
 
                                 <p className="text-sm text-[var(--muted-foreground)] mt-1 flex items-center gap-2 break-all">
@@ -303,13 +306,13 @@ export default function OrganizationDetailsPage() {
                                 </p>
 
                                 <p className="text-xs text-[var(--muted-foreground)] mt-1">
-                                    User ID: #{organization.owner.id}
+                                    {t('super.userIdHashLabel', { id: organization.owner.id })}
                                 </p>
                             </div>
                         </div>
                     ) : (
                         <p className="text-sm text-[var(--muted-foreground)]">
-                            No owner information available.
+                            {t('super.noOwnerInfo')}
                         </p>
                     )}
                 </section>

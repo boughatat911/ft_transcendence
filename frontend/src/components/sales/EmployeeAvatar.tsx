@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslation } from '@/i18n/TranslationContext';
+
 export type AvatarColor = "green" | "sky" | "amber" | "indigo";
 
 const avatarGradients: Record<AvatarColor, string> = {
@@ -24,6 +28,7 @@ export default function EmployeeAvatar({
   size = "sm",
   className = "",
 }: EmployeeAvatarProps) {
+  const { t } = useTranslation();
   const displayInitials =
     initials ??
     (name
@@ -46,7 +51,7 @@ export default function EmployeeAvatar({
       className={`flex items-center justify-center rounded-full font-semibold text-white shrink-0 overflow-hidden ${gradient} ${sizeClasses} ${className}`}
     >
       {profilePicture ? (
-        <img src={profilePicture} alt={name || "Employee"} className="h-full w-full object-cover" />
+        <img src={profilePicture} alt={name || t('caisseSales.employeeFallback')} className="h-full w-full object-cover" />
       ) : (
         displayInitials
       )}

@@ -15,6 +15,7 @@ import {
     Eye
 } from 'lucide-react';
 import { useApiCall } from '@/lib/APICall';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 type Organization = {
     id: number;
@@ -40,6 +41,7 @@ type OrganizationsResponse = {
 };
 
 export default function OrganizationsPage() {
+    const { t, locale } = useTranslation();
     const router = useRouter();
     const [organizations, setOrganizations] = useState<Organization[]>([]);
     const [searchInput, setSearchInput] = useState('');
@@ -73,7 +75,7 @@ export default function OrganizationsPage() {
             });
 
             if (!response.ok) {
-                throw new Error('Failed to fetch organizations.');
+                throw new Error(t('super.failedFetchOrganizations'));
             }
 
             const result: OrganizationsResponse = await response.json();
@@ -81,11 +83,11 @@ export default function OrganizationsPage() {
             setOrganizations(result.data);
             setPagination(result.pagination);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Something went wrong.');
+            setError(err instanceof Error ? err.message : t('super.somethingWentWrong'));
         } finally {
             setLoading(false);
         }
-    }, [apiCall, page, search]);
+    }, [apiCall, page, search, t]);
 
     useEffect(() => {
         fetchOrganizations();
@@ -98,7 +100,8 @@ export default function OrganizationsPage() {
     };
 
     const formatDate = (date: string) => {
-        return new Date(date).toLocaleDateString('en-US', {
+        const intlLocale = locale === 'fr' ? 'fr-FR' : locale === 'es' ? 'es-ES' : 'en-US';
+        return new Date(date).toLocaleDateString(intlLocale, {
             year: 'numeric',
             month: 'short',
             day: 'numeric'
@@ -111,15 +114,15 @@ export default function OrganizationsPage() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <div className="flex items-center gap-2 text-sm text-[var(--muted-foreground)] mb-2">
-                        <span>Platform</span>
+                        <span>{t('super.platform')}</span>
                         <span>/</span>
-                        <span className="text-[var(--primary)] font-medium">Organizations</span>
+                        <span className="text-[var(--primary)] font-medium">{t('super.organizations')}</span>
                     </div>
 
-                    <h1 className="text-2xl font-bold text-[var(--foreground)]">Organizations</h1>
+                    <h1 className="text-2xl font-bold text-[var(--foreground)]">{t('super.organizations')}</h1>
 
                     <p className="text-sm text-[var(--muted-foreground)] mt-1">
-                        Manage and monitor all SellerFlow organizations.
+                        {t('super.organizationsSubtitle')}
                     </p>
                 </div>
 
@@ -129,7 +132,7 @@ export default function OrganizationsPage() {
                     className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm font-medium text-[var(--primary)] hover:bg-[var(--accent)] disabled:opacity-50 transition"
                 >
                     <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-                    Refresh
+                    {t('super.refresh')}
                 </button>
             </div>
 
@@ -140,7 +143,7 @@ export default function OrganizationsPage() {
                 </div>
 
                 <div>
-                    <p className="text-sm text-[var(--muted-foreground)]">Total organizations</p>
+                    <p className="text-sm text-[var(--muted-foreground)]">{t('super.totalOrganizations')}</p>
                     <p className="text-2xl font-bold text-[var(--foreground)]">
                         {loading && pagination.total === 0 ? ' ' : pagination.total.toLocaleString()}
                     </p>
@@ -159,7 +162,7 @@ export default function OrganizationsPage() {
                         type="text"
                         value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
-                        placeholder="Search by organization, owner, or email..."
+                        placeholder={t('super.searchOrganizationsPlaceholder')}
                         className="w-full pl-11 pr-4 py-3 bg-[var(--card)] border border-[var(--input)] rounded-xl text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)]/10 transition"
                     />
                 </div>
@@ -169,7 +172,7 @@ export default function OrganizationsPage() {
                     disabled={loading}
                     className="px-6 py-3 bg-[var(--primary)] hover:opacity-90 text-[var(--primary-foreground)] rounded-xl text-sm font-semibold transition disabled:opacity-50"
                 >
-                    Search
+                    {t('common.search')}
                 </button>
             </form>
 
@@ -178,7 +181,7 @@ export default function OrganizationsPage() {
                 <div className="bg-[var(--destructive)]/10 border border-[var(--destructive)]/30 rounded-xl p-4 flex items-center justify-between gap-3">
                     <p className="text-sm text-[var(--destructive)]">{error}</p>
                     <button onClick={fetchOrganizations} className="text-sm font-semibold text-[var(--destructive)]">
-                        Retry
+                        {t('super.retry')}
                     </button>
                 </div>
             )}
@@ -187,15 +190,15 @@ export default function OrganizationsPage() {
             <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-sm overflow-hidden">
                 <div className="p-5 border-b border-[var(--border)] flex items-center justify-between">
                     <div>
-                        <h2 className="font-bold text-[var(--card-foreground)]">All Organizations</h2>
+                        <h2 className="font-bold text-[var(--card-foreground)]">{t('super.allOrganizations')}</h2>
                         <p className="text-xs text-[var(--muted-foreground)] mt-1">
-                            {pagination.total} registered organizations
+                            {t('super.registeredOrganizations', { count: pagination.total })}
                         </p>
                     </div>
 
                     <div className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
                         <Users size={15} />
-                        {pagination.total} total
+                        {t('super.totalCount', { count: pagination.total })}
                     </div>
                 </div>
 
@@ -203,12 +206,12 @@ export default function OrganizationsPage() {
                     <table className="w-full text-left">
                         <thead>
                             <tr className="bg-[var(--muted)] text-xs uppercase tracking-wide text-[var(--muted-foreground)]">
-                                <th className="px-6 py-4 font-semibold">Organization</th>
-                                <th className="px-6 py-4 font-semibold">Owner</th>
-                                <th className="px-6 py-4 font-semibold">Location</th>
-                                <th className="px-6 py-4 font-semibold">Phone</th>
-                                <th className="px-6 py-4 font-semibold">Created</th>
-                                <th className="px-6 py-4 font-semibold">Actions</th>
+                                <th className="px-6 py-4 font-semibold">{t('super.organizationColumn')}</th>
+                                <th className="px-6 py-4 font-semibold">{t('super.ownerColumn')}</th>
+                                <th className="px-6 py-4 font-semibold">{t('super.locationColumn')}</th>
+                                <th className="px-6 py-4 font-semibold">{t('super.phoneColumn')}</th>
+                                <th className="px-6 py-4 font-semibold">{t('super.createdColumn')}</th>
+                                <th className="px-6 py-4 font-semibold">{t('common.actions')}</th>
                             </tr>
                         </thead>
 
@@ -223,7 +226,7 @@ export default function OrganizationsPage() {
                                             size={20}
                                             className="animate-spin mx-auto mb-3 text-[var(--primary)]"
                                         />
-                                        Loading organizations...
+                                        {t('super.loadingOrganizations')}
                                     </td>
                                 </tr>
                             ) : error ? (
@@ -232,7 +235,7 @@ export default function OrganizationsPage() {
                                         colSpan={5}
                                         className="px-6 py-16 text-center text-sm text-[var(--muted-foreground)]"
                                     >
-                                        Unable to display organizations.
+                                        {t('super.unableDisplayOrganizations')}
                                     </td>
                                 </tr>
                             ) : organizations.length === 0 ? (
@@ -240,10 +243,10 @@ export default function OrganizationsPage() {
                                     <td colSpan={5} className="px-6 py-16 text-center">
                                         <Building2 size={28} className="mx-auto mb-3 text-[var(--muted-foreground)]" />
                                         <p className="text-sm font-semibold text-[var(--foreground)]">
-                                            No organizations found
+                                            {t('super.noOrganizationsFound')}
                                         </p>
                                         <p className="text-xs text-[var(--muted-foreground)] mt-1">
-                                            Try changing your search.
+                                            {t('super.tryChangingSearch')}
                                         </p>
                                     </td>
                                 </tr>
@@ -259,7 +262,7 @@ export default function OrganizationsPage() {
 
                                                 <div>
                                                     <p className="text-sm font-semibold text-[var(--foreground)]">
-                                                        {org.name || 'Unnamed organization'}
+                                                        {org.name || t('super.unnamedOrganization')}
                                                     </p>
                                                     <p className="text-xs text-[var(--muted-foreground)] mt-1">
                                                         ID: #{org.id}
@@ -273,14 +276,14 @@ export default function OrganizationsPage() {
                                             {org.owner ? (
                                                 <div className="min-w-[180px]">
                                                     <p className="text-sm font-medium text-[var(--foreground)]">
-                                                        {org.owner.name || 'Unnamed owner'}
+                                                        {org.owner.name || t('super.unnamedOwner')}
                                                     </p>
                                                     <p className="text-xs text-[var(--muted-foreground)] mt-1">
                                                         {org.owner.email}
                                                     </p>
                                                 </div>
                                             ) : (
-                                                <span className="text-sm text-[var(--muted-foreground)]">No owner</span>
+                                                <span className="text-sm text-[var(--muted-foreground)]">{t('super.noOwner')}</span>
                                             )}
                                         </td>
 
@@ -288,7 +291,7 @@ export default function OrganizationsPage() {
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
                                                 <MapPin size={15} />
-                                                {org.city || 'Not provided'}
+                                                {org.city || t('super.notProvided')}
                                             </div>
                                         </td>
 
@@ -317,7 +320,7 @@ export default function OrganizationsPage() {
                                                 className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--primary)]"
                                             >
                                                 <Eye size={14} />
-                                                View details
+                                                {t('super.viewDetails')}
                                             </button>
                                         </td>
                                     </tr>
@@ -330,14 +333,11 @@ export default function OrganizationsPage() {
                 {/* Pagination */}
                 <div className="px-5 py-4 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4">
                     <p className="text-xs text-[var(--muted-foreground)]">
-                        Showing{' '}
-                        <span className="font-semibold text-[var(--foreground)]">
-                            {pagination.total === 0 ? 0 : (page - 1) * pagination.limit + 1}
-                            {' - '}
-                            {Math.min(page * pagination.limit, pagination.total)}
-                        </span>{' '}
-                        of <span className="font-semibold text-[var(--foreground)]">{pagination.total}</span>{' '}
-                        organizations
+                        {t('super.showingOrganizations', {
+                            from: pagination.total === 0 ? 0 : (page - 1) * pagination.limit + 1,
+                            to: Math.min(page * pagination.limit, pagination.total),
+                            total: pagination.total,
+                        })}
                     </p>
 
                     <div className="flex items-center gap-2">
@@ -345,20 +345,20 @@ export default function OrganizationsPage() {
                             onClick={() => setPage((prev) => Math.max(1, prev - 1))}
                             disabled={page <= 1 || loading}
                             className="w-9 h-9 rounded-lg border border-[var(--border)] flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed transition"
-                            aria-label="Previous page"
+                            aria-label={t('super.previousPage')}
                         >
                             <ChevronLeft size={18} />
                         </button>
 
                         <span className="text-sm text-[var(--foreground)] px-2">
-                            Page <strong>{page}</strong> of <strong>{Math.max(1, pagination.totalPages)}</strong>
+                            {t('super.pageOf', { page, total: Math.max(1, pagination.totalPages) })}
                         </span>
 
                         <button
                             onClick={() => setPage((prev) => Math.min(pagination.totalPages, prev + 1))}
                             disabled={page >= pagination.totalPages || loading}
                             className="w-9 h-9 rounded-lg border border-[var(--border)] flex items-center justify-center text-[var(--muted-foreground)] hover:bg-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed transition"
-                            aria-label="Next page"
+                            aria-label={t('super.nextPage')}
                         >
                             <ChevronRight size={18} />
                         </button>

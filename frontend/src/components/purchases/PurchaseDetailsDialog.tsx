@@ -11,6 +11,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import type { Purchase } from "./types";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type Props = {
   purchase: Purchase | null;
@@ -18,6 +19,7 @@ type Props = {
 };
 
 export default function PurchaseDetailsDialog({ purchase, onClose }: Props) {
+  const { t } = useTranslation();
   return (
     <Dialog open={!!purchase} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-md">
@@ -26,40 +28,38 @@ export default function PurchaseDetailsDialog({ purchase, onClose }: Props) {
             <DialogHeader>
               <div className="flex items-center gap-2">
                 <Receipt className="h-5 w-5 text-indigo-600" />
-                <DialogTitle>Purchase {purchase.id}</DialogTitle>
+                <DialogTitle>{t("purch.purchaseDetailsDialog.title", { id: purchase.id })}</DialogTitle>
               </div>
-              <DialogDescription>
-                Supplier order recorded on {purchase.date}
-              </DialogDescription>
+              <DialogDescription>{t("purch.purchaseDetailsDialog.description", { date: purchase.date })}</DialogDescription>
             </DialogHeader>
 
             <div className="space-y-3 text-[13px] py-1">
               {purchase.product && (
                 <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">Product</span>
+                  <span className="text-slate-500">{t("purch.purchaseDetailsDialog.productLabel")}</span>
                   <span className="font-semibold text-slate-800">{purchase.product}</span>
                 </div>
               )}
               <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">Supplier</span>
+                <span className="text-slate-500">{t("purch.purchaseDetailsDialog.supplierLabel")}</span>
                 <span className="font-semibold text-slate-800">{purchase.supplier}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">Date</span>
+                <span className="text-slate-500">{t("purch.purchaseDetailsDialog.dateLabel")}</span>
                 <span className="text-slate-700">{purchase.date}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">Items</span>
+                <span className="text-slate-500">{t("purch.purchaseDetailsDialog.itemsLabel")}</span>
                 <span className="text-slate-700">{purchase.items}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">Total cost</span>
+                <span className="text-slate-500">{t("purch.purchaseDetailsDialog.totalCostLabel")}</span>
                 <span className="font-semibold text-slate-800">
-                  {purchase.total.toLocaleString()} MAD
+                  {t("purch.purchaseDetailsDialog.totalCostValue", { total: purchase.total.toLocaleString() })}
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">Payment status</span>
+                <span className="text-slate-500">{t("purch.purchaseDetailsDialog.paymentStatusLabel")}</span>
                 <StatusBadge status={purchase.status} />
               </div>
             </div>
@@ -70,7 +70,7 @@ export default function PurchaseDetailsDialog({ purchase, onClose }: Props) {
                 onClick={onClose}
                 className="flex-1 rounded-lg bg-indigo-600 py-2 text-[13px] font-semibold text-white shadow-card hover:bg-indigo-700 cursor-pointer"
               >
-                Done
+                {t("purch.purchaseDetailsDialog.doneBtn")}
               </button>
             </DialogFooter>
           </>

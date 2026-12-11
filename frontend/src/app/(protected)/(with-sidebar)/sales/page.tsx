@@ -20,6 +20,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import AccessDenied from "@/components/shared/AccessDenied";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { AuthContext } from "@/contexts/AuthContext";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export type EmployeeOption = {
   value: string | number;
@@ -28,13 +29,14 @@ export type EmployeeOption = {
 
 const pageSize = 5;
 
-const dateRangeOptions = [
-  { value: "all", label: "All time" },
-  { value: "today", label: "Today" },
-  { value: "thismonth", label: "This month" },
-];
-
 export default function SalesPage() {
+  const { t } = useTranslation();
+
+  const dateRangeOptions = [
+    { value: "all", label: t("sales.allTime") },
+    { value: "today", label: t("sales.today") },
+    { value: "thismonth", label: t("sales.thisMonth") },
+  ];
   const [dateRange, setDateRange] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedEmployee, setSelectedEmployee] = useState("all");
@@ -47,16 +49,16 @@ export default function SalesPage() {
   const [totalOrders, setTotalOrders] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [employeeOptions, setEmployeeOptions] = useState<EmployeeOption[]>([{ value: "all", label: "All employees" }]);
+  const [employeeOptions, setEmployeeOptions] = useState<EmployeeOption[]>([{ value: "all", label: t("caisseSales.allEmployees") }]);
   const [accessDenied, setAccessDenied] = useState(false);
   const [refundTarget, setRefundTarget] = useState<string | null>(null);
   const { authCon } = useContext(AuthContext);
   const user = authCon?.authUser;
 
   const statusTabItems = [
-    { value: "All", label: "All" },
-    { value: "Paid", label: "Paid" },
-    { value: "Refunded", label: "Refunded" },
+    { value: "All", label: t("common.all") },
+    { value: "Paid", label: t("common.paid") },
+    { value: "Refunded", label: t("sales.refunded") },
   ];
 
   const { toast } = useToast();
@@ -76,7 +78,7 @@ export default function SalesPage() {
         }
       }
     } catch {
-      toast("Could not load sales stats", "error");
+      toast(t("sales.couldNotLoadStats"), "error");
     }
   }, []);
 
@@ -120,7 +122,7 @@ export default function SalesPage() {
       setTotalOrders(0);
       setTotalPages(1);
     } catch {
-      toast("Could not load sales orders", "error");
+      toast(t("sales.couldNotLoadSales"), "error");
       setOrders([]);
       setTotalOrders(0);
       setTotalPages(1);
@@ -161,15 +163,15 @@ export default function SalesPage() {
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.message || "Failed to process refund");
+        throw new Error(errData.message || t("sales.failedRefund"));
       }
 
-      toast(`Order ${orderId} refunded successfully`, "success");
+      toast(t("sales.orderRefundedSuccess", { id: orderId }), "success");
       setActiveOrder(null);
       await fetchOrders();
       await fetchStats();
     } catch (err: any) {
-      toast(err.message || "Error issuing refund", "error");
+      toast(err.message || t("sales.errorRefund"), "error");
     }
   };
 
@@ -188,8 +190,7 @@ export default function SalesPage() {
         const res = await authFetch(`${apiBase}/employee`);
         if (res.ok) {
           const data = await res.json();
-          console.log(data);
-          const options: EmployeeOption[] = [{ value: "all", label: "All employees" }];
+          const options: EmployeeOption[] = [{ value: "all", label: t("caisseSales.allEmployees") }];
           if (Array.isArray(data)) {
             data.forEach((emp: { id: number; FullName?: string; name?: string }) => {
               const name = emp.FullName || emp.name || "Unknown";
@@ -199,7 +200,7 @@ export default function SalesPage() {
           setEmployeeOptions(options);
         }
       } catch {
-        toast("Could not load employees", "error");
+        toast(t("sales.couldNotLoadEmployees"), "error");
       }
     };
     if (user?.role === "admin") {
@@ -221,14 +222,14 @@ export default function SalesPage() {
   };
   if (accessDenied) {
     return (
-      <AccessDenied message="You don't have permission to view Sales & Orders." />
+        <AccessDenied message={t("sales.noPermission")} />
     );
   }
   return (
     <div className="space-y-[18px]">
       <PageHead
-        title="Sales & Orders"
-        subtitle="Track every transaction, payment, and refund."
+        title={t("sales.title")}
+        subtitle={t("caisseSales.subtitle")}
       >
         <div className="flex flex-wrap items-center gap-[9px]">
           <select
@@ -238,7 +239,7 @@ export default function SalesPage() {
               setCurrentPage(1);
             }}
             className="h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 shadow-card outline-none hover:border-slate-300 focus:border-indigo-600 focus:ring-[3px] focus:ring-indigo-50 transition-all"
-            aria-label="Select date range"
+            aria-label={t("misc.selectDateRange")}
           >
             {dateRangeOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -252,7 +253,7 @@ export default function SalesPage() {
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-[13px] font-semibold text-white shadow-card hover:bg-indigo-700 transition-colors cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
-            New sale
+            {t("caisseSales.newSale")}
           </Link>
         </div>
       </PageHead>
@@ -275,9 +276,9 @@ export default function SalesPage() {
             setCurrentPage(1);
           }}
           paymentMethodOptions={[
-            { value: "all", label: "All payment methods" },
-            { value: "Cash", label: "Cash" },
-            { value: "TPE", label: "TPE" },
+            { value: "all", label: t("sales.allPaymentMethods") },
+            { value: "Cash", label: t("sales.cash") },
+            { value: "TPE", label: t("caisseSales.tpe") },
           ]}
           selectedStatus={selectedStatus}
           onStatusChange={(val) => {
@@ -292,7 +293,7 @@ export default function SalesPage() {
         {loading ? (
           <div className="flex min-h-[220px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-12 shadow-card">
             <BouncingDots className="w-16 text-indigo-600" />
-            <p className="mt-4 text-xs font-medium text-slate-400">Loading sales transactions from database...</p>
+            <p className="mt-4 text-xs font-medium text-slate-400">{t("sales.loadingTransactions")}</p>
           </div>
         ) : totalOrders > 0 ? (
           <div className="rounded-[14px] border border-slate-200 bg-white shadow-card overflow-hidden">
@@ -309,9 +310,9 @@ export default function SalesPage() {
         ) : (
           <div className="rounded-[14px] border border-slate-200 bg-white p-10 text-center shadow-card space-y-2">
             <ShoppingCart className="h-8 w-8 text-slate-300 mx-auto" />
-            <h4 className="text-[14.5px] font-semibold text-slate-800">No transactions found</h4>
+            <h4 className="text-[14.5px] font-semibold text-slate-800">{t("caisseSales.noTransactionsFound")}</h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              No sales recorded for this filter criteria in your organization. Open the POS caisse terminal to create sales.
+              {t("caisseSales.noSalesRecorded")}
             </p>
           </div>
         )}
@@ -325,9 +326,9 @@ export default function SalesPage() {
 
       <ConfirmDialog
         open={!!refundTarget}
-        title="Refund order"
-        description={<>Are you sure you want to refund order <strong>{refundTarget}</strong>? This action cannot be undone.</>}
-        confirmLabel="Refund"
+        title={t("caisseSales.refundOrder")}
+        description={<>{t("caisseSales.refundConfirm", { id: refundTarget || "" })}</>}
+        confirmLabel={t("sales.refund")}
         tone="red"
         onConfirm={executeRefund}
         onCancel={() => setRefundTarget(null)}

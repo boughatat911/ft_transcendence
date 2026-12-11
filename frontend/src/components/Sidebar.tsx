@@ -19,9 +19,10 @@ import {
 import { useContext } from 'react';
 import { AuthContext } from '@/contexts/AuthContext';
 import Logo from './logo/logo';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 interface NavItem {
-  name: string;
+  nameKey: string;
   href: string;
   icon: LucideIcon;
   badge?: string;
@@ -29,7 +30,7 @@ interface NavItem {
 }
 
 interface NavSection {
-  label: string;
+  labelKey: string;
   items: NavItem[];
 }
 
@@ -40,35 +41,36 @@ interface SidebarProps {
 
 const navSections: NavSection[] = [
   {
-    label: 'OVERVIEW',
+    labelKey: 'nav.overview',
     items: [
-      { name: 'Dashboard', href: '/dashboard', icon: LayoutGrid },
-      { name: 'Accounting', href: '/accounting', icon: TrendingUp },
-      { name: 'AI Assistant', href: '/ai-assistant', icon: Sparkles, dot: true },
+      { nameKey: 'nav.dashboard', href: '/dashboard', icon: LayoutGrid },
+      { nameKey: 'nav.accounting', href: '/accounting', icon: TrendingUp },
+      { nameKey: 'nav.aiAssistant', href: '/ai-assistant', icon: Sparkles, dot: true },
     ],
   },
   {
-    label: 'OPERATIONS',
+    labelKey: 'nav.operations',
     items: [
-      { name: 'Caisse', href: '/caisse', icon: Wallet },
-      { name: 'Sales & Orders', href: '/sales', icon: ShoppingCart },
-      { name: 'Inventory', href: '/inventory', icon: Box },
-      { name: 'Purchases', href: '/purchases', icon: Truck },
-      { name: 'Expenses', href: '/expenses', icon: Receipt },
-      { name: 'Employees', href: '/employees', icon: Users },
+      { nameKey: 'nav.caisse', href: '/caisse', icon: Wallet },
+      { nameKey: 'nav.salesOrders', href: '/sales', icon: ShoppingCart },
+      { nameKey: 'nav.inventory', href: '/inventory', icon: Box },
+      { nameKey: 'nav.purchases', href: '/purchases', icon: Truck },
+      { nameKey: 'nav.expenses', href: '/expenses', icon: Receipt },
+      { nameKey: 'nav.employees', href: '/employees', icon: Users },
     ],
   },
   {
-    label: 'WORKSPACE',
+    labelKey: 'nav.workspace',
     items: [
-      { name: 'Settings', href: '/settings', icon: Settings },
-      { name: 'Help & Support', href: '/help', icon: HelpCircle },
+      { nameKey: 'nav.settings', href: '/settings', icon: Settings },
+      { nameKey: 'nav.helpSupport', href: '/help', icon: HelpCircle },
     ],
   },
 ];
 
 export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const pathname = usePathname();
+  const { t } = useTranslation();
 
   const { authUser, isAuthLoaded } = useContext(AuthContext)
 
@@ -79,8 +81,8 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
           <Logo collapsed={collapsed} theme='light' />
           <nav className="sidebar-nav">
             {navSections.map((section) => (
-              <div key={section.label} className="sidebar-section">
-                <div className="sidebar-section-label">{section.label}</div>
+              <div key={section.labelKey} className="sidebar-section">
+                <div className="sidebar-section-label">{t(section.labelKey)}</div>
                 {section.items.map((item) => {
                   const isActive =
                     pathname === item.href || pathname.startsWith(item.href + '/');
@@ -94,7 +96,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                       <span className="sidebar-nav-item-icon">
                         <Icon />
                       </span>
-                      <span className="sidebar-nav-item-text">{item.name}</span>
+                      <span className="sidebar-nav-item-text">{t(item.nameKey)}</span>
                       {item.badge && (
                         <span className="sidebar-nav-item-badge"></span>
                       )}
@@ -110,8 +112,8 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
             <div className="sidebar-user">
               <div className="sidebar-user-avatar">...</div>
               <div className="sidebar-user-info">
-                <div className="sidebar-user-name">Loading...</div>
-                <div className="sidebar-user-role">Loading...</div>
+                <div className="sidebar-user-name">{t("common.loading")}</div>
+                <div className="sidebar-user-role">{t("common.loading")}</div>
               </div>
             </div>
           </div>
@@ -132,8 +134,8 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
         <Logo collapsed={collapsed} theme='light' />
         <nav className="sidebar-nav">
           {navSections.map((section) => (
-            <div key={section.label} className="sidebar-section">
-              <div className="sidebar-section-label">{section.label}</div>
+            <div key={section.labelKey} className="sidebar-section">
+              <div className="sidebar-section-label">{t(section.labelKey)}</div>
               {section.items.map((item) => {
                 const isActive =
                   pathname === item.href || pathname.startsWith(item.href + '/');
@@ -147,7 +149,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                     <span className="sidebar-nav-item-icon">
                       <Icon />
                     </span>
-                    <span className="sidebar-nav-item-text">{item.name}</span>
+                    <span className="sidebar-nav-item-text">{t(item.nameKey)}</span>
                     {item.badge && (
                       <span className="sidebar-nav-item-badge"></span>
                     )}
@@ -160,17 +162,6 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
             </div>
           ))}
         </nav>
-
-        {/* User Footer */}
-        {/* <div className="sidebar-footer">
-          <Link className='sidebar-user' href="/profile" >
-            <div className="sidebar-user-avatar">{useName}</div>
-            <div className="sidebar-user-info">
-              <div className="sidebar-user-name">{authUser.FullName.toUpperCase()}</div>
-              <div className="sidebar-user-role">{authUser.role}</div>
-            </div>
-          </Link>
-        </div> */}
       </aside>
       <div
         className={`sidebar-overlay${collapsed ? ' visible' : ''}`}

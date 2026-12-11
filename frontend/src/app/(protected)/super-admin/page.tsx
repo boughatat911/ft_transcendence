@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Building2, Users, TrendingUp, ArrowUpRight, RefreshCw, Ticket, MessageSquare } from 'lucide-react';
 import { SuperAdminStats } from '@/types/superuser';
 import { OverviewStats } from '@/types/superuser';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 const statCards = [
     {
@@ -38,6 +39,7 @@ export default function SuperAdminOverviewPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [refresh, setRefresh] = useState(false);
+    const { t } = useTranslation();
 
     useEffect(() => {
         const fetchOverview = async () => {
@@ -51,13 +53,13 @@ export default function SuperAdminOverviewPage() {
                 });
 
                 if (!response.ok) {
-                    throw new Error('Failed to load platform statistics.');
+                    throw new Error(t('super.failedLoadStats'));
                 }
 
                 const data: SuperAdminStats = await response.json();
                 setStats(data);
             } catch (err) {
-                setError(err instanceof Error ? err.message : 'Something went wrong.');
+                setError(err instanceof Error ? err.message : t('super.somethingWentWrong'));
             } finally {
                 setLoading(false);
             }
@@ -73,9 +75,9 @@ export default function SuperAdminOverviewPage() {
             {/* Page heading */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-[var(--foreground)]">Platform Overview</h1>
+                    <h1 className="text-2xl font-bold text-[var(--foreground)]">{t('super.platformOverview')}</h1>
                     <p className="text-sm text-[var(--muted-foreground)] mt-1">
-                        Monitor your SellerFlow platform at a glance.
+                        {t('super.platformSubtitle')}
                     </p>
                 </div>
 
@@ -143,9 +145,9 @@ export default function SuperAdminOverviewPage() {
                         <TrendingUp size={21} />
                     </div>
                     <div>
-                        <p className="text-sm text-[var(--muted-foreground)]">Total Platform Revenue</p>
+                        <p className="text-sm text-[var(--muted-foreground)]">{t('super.totalPlatformRevenue')}</p>
                         <h2 className="text-2xl font-bold text-[var(--foreground)] mt-1">
-                            {loading ? 'Loading...' : `${formatNumber(stats?.totalRevenue ?? 0)} MAD`}
+                            {loading ? t('common.loading') : `${formatNumber(stats?.totalRevenue ?? 0)} MAD`}
                         </h2>
                     </div>
                 </div>
@@ -153,7 +155,7 @@ export default function SuperAdminOverviewPage() {
 
             {/* Quick actions */}
             <div>
-                <h2 className="text-lg font-bold text-[var(--foreground)] mb-4">Quick Access</h2>
+                <h2 className="text-lg font-bold text-[var(--foreground)] mb-4">{t('super.quickAccess')}</h2>
 
                 <Link
                     href="/super-admin/organizations"
@@ -164,9 +166,9 @@ export default function SuperAdminOverviewPage() {
                             <Building2 size={21} />
                         </div>
                         <div>
-                            <h3 className="font-semibold text-[var(--foreground)]">Manage Organizations</h3>
+                            <h3 className="font-semibold text-[var(--foreground)]">{t('super.manageOrganizations')}</h3>
                             <p className="text-sm text-[var(--muted-foreground)] mt-1">
-                                View and manage all registered organizations.
+                                {t('super.manageOrganizationsDesc')}
                             </p>
                         </div>
                     </div>

@@ -17,14 +17,15 @@ import { AuthContext } from "@/contexts/AuthContext";
 
 import { Ticket } from "lucide-react";
 import { useContext } from "react";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 const navigation = [
-    { name: "Overview", href: "/super-admin", icon: LayoutDashboard },
-    { name: "Organizations", href: "/super-admin/organizations", icon: Building2 },
-    { name: "Users", href: "/super-admin/users", icon: Users },
-    { name: "Messages", href: "/super-admin/messages", icon: MessageSquare },
-    { name: "Tickets", href: "/super-admin/tickets", icon: Ticket },
-    { name: "Page Status", href: "/super-admin/status", icon: BarChart3 },
+    { key: "super.overview", href: "/super-admin", icon: LayoutDashboard },
+    { key: "super.organizations", href: "/super-admin/organizations", icon: Building2 },
+    { key: "super.users", href: "/super-admin/users", icon: Users },
+    { key: "super.messages", href: "/super-admin/messages", icon: MessageSquare },
+    { key: "super.tickets", href: "/super-admin/tickets", icon: Ticket },
+    { key: "super.pageStatus", href: "/super-admin/status", icon: BarChart3 },
 ];
 
 type SuperAdminSidebarProps = {
@@ -39,6 +40,7 @@ export default function SuperAdminSidebar({
     const pathname = usePathname();
     const router = useRouter();
     const { logout } = useContext(AuthContext);
+    const { t } = useTranslation();
 
     const handleLogout = async () => {
         try {
@@ -56,7 +58,7 @@ export default function SuperAdminSidebar({
             {mobileOpen && (
                 <button
                     type="button"
-                    aria-label="Close sidebar"
+                    aria-label={t("super.closeSidebar")}
                     onClick={onClose}
                     className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] lg:hidden"
                 />
@@ -84,7 +86,7 @@ export default function SuperAdminSidebar({
                         type="button"
                         onClick={onClose}
                         className="lg:hidden p-2 rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--sidebar-accent)] transition"
-                        aria-label="Close sidebar"
+                        aria-label={t("super.closeSidebar")}
                     >
                         <X size={20} />
                     </button>
@@ -93,7 +95,7 @@ export default function SuperAdminSidebar({
                 {/* Section title */}
                 <div className="px-5 pt-8 pb-3">
                     <p className="text-[10px] font-bold tracking-[0.15em] text-[var(--muted-foreground)] uppercase">
-                        Platform
+                        {t("super.platform")}
                     </p>
                 </div>
 
@@ -118,7 +120,7 @@ export default function SuperAdminSidebar({
                                     }`}
                             >
                                 <Icon size={19} className="shrink-0" />
-                                <span>{item.name}</span>
+                                <span>{t(item.key)}</span>
 
                                 {active && (
                                     <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[var(--sidebar-primary)]" />
@@ -140,10 +142,10 @@ export default function SuperAdminSidebar({
 
                         <div className="min-w-0">
                             <p className="text-sm font-semibold">
-                                Super Admin
+                                {t("super.superAdmin")}
                             </p>
                             <p className="text-xs text-[var(--muted-foreground)]">
-                                Platform Owner
+                                {t("super.platformOwner")}
                             </p>
                         </div>
                     </div>
@@ -153,7 +155,7 @@ export default function SuperAdminSidebar({
                         className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-[var(--muted-foreground)] hover:text-[var(--destructive)] hover:bg-[var(--destructive)]/10 transition-colors"
                     >
                         <LogOut size={19} className="shrink-0" />
-                        Sign out
+                        {t("super.signOut")}
                     </button>
                 </div>
             </aside>

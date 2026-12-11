@@ -13,11 +13,12 @@ import StockPanel from './StockPanel';
 import DeleteProductDialog from './DeleteProductDialog';
 import ReferenceManager from './ReferenceManager';
 import type { Category, Filters, Product, ProductPage, InventoryStats } from './types';
-import { buttonClass, errorMessage, inputClass, Notice, panelClass, primaryClass, statusNames } from './ui';
+import { buttonClass, errorMessage, inputClass, Notice, panelClass, primaryClass, statusKeys } from './ui';
 import BulkEditProductsDialog from './BulkEditProductsDialog';
 import AccessDenied from '@/components/shared/AccessDenied';
 import { ApiError } from '@/lib/api/client';
 import { useToast } from '@/components/ui/ToastProvider';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 const initialFilters: Filters = {
     search: '',
@@ -43,6 +44,7 @@ export default function InventoryClient() {
     const [error, setError] = useState('');
     const [action, setAction] = useState<Action>(null);
     const { toast } = useToast();
+    const { t } = useTranslation();
     const [showImport, setShowImport] = useState(false);
     const [exporting, setExporting] = useState<'csv' | 'json' | null>(null);
     const [exportError, setExportError] = useState('');
@@ -53,14 +55,14 @@ export default function InventoryClient() {
     async function handleExport(format: 'csv' | 'json') {
         if (exporting) return;
 
-        setExporting(format);
-        setExportError('');
+            setExporting(format);
+            setExportError('');
 
-        try {
-            await exportInventoryProducts(format);
-            toast(`Exported as ${format.toUpperCase()}`, 'success');
-        } catch (error) {
-            setExportError(errorMessage(error));
+            try {
+                await exportInventoryProducts(format);
+                toast(t("common.exported", { format: format.toUpperCase() }), 'success');
+            } catch (error) {
+                setExportError(errorMessage(error, t('inv.unableToComplete')));
         } finally {
             setExporting(null);
         }
@@ -92,7 +94,7 @@ export default function InventoryClient() {
                     if (error instanceof ApiError && error.status === 403) {
                         setAccessDenied(true);
                     } else {
-                        setError(errorMessage(error));
+                        setError(errorMessage(error, t('inv.unableToComplete')));
                     }
                 }
             } finally {
@@ -135,13 +137,12 @@ export default function InventoryClient() {
         );
     }
     if (!loading && accessDenied) {
-        return <AccessDenied message="You don't have permission to view Inventory." />;
+        return <AccessDenied message={t("common.noPermissionInventory")} />;
     }
     return (
         <div className="space-y-5">
             <PageHead
-                title="Inventory"
-                // subtitle="Keep products organized and stock counts up to date."
+                title={t("nav.inventory")}
             >
                 {(['csv', 'json'] as const).map((format) => (
                     <button
@@ -151,7 +152,7 @@ export default function InventoryClient() {
                         onClick={() => void handleExport(format)}
                         className={buttonClass}
                     >
-                        {exporting === format ? 'Exporting...' : `Export ${format.toUpperCase()}`}
+                        {exporting === format ? t('common.exporting') : `${t('common.export')} ${format.toUpperCase()}`}
                     </button>
                 ))}
                 <button
@@ -160,7 +161,7 @@ export default function InventoryClient() {
                     disabled={loading || !data || Boolean(error)}
                     onClick={() => setShowImport(true)}
                 >
-                    Import products
+                    {t('common.importProducts')}
                 </button>
                 <button
                     type="button"
@@ -169,7 +170,7 @@ export default function InventoryClient() {
                     className={buttonClass}
                 >
                     <RefreshCw aria-hidden="true" size={16} />
-                    Refresh
+                    {t('common.refresh')}
                 </button>
                 <button
                     type="button"
@@ -178,14 +179,14 @@ export default function InventoryClient() {
                     className={primaryClass}
                 >
                     <Plus aria-hidden="true" size={17} />
-                    Add product
+                    {t('common.addProduct')}
                 </button>
             </PageHead>
             <p className="text-xs text-slate-500"></p>
 
             {exporting && (
                 <p role="status" className="text-sm text-slate-500">
-                    Preparing your export…
+                    {t('common.preparing')}
                 </p>
             )}
 
@@ -195,43 +196,44 @@ export default function InventoryClient() {
                 </div>
             )}
             <section
-                aria-label="Inventory overview"
+                aria-label={t('common.inventoryOverview')}
                 aria-busy={loading}
                 className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
             >
                 {[
                     {
-                        label: 'Total Products',
+                        label: t('common.totalProducts'),
                         value: data?.stats.total_products,
                         detail: data
-                            ? `Across ${data.stats.category_count} ${
-                                  data.stats.category_count === 1 ? 'category' : 'categories'
-                              }`
-                            : 'Across product categories',
+                            ? t('common.acrossCategories', {
+                                  count: String(data.stats.category_count),
+                                  label: data.stats.category_count === 1 ? t('common.category') : t('inventory.categories')
+                              })
+                            : t('common.acrossProductCategories'),
                         icon: Hexagon,
                         tone: 'indigo' as const,
                         unit: ''
                     },
                     {
-                        label: 'Total Stock Value',
+                        label: t('common.totalStockValue'),
                         value: data?.stats.total_stock_value,
-                        detail: 'At purchase price',
+                        detail: t('common.atPurchasePrice'),
                         icon: DollarSign,
                         tone: 'emerald' as const,
                         unit: 'MAD'
                     },
                     {
-                        label: 'Low Stock',
+                        label: t('common.lowStock'),
                         value: data?.stats.low_stock_products,
-                        detail: 'At or below minimum level',
+                        detail: t('common.atOrBelowMinimum'),
                         icon: AlertTriangle,
                         tone: 'amber' as const,
                         unit: ''
                     },
                     {
-                        label: 'Out of Stock',
+                        label: t('common.outOfStock'),
                         value: data?.stats.out_of_stock_products,
-                        detail: 'Unavailable to sell',
+                        detail: t('common.unavailableToSell'),
                         icon: CircleX,
                         tone: 'red' as const,
                         unit: ''
@@ -261,13 +263,13 @@ export default function InventoryClient() {
                         disabled={loading}
                         onClick={() => setReload((value) => value + 1)}
                     >
-                        Retry inventory
+                        {t('common.retryInventory')}
                     </button>
                 </Notice>
             )}
             {data && !error && (
                 <fieldset disabled={loading} className="min-w-0 space-y-5">
-                    <legend className="sr-only">Inventory controls</legend>
+                    <legend className="sr-only">{t('common.inventoryControls')}</legend>
                     <ReferenceManager
                         categories={data.categories}
                         onSaved={changed}
@@ -276,13 +278,13 @@ export default function InventoryClient() {
                                 current.category_id === String(category.id) ? { ...current, category_id: '' } : current
                             );
                             setPage(1);
-                            changed('Category removed. Its products are now uncategorized.');
+                            changed(t('common.categoryRemoved'));
                         }}
                     />
                     <section className={panelClass} aria-labelledby="catalog-title" aria-busy={loading}>
                         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                             <h2 id="catalog-title" className="font-semibold">
-                                Product catalog
+                                {t('common.productCatalog')}
                             </h2>
                             {hasFilters && (
                                 <button
@@ -290,7 +292,7 @@ export default function InventoryClient() {
                                     className="min-h-11 text-sm font-medium text-indigo-600"
                                     onClick={clearFilters}
                                 >
-                                    Clear filters
+                                    {t('common.clearFilters')}
                                 </button>
                             )}
                         </div>
@@ -300,25 +302,25 @@ export default function InventoryClient() {
                                 <input
                                     type="search"
                                     maxLength={100}
-                                    aria-label="Search products"
-                                    placeholder="Search product name"
+                                    aria-label={t('common.search')}
+                                    placeholder={t('common.searchProductName')}
                                     value={search}
                                     onChange={(event) => setSearch(event.target.value)}
                                     className={`${inputClass} !mt-0 !pl-10`}
                                 />
                             </div>
-                            <button className={buttonClass}>Search</button>
+                            <button className={buttonClass}>{t('common.search')}</button>
                         </form>
                         <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                             <label htmlFor="category-filter" className="text-xs font-medium text-slate-500">
-                                Category
+                                {t('common.category')}
                                 <select
                                     id="category-filter"
                                     value={filters.category_id}
                                     onChange={(event) => changeFilter('category_id', event.target.value)}
                                     className={inputClass}
                                 >
-                                    <option value="">All categories</option>
+                                    <option value="">{t('common.allCategories')}</option>
                                     {data.categories.map((item) => (
                                         <option key={item.id} value={item.id}>
                                             {item.name}
@@ -327,7 +329,7 @@ export default function InventoryClient() {
                                 </select>
                             </label>
                             <label htmlFor="stock-filter" className="text-xs font-medium text-slate-500">
-                                Stock status
+                                {t('common.stockStatus')}
                                 <select
                                     id="stock-filter"
                                     value={filters.status}
@@ -336,45 +338,45 @@ export default function InventoryClient() {
                                     }
                                     className={inputClass}
                                 >
-                                    <option value="">All stock</option>
-                                    {Object.entries(statusNames).map(([value, label]) => (
+                                    <option value="">{t('common.allStock')}</option>
+                                    {Object.entries(statusKeys).map(([value, labelKey]) => (
                                         <option key={value} value={value}>
-                                            {label}
+                                            {t(labelKey)}
                                         </option>
                                     ))}
                                 </select>
                             </label>
                             <label htmlFor="sort-filter" className="text-xs font-medium text-slate-500">
-                                Sort by
+                                {t('common.sortBy')}
                                 <select
                                     id="sort-filter"
                                     value={filters.sort}
                                     onChange={(event) => changeFilter('sort', event.target.value as Filters['sort'])}
                                     className={inputClass}
                                 >
-                                    <option value="updated_at">Last updated</option>
-                                    <option value="name">Name</option>
-                                    <option value="stock_quantity">Stock quantity</option>
-                                    <option value="selling_price">Selling price</option>
-                                    <option value="purchase_price">Purchase price</option>
+                                    <option value="updated_at">{t('common.lastUpdated')}</option>
+                                    <option value="name">{t('common.name')}</option>
+                                    <option value="stock_quantity">{t('common.stockQuantity')}</option>
+                                    <option value="selling_price">{t('common.sellingPrice')}</option>
+                                    <option value="purchase_price">{t('common.purchasePrice')}</option>
                                 </select>
                             </label>
                             <label htmlFor="order-filter" className="text-xs font-medium text-slate-500">
-                                Order
+                                {t('common.order')}
                                 <select
                                     id="order-filter"
                                     value={filters.order}
                                     onChange={(event) => changeFilter('order', event.target.value as Filters['order'])}
                                     className={inputClass}
                                 >
-                                    <option value="desc">Descending</option>
-                                    <option value="asc">Ascending</option>
+                                    <option value="desc">{t('common.descending')}</option>
+                                    <option value="asc">{t('common.ascending')}</option>
                                 </select>
                             </label>
                         </div>
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                             <p role="status" className="text-sm text-slate-500">
-                                {selectedIds.length} products selected
+                                {t('common.productsSelected', { count: String(selectedIds.length) })}
                             </p>
 
                             <button
@@ -383,14 +385,14 @@ export default function InventoryClient() {
                                 disabled={loading || selectedIds.length === 0}
                                 onClick={() => setShowBulkEdit(true)}
                             >
-                                Bulk edit
+                                {t('common.bulkEdit')}
                             </button>
                         </div>
 
                         {loading ? (
                             <div className="flex min-h-[200px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-12 shadow-card">
                                 <BouncingDots className="w-16 text-indigo-600" />
-                                <p className="mt-4 text-xs font-medium text-slate-400">Loading products…</p>
+                                <p className="mt-4 text-xs font-medium text-slate-400">{t('common.loadingProducts')}</p>
                             </div>
                         ) : (
                             <ProductList
@@ -403,11 +405,15 @@ export default function InventoryClient() {
                             />
                         )}
                         <nav
-                            aria-label="Product pages"
+                            aria-label={t('inv.productPages')}
                             className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4"
                         >
                             <p className="text-xs text-slate-500">
-                                {data.page.meta.total} products · Page {Math.min(page, pages)} of {pages}
+                                {t('common.pageOf', {
+                                    total: String(data.page.meta.total),
+                                    current: String(Math.min(page, pages)),
+                                    pages: String(pages),
+                                })}
                             </p>
                             <div className="flex gap-2">
                                 <button
@@ -416,7 +422,7 @@ export default function InventoryClient() {
                                     onClick={() => setPage((value) => value - 1)}
                                     className={buttonClass}
                                 >
-                                    Previous
+                                    {t('common.previous')}
                                 </button>
                                 <button
                                     type="button"
@@ -424,7 +430,7 @@ export default function InventoryClient() {
                                     onClick={() => setPage((value) => value + 1)}
                                     className={buttonClass}
                                 >
-                                    Next
+                                    {t('common.next')}
                                 </button>
                             </div>
                         </nav>
@@ -434,7 +440,7 @@ export default function InventoryClient() {
             {!data && loading && (
                 <div className={`${panelClass} py-12 text-center text-slate-500`} role="status">
                     <BouncingDots className="w-16 text-indigo-600" />
-                    <p className="mt-4 text-xs font-medium text-slate-400">Loading inventory…</p>
+                    <p className="mt-4 text-xs font-medium text-slate-400">{t('common.loadingInventory')}</p>
                 </div>
             )}
             {showBulkEdit && data && selectedIds.length > 0 && (

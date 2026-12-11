@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "@/i18n/TranslationContext";
 import type { ChangeEvent } from "react";
 import type { SelectOption } from "@/types/accounting";
 
@@ -10,13 +11,14 @@ type PeriodSelectProps = {
 };
 
 export default function PeriodSelect({ options, value, onChange }: PeriodSelectProps) {
+  const { t } = useTranslation();
   function handleChange(e: ChangeEvent<HTMLSelectElement>) {
     onChange(e.target.value);
   }
 
   return (
     <label className="flex items-center gap-2 text-[13px] text-slate-600">
-      Period
+      {t("acct.period")}
       <select
         value={value}
         onChange={handleChange}

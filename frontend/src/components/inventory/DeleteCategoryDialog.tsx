@@ -6,6 +6,7 @@ import { deleteCategory } from "@/lib/api/inventory";
 import type { Category } from "./types";
 import { errorMessage, Notice } from "./ui";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export default function DeleteCategoryDialog({
   category,
@@ -16,6 +17,7 @@ export default function DeleteCategoryDialog({
   onDeleted: () => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const submitting = useRef(false);
@@ -30,7 +32,7 @@ export default function DeleteCategoryDialog({
       onDeleted();
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) onDeleted();
-      else setError(errorMessage(error));
+      else setError(errorMessage(error, t('inv.unableToComplete')));
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -41,20 +43,19 @@ export default function DeleteCategoryDialog({
     <>
       <ConfirmDialog
         open
-        title="Remove category"
+        title={t('inv.removeCategoryTitle')}
         description={
           <div className="space-y-2">
             <p className="break-words text-slate-900">
-              Remove <strong>{category.name}</strong>?
+              {t('inv.removeCategoryConfirm', { name: category.name })}
             </p>
             <p className="text-slate-500">
-              Products in this category will become uncategorized. Their stock,
-              prices, and history will be kept.
+              {t('inv.removeCategoryDescription')}
             </p>
             {error && <Notice error>{error}</Notice>}
           </div>
         }
-        confirmLabel="Remove"
+        confirmLabel={t('common.remove')}
         tone="red"
         busy={busy}
         onConfirm={remove}

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Expense } from "@/types/expense";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type EditExpenseButtonProps = {
   expense: Expense;
@@ -8,6 +9,8 @@ type EditExpenseButtonProps = {
 };
 
 export default function EditExpenseButton({ expense, onEdit }: EditExpenseButtonProps) {
+  const { t } = useTranslation();
+
   function handleClick() {
     onEdit(expense);
   }
@@ -18,7 +21,7 @@ export default function EditExpenseButton({ expense, onEdit }: EditExpenseButton
       onClick={handleClick}
       className="text-[12px] font-medium text-slate-600 hover:underline"
     >
-      Edit
+      {t("common.edit")}
     </button>
   );
 }

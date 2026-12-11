@@ -9,6 +9,7 @@ import { useContext, useEffect, useMemo, useState } from "react"
 import { number } from "zod";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 
 // const { user } = useContext(AuthContext);
@@ -17,6 +18,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 type Filter = "All" | "Active" | "Suspended";
 
 export default function EmployeeTable() {
+  const { t } = useTranslation();
 
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,8 +37,6 @@ export default function EmployeeTable() {
           credentials: "include"
         });
 
-        // console.log("Employee response status:", response.status);
-
         if (!response.ok) {
           throw new Error("failed to fetch employee");
         }
@@ -46,7 +46,7 @@ export default function EmployeeTable() {
 
       } catch (err) {
         setError(err instanceof Error ? err.message : "Something went wrong");
-        toast("Could not load employees", "error");
+        toast(t("empExp.couldNotLoadEmployees"), "error");
       } finally {
         setLoading(false);
       }
@@ -61,7 +61,7 @@ export default function EmployeeTable() {
   }, []);
 
   if (loading) {
-    return <p>Loading employees...</p>
+    return <p>{t("empExp.loadingEmployees")}</p>
   }
 
   if (error) {
@@ -87,10 +87,10 @@ export default function EmployeeTable() {
       setEmployees((prevEmployees) =>
         prevEmployees.filter((employee) => employee.id !== employeeId)
       );
-      toast("Employee removed", "success");
+      toast(t("empExp.employeeRemoved"), "success");
 
     } catch (err) {
-      toast(err instanceof Error ? err.message : "Could not remove employee", "error");
+      toast(err instanceof Error ? err.message : t("empExp.couldNotRemoveEmployee"), "error");
     } finally {
       setDeletingId(null);
     }
@@ -101,11 +101,11 @@ export default function EmployeeTable() {
     <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-5">
         <h2 className="text-sm font-semibold text-slate-900">
-          Team
+          {t("empExp.team")}
         </h2>
 
         <p className="mt-1 text-xs text-slate-500">
-          {employees.length} members
+          {t("empExp.membersCount", { count: employees.length })}
         </p>
       </div>
 
@@ -113,11 +113,11 @@ export default function EmployeeTable() {
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-slate-500">
             <tr>
-              <th className="px-5 py-3">Employee</th>
-              <th className="px-5 py-3">Role</th>
-              <th className="px-5 py-3">Email</th>
-              <th className="px-5 py-3">status</th>
-              <th className="px-5 py-3 text-right">actions</th>
+              <th className="px-5 py-3">{t("empExp.tableEmployee")}</th>
+              <th className="px-5 py-3">{t("empExp.tableRole")}</th>
+              <th className="px-5 py-3">{t("empExp.tableEmail")}</th>
+              <th className="px-5 py-3">{t("empExp.tableStatus")}</th>
+              <th className="px-5 py-3 text-right">{t("empExp.tableActions")}</th>
             </tr>
           </thead>
 
@@ -135,7 +135,7 @@ export default function EmployeeTable() {
                       {employee.profile_picture ? (
                         <img
                           src={employee.profile_picture}
-                          alt="Profile picture"
+                          alt={t("misc.profilePicture")}
                           className="size-full object-cover"
                         />
                       ) : (
@@ -159,7 +159,7 @@ export default function EmployeeTable() {
                   <span
                     className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600"
                   >
-                    {employee.role}
+                    {(() => { switch ((employee.role ?? "").toLowerCase()) { case "admin": return t("employees.admin"); case "manager": return t("super.managerRole"); case "cachier": case "cashier": return t("employees.cashier"); case "accountant": return t("employees.accountant"); case "super_admin": return t("super.superAdmin"); default: return employee.role; } })()}
                   </span>
                 </td>
 
@@ -184,7 +184,7 @@ export default function EmployeeTable() {
                         : "bg-slate-400"
                         }`}
                     />
-                    {employee.isOnline ? "Online" : "Offline"}
+                    {employee.isOnline ? t("employees.currentlyActive") : t("employees.currentlyOffline")}
                   </span>
                 </td>
 
@@ -192,8 +192,8 @@ export default function EmployeeTable() {
                   {employee.role !== "admin" && (
                     <button
                       type="button"
-                      title="Remove employee"
-                      aria-label={`Remove ${employee.FullName}`}
+                      title={t("misc.removeEmployee")}
+                      aria-label={t("misc.removeEmployeeNamed", { name: employee.FullName })}
                       disabled={deletingId !== null}
                       onClick={() => setRemoveTarget(employee)}
                       className="inline-flex items-center gap-2
@@ -207,7 +207,7 @@ export default function EmployeeTable() {
                       <Trash2 size={16} />
 
                       {deletingId === employee.id
-                        ? "Removing ..." : "Remove"}
+                        ? t("common.deleting") : t("common.remove")}
                     </button>
                   )}
                 </td>
@@ -219,16 +219,16 @@ export default function EmployeeTable() {
 
         {employees.length === 0 && (
           <p className="p-8 text-center text-slate-500">
-            No employee found.
+            {t("empExp.noEmployeeFound")}
           </p>
         )}
       </div>
 
       <ConfirmDialog
         open={!!removeTarget}
-        title="Remove employee"
-        description={<>Are you sure you want to remove <strong>{removeTarget?.FullName}</strong>? This action cannot be undone.</>}
-        confirmLabel="Remove"
+        title={t("empExp.removeEmployeeTitle")}
+        description={<>{t("empExp.removeEmployeeDesc", { name: removeTarget?.FullName || "" })}</>}
+        confirmLabel={t("empExp.removeConfirm")}
         tone="red"
         onConfirm={() => {
           if (removeTarget) {

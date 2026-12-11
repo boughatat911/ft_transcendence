@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslation } from "@/i18n/TranslationContext";
+
 type PurchasesVsSalesChartProps = {
   months?: string[];
   sales?: number[];
@@ -11,6 +15,7 @@ export default function PurchasesVsSalesChart({
   purchases = [38, 44, 41, 52, 49, 61],
   className,
 }: PurchasesVsSalesChartProps) {
+  const { t } = useTranslation();
   const allValues = [...sales, ...purchases];
   const maxValue = Math.max(...allValues, 1);
   const normalizedSales = sales.map(v => (v / maxValue) * 100);
@@ -20,17 +25,17 @@ export default function PurchasesVsSalesChart({
     <div className={className}>
       <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
         <div>
-          <h3 className="text-[14.5px] font-semibold text-slate-900">Purchases vs Sales</h3>
-          <p className="mt-0.5 text-xs text-slate-500">Last 6 months, MAD</p>
+          <h3 className="text-[14.5px] font-semibold text-slate-900">{t("purch.purchasesVsSalesChart.title")}</h3>
+          <p className="mt-0.5 text-xs text-slate-500">{t("purch.purchasesVsSalesChart.subtitle")}</p>
         </div>
         <div className="flex gap-14 text-[11px] font-medium text-slate-500">
           <span className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-[3px] bg-indigo-600" />
-            Sales
+            {t("purch.purchasesVsSalesChart.legendSales")}
           </span>
           <span className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-[3px] bg-indigo-100" />
-            Purchases
+            {t("purch.purchasesVsSalesChart.legendPurchases")}
           </span>
         </div>
       </div>

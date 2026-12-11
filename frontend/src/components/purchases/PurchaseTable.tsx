@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Receipt, CreditCardCheck } from "lucide-reac
 import FilterTabs from "@/components/sales/FilterTabs";
 import StatusBadge from "@/components/sales/StatusBadge";
 import type { Purchase } from "./types";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type Props = {
   purchases: Purchase[];
@@ -54,25 +55,30 @@ export default function PurchaseTable({
   onUpdateStatus,
   onViewDetails,
 }: Props) {
-  const tabs = ["all", "paid", "pending"];
+  const { t } = useTranslation();
+  const tabs = [
+    { value: "all", label: t("common.all") },
+    { value: "paid", label: t("common.paid") },
+    { value: "pending", label: t("common.pending") },
+  ];
   const startIndex = totalPurchases > 0 ? (currentPage - 1) * pageSize + 1 : 0;
   const endIndex = Math.min(currentPage * pageSize, totalPurchases);
 
   return (
     <div className="rounded-[14px] border border-slate-200 bg-white shadow-card">
-      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-        <div>
-          <h3 className="text-[14.5px] font-semibold text-slate-900">Purchase History</h3>
-          <p className="mt-0.5 text-xs text-slate-500">All supplier orders</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <div className="min-w-0">
+          <h3 className="text-[14.5px] font-semibold text-slate-900">{t("purch.purchaseTable.heading")}</h3>
+          <p className="mt-0.5 text-xs text-slate-500">{t("purch.purchaseTable.subheading")}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 max-w-full">
           <select
             value={supplier}
             onChange={(e) => onSupplierChange(e.target.value)}
-            className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-[13px]"
+            className="h-9 min-w-0 max-w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px]"
           >
             {suppliers.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>{s === "All suppliers" ? t("purchases.allSuppliers") : s}</option>
             ))}
           </select>
           <FilterTabs
@@ -86,12 +92,12 @@ export default function PurchaseTable({
         <table className="w-full text-[13px]">
           <thead className="bg-slate-50">
             <tr>
-              <th className="px-4 py-3 text-left font-semibold text-slate-600">Purchase ID</th>
-              <th className="px-4 py-3 text-left font-semibold text-slate-600">Supplier</th>
-              <th className="px-4 py-3 text-left font-semibold text-slate-600">Date</th>
-              <th className="px-4 py-3 text-right font-semibold text-slate-600">Items</th>
-              <th className="px-4 py-3 text-right font-semibold text-slate-600">Total cost</th>
-              <th className="px-4 py-3 text-left font-semibold text-slate-600">Payment status</th>
+              <th className="px-4 py-3 text-left font-semibold text-slate-600">{t("purch.purchaseTable.headers.purchaseId")}</th>
+              <th className="px-4 py-3 text-left font-semibold text-slate-600">{t("purch.purchaseTable.headers.supplier")}</th>
+              <th className="px-4 py-3 text-left font-semibold text-slate-600">{t("purch.purchaseTable.headers.date")}</th>
+              <th className="px-4 py-3 text-right font-semibold text-slate-600">{t("purch.purchaseTable.headers.items")}</th>
+              <th className="px-4 py-3 text-right font-semibold text-slate-600">{t("purch.purchaseTable.headers.totalCost")}</th>
+              <th className="px-4 py-3 text-left font-semibold text-slate-600">{t("purch.purchaseTable.headers.paymentStatus")}</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
@@ -131,7 +137,7 @@ export default function PurchaseTable({
                       type="button"
                       onClick={() => onViewDetails(p)}
                       className="cursor-pointer rounded-md border border-slate-200 px-2 py-1 text-[11.5px] text-slate-600 hover:text-slate-800"
-                      title="View details"
+                      title={t("purch.purchaseTable.viewDetails")}
                     >
                       <Receipt className="h-3 w-3" />
                     </button>
@@ -144,8 +150,8 @@ export default function PurchaseTable({
                 <td colSpan={7} className="px-4 py-12 text-center">
                   <div className="flex flex-col items-center gap-2">
                     <Receipt className="h-8 w-8 text-slate-300" />
-                    <p className="text-sm font-semibold text-slate-700"> No purchases found </p>
-                    <p className="text-xs text-slate-500"> Try changing your filters to see more results. </p>
+                    <p className="text-sm font-semibold text-slate-700">{t("purch.purchaseTable.emptyState")}</p>
+                    <p className="text-xs text-slate-500">{t("purch.purchaseTable.emptyStateHint")}</p>
                   </div>
                 </td>
               </tr>
@@ -158,10 +164,10 @@ export default function PurchaseTable({
         <span>
           {purchases.length > 0 ? (
             <>
-            Showing {startIndex.toLocaleString()}–{endIndex.toLocaleString()} of {totalPurchases.toLocaleString()} purchase orders
+            {t("purch.purchaseTable.pagerShowing", { start: startIndex.toLocaleString(), end: endIndex.toLocaleString(), total: totalPurchases.toLocaleString() })}
             </>
           ) : (
-            "Showing 0 purchase orders"
+            t("purch.purchaseTable.pagerZero")
           )}
         </span>
 
@@ -171,7 +177,7 @@ export default function PurchaseTable({
             disabled={currentPage <= 1}
             onClick={() => onPageChange(currentPage - 1)}
             className="flex h-[30px] w-[30px] items-center justify-center rounded-[7px] border border-slate-200 bg-white font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-sm transition-colors"
-            aria-label="Previous page"
+            aria-label={t("common.previous")}
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -209,7 +215,7 @@ export default function PurchaseTable({
             disabled={currentPage >= totalPages}
             onClick={() => onPageChange(currentPage + 1)}
             className="flex h-[30px] w-[30px] items-center justify-center rounded-[7px] border border-slate-200 bg-white font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-sm transition-colors"
-            aria-label="Next page"
+            aria-label={t("common.next")}
           >
             <ChevronRight className="h-4 w-4" />
           </button>

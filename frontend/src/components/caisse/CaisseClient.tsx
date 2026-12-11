@@ -18,8 +18,12 @@ import { buttonClass, money, Notice, panelClass, primaryClass } from './ui';
 import type { CaisseSession, Product, CartItem, SaleResult } from './types';
 import { ApiError } from '@/lib/api/client';
 import AccessDenied from '@/components/shared/AccessDenied';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 export default function CaisseClient() {
+    const { t, locale } = useTranslation();
+    const localeMap: Record<string, string> = { en: 'en-US', fr: 'fr-FR', es: 'es-ES' };
+    const intlLocale = localeMap[locale] || 'en-US';
     const [session, setSession] = useState<CaisseSession | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -40,7 +44,7 @@ export default function CaisseClient() {
         try {
             setPaymentPending(Boolean(pendingSale()));
         } catch (error) {
-            setError(error instanceof Error ? error.message : 'Unable to read the pending payment.');
+            setError(error instanceof Error ? error.message : t('caisseSales.unableReadPending'));
         }
     }
 
@@ -61,7 +65,7 @@ export default function CaisseClient() {
                     if (error instanceof ApiError && error.status === 403) {
                         setAccessDenied(true);
                     } else {
-                        setError(error instanceof Error ? error.message : 'Unable to load the caisse session.');
+                        setError(error instanceof Error ? error.message : t('caisseSales.unableLoadSession'));
                     }
                 }
             } finally {
@@ -80,7 +84,7 @@ export default function CaisseClient() {
             setSession(await getActiveSession());
             setRefreshError('');
         } catch {
-            setRefreshError('The session balance could not be refreshed. Refresh it before closing the session.');
+            setRefreshError(t('caisseSales.balanceRefreshFailed'));
         } finally {
             setBusy(false);
         }
@@ -88,16 +92,14 @@ export default function CaisseClient() {
 
     async function paymentSucceeded(sale: SaleResult) {
         setLastSale(sale);
-        toast(`Sale completed successfully · ${sale.receipt_number}`, 'success');
+        toast(`${t('caisse.saleCompleted')} · ${sale.receipt_number}`, 'success');
         setCart([]);
         setPaymentPending(false);
         setRefreshError('');
         try {
             setSession(await getActiveSession());
         } catch {
-            setRefreshError(
-                'Sale completed, but the balance could not be refreshed. The payment is saved; refresh the balance before closing.'
-            );
+            setRefreshError(t('caisseSales.saleCompletedBalanceFailed'));
         }
     }
 
@@ -108,7 +110,7 @@ export default function CaisseClient() {
         try {
             await paymentSucceeded(await retryPendingSale());
         } catch (error) {
-            setRefreshError(error instanceof Error ? error.message : 'Unable to confirm payment.');
+            setRefreshError(error instanceof Error ? error.message : t('caisseSales.unableConfirmPayment'));
         } finally {
             updatePending();
             setBusy(false);
@@ -153,19 +155,19 @@ export default function CaisseClient() {
 
     const locked = busy || paymentPending;
     if (!loading && accessDenied) {
-        return <AccessDenied message="You don't have permission to view Caisse." />;
+        return <AccessDenied message={t('caisse.noPermission')} />;
     }
     return (
         <div className="space-y-5">
-            <PageHead title="Caisse">
+            <PageHead title={t('caisse.title')}>
                 <Link href="/sales" className={buttonClass}>
-                    Sales history
+                    {t('caisseSales.salesHistory')}
                 </Link>
             </PageHead>
             {loading ? (
                 <div className={`${panelClass} py-16 text-center text-slate-500`} role="status">
                     <BouncingDots className="w-16 text-indigo-600" />
-                    <p className="mt-4 text-xs font-medium text-slate-400">Loading caisse…</p>
+                    <p className="mt-4 text-xs font-medium text-slate-400">{t('caisseSales.loadingCaisse')}</p>
                 </div>
             ) : error ? (
                 <Notice error>
@@ -178,25 +180,22 @@ export default function CaisseClient() {
                             setReload((value) => value + 1);
                         }}
                     >
-                        Retry session
+                        {t('caisseSales.retrySession')}
                     </button>
                 </Notice>
             ) : (
                 <>
                     {paymentPending && (
                         <Notice error>
-                            <p className="font-semibold">A payment needs confirmation</p>
-                            <p className="mt-1">
-                                The last payment response was interrupted. Retry it to confirm the result before
-                                starting another sale.
-                            </p>
+                            <p className="font-semibold">{t('caisseSales.paymentNeedsConfirmation')}</p>
+                            <p className="mt-1">{t('caisseSales.lastPaymentInterrupted')}</p>
                             <button
                                 type="button"
                                 className={`${buttonClass} mt-3`}
                                 disabled={busy}
                                 onClick={retryPayment}
                             >
-                                {busy ? 'Confirming…' : 'Retry payment'}
+                                {busy ? t('caisseSales.confirming') : t('caisseSales.retryPayment')}
                             </button>
                         </Notice>
                     )}
@@ -210,7 +209,7 @@ export default function CaisseClient() {
                                     disabled={busy}
                                     onClick={refreshSession}
                                 >
-                                    Refresh balance
+                                    {t('caisseSales.refreshBalance')}
                                 </button>
                             )}
                         </Notice>
@@ -220,17 +219,17 @@ export default function CaisseClient() {
                     ) : !session.is_active ? (
                         <section className={`${panelClass} mx-auto max-w-xl`}>
                             <CircleCheck aria-hidden="true" size={32} className="mb-4 text-emerald-600" />
-                            <h2 className="text-xl font-semibold">Session closed</h2>
-                            <p className="mt-1 text-sm text-slate-500">Session #{session.id} has been reconciled.</p>
+                            <h2 className="text-xl font-semibold">{t('caisseSales.sessionClosed')}</h2>
+                            <p className="mt-1 text-sm text-slate-500">{t('caisseSales.sessionReconciled', { sessionId: session.id })}</p>
                             <dl className="my-6 space-y-3">
                                 {[
-                                    ['Expected cash', session.expected_balance],
-                                    ['Counted cash', session.closing_balance ?? 0],
-                                    ['Difference', session.difference ?? 0]
+                                    [t('caisseSales.expectedCash'), session.expected_balance],
+                                    [t('caisseSales.countedCashLabel'), session.closing_balance ?? 0],
+                                    [t('caisseSales.difference'), session.difference ?? 0]
                                 ].map(([label, value]) => (
                                     <div key={label} className="flex justify-between gap-3">
                                         <dt className="text-slate-500">{label}</dt>
-                                        <dd className="font-semibold">{money(value)}</dd>
+                                        <dd className="font-semibold">{money(value, locale)}</dd>
                                     </div>
                                 ))}
                             </dl>
@@ -240,44 +239,41 @@ export default function CaisseClient() {
                                 className={primaryClass}
                                 onClick={() => setSession(null)}
                             >
-                                Open a new session
+                                {t('caisseSales.openNewSession')}
                             </button>
                         </section>
                     ) : (
                         <>
-                            <section aria-label="Session overview" className="grid gap-4 sm:grid-cols-3">
+                            <section aria-label={t('caisseSales.ariaSessionOverview')} className="grid gap-4 sm:grid-cols-3">
                                 <StatisticCard
-                                    title="Caisse session"
-                                    value="Open"
-                                    foot="Ready for sales"
+                                    title={t('caisseSales.caisseSession')}
+                                    value={t('caisseSales.open')}
+                                    foot={t('caisseSales.readyForSales')}
                                     tone="emerald"
                                     icon={<Wallet aria-hidden="true" className="h-4 w-4 stroke-[1.9]" />}
+                                    locale={intlLocale}
                                 />
                                 <StatisticCard
-                                    title="Opening balance"
-                                    value={Number(session.opening_balance).toLocaleString('en-US', {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}
+                                    title={t('caisseSales.openingBalanceLabel')}
+                                    value={session.opening_balance}
                                     currency="MAD"
-                                    foot="Cash at session opening"
+                                    foot={t('caisseSales.cashAtSessionOpening')}
                                     tone="indigo"
                                     icon={<DollarSign aria-hidden="true" className="h-4 w-4 stroke-[1.9]" />}
+                                    locale={intlLocale}
                                 />
                                 <StatisticCard
-                                    title="Expected cash"
-                                    value={Number(session.expected_balance).toLocaleString('en-US', {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}
+                                    title={t('caisseSales.expectedCashLabel')}
+                                    value={session.expected_balance}
                                     currency="MAD"
-                                    foot="Expected cash in the drawer"
+                                    foot={t('caisseSales.expectedCashInDrawer')}
                                     tone="emerald"
                                     icon={<Banknote aria-hidden="true" className="h-4 w-4 stroke-[1.9]" />}
+                                    locale={intlLocale}
                                     action={
                                         <button
                                             type="button"
-                                            aria-label="Refresh session balance"
+                                            aria-label={t('caisseSales.ariaRefreshBalance')}
                                             disabled={locked}
                                             onClick={refreshSession}
                                             className="rounded p-2 text-slate-400 hover:bg-slate-50 focus-visible:outline-indigo-500 disabled:opacity-40"
@@ -288,7 +284,7 @@ export default function CaisseClient() {
                                 />
                             </section>
                             <fieldset disabled={locked} className="min-w-0" aria-busy={busy}>
-                                <legend className="sr-only">Point of sale</legend>
+                                <legend className="sr-only">{t('caisseSales.pointOfSale')}</legend>
                                 <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]">
                                     <ProductPicker key={lastSale?.id ?? 'initial'} cart={cart} onAdd={addProduct} />
                                     <div className={`${panelClass} min-w-0`}>
@@ -313,7 +309,7 @@ export default function CaisseClient() {
                                             />
                                         )}
                                         <fieldset disabled={Boolean(refreshError)}>
-                                            <legend className="sr-only">Session closing</legend>
+                                            <legend className="sr-only">{t('caisseSales.sessionClosing')}</legend>
                                             <CloseSessionForm
                                                 session={session}
                                                 hasCart={cart.length > 0}
@@ -326,7 +322,7 @@ export default function CaisseClient() {
                             </fieldset>
                             {busy && (
                                 <p role="status" className="text-sm text-slate-500">
-                                    Updating caisse…
+                                    {t('caisseSales.updatingCaisse')}
                                 </p>
                             )}
                         </>

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from '@/i18n/TranslationContext';
 
 import { useEffect, useState } from "react";
 import type { CostLine, FinancialSummary } from "@/types/accounting";
@@ -9,6 +10,7 @@ import FinancialView from "@/components/accounting/financial/FinancialView";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 
 export default function FinancialLoader() {
+  const { t, locale } = useTranslation();
   const [costLines, setCostLines] = useState<CostLine[]>([]);
   const [summary, setSummary] = useState<FinancialSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -22,7 +24,7 @@ export default function FinancialLoader() {
         setSummary(financialSummary);
         setCostLines(costSummary.costLines);
       } catch {
-        setLoadError("Could not load your expenses.");
+        setLoadError(t("acct.couldNotLoadExpenses"));
       } finally {
         setIsLoading(false);
       }
@@ -34,7 +36,7 @@ export default function FinancialLoader() {
     return (
       <div className="flex min-h-[200px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-12 shadow-card">
         <BouncingDots className="w-16 text-indigo-600" />
-        <p className="mt-4 text-xs font-medium text-slate-400">Loading your expenses...</p>
+        <p className="mt-4 text-xs font-medium text-slate-400">{t("acct.loadingExpenses")}</p>
       </div>
     );
   }
@@ -46,14 +48,14 @@ export default function FinancialLoader() {
   const today = getToday();
   const payments = summary.payments;
 
-  const monthlyCashOut = summary.monthlyCashOut.map((row) => ({ ...row, label: getMonthLabel(row.month) }));
+  const monthlyCashOut = summary.monthlyCashOut.map((row) => ({ ...row, label: getMonthLabel(row.month, locale) }));
 
   const dates = [
     ...payments.map((payment) => payment.date),
     ...summary.receipts.map((receipt) => receipt.date),
     ...costLines.map((line) => line.date),
   ];
-  const periodOptions = getPeriodOptions(dates);
+  const periodOptions = getPeriodOptions(dates, locale, t);
 
   return (
     <FinancialView

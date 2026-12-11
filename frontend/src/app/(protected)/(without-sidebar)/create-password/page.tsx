@@ -5,12 +5,14 @@ import { useState, useId } from "react";
 import { useRouter } from "next/navigation";
 import { useApiCall } from "@/lib/APICall";
 import { Lock, Eye, EyeOff, Loader2, Check, X } from "lucide-react";
+import { useTranslation } from "@/i18n/TranslationContext";
 
-const requirements = [
-    { label: "8+ characters", test: (p: string) => p.length >= 8 },
-    { label: "Uppercase (A-Z)", test: (p: string) => /[A-Z]/.test(p) },
-    { label: "Lowercase (a-z)", test: (p: string) => /[a-z]/.test(p) },
-    { label: "Number (0-9)", test: (p: string) => /\d/.test(p) },
+const REQUIREMENT_KEYS = ["auth.req8Chars", "auth.reqUppercase", "auth.reqLowercase", "auth.reqNumber"] as const;
+const requirementTests = [
+    (p: string) => p.length >= 8,
+    (p: string) => /[A-Z]/.test(p),
+    (p: string) => /[a-z]/.test(p),
+    (p: string) => /\d/.test(p),
 ];
 
 function PasswordInput({
@@ -28,6 +30,7 @@ function PasswordInput({
 }) {
     const id = useId();
     const [visible, setVisible] = useState(false);
+    const { t } = useTranslation();
 
     return (
         <div>
@@ -56,7 +59,7 @@ function PasswordInput({
                     tabIndex={-1}
                     onClick={() => setVisible((v) => !v)}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
-                    aria-label={visible ? "Hide password" : "Show password"}
+                    aria-label={visible ? t("auth.hidePassword") : t("auth.showPassword")}
                 >
                     {visible ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
@@ -68,21 +71,22 @@ function PasswordInput({
 }
 
 function RequirementChecks({ password }: { password: string }) {
+    const { t } = useTranslation();
     if (!password) return null;
 
     return (
         <div className="flex flex-wrap gap-x-3 gap-y-1">
-            {requirements.map((req) => {
-                const met = req.test(password);
+            {REQUIREMENT_KEYS.map((labelKey, i) => {
+                const met = requirementTests[i](password);
 
                 return (
                     <span
-                        key={req.label}
+                        key={labelKey}
                         className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors ${met ? "text-emerald-600" : "text-slate-400"
                             }`}
                     >
                         {met ? <Check size={12} /> : <X size={12} />}
-                        {req.label}
+                        {t(labelKey)}
                     </span>
                 );
             })}
@@ -91,6 +95,7 @@ function RequirementChecks({ password }: { password: string }) {
 }
 
 export default function CreatePasswordPage() {
+    const { t } = useTranslation();
     const apiCall = useApiCall();
     const router = useRouter();
 
@@ -102,15 +107,15 @@ export default function CreatePasswordPage() {
     const validate = (): boolean => {
         const errs: Record<string, string | undefined> = {};
 
-        if (!password) errs.password = "New password is required";
-        else if (password.length < 8) errs.password = "At least 8 characters";
-        else if (password.length > 64) errs.password = "Maximum 64 characters";
-        else if (!/[A-Z]/.test(password)) errs.password = "Needs an uppercase letter";
-        else if (!/[a-z]/.test(password)) errs.password = "Needs a lowercase letter";
-        else if (!/\d/.test(password)) errs.password = "Needs a number";
+        if (!password) errs.password = t("auth.newPasswordRequired");
+        else if (password.length < 8) errs.password = t("auth.atLeast8Chars");
+        else if (password.length > 64) errs.password = t("auth.passwordMaxLength");
+        else if (!/[A-Z]/.test(password)) errs.password = t("auth.needsUppercase");
+        else if (!/[a-z]/.test(password)) errs.password = t("auth.needsLowercase");
+        else if (!/\d/.test(password)) errs.password = t("auth.needsNumber");
 
-        if (!confirmPassword) errs.confirmPassword = "Please confirm your password";
-        else if (password !== confirmPassword) errs.confirmPassword = "Passwords don't match";
+        if (!confirmPassword) errs.confirmPassword = t("auth.confirmPasswordRequired");
+        else if (password !== confirmPassword) errs.confirmPassword = t("auth.passwordsDontMatch");
 
         setErrors(errs);
         return Object.keys(errs).length === 0;
@@ -136,21 +141,21 @@ export default function CreatePasswordPage() {
             const data = await res.json();
 
             if (!res.ok) {
-                throw new Error(data.message || "Failed to create password.");
+                throw new Error(data.message || t("auth.failedCreatePassword"));
             }
 
             router.replace("/create-org");
         } catch (err) {
             setErrors((e) => ({
                 ...e,
-                submit: err instanceof Error ? err.message : "Something went wrong.",
+                submit: err instanceof Error ? err.message : t("errors.unknownError"),
             }));
         } finally {
             setLoading(false);
         }
     };
 
-    const allRequirementsMet = requirements.every((r) => r.test(password));
+    const allRequirementsMet = requirementTests.every((test) => test(password));
     const passwordsMatch = password === confirmPassword && confirmPassword !== "";
     const canSubmit = allRequirementsMet && passwordsMatch;
 
@@ -163,25 +168,24 @@ export default function CreatePasswordPage() {
                 </div>
 
                 <h1 className="text-2xl font-bold text-slate-900">
-                    Create your password
+                    {t('auth.createPasswordTitle')}
                 </h1>
 
                 <p className="mt-2 text-sm leading-6 text-slate-500">
-                    Your Google account is ready. Create a password so you
-                    can also sign in using your email address.
+                    {t('auth.googleReadyDesc')}
                 </p>
 
                 <form onSubmit={handleSubmit} className="mt-8 space-y-4">
 
                     <div className="space-y-2">
                         <PasswordInput
-                            label="Password"
+                            label={t('auth.password')}
                             value={password}
                             onChange={(v) => {
                                 setPassword(v);
                                 setErrors((e) => ({ ...e, password: undefined, submit: undefined }));
                             }}
-                            placeholder="Enter your password"
+                            placeholder={t('auth.passwordPlaceholder')}
                             error={errors.password}
                         />
 
@@ -190,13 +194,13 @@ export default function CreatePasswordPage() {
 
                     <div>
                         <PasswordInput
-                            label="Confirm password"
+                            label={t('auth.confirmPassword')}
                             value={confirmPassword}
                             onChange={(v) => {
                                 setConfirmPassword(v);
                                 setErrors((e) => ({ ...e, confirmPassword: undefined, submit: undefined }));
                             }}
-                            placeholder="Confirm your password"
+                            placeholder={t('auth.confirmPasswordPlaceholder')}
                             error={errors.confirmPassword}
                         />
 
@@ -204,7 +208,7 @@ export default function CreatePasswordPage() {
                             <span className={`mt-2 inline-flex items-center gap-1 text-[11px] font-medium ${passwordsMatch ? "text-emerald-600" : "text-red-500"
                                 }`}>
                                 {passwordsMatch ? <Check size={12} /> : <X size={12} />}
-                                {passwordsMatch ? "Passwords match" : "Passwords don't match"}
+                                {passwordsMatch ? t('auth.passwordsMatch') : t('auth.passwordsDontMatch')}
                             </span>
                         )}
                     </div>
@@ -223,10 +227,10 @@ export default function CreatePasswordPage() {
                         {loading ? (
                             <>
                                 <Loader2 size={18} className="animate-spin" />
-                                Creating password...
+                                {t('auth.creatingPassword')}
                             </>
                         ) : (
-                            "Create password"
+                            t('auth.createPassword')
                         )}
                     </button>
 
