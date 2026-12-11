@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { FixedAsset, JournalEntry } from "@/types/accounting";
+import type { FixedAsset, JournalEntry, VatMonth } from "@/types/accounting";
 import {
   fetchExpenseEntries,
   fetchFixedAssets,
   fetchOpeningEntries,
   fetchStockEntries,
   fetchTradeEntries,
+  fetchVatEntries,
+  fetchVatMonths,
 } from "@/lib/expenseApi";
 import { getToday } from "@/lib/expenseHelpers";
 import { getDefaultPeriod, getPeriodOptions } from "@/lib/generalAccounting";
@@ -20,6 +22,8 @@ export default function GeneralAccountingLoader() {
   const [stockEntries, setStockEntries] = useState<JournalEntry[]>([]);
   const [expenseEntries, setExpenseEntries] = useState<JournalEntry[]>([]);
   const [tradeEntries, setTradeEntries] = useState<JournalEntry[]>([]);
+  const [vatEntries, setVatEntries] = useState<JournalEntry[]>([]);
+  const [vatMonths, setVatMonths] = useState<VatMonth[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
@@ -30,12 +34,16 @@ export default function GeneralAccountingLoader() {
         const allStockEntries = await fetchStockEntries();
         const allExpenseEntries = await fetchExpenseEntries();
         const allTradeEntries = await fetchTradeEntries();
+        const allVatEntries = await fetchVatEntries();
+        const allVatMonths = await fetchVatMonths();
         const allFixedAssets = await fetchFixedAssets();
         setFixedAssets(allFixedAssets);
         setOpeningEntries(allOpeningEntries);
         setStockEntries(allStockEntries);
         setExpenseEntries(allExpenseEntries);
         setTradeEntries(allTradeEntries);
+        setVatEntries(allVatEntries);
+        setVatMonths(allVatMonths);
       } catch {
         setLoadError("Could not load your expenses.");
       } finally {
@@ -59,7 +67,7 @@ export default function GeneralAccountingLoader() {
   }
 
   const today = getToday();
-  const entries = [...openingEntries, ...stockEntries, ...expenseEntries, ...tradeEntries];
+  const entries = [...openingEntries, ...stockEntries, ...expenseEntries, ...tradeEntries, ...vatEntries];
   entries.sort((a, b) => a.date.localeCompare(b.date));
   const periodOptions = getPeriodOptions(entries.map((entry) => entry.date));
 
@@ -67,6 +75,7 @@ export default function GeneralAccountingLoader() {
     <GeneralAccountingView
       entries={entries}
       fixedAssets={fixedAssets}
+      vatMonths={vatMonths}
       periodOptions={periodOptions}
       defaultPeriod={getDefaultPeriod(periodOptions, today)}
       currentYear={today.slice(0, 4)}
