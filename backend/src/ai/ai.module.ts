@@ -1,13 +1,18 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AiService } from './ai.service.js';
 import { AiController } from './ai.controller.js';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { Conversation } from './entities/Conversation.entity.js';
+import { Message } from './entities/message.entity.js';
 import { UsersModule } from '../users/users.module.js';
+import { CloudinaryService } from '../users/cloudinary/cloudinary.service.js';
 
 @Module({
   controllers: [AiController],
-  providers: [AiService],
+  providers: [AiService, CloudinaryService],
   imports: [
+    TypeOrmModule.forFeature([Conversation, Message]),
     ThrottlerModule.forRoot({
       throttlers: [
         {
@@ -17,8 +22,7 @@ import { UsersModule } from '../users/users.module.js';
         },
       ],
     }),
-    // Provides JwtService + User repository required by AuthGuard
     UsersModule,
   ],
 })
-export class AiModule { }
+export class AiModule {}

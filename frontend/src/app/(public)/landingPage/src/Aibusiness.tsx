@@ -31,12 +31,12 @@ function Sharts({ height }: ChartProps) {
         height >= 16
             ? 'bg-[#5048e4]'
             : height >= 12
-            ? 'bg-[#7771E9]'
-            : height >= 8
-            ? 'bg-[#9E9AF0]'
-            : height >= 4
-            ? 'bg-[#C5C2F6]'
-            : 'bg-[#E5E4FC]';
+                ? 'bg-[#7771E9]'
+                : height >= 8
+                    ? 'bg-[#9E9AF0]'
+                    : height >= 4
+                        ? 'bg-[#C5C2F6]'
+                        : 'bg-[#E5E4FC]';
 
     return <div className={`w-[clamp(2rem,4vw,5rem)] rounded-md ${color}`} style={{ height: `${height * 5}px` }} />;
 }
@@ -62,12 +62,6 @@ function Business() {
                         Our backend calculates the numbers from your database. The AI only explains them so a wrong
                         figure can never slip in.
                     </p>
-
-                    <div className="flex flex-col gap-4">
-                        {Done('What was my most profitable product?')}
-                        {Done('Why did my profit decrease this month?')}
-                        {Done('What should I restock?')}
-                    </div>
 
                     <button className="mt-2 flex h-[clamp(2.75rem,3.5vw,4rem)] w-fit min-w-[clamp(10rem,13vw,17rem)] items-center justify-center rounded-xl bg-[#5048e4] px-6 text-[clamp(0.85rem,1vw,1.2rem)] font-semibold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#6860ff] hover:shadow-lg hover:shadow-[#5048e4]/50">
                         Try the assistant

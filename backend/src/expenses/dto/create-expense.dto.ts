@@ -39,6 +39,13 @@ export class CreateExpenseDto {
   @Max(30)
   usefulLifeYears: number;
 
+  // Optional: a yearly rate in % instead of a number of years (exams often give "15 %").
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(100)
+  depreciationRate?: number;
+
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
   @Max(9999999999.99)

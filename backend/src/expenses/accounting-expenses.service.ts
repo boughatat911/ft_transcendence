@@ -12,6 +12,7 @@ import {
   tradeAccounts,
 } from './chart-of-accounts.js';
 import { JournalEntry, JournalLine, credit, debit, toDay } from './journal.js';
+import { getYearlyDepreciation } from './depreciation.js';
 
 // Who the expense is owed to:
 // equipment → 4481 Fixed asset suppliers, staff costs (617) → 4432 Salaries payable, else → 4411 Suppliers.
@@ -52,15 +53,16 @@ function roundMoney(value: number): number {
 
 // Straight-line depreciation, counted from the purchase month (prorata temporis).
 // Example: 12,000 over 5 years bought in October → 2026: 600 (3 months), then 2,400 per year, last year the rest.
+// With a rate: 85,000 at 15 % bought in September → 4,250 (4 months), then 12,750 per year, last year the rest.
 function getDepreciationSchedule(
   expense: Expense,
 ): { year: number; amount: number }[] {
-  if (!expense.isEquipment || expense.usefulLifeYears <= 0) {
+  const yearlyAmount = getYearlyDepreciation(expense);
+  if (yearlyAmount <= 0) {
     return [];
   }
 
   const purchaseDate = toDay(expense.date);
-  const yearlyAmount = expense.costAmount / expense.usefulLifeYears;
   const purchaseYear = Number(purchaseDate.slice(0, 4));
   const purchaseMonth = Number(purchaseDate.slice(5, 7));
   const firstYearMonths = 12 - purchaseMonth + 1;
@@ -146,9 +148,8 @@ export class AccountingExpensesService {
         purchaseDate: toDay(expense.date),
         cost: expense.costAmount,
         usefulLifeYears: expense.usefulLifeYears,
-        yearlyDepreciation: roundMoney(
-          expense.costAmount / expense.usefulLifeYears,
-        ),
+        depreciationRate: expense.depreciationRate,
+        yearlyDepreciation: roundMoney(getYearlyDepreciation(expense)),
         thisYearDepreciation: thisYearDepreciation,
         accumulatedDepreciation: roundMoney(accumulated),
         netValue: roundMoney(expense.costAmount - accumulated),

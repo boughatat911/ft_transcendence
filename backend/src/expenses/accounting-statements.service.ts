@@ -7,6 +7,7 @@ import { OpeningBalanceService } from './opening-balance.service.js';
 import { StockCountService } from './stock-count.service.js';
 import { AccountingExpensesService } from './accounting-expenses.service.js';
 import { AccountingTradesService } from './accounting-trades.service.js';
+import { AccountingVatService } from './accounting-vat.service.js';
 import { stockAccounts } from './chart-of-accounts.js';
 import { toDay } from './journal.js';
 import type { JournalEntry } from './journal.js';
@@ -138,6 +139,7 @@ export class AccountingStatementsService {
     private readonly stockCountService: StockCountService,
     private readonly accountingExpensesService: AccountingExpensesService,
     private readonly accountingTradesService: AccountingTradesService,
+    private readonly accountingVatService: AccountingVatService,
   ) {}
 
   // The years that can be shown: from the start year to this year.
@@ -310,7 +312,8 @@ export class AccountingStatementsService {
     const stock = await this.stockCountService.findStockEntries(organizationId);
     const expenses = await this.accountingExpensesService.findExpenseEntries(organizationId);
     const trades = await this.accountingTradesService.findTradeEntries(organizationId);
-    return [...opening, ...stock, ...expenses, ...trades];
+    const vat = await this.accountingVatService.findVatEntries(organizationId);
+    return [...opening, ...stock, ...expenses, ...trades, ...vat];
   }
 
   private findAccountNames(entries: JournalEntry[]): Map<string, string> {

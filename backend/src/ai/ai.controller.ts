@@ -2,6 +2,10 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
   PayloadTooLargeException,
   Post,
   Req,
@@ -17,6 +21,8 @@ import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
 import { AiService } from './ai.service.js';
 import { CreateAiDto } from './dto/create-ai.dto.js';
 import { AuthGuard } from '../users/Guards/auth.guards.js';
+import { CurrentUser } from '../users/Decorator/current-user.decorator.js';
+import type { JWTpayloadtypes } from '../utils/types.js';
 import {
   AI_MAX_BODY_BYTES,
   AI_MAX_IMAGE_BYTES,
@@ -27,9 +33,8 @@ import {
 @UseGuards(AuthGuard, ThrottlerGuard)
 @Controller('ai')
 export class AiController {
-  constructor(private readonly aiService: AiService) { }
+  constructor(private readonly aiService: AiService) {}
 
-  /** Rejects requests whose declared Content-Length is above `max` bytes. */
   private assertContentLength(req: Request, max: number) {
     const header = req.headers['content-length'];
     const length = header ? Number(header) : NaN;
@@ -41,12 +46,9 @@ export class AiController {
     }
   }
 
-  /** Checks the size of a chat request: raw bytes and total characters. */
   private assertChatSize(req: Request, dto: CreateAiDto) {
     this.assertContentLength(req, AI_MAX_BODY_BYTES);
 
-    // Content-Length can be missing (chunked encoding), so also measure the
-    // body that was actually received.
     const receivedBytes = Buffer.byteLength(JSON.stringify(dto ?? {}), 'utf8');
     if (receivedBytes > AI_MAX_BODY_BYTES) {
       throw new PayloadTooLargeException(
@@ -70,15 +72,40 @@ export class AiController {
     }
   }
 
+  // ── Conversations CRUD ───────────────────────────────────────────────
+
+  @Get('conversations')
+  getConversations(@CurrentUser() user: JWTpayloadtypes) {
+    return this.aiService.getConversations(user.id);
+  }
+
+  @Get('conversations/:id')
+  getConversation(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JWTpayloadtypes,
+  ) {
+    return this.aiService.getConversationMessages(id, user.id);
+  }
+
+  @Delete('conversations/:id')
+  deleteConversation(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JWTpayloadtypes,
+  ) {
+    return this.aiService.deleteConversation(id, user.id);
+  }
+
+  // ── Chat endpoints ───────────────────────────────────────────────────
+
   @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('analyze-image')
   @UseInterceptors(
     FileInterceptor('image', {
       limits: {
         fileSize: AI_MAX_IMAGE_BYTES,
-        fieldSize: AI_MAX_PROMPT_CHARS * 4, // utf-8 worst case
+        fieldSize: AI_MAX_PROMPT_CHARS * 4,
         files: 1,
-        fields: 1,
+        fields: 2,
       },
     }),
   )
@@ -91,8 +118,9 @@ export class AiController {
       size: number;
     },
     @Body('prompt') prompt: string,
+    @Body('conversationId') rawConversationId: string | undefined,
+    @CurrentUser() user: JWTpayloadtypes,
   ) {
-    // Image + prompt + multipart overhead.
     this.assertContentLength(req, AI_MAX_IMAGE_BYTES + 64 * 1024);
 
     if (!file) {
@@ -119,14 +147,20 @@ export class AiController {
       );
     }
 
-    return this.aiService.analyzeImage(file, prompt);
+    const conversationId = rawConversationId ? Number(rawConversationId) : undefined;
+
+    return this.aiService.analyzeImage(file, prompt, user.id, conversationId);
   }
 
   @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post()
-  create(@Req() req: Request, @Body() createAiDto: CreateAiDto) {
+  create(
+    @Req() req: Request,
+    @Body() createAiDto: CreateAiDto,
+    @CurrentUser() user: JWTpayloadtypes,
+  ) {
     this.assertChatSize(req, createAiDto);
-    return this.aiService.create(createAiDto);
+    return this.aiService.create(createAiDto, user.id);
   }
 
   @Throttle({ default: { limit: 10, ttl: 60000 } })
@@ -135,6 +169,7 @@ export class AiController {
     @Req() req: Request,
     @Body() createAiDto: CreateAiDto,
     @Res() res: Response,
+    @CurrentUser() user: JWTpayloadtypes,
   ) {
     this.assertChatSize(req, createAiDto);
 
@@ -145,21 +180,33 @@ export class AiController {
 
     res.flushHeaders();
 
-    try {
-      const stream = await this.aiService.stream(createAiDto);
+    let conversationId: number | undefined;
+    let fullContent = '';
 
-      for await (const chunk of stream) {
+    try {
+      const result = await this.aiService.stream(createAiDto, user.id);
+      conversationId = result.conversationId;
+
+      // Send the conversationId as the first event so the frontend can track it.
+      res.write(`data: ${JSON.stringify({ conversationId })}\n\n`);
+
+      for await (const chunk of result.stream) {
         if (res.destroyed) break;
 
         const content = chunk.choices[0]?.delta?.content;
 
         if (typeof content === 'string' && content.length > 0) {
+          fullContent += content;
           res.write(`data: ${JSON.stringify({ content })}\n\n`);
         }
       }
 
       if (!res.destroyed) {
         res.write('data: [DONE]\n\n');
+      }
+
+      if (conversationId && fullContent) {
+        await this.aiService.saveAssistantMessage(conversationId, fullContent);
       }
     } catch (error) {
       console.error('AI streaming error:', error);
