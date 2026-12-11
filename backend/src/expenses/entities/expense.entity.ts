@@ -57,6 +57,10 @@ export class Expense {
   @Column({ name: 'useful_life_years', type: 'int', default: 0 })
   usefulLifeYears: number;
 
+  // Optional yearly depreciation rate in % (e.g. 15). 0 = use usefulLifeYears instead.
+  @Column({ name: 'depreciation_rate', type: 'decimal', precision: 5, scale: 2, default: 0, transformer: decimalTransformer })
+  depreciationRate: number;
+
   @Column({ name: 'amount_ht', type: 'decimal', precision: 12, scale: 2, transformer: decimalTransformer })
   amountHT: number;
 

@@ -53,6 +53,7 @@ export type FixedAsset = {
   purchaseDate: string;
   cost: number;
   usefulLifeYears: number;
+  depreciationRate: number;
   yearlyDepreciation: number;
   thisYearDepreciation: number;
   accumulatedDepreciation: number;
@@ -269,4 +270,16 @@ export type BreakEven = {
   fixedCosts: number;
   breakEvenSales: number;
   isReached: boolean;
+};
+
+// One monthly VAT declaration (from GET /expenses/accounting/vat).
+export type VatMonth = {
+  period: string;
+  isClosed: boolean;
+  vatCharged: number;
+  vatRecoverableOnAssets: number;
+  vatRecoverableOnExpenses: number;
+  creditFromLastMonth: number;
+  vatDue: number;
+  creditToNextMonth: number;
 };

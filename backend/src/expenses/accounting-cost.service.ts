@@ -9,6 +9,7 @@ import {
   findChartAccount,
 } from './chart-of-accounts.js';
 import { toDay } from './journal.js';
+import { getYearlyDepreciation } from './depreciation.js';
 
 // Cost accounting: each cost is split between the shop's activities (cost centres)
 // using the percentages chosen on the expense. Equipment is spread month by month.
@@ -126,29 +127,36 @@ export class AccountingCostService {
     return lines;
   }
 
-  // Equipment: cost / (years × 12) each month, from the purchase month up to this month.
+  // Equipment: (yearly depreciation ÷ 12) each month, from the purchase month up to this month,
+  // until the whole cost is depreciated (the last month takes the rest).
   // Depreciation is always a fixed cost.
   private buildMonthlyDepreciationLines(
     expense: Expense,
     today: string,
   ): CostLine[] {
-    const totalMonths = expense.usefulLifeYears * 12;
-    if (totalMonths <= 0) {
+    const fullMonthlyAmount = roundMoney(getYearlyDepreciation(expense) / 12);
+    if (fullMonthlyAmount <= 0) {
       return [];
     }
 
-    const monthlyAmount = roundMoney(expense.costAmount / totalMonths);
+    let remaining = expense.costAmount;
     const currentMonth = today.slice(0, 7);
     const purchaseDate = toDay(expense.date);
     let year = Number(purchaseDate.slice(0, 4));
     let month = Number(purchaseDate.slice(5, 7));
     const lines: CostLine[] = [];
 
-    for (let count = 0; count < totalMonths; count++) {
+    while (remaining > 0) {
       const monthText = `${year}-${String(month).padStart(2, '0')}`;
       if (monthText > currentMonth) {
         break;
       }
+
+      let monthlyAmount = fullMonthlyAmount;
+      if (monthlyAmount > remaining) {
+        monthlyAmount = remaining;
+      }
+      remaining = roundMoney(remaining - monthlyAmount);
 
       const parts = splitAmount(monthlyAmount, expense.allocations);
       for (let i = 0; i < expense.allocations.length; i++) {

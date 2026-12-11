@@ -66,7 +66,7 @@ export default function ExpenseList({
                                         {expense.categoryName}
                                         {expense.isEquipment && (
                                             <span className="ml-2 rounded bg-sky-50 px-1.5 py-0.5 text-[11px] text-sky-700">
-                                                Equipment · {expense.usefulLifeYears} years
+                                                Equipment · {expense.depreciationRate ? `${expense.depreciationRate} % per year` : `${expense.usefulLifeYears} years`}
                                             </span>
                                         )}
                                     </p>

@@ -7,6 +7,7 @@ import { AccountingFinancialService } from './accounting-financial.service.js';
 import { AccountingCostService } from './accounting-cost.service.js';
 import { StockCountService } from './stock-count.service.js';
 import { AccountingStatementsService } from './accounting-statements.service.js';
+import { AccountingVatService } from './accounting-vat.service.js';
 import { CreateStockCountDto } from './dto/create-stock-count.dto.js';
 import { CreateOpeningBalanceDto } from './dto/create-opening-balance.dto.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
@@ -33,7 +34,25 @@ export class ExpensesController {
     private readonly accountingCostService: AccountingCostService,
     private readonly stockCountService: StockCountService,
     private readonly accountingStatementsService: AccountingStatementsService,
+    private readonly accountingVatService: AccountingVatService,
   ) {}
+
+  // Monthly VAT declarations, one row per month.
+  @Get('accounting/vat')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
+  async findVatMonths(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingVatService.findVatMonths(organizationId);
+  }
+
+  @Get('accounting/vat-entries')
+  @UseGuards(PermissionsGuard('accounting', 'view'))
+  async findVatEntries(@CurrentUser() user: JWTpayloadtypes) {
+    const organizationId = await this.usersService.getOrganizationId(user.id);
+
+    return this.accountingVatService.findVatEntries(organizationId);
+  }
 
   @Get('categories')
   @UseGuards(PermissionsGuard('expenses', 'view'))

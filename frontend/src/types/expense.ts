@@ -44,6 +44,7 @@ export type Expense = {
 
   isEquipment: boolean;
   usefulLifeYears: number;
+  depreciationRate?: number;
   categoryId?: string;
   categoryName: string;
   accountCode: string;
@@ -96,6 +97,7 @@ export type ApiExpense = {
   note: string | null;
   isEquipment: boolean;
   usefulLifeYears: number;
+  depreciationRate: number;
   categoryId: number | null;
   categoryName: string;
   accountCode: string;
@@ -124,6 +126,7 @@ export type ExpenseFormValues = {
   categoryId: string;
   equipmentType: string;
   usefulLife: string;
+  depreciationRate: string;
   amountHT: string;
   vatRate: string;
   vatDeductible: string;

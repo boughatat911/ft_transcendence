@@ -21,6 +21,9 @@ export const defaultCostCenters: CostCenter[] = [
 export const expenseAccountOptions: ChoiceOption[] = [
   { value: "6131", label: "Rent" },
   { value: "6125", label: "Water & electricity" },
+  { value: "6121", label: "Raw materials" },
+  { value: "6122", label: "Consumable supplies" },
+  { value: "6123", label: "Packaging" },
   { value: "6145", label: "Phone & internet" },
   { value: "6142", label: "Transport & delivery" },
   { value: "6144", label: "Advertising" },
