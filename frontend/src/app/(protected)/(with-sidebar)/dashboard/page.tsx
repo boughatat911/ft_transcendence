@@ -167,14 +167,19 @@ export default function DashboardPage() {
       } catch (error) {
         console.error("Recent sales error:", error);
       } finally {
-        if (!cancelled) setSalesLoading(false);
+        if (!cancelled) {
+          setSalesLoading(false);
+          timeout = setTimeout(fetchRecentSales, 30000);
+        }
       }
     }
 
+    let timeout: ReturnType<typeof setTimeout>;
     fetchRecentSales();
 
     return () => {
       cancelled = true;
+      clearTimeout(timeout);
     };
   }, [loading, res]);
 
@@ -273,14 +278,17 @@ export default function DashboardPage() {
       } finally {
         if (!cancelled) {
           setLoading(false);
+          timeout = setTimeout(getData, 30000);
         }
       }
     }
 
+    let timeout: ReturnType<typeof setTimeout>;
     getData();
 
     return () => {
       cancelled = true;
+      clearTimeout(timeout);
     };
   }, [d, user?.id, user?.organization_id]);
   const firstname = user?.FullName?.trim().split(/\s+/)[0] || "User";
