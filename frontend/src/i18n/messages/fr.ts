@@ -257,6 +257,7 @@ const fr = {
     uploadedImage: "Image envoyée",
     conversations: "Conversations",
     noConversationsYet: "Aucune conversation pour le moment",
+    disclaimer: "L'IA peut faire des erreurs. Vérifiez toujours les informations importantes.",
   },
   dashboard: {
     goodMorning: "Bonjour {name}",
