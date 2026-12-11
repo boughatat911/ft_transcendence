@@ -12,9 +12,7 @@ import { AuthProvider, GoogleUser } from './auth.provider.js';
 import { ResetPasswordDto } from './dto/reset-passwod.dto.js';
 import { Logger } from '@nestjs/common';
 import { CloudinaryService } from './cloudinary/cloudinary.service.js';
-import type { Multer } from 'multer';
 import { archiveUser } from './archive-user.js';
-import { use } from 'passport';
 import { fileTypeFromBuffer } from 'file-type';
 
 @Injectable()
@@ -65,11 +63,6 @@ export class UsersService {
         if (!user) throw new NotFoundException("user not found");
         return user;
     }
-
-
-    // public getall(): Promise<User[]> {
-    //     return this.usersRepository.find();
-    // }
 
     public async update(id: number, updatedto: updateUserDto) {
         const { password, email, username } = updatedto;
