@@ -640,8 +640,11 @@ export class SalesService {
                 );
             }
 
-            const restoresStock = alreadyCents === 0 && requestedCents === (freeSale ? 0 : totalCents);
             const completesRefund = requestedCents === remainingCents;
+            const alreadyRestored = await manager.getRepository(StockMovement).exists({
+                where: { reference_id: String(sale.id), type: StockMovementType.RETURN },
+            });
+            const restoresStock = completesRefund && !alreadyRestored;
 
             let cashReturnedCents = 0;
             if (sale.payment_method === PaymentMethod.CASH && requestedCents > 0) {
