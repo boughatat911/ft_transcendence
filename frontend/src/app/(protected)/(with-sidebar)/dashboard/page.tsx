@@ -393,7 +393,7 @@ export default function DashboardPage() {
             <div className="mt-5">
               <ChartContainer config={chartConfig} className="h-[250px] w-full">
                 {chartType === "area" && (
-                  <AreaChart data={data.profitchart}>
+                  <AreaChart data={data.profitchart} margin={{ top: 5, right: 12, bottom: 0, left: -20 }}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="date" />
                     <YAxis />
@@ -410,7 +410,7 @@ export default function DashboardPage() {
                 )}
 
                 {chartType === "line" && (
-                  <LineChart data={data.profitchart}>
+                  <LineChart data={data.profitchart} margin={{ top: 5, right: 12, bottom: 0, left: -20 }}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="date" />
                     <YAxis />
@@ -426,7 +426,7 @@ export default function DashboardPage() {
                 )}
 
                 {chartType === "bar" && (
-                  <BarChart data={data.profitchart}>
+                  <BarChart data={data.profitchart} margin={{ top: 5, right: 12, bottom: 0, left: -20 }}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="date" />
                     <YAxis />

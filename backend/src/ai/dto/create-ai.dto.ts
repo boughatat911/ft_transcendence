@@ -3,6 +3,8 @@ import {
     ArrayMinSize,
     IsArray,
     IsIn,
+    IsInt,
+    IsOptional,
     IsString,
     MaxLength,
     ValidateNested,
@@ -30,4 +32,9 @@ export class CreateAiDto {
     @ValidateNested({ each: true })
     @Type(() => PassedDataDto)
     arrays: PassedDataDto[];
+
+    @IsOptional()
+    @IsInt()
+    @Type(() => Number)
+    conversationId?: number;
 }

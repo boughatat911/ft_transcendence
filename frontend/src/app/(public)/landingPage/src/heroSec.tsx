@@ -1,3 +1,4 @@
+import Link from "next/link";
 
 const title = 'font-bold leading-[1.08] tracking-tight ' + 'text-[clamp(2.5rem,5vw,6.5rem)]';
 
@@ -40,8 +41,11 @@ function HeroSec() {
 
                 {/* Buttons */}
                 <div className="mt-8 flex w-full max-w-[clamp(18rem,30vw,34rem)] items-center gap-4 2xl:mt-12">
-                    <button className={`${buttons} flex-1 bg-[#5048e4]`}>Start Now</button>
-
+                    <Link
+                        href='/signup'
+                        className={`${buttons} flex-1 bg-[#5048e4]`}>
+                        Start now
+                    </Link>
                     <a href="#howItworks" className={`${buttons} flex-1 border border-indigo-500 hover:text-[#5048e4]`}>
                         How it works
                     </a>
