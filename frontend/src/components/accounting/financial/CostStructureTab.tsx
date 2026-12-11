@@ -32,7 +32,7 @@ export default function CostStructureTab({
     <div className="space-y-5">
       <ReportPanel
         title={t("acct.fixedOrVariable")}
-        description={`Total costs of this period: ${formatMoney(totalCosts)}.`}
+        description={t("acct.totalCostsOfPeriod", { amount: formatMoney(totalCosts) })}
       >
         <div className="space-y-3 p-5 text-[13px]">
           <div className="flex h-3 overflow-hidden rounded-full bg-slate-100">

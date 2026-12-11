@@ -9,7 +9,7 @@ import { isLocale, LOCALE_COOKIE, type Locale } from '@/i18n/locale';
 import '@/components/ExternelTools/RubberSegmentComponent/RubberSegment.css';
 
 export const metadata: Metadata = {
-    title: 'SellerFlow   Business Management Dashboard',
+    title: 'SellerFlow Business Management Dashboard',
     description:
         'SellerFlow helps you manage your business operations including sales, inventory, expenses, and employees in one unified dashboard.'
 };

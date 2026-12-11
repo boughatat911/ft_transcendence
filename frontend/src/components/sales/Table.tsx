@@ -2,6 +2,7 @@ import { Eye, ChevronLeft, ChevronRight } from "lucide-react";
 import StatusBadge from "./StatusBadge";
 import EmployeeAvatar from "./EmployeeAvatar";
 import { useTranslation, useLocale } from "@/i18n/TranslationContext";
+import { translateCustomer, translatePayment } from "@/i18n/display";
 import {
   Table as ShadcnTable,
   TableHeader,
@@ -123,7 +124,7 @@ export default function Table({
                     </button>
                   </TableCell>
                   <TableCell className="py-3 px-3.5 whitespace-nowrap font-medium text-slate-800">
-                    {order.customer}
+                    {translateCustomer(order.customer, t)}
                   </TableCell>
                   <TableCell className="py-3 px-3.5 whitespace-nowrap text-slate-500">
                     {new Date(order.date).toLocaleString(intlLocale, {
@@ -143,7 +144,7 @@ export default function Table({
                     </div>
                   </TableCell>
                   <TableCell className="py-3 px-3.5 whitespace-nowrap">
-                    <StatusBadge status="neutral" label={order.payment} showDot={false} />
+                    <StatusBadge status="neutral" label={translatePayment(order.payment, t)} showDot={false} />
                   </TableCell>
                   <TableCell className="py-3 px-3.5 text-right whitespace-nowrap">
                     <span className={`font-semibold tabular-nums ${isRefunded ? "text-red-600" : "text-slate-800"}`}>

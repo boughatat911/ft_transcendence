@@ -3,6 +3,7 @@
 import StatisticCard from "./StatisticCard";
 import type { SalesStat } from "./types";
 import { useTranslation } from "@/i18n/TranslationContext";
+import { translateStatFoot, translateStatTitle } from "@/i18n/display";
 
 type Props = {
   stats: SalesStat[];
@@ -15,10 +16,10 @@ export default function SalesStats({ stats }: Props) {
       {stats.map((s) => (
         <StatisticCard
           key={s.title}
-          title={t(`caisseSales.${s.title.toLowerCase().replace(/\s+/g, '')}Title`) || s.title}
+          title={translateStatTitle(s.title, t)}
           value={s.value}
           currency={s.currency}
-          foot={s.foot}
+          foot={translateStatFoot(s.foot, t)}
           tone={s.tone}
           icon={s.icon}
           stats={s.stats}

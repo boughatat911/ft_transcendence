@@ -5,7 +5,7 @@ import OpeningBalanceGate from '@/components/accounting/OpeningBalanceGate'; // 
 import StatementsLoader from '@/components/accounting/statements/StatementsLoader'; // local file
 
 export const metadata: Metadata = {
-    title: 'Annual statements   SellerFlow',
+    title: 'Annual statements SellerFlow',
     description: statementsSection.description
 };
 

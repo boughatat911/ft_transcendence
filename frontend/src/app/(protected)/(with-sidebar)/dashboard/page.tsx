@@ -29,6 +29,7 @@ import AccessDenied from '@/components/shared/AccessDenied';
 import { BouncingDots } from '@/components/loading-ui/bouncing-dots';
 import { AreaChart as AreaChartIcon, LineChart as LineChartIcon } from 'lucide-react';
 import { useTranslation } from '@/i18n/TranslationContext';
+import { translateActivity, translateCustomer, translatePayment } from '@/i18n/display';
 
 const chartConfig = {
   revenue: {
@@ -350,10 +351,10 @@ export default function DashboardPage() {
                         : s.key === 'salesTransactions' ?
                           data.salesTransactions : ""
               }
-              currency={s.currency}
+              currency={s.currency === 'product' || s.currency === 'products' ? t(`common.${s.currency}`) : s.currency}
               tone={s.tone}
               icon={s.icon}
-              stats={s.stats}
+              stats={s.stats === 'Action' ? t('extra.dashboard.action') : s.stats}
               className={""}
               trendDirection={s.trendDirection}
             />
@@ -392,7 +393,7 @@ export default function DashboardPage() {
                   ))}
                 </div>
                 <Tabs
-                  tabs={buttons}
+                  tabs={buttons.map((b) => ({ ...b, label: t(b.labelKey) }))}
                   activeTab={st}
                   onChange={setst}
                   className=""
@@ -400,7 +401,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <div className="mt-5">
-              <ChartContainer config={chartConfig} className="h-[250px] w-full">
+              <ChartContainer config={{ revenue: { ...chartConfig.revenue, label: t('dashboard.revenue') }, profit: { ...chartConfig.profit, label: t('dashboard.profit') } }} className="h-[250px] w-full">
                 {chartType === "area" && (
                   <AreaChart data={data.profitchart} margin={{ top: 5, right: 12, bottom: 0, left: -20 }}>
                     <CartesianGrid strokeDasharray="3 3" />
@@ -517,7 +518,7 @@ export default function DashboardPage() {
                       </td>
 
                       <td className="py-4 pr-4 text-[var(--foreground)]">
-                        {sale.customerName}
+                        {translateCustomer(sale.customerName, t)}
                       </td>
 
                       <td className="py-4 pr-4 text-[var(--muted-foreground)] whitespace-nowrap">
@@ -525,7 +526,7 @@ export default function DashboardPage() {
                       </td>
 
                       <td className="py-4 pr-4 capitalize text-[var(--muted-foreground)]">
-                        {sale.paymentMethod}
+                        {translatePayment(sale.paymentMethod, t)}
                       </td>
 
                       <td className="py-4 pr-4">
@@ -631,9 +632,9 @@ export default function DashboardPage() {
                     <li key={item.id} className="flex items-start justify-between gap-4 py-3">
                       <span className="text-sm">
                         {item.user?.FullName === user.FullName
-                          ? t('dashboard.you') + " "
-                          : (item.user?.FullName ?? t('dashboard.unknownUser')) + " "}
-                        {item.description}
+                          ? t('dashboard.you') + ": "
+                          : (item.user?.FullName ?? t('dashboard.unknownUser')) + ": "}
+                        {translateActivity(item.type, item.description, t)}
                       </span>
                       <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">
                         {getRelativeTime(item.created_at, t)}
