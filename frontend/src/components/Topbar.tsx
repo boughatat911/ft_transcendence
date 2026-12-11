@@ -11,12 +11,14 @@ import { useContext, useState } from 'react';
 import Link from 'next/link';
 
 import { usePathname, useRouter } from 'next/navigation';
+import { useTranslation } from '@/i18n/TranslationContext';
+import LanguageSwitcher from '@/components/shared/LanguageSwitcher';
 
 interface TopbarProps {
   onToggleSidebar: () => void;
 }
 export default function Topbar({ onToggleSidebar }: TopbarProps) {
-
+  const { t } = useTranslation();
   const { authUser, logout } = useContext(AuthContext)
   const router = useRouter();
 
@@ -40,13 +42,14 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
         <button
           className="topbar-hamburger"
           onClick={onToggleSidebar}
-          aria-label="Toggle sidebar"
+          aria-label={t("nav.toggleSidebar")}
         >
           <Menu size={20} />
         </button>
       </div>
 
       <div className="topbar-right ">
+        <LanguageSwitcher compact />
         <div className="relative">
           <button
             onClick={() => setIsOpen(!isOpen)}
@@ -62,7 +65,7 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
             {authUser.profile_picture ? (
               <img
                 src={authUser.profile_picture}
-                alt="Profile picture"
+                alt={t("nav.profile")}
                 className="size-full object-cover rounded-full"
               />
             ) : (
@@ -95,7 +98,7 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
               tabIndex={isOpen ? 0 : -1}
             >
               <User size={16} />
-              Profile
+              {t("nav.profile")}
             </Link>
 
             <Link
@@ -110,7 +113,7 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
               tabIndex={isOpen ? 0 : -1}
             >
               <Settings size={16} />
-              Settings
+              {t("nav.settings")}
             </Link>
 
             <button
@@ -123,7 +126,7 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
               tabIndex={isOpen ? 0 : -1}
             >
               <SquareArrowLeftExit size={16} />
-              Logout
+              {t("nav.logout")}
             </button>
           </div>
         </div>

@@ -20,3 +20,50 @@ export const company = {
 export function mail(email: string): string {
     return `[${email}](mailto:${email})`;
 }
+
+export type LegalLocale = 'en' | 'fr' | 'es';
+
+export type CompanyInfo = {
+    productName: string;
+    legalName: string;
+    address: string;
+    registration: string;
+    privacyEmail: string;
+    supportEmail: string;
+    hostingRegion: string;
+    aiProvider: string;
+    retentionPeriod: string;
+    responseTime: string;
+    billingNoticePeriod: string;
+    jurisdiction: string;
+    controllingLanguage: string;
+    minimumAge: number;
+    effectiveDate: string;
+    lastUpdated: string;
+};
+
+export const companyByLocale: Record<LegalLocale, CompanyInfo> = {
+    en: company,
+    fr: {
+        ...company,
+        hostingRegion: 'Europe (France)',
+        retentionPeriod: '30 jours',
+        responseTime: '30 jours',
+        billingNoticePeriod: '30 jours',
+        jurisdiction: 'Khouribga, Maroc',
+        controllingLanguage: 'anglaise',
+        effectiveDate: '7 décembre 2026',
+        lastUpdated: '7 décembre 2026'
+    },
+    es: {
+        ...company,
+        hostingRegion: 'Europa (Francia)',
+        retentionPeriod: '30 días',
+        responseTime: '30 días',
+        billingNoticePeriod: '30 días',
+        jurisdiction: 'Khouribga, Marruecos',
+        controllingLanguage: 'inglesa',
+        effectiveDate: '7 de diciembre de 2026',
+        lastUpdated: '7 de diciembre de 2026'
+    }
+};

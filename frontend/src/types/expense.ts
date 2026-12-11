@@ -18,6 +18,7 @@ export type ApiExpenseCategory = {
 export type ChoiceOption = {
   value: string;
   label: string;
+  labelKey?: string;
 };
 
 export type CostCenter = {

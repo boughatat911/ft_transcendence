@@ -1,4 +1,7 @@
+'use client';
+
 import { Check } from 'lucide-react';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 
 function Done(value: string) {
@@ -10,12 +13,12 @@ function Done(value: string) {
     );
 }
 
-function elem(str: string, n: string) {
+function elem(str: string, n: string, highlight = false) {
     return (
         <div className="flex min-w-0 flex-1 flex-col gap-2 rounded-lg bg-[#252d49] p-[clamp(0.65rem,1vw,1.2rem)]">
             <div className="truncate text-[clamp(0.65rem,0.85vw,1rem)] text-white/60">{str}</div>
 
-            <div className={`text-[clamp(0.8rem,1.1vw,1.4rem)] ${str === 'Profit' ? 'text-[#3fd934]' : 'text-white'}`}>
+            <div className={`text-[clamp(0.8rem,1.1vw,1.4rem)] ${highlight ? 'text-[#3fd934]' : 'text-white'}`}>
                 {n}
             </div>
         </div>
@@ -42,6 +45,7 @@ function Sharts({ height }: ChartProps) {
 }
 
 function Business() {
+    const { t } = useTranslation();
     return (
         <section
             id="businessAi"
@@ -51,20 +55,25 @@ function Business() {
                 {/* Text side */}
                 <div className="flex w-full flex-col gap-[clamp(1.2rem,2vw,2.2rem)]">
                     <span className="text-[clamp(0.75rem,0.9vw,1rem)] font-bold text-[#5924df]">
-                        AI BUSINESS ASSISTANT
+                        {t('pub.aiEyebrow')}
                     </span>
 
                     <h2 className="text-[clamp(2rem,3vw,4.8rem)] font-bold leading-tight text-white/85">
-                        Ask your business a question. Get a straight answer.
+                        {t('pub.aiHeading')}
                     </h2>
 
                     <p className="max-w-3xl text-[clamp(0.95rem,1.15vw,1.5rem)] leading-relaxed text-white/50">
-                        Our backend calculates the numbers from your database. The AI only explains them so a wrong
-                        figure can never slip in.
+                        {t('pub.aiDesc')}
                     </p>
 
+                    <div className="flex flex-col gap-4">
+                        {Done(t('pub.aiQ1'))}
+                        {Done(t('pub.aiQ2'))}
+                        {Done(t('pub.aiQ3'))}
+                    </div>
+
                     <button className="mt-2 flex h-[clamp(2.75rem,3.5vw,4rem)] w-fit min-w-[clamp(10rem,13vw,17rem)] items-center justify-center rounded-xl bg-[#5048e4] px-6 text-[clamp(0.85rem,1vw,1.2rem)] font-semibold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#6860ff] hover:shadow-lg hover:shadow-[#5048e4]/50">
-                        Try the assistant
+                        {t('pub.tryAssistant')}
                     </button>
                 </div>
 
@@ -74,7 +83,7 @@ function Business() {
                     <div className="flex justify-end">
                         <div className="max-w-[85%] rounded-xl bg-[#6860ff] px-[clamp(0.8rem,1.3vw,1.5rem)] py-[clamp(0.7rem,1vw,1.2rem)]">
                             <p className="text-[clamp(0.8rem,1vw,1.25rem)] leading-relaxed text-white">
-                                Which product generated the most profit this month?
+                                {t('pub.aiDemoQuestion')}
                             </p>
                         </div>
                     </div>
@@ -84,20 +93,20 @@ function Business() {
                         {/* Verified */}
                         <div className="flex w-fit max-w-full flex-wrap items-center gap-2 rounded-full border border-[#1b8714] bg-[#3fd934]/10 px-3 py-2 text-[clamp(0.65rem,0.85vw,1rem)] text-[#3fd934]">
                             <Check size={18} />
-                            Based on verified business data
+                            {t('pub.basedOnVerified')}
                         </div>
 
                         {/* AI response */}
                         <p className="text-[clamp(0.9rem,1.15vw,1.4rem)] leading-relaxed text-white">
-                            <span className="font-bold">Argan Oil</span> generated the highest profit this month.
+                            <span className="font-bold">{t('pub.aiDemoProduct')}</span> {t('pub.aiDemoAnswerSuffix')}
                         </p>
 
                         {/* Metrics */}
                         <div className="flex w-full gap-2 sm:gap-4">
-                            {elem('Revenue', '8,600')}
-                            {elem('Cost', '4,350')}
-                            {elem('Profit', '4,250')}
-                            {elem('Units', '86')}
+                            {elem(t('pub.metricRevenue'), '8,600')}
+                            {elem(t('pub.metricCost'), '4,350')}
+                            {elem(t('pub.metricProfit'), '4,250', true)}
+                            {elem(t('pub.metricUnits'), '86')}
                         </div>
 
                         {/* Chart */}

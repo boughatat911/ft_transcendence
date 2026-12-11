@@ -16,6 +16,7 @@ import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import { useToast } from "@/components/ui/ToastProvider";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import AccessDenied from "@/components/shared/AccessDenied";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type ChartData = {
   months: string[];
@@ -26,6 +27,7 @@ type ChartData = {
 const pageSize = 4;
 
 export default function PurchasesPage() {
+  const { t } = useTranslation();
   const [filter, setFilter] = useState("all");
   const [supplier, setSupplier] = useState("All suppliers");
   const [supplierOptions, setSupplierOptions] = useState<string[]>([]);
@@ -68,7 +70,7 @@ export default function PurchasesPage() {
         }
       }
     } catch {
-      toast("Could not load purchase stats", "error");
+      toast(t("purch.toasts.loadStatsError"), "error");
     }
   }, []);
 
@@ -83,7 +85,7 @@ export default function PurchasesPage() {
         }
       }
     } catch {
-      toast("Could not load chart data", "error");
+      toast(t("purch.toasts.loadChartError"), "error");
     }
   }, []);
 
@@ -98,7 +100,7 @@ export default function PurchasesPage() {
         }
       }
     } catch {
-      toast("Could not load top suppliers", "error");
+      toast(t("purch.toasts.loadTopSuppliersError"), "error");
     }
   }, []);
 
@@ -113,7 +115,7 @@ export default function PurchasesPage() {
         }
       }
     } catch {
-      toast("Could not load suppliers", "error");
+      toast(t("purch.toasts.loadSuppliersError"), "error");
     }
   }, []);
 
@@ -128,7 +130,7 @@ export default function PurchasesPage() {
         }
       }
     } catch {
-      toast("Could not load products", "error");
+      toast(t("purch.toasts.loadProductsError"), "error");
     }
   }, []);
 
@@ -166,7 +168,7 @@ export default function PurchasesPage() {
       setTotalPurchases(0);
       setTotalPages(1);
     } catch {
-      toast("Could not load purchases", "error");
+      toast(t("purch.toasts.loadPurchasesError"), "error");
       setPurchases([]);
       setTotalPurchases(0);
       setTotalPages(1);
@@ -201,9 +203,9 @@ export default function PurchasesPage() {
 
       await fetchPurchases();
       await fetchStats();
-      toast(`Purchase marked as ${status}`, "success");
+      toast(t("purch.toasts.statusUpdated", { status }), "success");
     } catch (err: any) {
-      toast(err.message || "Error updating purchase status", "error");
+      toast(err.message || t("purch.toasts.statusUpdateError"), "error");
     }
   };
 
@@ -219,10 +221,10 @@ export default function PurchasesPage() {
       if (res.ok) {
         await fetchSuppliers();
         await fetchStats();
-        toast(`Added supplier "${newSup}" successfully`, "success");
+        toast(t("purch.toasts.supplierAdded", { name: newSup }), "success");
       }
     } catch {
-      toast("Could not add supplier", "error");
+      toast(t("purch.toasts.addSupplierError"), "error");
     }
   };
 
@@ -253,14 +255,14 @@ export default function PurchasesPage() {
         await fetchChart();
         await fetchTopSuppliers();
         await fetchProducts();
-        toast("New purchase order created successfully", "success");
+        toast(t("purch.toasts.purchaseCreated"), "success");
         return null;
       }
       const body = await res.json().catch(() => null);
       const message = Array.isArray(body?.message) ? body.message.join(" ") : body?.message;
-      return typeof message === "string" && message ? message : "The purchase could not be created.";
+      return typeof message === "string" && message ? message : t("purch.toasts.purchaseCreateError");
     } catch {
-      return "Could not reach the server. Check your connection and try again.";
+      return t("purch.toasts.networkError");
     }
   };
 
@@ -277,23 +279,23 @@ export default function PurchasesPage() {
   }, [fetchPurchases]);
   if (accessDenied) {
 	return (
-	  <AccessDenied message="You don't have permission to view Purchases." />
+	  <AccessDenied message={t("purch.page.accessDenied")} />
 	);
   }
   return (
     <div className="space-y-6">
-      <PageHead title="Purchases" subtitle="Track supplier orders and outstanding payments.">
+      <PageHead title={t("purch.page.title")} subtitle={t("purch.page.subtitle")}>
         <button
           className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
           onClick={() => setIsSuppliersOpen(true)}
         >
-          Suppliers
+          {t("purch.page.suppliersBtn")}
         </button>
         <button
           className="cursor-pointer rounded-lg bg-indigo-600 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-indigo-700 transition-colors"
           onClick={() => setIsNewPurchaseOpen(true)}
         >
-          New purchase
+          {t("purch.page.newPurchaseBtn")}
         </button>
       </PageHead>
 
@@ -302,7 +304,7 @@ export default function PurchasesPage() {
       {loading ? (
         <div className="flex min-h-[220px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-12 shadow-card">
           <BouncingDots className="w-16 text-indigo-600" />
-          <p className="mt-4 text-xs font-medium text-slate-400">Loading purchase orders from database...</p>
+          <p className="mt-4 text-xs font-medium text-slate-400">{t("purch.page.loading")}</p>
         </div>
       ) : (
         <PurchaseTable
@@ -361,9 +363,9 @@ export default function PurchasesPage() {
 
       <ConfirmDialog
         open={!!statusConfirm}
-        title={statusConfirm?.status === "Paid" ? "Mark as paid" : "Update status"}
-        description={<>Are you sure you want to mark this purchase as <strong>{statusConfirm?.status}</strong>?</>}
-        confirmLabel={statusConfirm?.status === "Paid" ? "Mark Paid" : "Confirm"}
+        title={statusConfirm?.status === "Paid" ? t("purch.confirm.markAsPaidTitle") : t("purch.confirm.updateStatusTitle")}
+        description={t("purch.confirm.description", { status: statusConfirm?.status ?? "" })}
+        confirmLabel={statusConfirm?.status === "Paid" ? t("purch.confirm.markPaidBtn") : t("purch.confirm.confirmBtn")}
         tone={statusConfirm?.status === "Paid" ? "green" : "red"}
         onConfirm={executeStatusUpdate}
         onCancel={() => setStatusConfirm(null)}

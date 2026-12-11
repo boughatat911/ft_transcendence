@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react"; // package
+import { useTranslation } from "@/i18n/TranslationContext"; // local file
 import type { InventoryValue, SelectOption, StockCount } from "@/types/accounting"; // local file
 import TabBar from "@/components/accounting/TabBar"; // local file
 import PeriodSelect from "@/components/accounting/PeriodSelect"; // local file
@@ -16,18 +17,17 @@ type StatementsViewProps = {
   onStockCountSaved: (saved: StockCount) => void;
 };
 
-const tabs: SelectOption[] = [
-  { value: "stock", label: "Stock counts" },
-  { value: "cpc", label: "CPC" },
-  { value: "bilan", label: "Bilan" },
-];
-
 export default function StatementsView({
   stockCounts,
   inventoryValue,
   years,
   onStockCountSaved,
 }: StatementsViewProps) {
+  const tabs = [
+    { value: 'stock', label: 'Stock counts' },
+    { value: 'cpc', label: 'CPC' },
+    { value: 'bilan', label: 'Bilan' },
+  ];
   const [activeTab, setActiveTab] = useState("stock");
   // years come newest first, so the first one is this year
   const [year, setYear] = useState(String(years[0]));

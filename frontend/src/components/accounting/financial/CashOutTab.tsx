@@ -1,3 +1,6 @@
+"use client";
+import { useTranslation } from '@/i18n/TranslationContext';
+
 import type { MonthlyCashOut, PaymentMethodTotal } from "@/types/accounting";
 import { formatMoney, formatNumber } from "@/lib/format";
 import ReportPanel from "@/components/accounting/ReportPanel";
@@ -14,15 +17,16 @@ const cellClass = "px-4 py-2 text-slate-700";
 const cellRightClass = "px-4 py-2 text-right tabular-nums text-slate-900";
 
 export default function CashOutTab({ methodTotals, paidOut, monthlyCashOut }: CashOutTabProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-5">
       <ReportPanel
-        title="Money out by payment method"
+        title={t("acct.moneyOutByPaymentMethod")}
         description={`Payments made in this period: ${formatMoney(paidOut)} (VAT included).`}
       >
         <div className="space-y-3 p-5">
           {methodTotals.length === 0 && (
-            <p className="text-[13px] text-slate-500">No payments in this period.</p>
+            <p className="text-[13px] text-slate-500">{t("acct.noPaymentsPeriod")}</p>
           )}
           {methodTotals.map((total) => (
             <div key={total.method} className="space-y-1">
@@ -42,8 +46,8 @@ export default function CashOutTab({ methodTotals, paidOut, monthlyCashOut }: Ca
       </ReportPanel>
 
       <ReportPanel
-        title="Month by month"
-        description="Paid = money already gone. Planned = unpaid bills, in the month they must be paid (amounts in MAD)."
+        title={t("acct.monthByMonth")}
+        description={t("acct.cashOutDesc")}
       >
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">

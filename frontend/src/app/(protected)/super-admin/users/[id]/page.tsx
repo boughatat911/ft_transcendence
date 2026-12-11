@@ -19,6 +19,15 @@ import {
     BadgeCheck,
     CircleAlert,
 } from "lucide-react";
+import { useTranslation } from "@/i18n/TranslationContext";
+
+const ROLE_LABEL_KEYS: Record<string, string> = {
+    admin: "employees.admin",
+    manager: "super.managerRole",
+    cachier: "employees.cashier",
+    accountant: "employees.accountant",
+    super_admin: "super.superAdmin",
+};
 
 type Organization = {
     id: number;
@@ -46,18 +55,6 @@ type PlatformUser = {
     organization: Organization | null;
 };
 
-function formatDate(value: string | null) {
-    if (!value) return "Never";
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return "N/A";
-
-    return date.toLocaleString(undefined, {
-        dateStyle: "medium",
-        timeStyle: "short",
-    });
-}
 
 function InfoItem({
     icon: Icon,
@@ -87,6 +84,17 @@ function InfoItem({
 }
 
 export default function UserDetailsPage() {
+    const { t, locale } = useTranslation();
+    const intlLocale = locale === 'fr' ? 'fr-FR' : locale === 'es' ? 'es-ES' : 'en-US';
+    const formatDate = (value: string | null) => {
+        if (!value) return t('super.neverLabel');
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return t('super.notAvailableShort');
+        return date.toLocaleString(intlLocale, {
+            dateStyle: "medium",
+            timeStyle: "short",
+        });
+    };
     const params = useParams();
     const id = params.id as string;
 
@@ -106,7 +114,7 @@ export default function UserDetailsPage() {
 
             if (!response.ok) {
                 const data = await response.json().catch(() => null);
-                throw new Error(data?.message || "Failed to load user details");
+                throw new Error(data?.message || t("super.failedLoadUserDetails"));
             }
 
             const data: PlatformUser = await response.json();
@@ -115,12 +123,12 @@ export default function UserDetailsPage() {
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Something went wrong"
+                    : t("super.somethingWentWrong")
             );
         } finally {
             setLoading(false);
         }
-    }, [id]);
+    }, [id, t]);
 
     useEffect(() => {
         if (id) fetchUser();
@@ -131,7 +139,7 @@ export default function UserDetailsPage() {
             <div className="flex min-h-[60vh] items-center justify-center">
                 <div className="flex items-center gap-3 text-sm text-[var(--muted-foreground)]">
                     <RefreshCw size={18} className="animate-spin" />
-                    Loading user details...
+                    {t('super.loadingUserDetails')}
                 </div>
             </div>
         );
@@ -145,7 +153,7 @@ export default function UserDetailsPage() {
                     className="mb-6 inline-flex items-center gap-2 text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                 >
                     <ArrowLeft size={16} />
-                    Back to users
+                    {t('super.backToUsers')}
                 </Link>
 
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-8 text-center">
@@ -154,10 +162,10 @@ export default function UserDetailsPage() {
                         className="mx-auto mb-3 text-[var(--destructive)]"
                     />
                     <h2 className="font-semibold text-[var(--foreground)]">
-                        Unable to load user
+                        {t('super.unableLoadUser')}
                     </h2>
                     <p className="mt-2 text-sm text-[var(--muted-foreground)]">
-                        {error || "User not found"}
+                        {error || t('super.userNotFound')}
                     </p>
 
                     <button
@@ -165,7 +173,7 @@ export default function UserDetailsPage() {
                         className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary-foreground)]"
                     >
                         <RefreshCw size={15} />
-                        Try again
+                        {t('common.retry')}
                     </button>
                 </div>
             </div>
@@ -184,14 +192,14 @@ export default function UserDetailsPage() {
                         className="mb-3 inline-flex items-center gap-2 text-sm text-[var(--muted-foreground)] transition hover:text-[var(--foreground)]"
                     >
                         <ArrowLeft size={16} />
-                        Back to users
+                        {t('super.backToUsers')}
                     </Link>
 
                     <h1 className="text-2xl font-bold text-[var(--foreground)]">
-                        User details
+                        {t('super.userDetailsTitle')}
                     </h1>
                     <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-                        View account information and organization details.
+                        {t('super.userDetailsSubtitle')}
                     </p>
                 </div>
 
@@ -200,7 +208,7 @@ export default function UserDetailsPage() {
                     className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-2.5 text-sm font-medium text-[var(--foreground)] transition hover:bg-[var(--accent)]"
                 >
                     <RefreshCw size={15} />
-                    Refresh
+                    {t('super.refresh')}
                 </button>
             </div>
 
@@ -210,7 +218,7 @@ export default function UserDetailsPage() {
                     {user.profile_picture ? (
                         <img
                             src={user.profile_picture}
-                            alt={user.FullName || "User"}
+                            alt={user.FullName || t('super.userColumn')}
                             className="h-20 w-20 rounded-full border border-[var(--border)] object-cover"
                         />
                     ) : (
@@ -221,15 +229,15 @@ export default function UserDetailsPage() {
 
                     <div className="min-w-0 flex-1">
                         <h2 className="text-xl font-bold text-[var(--foreground)]">
-                            {user.FullName || "Unnamed user"}
+                            {user.FullName || t('super.unnamedUser')}
                         </h2>
                         <p className="mt-1 break-all text-sm text-[var(--muted-foreground)]">
-                            {user.email || "No email provided"}
+                            {user.email || t('super.noEmailProvided')}
                         </p>
 
                         <div className="mt-3 flex flex-wrap gap-2">
                             <span className="rounded-full bg-[var(--info-muted)] px-3 py-1 text-xs font-semibold capitalize text-[var(--info-foreground)]">
-                                {user.role.replaceAll("_", " ")}
+                                {ROLE_LABEL_KEYS[user.role] ? t(ROLE_LABEL_KEYS[user.role]) : user.role.replaceAll("_", " ")}
                             </span>
 
                             <span
@@ -238,7 +246,7 @@ export default function UserDetailsPage() {
                                     : "bg-[var(--success-muted)] text-[var(--success)]"
                                     }`}
                             >
-                                {isRemoved ? "Removed" : "Active"}
+                                {isRemoved ? t('super.removedBadge') : t('common.active')}
                             </span>
 
                             <span
@@ -253,14 +261,14 @@ export default function UserDetailsPage() {
                                     <CircleAlert size={13} />
                                 )}
                                 {user.isAccountVerified
-                                    ? "Verified"
-                                    : "Not verified"}
+                                    ? t('super.verifiedBadge')
+                                    : t('super.notVerifiedBadge')}
                             </span>
                         </div>
                     </div>
 
                     <div className="text-sm text-[var(--muted-foreground)] sm:text-right">
-                        <p className="text-xs">User ID</p>
+                        <p className="text-xs">{t('super.userIdShort')}</p>
                         <p className="mt-1 font-semibold text-[var(--foreground)]">
                             #{user.id}
                         </p>
@@ -276,10 +284,10 @@ export default function UserDetailsPage() {
                     </div>
                     <div>
                         <h2 className="font-semibold text-[var(--foreground)]">
-                            Personal information
+                            {t('super.personalInfo')}
                         </h2>
                         <p className="text-xs text-[var(--muted-foreground)]">
-                            User contact details
+                            {t('super.userContactDetails')}
                         </p>
                     </div>
                 </div>
@@ -287,32 +295,32 @@ export default function UserDetailsPage() {
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     <InfoItem
                         icon={UserRound}
-                        label="Full name"
-                        value={user.FullName || "Not provided"}
+                        label={t('auth.fullName')}
+                        value={user.FullName || t('super.notProvided')}
                     />
                     <InfoItem
                         icon={Mail}
-                        label="Email address"
-                        value={user.email || "Not provided"}
+                        label={t('super.emailAddressLabel')}
+                        value={user.email || t('super.notProvided')}
                     />
                     <InfoItem
                         icon={Phone}
-                        label="Phone number"
-                        value={user.phoneNumber || "Not provided"}
+                        label={t('super.phoneNumberLabel')}
+                        value={user.phoneNumber || t('super.notProvided')}
                     />
                     <InfoItem
                         icon={ShieldCheck}
-                        label="Account role"
-                        value={user.role.replaceAll("_", " ")}
+                        label={t('profile.accountRole')}
+                        value={ROLE_LABEL_KEYS[user.role] ? t(ROLE_LABEL_KEYS[user.role]) : user.role.replaceAll("_", " ")}
                     />
                     <InfoItem
                         icon={BadgeCheck}
-                        label="Verification"
-                        value={user.isAccountVerified ? "Verified" : "Not verified"}
+                        label={t('super.verificationLabel')}
+                        value={user.isAccountVerified ? t('super.verifiedBadge') : t('super.notVerifiedBadge')}
                     />
                     <InfoItem
                         icon={CalendarDays}
-                        label="Registration date"
+                        label={t('super.registrationDate')}
                         value={formatDate(user.createDat)}
                     />
                 </div>
@@ -326,10 +334,10 @@ export default function UserDetailsPage() {
                     </div>
                     <div>
                         <h2 className="font-semibold text-[var(--foreground)]">
-                            Organization
+                            {t('super.organizationColumn')}
                         </h2>
                         <p className="text-xs text-[var(--muted-foreground)]">
-                            Organization associated with this user
+                            {t('super.organizationSectionSub')}
                         </p>
                     </div>
                 </div>
@@ -342,7 +350,7 @@ export default function UserDetailsPage() {
                                     {user.organization.organization_name}
                                 </h3>
                                 <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                                    Organization ID: #{user.organization.id}
+                                    {t('super.organizationIdLabel', { id: user.organization.id })}
                                 </p>
                             </div>
 
@@ -350,35 +358,35 @@ export default function UserDetailsPage() {
                                 href={`/super-admin/organizations/${user.organization.id}`}
                                 className="text-sm font-medium text-[var(--primary)] hover:underline"
                             >
-                                View organization
+                                {t('super.viewOrganization')}
                             </Link>
                         </div>
 
                         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                             <InfoItem
                                 icon={Phone}
-                                label="Organization phone"
-                                value={user.organization.phoneNumber || "Not provided"}
+                                label={t('super.orgPhoneLabel')}
+                                value={user.organization.phoneNumber || t('super.notProvided')}
                             />
                             <InfoItem
                                 icon={MapPin}
-                                label="City"
-                                value={user.organization.city || "Not provided"}
+                                label={t('super.cityLabel')}
+                                value={user.organization.city || t('super.notProvided')}
                             />
                             <InfoItem
                                 icon={MapPin}
-                                label="Address"
-                                value={user.organization.address || "Not provided"}
+                                label={t('super.addressLabel')}
+                                value={user.organization.address || t('super.notProvided')}
                             />
                             <InfoItem
                                 icon={Globe}
-                                label="Currency"
-                                value={user.organization.currency || "Not provided"}
+                                label={t('super.currencyLabel')}
+                                value={user.organization.currency || t('super.notProvided')}
                             />
                             <InfoItem
                                 icon={Globe}
-                                label="Language"
-                                value={user.organization.language || "Not provided"}
+                                label={t('super.languageLabel')}
+                                value={user.organization.language || t('super.notProvided')}
                             />
                         </div>
                     </>
@@ -389,10 +397,10 @@ export default function UserDetailsPage() {
                             className="mx-auto mb-2 text-[var(--muted-foreground)]"
                         />
                         <p className="text-sm font-medium text-[var(--foreground)]">
-                            No organization associated
+                            {t('super.noOrgAssociated')}
                         </p>
                         <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                            This user does not belong to an organization.
+                            {t('super.noOrgBelong')}
                         </p>
                     </div>
                 )}
@@ -406,10 +414,10 @@ export default function UserDetailsPage() {
                     </div>
                     <div>
                         <h2 className="font-semibold text-[var(--foreground)]">
-                            Account activity
+                            {t('super.accountActivity')}
                         </h2>
                         <p className="text-xs text-[var(--muted-foreground)]">
-                            Account timestamps and activity
+                            {t('super.accountTimestampsSub')}
                         </p>
                     </div>
                 </div>
@@ -417,23 +425,23 @@ export default function UserDetailsPage() {
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     <InfoItem
                         icon={CalendarDays}
-                        label="Created at"
+                        label={t('common.createdAt')}
                         value={formatDate(user.createDat)}
                     />
                     <InfoItem
                         icon={RefreshCw}
-                        label="Last updated"
+                        label={t('common.lastUpdated')}
                         value={formatDate(user.updateDat)}
                     />
                     <InfoItem
                         icon={Clock}
-                        label="Last seen"
+                        label={t('super.lastSeenLabel')}
                         value={formatDate(user.lastseen)}
                     />
                     {user.removed_at && (
                         <InfoItem
                             icon={CircleAlert}
-                            label="Removed at"
+                            label={t('super.removedAtLabel')}
                             value={formatDate(user.removed_at)}
                         />
                     )}

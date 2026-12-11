@@ -1,12 +1,12 @@
-import { ArrowLeft, ShieldAlert } from "lucide-react";
-import Link from "next/link";
+"use client";
 
-
-
+import { ShieldAlert } from "lucide-react";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export default function AccessDenied({
-    message = "You don't have permission to access this section."
-}) {
+    message
+}: { message?: string }) {
+    const { t } = useTranslation();
 
     return (
         <div className="flex flex-col items-center justify-center
@@ -21,15 +21,15 @@ export default function AccessDenied({
 
             </div>
             <h2 className="text-xl font-semibold text-gray-900">
-                Access restricted
+                {t("accessDenied.title")}
             </h2>
 
             <p className="mt-3 max-w-md text-sm text-gray-500">
-                {message}
+                {message || t("accessDenied.message")}
             </p>
 
             <p className="mt-2 text-sm text-gray-400">
-                Contact your administrator for more information.
+                {t("accessDenied.contactAdmin")}
             </p>
 
             <span
@@ -37,7 +37,7 @@ export default function AccessDenied({
                         px-5 py-3 text-sm font-medium
                        text-grey-500 "
             >
-                Thanks for your corporation.
+                {t("accessDenied.thanks")}
             </span>
 
         </div>

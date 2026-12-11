@@ -24,6 +24,7 @@ export type StatisticCardProps = {
   trendDirection?: "up" | "down" | "flat";
   className?: string;
   action?: ReactNode;
+  locale?: string;
 };
 
 export default function StatisticCard({
@@ -37,6 +38,7 @@ export default function StatisticCard({
   trendDirection,
   className = "",
   action,
+  locale = "en-US",
 }: StatisticCardProps) {
   const trendText = stats;
   const displayValue = value;
@@ -53,7 +55,7 @@ export default function StatisticCard({
 
   const formattedValue =
     typeof displayValue === "number"
-      ? displayValue.toLocaleString("en-US")
+      ? displayValue.toLocaleString(locale)
       : displayValue;
 
   const toneStyle = tones[tone];
@@ -83,12 +85,12 @@ export default function StatisticCard({
               {resolvedDirection === "up" && (
                 <ArrowUpRight className="h-3 w-3 stroke-[2.4]" />
               )}
-            {resolvedDirection === "down" && (
-              <ArrowDownRight className="h-3 w-3 stroke-[2.4]" />
-            )}
-            {trendText}
-          </span>
-        )}
+              {resolvedDirection === "down" && (
+                <ArrowDownRight className="h-3 w-3 stroke-[2.4]" />
+              )}
+              {trendText}
+            </span>
+          )}
         </div>
       </div>
 

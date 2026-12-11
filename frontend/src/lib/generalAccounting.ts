@@ -127,15 +127,19 @@ export function isUpToPeriodEnd(date: string, period: string): boolean {
   return date.slice(0, period.length) <= period;
 }
 
-const monthFormatter = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
+const intlLocale = (locale: string) => (locale === "fr" ? "fr-FR" : locale === "es" ? "es-ES" : "en-US");
 
-export function getMonthLabel(month: string): string {
+export function getMonthLabel(month: string, locale: string = "en"): string {
   const year = Number(month.slice(0, 4));
   const monthNumber = Number(month.slice(5, 7));
-  return monthFormatter.format(new Date(year, monthNumber - 1, 1));
+  return new Intl.DateTimeFormat(intlLocale(locale), { month: "long", year: "numeric" }).format(
+    new Date(year, monthNumber - 1, 1),
+  );
 }
 
-export function getPeriodOptions(dates: string[]): SelectOption[] {
+type TranslateFn = (key: string, params?: Record<string, string | number>) => string;
+
+export function getPeriodOptions(dates: string[], locale: string = "en", t?: TranslateFn): SelectOption[] {
   const months: string[] = [];
   const years: string[] = [];
 
@@ -153,9 +157,12 @@ export function getPeriodOptions(dates: string[]): SelectOption[] {
   months.sort().reverse();
   years.sort().reverse();
 
-  const monthOptions = months.map((month) => ({ value: month, label: getMonthLabel(month) }));
-  const yearOptions = years.map((year) => ({ value: year, label: `Year ${year}` }));
-  return [...monthOptions, ...yearOptions, { value: "", label: "All time" }];
+  const monthOptions = months.map((month) => ({ value: month, label: getMonthLabel(month, locale) }));
+  const yearOptions = years.map((year) => ({
+    value: year,
+    label: t ? t("acct.yearOption", { year }) : `Year ${year}`,
+  }));
+  return [...monthOptions, ...yearOptions, { value: "", label: t ? t("acct.allTime") : "All time" }];
 }
 
 export function getDefaultPeriod(options: SelectOption[], today: string): string {

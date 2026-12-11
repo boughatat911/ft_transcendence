@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Building2,
   User,
@@ -6,14 +8,15 @@ import {
   Lock,
 } from "lucide-react";
 import type { SectionId } from "./settings";
+import { useTranslation } from "@/i18n/TranslationContext";
 
-export const sections = [
-  { id: "account", label: "Account", icon: User },
-  { id: "business", label: "Business Profile", icon: Building2 },
-  { id: "team", label: "Employees & Permissions", icon: Users },
-  { id: "language", label: "Language & Region", icon: Globe },
-  { id: "security", label: "Security", icon: Lock },
-] satisfies { id: SectionId; label: string; icon: React.ElementType }[];
+const sectionDefs = [
+  { id: "account", labelKey: "settings.account", icon: User },
+  { id: "business", labelKey: "settings.businessProfile", icon: Building2 },
+  { id: "team", labelKey: "settings.employeesPermissions", icon: Users },
+  { id: "language", labelKey: "settings.languageRegion", icon: Globe },
+  { id: "security", labelKey: "settings.security", icon: Lock },
+] satisfies { id: SectionId; labelKey: string; icon: React.ElementType }[];
 
 type SettingsNavProps = {
   active: SectionId;
@@ -21,12 +24,14 @@ type SettingsNavProps = {
 };
 
 export default function SettingsNav({ active, onSelect }: SettingsNavProps) {
+  const { t } = useTranslation();
+
   return (
     <nav
-      aria-label="Settings sections"
+      aria-label={t("misc.settingsSections")}
       className="flex shrink-0 gap-1 overflow-x-auto rounded-[14px] border border-slate-200 bg-white p-2 shadow-card lg:w-[220px] lg:flex-col lg:overflow-visible"
     >
-      {sections.map(({ id, label, icon: Icon }) => {
+      {sectionDefs.map(({ id, labelKey, icon: Icon }) => {
         const isActive = active === id;
         return (
           <button
@@ -48,7 +53,7 @@ export default function SettingsNav({ active, onSelect }: SettingsNavProps) {
               }`}
               strokeWidth={1.8}
             />
-            {label}
+            {t(labelKey)}
           </button>
         );
       })}

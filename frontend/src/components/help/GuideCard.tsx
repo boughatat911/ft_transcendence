@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useTranslation } from "@/i18n/TranslationContext";
 import { ArrowUpRight } from "lucide-react";
 
 export type Tone = "indigo" | "emerald" | "violet";
@@ -26,6 +29,7 @@ export default function GuideCard({
   onOpen,
   className = "",
 }: GuideCardProps) {
+  const { t } = useTranslation();
   const toneStyle = tones[tone];
 
   return (
@@ -53,7 +57,7 @@ export default function GuideCard({
       </p>
 
       <div className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-indigo-600 hover:text-indigo-700 cursor-pointer" >
-        Open guide
+        {t("misc.openGuide")}
       </div>
     </div>
   );

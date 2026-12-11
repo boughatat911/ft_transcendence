@@ -6,6 +6,19 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useApiCall } from "@/lib/APICall";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
+import { useTranslation } from "@/i18n/TranslationContext";
+function roleLabel(role: string | null | undefined, t: (key: string) => string): string {
+    if (!role) return t("misc.member");
+    switch (role.toLowerCase()) {
+        case "admin": return t("employees.admin");
+        case "manager": return t("super.managerRole");
+        case "cachier": case "cashier": return t("employees.cashier");
+        case "accountant": return t("employees.accountant");
+        case "super_admin": return t("super.superAdmin");
+        default: return role;
+    }
+}
+
 
 import {
     UserRound,
@@ -49,6 +62,7 @@ function InfoItem({
     value?: string | null;
     icon: React.ElementType;
 }) {
+    const { t } = useTranslation();
     return (
         <div className="flex items-start gap-3">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
@@ -60,7 +74,7 @@ function InfoItem({
                     {label}
                 </p>
                 <p className="mt-1 break-words text-sm font-semibold text-slate-800">
-                    {value || "Not provided"}
+                    {value || t("misc.notProvided")}
                 </p>
             </div>
         </div>
@@ -68,6 +82,7 @@ function InfoItem({
 }
 
 export default function OtherProfilePage() {
+    const { t } = useTranslation();
     const apiCall = useApiCall();
     const searchParams = useSearchParams();
     const employeeId = searchParams.get("id");
@@ -78,7 +93,7 @@ export default function OtherProfilePage() {
 
     useEffect(() => {
         if (!employeeId) {
-            setError("Employee ID is missing");
+            setError(t("misc.employeeIdMissing"));
             setLoading(false);
             return;
         }
@@ -96,7 +111,7 @@ export default function OtherProfilePage() {
                 });
 
                 if (!response.ok) {
-                    throw new Error("Failed to fetch employees");
+                    throw new Error(t("misc.failedFetchEmployees"));
                 }
 
                 const data: Employee[] = await response.json();
@@ -106,7 +121,7 @@ export default function OtherProfilePage() {
                 );
 
                 if (!foundEmployee) {
-                    throw new Error("Employee not found");
+                    throw new Error(t("misc.employeeNotFound"));
                 }
 
                 setEmployee(foundEmployee);
@@ -114,7 +129,7 @@ export default function OtherProfilePage() {
                 if (err instanceof Error) {
                     setError(err.message);
                 } else {
-                    setError("Something went wrong");
+                    setError(t("misc.somethingWentWrong"));
                 }
             } finally {
                 setLoading(false);
@@ -130,7 +145,7 @@ export default function OtherProfilePage() {
         return (
             <div className="flex flex-col min-h-60 items-center justify-center">
                 <BouncingDots className="w-16 text-indigo-600" />
-                <p className="mt-4 text-xs font-medium text-slate-400">Loading employee profile...</p>
+                <p className="mt-4 text-xs font-medium text-slate-400">{t("misc.loadingEmployeeProfile")}</p>
             </div>
         );
     }
@@ -139,20 +154,20 @@ export default function OtherProfilePage() {
         return (
             <div className="flex min-h-60 flex-col items-center justify-center gap-4">
                 <p className="text-sm text-red-500">
-                    {error || "Employee not found"}
+                    {error || t("misc.employeeNotFound")}
                 </p>
 
                 <Link
                     href="/employees"
                     className="text-sm font-semibold text-violet-600 hover:underline"
                 >
-                    Back to employees
+                    {t("misc.backToEmployees")}
                 </Link>
             </div>
         );
     }
 
-    const fullname = employee.FullName ?? "User";
+    const fullname = employee.FullName ?? t("misc.userFallback");
 
     const initials = fullname
         .trim()
@@ -175,30 +190,30 @@ export default function OtherProfilePage() {
 
     const personalInfo = [
         {
-            label: "Full name",
+            label: t("misc.fullName"),
             value: formattedName,
             icon: UserRound,
         },
         {
-            label: "Email address",
+            label: t("misc.emailAddress"),
             value: employee.email,
             icon: Mail,
         },
         {
-            label: "Role",
-            value: employee.role,
+            label: t("misc.role"),
+            value: roleLabel(employee.role, t),
             icon: ShieldCheck,
         },
         {
-            label: "Account created",
+            label: t("misc.accountCreated"),
             value: employee.createDat ? new Date(employee.createDat).toLocaleDateString() : null,
             icon: CalendarDays,
         },
         {
-            label: "Last seen",
+            label: t("misc.lastSeen"),
             value: employee.lastseen
                 ? new Date(employee.lastseen).toLocaleString()
-                : "Never",
+                : t("misc.never"),
             icon: Clock,
         },
     ];
@@ -209,10 +224,10 @@ export default function OtherProfilePage() {
             <div className="flex items-center justify-between gap-4">
                 <div>
                     <h1 className="text-xl font-bold text-slate-900">
-                        Employee Profile
+                        {t("misc.employeeProfile")}
                     </h1>
                     <p className="mt-1 text-sm text-slate-500">
-                        View this employee's personal and account information.
+                        {t("misc.employeeProfileSub")}
                     </p>
                 </div>
 
@@ -221,7 +236,7 @@ export default function OtherProfilePage() {
                     className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
                 >
                     <ArrowLeft size={14} />
-                    Back
+                    {t("common.back")}
                 </Link>
             </div>
 
@@ -233,7 +248,7 @@ export default function OtherProfilePage() {
                         {employee.profile_picture ? (
                             <img
                                 src={employee.profile_picture}
-                                alt="Profile picture"
+                                alt={t("misc.profilePicture")}
                                 className="size-full object-cover"
                             />
                         ) : (
@@ -249,7 +264,7 @@ export default function OtherProfilePage() {
                         <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
 
                             <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
-                                {employee.role || "Member"}
+                                {employee.role ? roleLabel(employee.role, t) : t("misc.member")}
                             </span>
 
                             <span
@@ -264,7 +279,7 @@ export default function OtherProfilePage() {
                                         : "bg-slate-400"
                                         }`}
                                 />
-                                {employee.isOnline ? "Online" : "Offline"}
+                                {employee.isOnline ? t("common.online") : t("common.offline")}
                             </span>
 
                         </div>
@@ -277,11 +292,11 @@ export default function OtherProfilePage() {
 
                 <div className="border-b border-slate-100 px-5 py-4">
                     <h3 className="text-sm font-bold text-slate-900">
-                        Personal information
+                        {t("misc.personalInformation")}
                     </h3>
 
                     <p className="mt-1 text-xs text-slate-500">
-                        Employee account and activity details
+                        {t("misc.personalInformationSub")}
                     </p>
                 </div>
 
@@ -303,11 +318,11 @@ export default function OtherProfilePage() {
 
                 <div className="border-b border-slate-100 px-5 py-4">
                     <h3 className="text-sm font-bold text-slate-900">
-                        Account activity
+                        {t("misc.accountActivity")}
                     </h3>
 
                     <p className="mt-1 text-xs text-slate-500">
-                        Current employee availability
+                        {t("misc.accountActivitySub")}
                     </p>
                 </div>
 
@@ -319,13 +334,11 @@ export default function OtherProfilePage() {
 
                         <div>
                             <p className="text-xs font-medium text-slate-500">
-                                Current status
+                                {t("misc.currentStatus")}
                             </p>
 
                             <p className="mt-1 text-sm font-semibold text-slate-800">
-                                {employee.isOnline
-                                    ? "Currently active"
-                                    : "Currently offline"}
+{employee.isOnline ? t("employees.currentlyActive") : t("employees.currentlyOffline")}
                             </p>
                         </div>
                     </div>

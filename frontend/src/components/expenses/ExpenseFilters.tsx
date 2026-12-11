@@ -1,6 +1,7 @@
 "use client";
 
 import type { ChangeEvent } from "react";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type ExpenseFiltersProps = {
   month: string;
@@ -15,6 +16,7 @@ export default function ExpenseFilters({
   onMonthChange,
   onUnpaidOnlyChange,
 }: ExpenseFiltersProps) {
+  const { t } = useTranslation();
   function handleMonthChange(e: ChangeEvent<HTMLInputElement>) {
     onMonthChange(e.target.value);
   }
@@ -44,11 +46,11 @@ export default function ExpenseFilters({
             : "h-9 rounded-lg px-3 text-[13px] text-slate-600 hover:bg-slate-100"
         }
       >
-        All months
+        {t("expenses.allMonths")}
       </button>
       <label className="flex items-center gap-2 text-[13px] text-slate-700">
         <input type="checkbox" checked={unpaidOnly} onChange={handleUnpaidChange} />
-        Unpaid only
+        {t("expenses.unpaidOnly")}
       </label>
     </div>
   );

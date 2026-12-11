@@ -1,4 +1,7 @@
+'use client';
+
 import type { ReactNode } from 'react';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 export const panelClass = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6';
 export const buttonClass =
@@ -7,8 +10,9 @@ export const primaryClass = `${buttonClass} !border-indigo-600 !bg-indigo-600 !t
 export const inputClass =
     'mt-2 min-h-11 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50';
 
-export function money(amount: number | string) {
-    return `${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MAD`;
+export function money(amount: number | string, locale: string = 'en') {
+    const localeMap: Record<string, string> = { en: 'en-US', fr: 'fr-FR', es: 'es-ES' };
+    return `${Number(amount).toLocaleString(localeMap[locale] || locale || 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MAD`;
 }
 
 export function parseCents(value: string): number | null {
@@ -43,6 +47,7 @@ export function MoneyInput({
     onChange: (value: string) => void;
     required?: boolean;
 }) {
+    const { t } = useTranslation();
     return (
         <label htmlFor={id} className="block text-sm font-medium text-slate-700">
             {label}
@@ -57,7 +62,7 @@ export function MoneyInput({
                     const next = event.target.value.replace(',', '.');
                     if (/^\d{0,8}(\.\d{0,2})?$/.test(next)) onChange(next);
                 }}
-                placeholder="0.00"
+                placeholder={t('caisseSales.placeholderAmount')}
                 className={inputClass}
             />
         </label>

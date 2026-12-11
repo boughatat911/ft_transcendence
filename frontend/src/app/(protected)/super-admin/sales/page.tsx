@@ -13,6 +13,18 @@ import {
     RefreshCw,
 } from "lucide-react";
 import { useApiCall } from "@/lib/APICall";
+import { useTranslation } from "@/i18n/TranslationContext";
+
+const STATUS_LABEL_KEYS: Record<string, string> = {
+    paid: "common.paid",
+    refunded: "sales.refunded",
+    cancelled: "purchases.cancelled",
+};
+
+const PAYMENT_LABEL_KEYS: Record<string, string> = {
+    cash: "sales.cash",
+    tpe: "super.paymentTpe",
+};
 
 type Sale = {
     id: number;
@@ -45,19 +57,6 @@ type SalesResponse = {
     };
 };
 
-const formatMoney = (amount: number) =>
-    new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "MAD",
-        maximumFractionDigits: 2,
-    }).format(amount);
-
-const formatDate = (date: string) =>
-    new Date(date).toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-    });
 
 const statusStyles: Record<string, string> = {
     paid: "bg-emerald-50 text-emerald-700",
@@ -66,6 +65,20 @@ const statusStyles: Record<string, string> = {
 };
 
 export default function PlatformSalesPage() {
+    const { t, locale } = useTranslation();
+    const intlLocale = locale === 'fr' ? 'fr-FR' : locale === 'es' ? 'es-ES' : 'en-GB';
+    const formatMoney = (amount: number) =>
+        new Intl.NumberFormat(intlLocale, {
+            style: "currency",
+            currency: "MAD",
+            maximumFractionDigits: 2,
+        }).format(amount);
+    const formatDate = (date: string) =>
+        new Date(date).toLocaleDateString(intlLocale, {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+        });
     const apiCall = useApiCall();
 
     const [sales, setSales] = useState<Sale[]>([]);
@@ -107,7 +120,7 @@ export default function PlatformSalesPage() {
             );
 
             if (!response.ok) {
-                throw new Error("Failed to fetch platform sales.");
+                throw new Error(t("super.failedFetchSales"));
             }
 
             const result: SalesResponse = await response.json();
@@ -120,12 +133,12 @@ export default function PlatformSalesPage() {
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Something went wrong."
+                    : t("super.somethingWentWrong")
             );
         } finally {
             setLoading(false);
         }
-    }, [apiCall, page, search, status, paymentMethod]);
+    }, [apiCall, page, search, status, paymentMethod, t]);
 
     useEffect(() => {
         fetchSales();
@@ -152,10 +165,10 @@ export default function PlatformSalesPage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-2xl font-bold text-[#263C3A]">
-                        Platform Sales
+                        {t('super.platformSales')}
                     </h1>
                     <p className="mt-1 text-sm text-[#829391]">
-                        Monitor all transactions across SellerFlow organizations.
+                        {t('super.salesSubtitle')}
                     </p>
                 </div>
 
@@ -165,31 +178,31 @@ export default function PlatformSalesPage() {
                     className="flex items-center justify-center gap-2 rounded-xl border border-[#E1EBEA] bg-white px-4 py-2.5 text-sm font-medium text-[#398C88] transition hover:bg-[#F0F7F8] disabled:opacity-50"
                 >
                     <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-                    Refresh
+                    {t('super.refresh')}
                 </button>
             </div>
 
             {/* Summary cards */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <SummaryCard
-                    title="Total Sales"
+                    title={t('sales.totalSales')}
                     value={summary.totalSales.toLocaleString()}
                     icon={<ShoppingCart size={21} />}
-                    description="Across all organizations"
+                    description={t('superAdmin.acrossAllOrganizations')}
                 />
 
                 <SummaryCard
-                    title="Paid Sales"
+                    title={t('super.paidSales')}
                     value={summary.paidSales.toLocaleString()}
                     icon={<Receipt size={21} />}
-                    description="Successfully paid transactions"
+                    description={t('super.paidSalesDesc')}
                 />
 
                 <SummaryCard
-                    title="Total Revenue"
+                    title={t('super.totalRevenue')}
                     value={formatMoney(summary.totalRevenue)}
                     icon={<TrendingUp size={21} />}
-                    description="Revenue from paid sales"
+                    description={t('super.revenueFromPaidSales')}
                 />
             </div>
 
@@ -199,10 +212,10 @@ export default function PlatformSalesPage() {
                 <div className="flex flex-col gap-3 border-b border-[#E1EBEA] p-5 lg:flex-row lg:items-center lg:justify-between">
                     <div>
                         <h2 className="font-semibold text-[#263C3A]">
-                            All Transactions
+                            {t('super.allTransactions')}
                         </h2>
                         <p className="mt-1 text-xs text-[#829391]">
-                            {total} transactions found
+                            {t('super.transactionsFound', { count: total })}
                         </p>
                     </div>
 
@@ -215,7 +228,7 @@ export default function PlatformSalesPage() {
                             <input
                                 value={search}
                                 onChange={(e) => handleSearch(e.target.value)}
-                                placeholder="Search sales..."
+                                placeholder={t('super.searchSalesPlaceholder')}
                                 className="w-full rounded-xl border border-[#E1EBEA] bg-[#F8FBFB] py-2.5 pl-9 pr-3 text-sm text-[#263C3A] outline-none transition focus:border-[#398C88] sm:w-56"
                             />
                         </div>
@@ -225,10 +238,10 @@ export default function PlatformSalesPage() {
                             onChange={(e) => handleStatus(e.target.value)}
                             className="rounded-xl border border-[#E1EBEA] bg-[#F8FBFB] px-3 py-2.5 text-sm text-[#263C3A] outline-none focus:border-[#398C88]"
                         >
-                            <option value="">All statuses</option>
-                            <option value="paid">Paid</option>
-                            <option value="refunded">Refunded</option>
-                            <option value="cancelled">Cancelled</option>
+                            <option value="">{t('sales.allStatuses')}</option>
+                            <option value="paid">{t('common.paid')}</option>
+                            <option value="refunded">{t('sales.refunded')}</option>
+                            <option value="cancelled">{t('purchases.cancelled')}</option>
                         </select>
 
                         <select
@@ -236,9 +249,9 @@ export default function PlatformSalesPage() {
                             onChange={(e) => handlePaymentMethod(e.target.value)}
                             className="rounded-xl border border-[#E1EBEA] bg-[#F8FBFB] px-3 py-2.5 text-sm text-[#263C3A] outline-none focus:border-[#398C88]"
                         >
-                            <option value="">All methods</option>
-                            <option value="cash">Cash</option>
-                            <option value="tpe">TPE</option>
+                            <option value="">{t('super.allMethods')}</option>
+                            <option value="cash">{t('sales.cash')}</option>
+                            <option value="tpe">{t('super.paymentTpe')}</option>
                         </select>
                     </div>
                 </div>
@@ -248,13 +261,13 @@ export default function PlatformSalesPage() {
                     <table className="w-full min-w-[850px] text-left">
                         <thead className="bg-[#F8FBFB] text-xs uppercase tracking-wide text-[#829391]">
                             <tr>
-                                <th className="px-5 py-4 font-semibold">Order</th>
-                                <th className="px-5 py-4 font-semibold">Organization</th>
-                                <th className="px-5 py-4 font-semibold">Customer</th>
-                                <th className="px-5 py-4 font-semibold">Payment</th>
-                                <th className="px-5 py-4 font-semibold">Date</th>
-                                <th className="px-5 py-4 font-semibold">Status</th>
-                                <th className="px-5 py-4 text-right font-semibold">Total</th>
+                                <th className="px-5 py-4 font-semibold">{t('sales.order')}</th>
+                                <th className="px-5 py-4 font-semibold">{t('super.organizationColumn')}</th>
+                                <th className="px-5 py-4 font-semibold">{t('sales.customer')}</th>
+                                <th className="px-5 py-4 font-semibold">{t('sales.payment')}</th>
+                                <th className="px-5 py-4 font-semibold">{t('common.date')}</th>
+                                <th className="px-5 py-4 font-semibold">{t('common.status')}</th>
+                                <th className="px-5 py-4 text-right font-semibold">{t('common.total')}</th>
                             </tr>
                         </thead>
 
@@ -262,7 +275,7 @@ export default function PlatformSalesPage() {
                             {loading ? (
                                 <tr>
                                     <td colSpan={7} className="py-16 text-center text-sm text-[#829391]">
-                                        Loading transactions...
+                                        {t('super.loadingTransactions')}
                                     </td>
                                 </tr>
                             ) : error ? (
@@ -274,7 +287,7 @@ export default function PlatformSalesPage() {
                             ) : sales.length === 0 ? (
                                 <tr>
                                     <td colSpan={7} className="py-16 text-center text-sm text-[#829391]">
-                                        No transactions found.
+                                        {t('super.noTransactionsFound')}
                                     </td>
                                 </tr>
                             ) : (
@@ -291,18 +304,18 @@ export default function PlatformSalesPage() {
 
                                         <td className="px-5 py-4">
                                             <span className="font-medium text-[#263C3A]">
-                                                {sale.organization?.name ?? "Unknown"}
+                                                {sale.organization?.name ?? t('super.unknownOrganization')}
                                             </span>
                                         </td>
 
                                         <td className="px-5 py-4 text-sm text-[#71817F]">
-                                            {sale.customerName || "Walk-in customer"}
+                                            {sale.customerName || t('super.walkInCustomer')}
                                         </td>
 
                                         <td className="px-5 py-4">
                                             <span className="inline-flex items-center gap-2 text-sm capitalize text-[#526461]">
                                                 <CreditCard size={15} />
-                                                {sale.paymentMethod}
+                                                {PAYMENT_LABEL_KEYS[sale.paymentMethod] ? t(PAYMENT_LABEL_KEYS[sale.paymentMethod]) : sale.paymentMethod}
                                             </span>
                                         </td>
 
@@ -316,7 +329,7 @@ export default function PlatformSalesPage() {
                                                     "bg-gray-100 text-gray-600"
                                                     }`}
                                             >
-                                                {sale.status}
+                                                {STATUS_LABEL_KEYS[sale.status] ? t(STATUS_LABEL_KEYS[sale.status]) : sale.status}
                                             </span>
                                         </td>
 
@@ -333,7 +346,7 @@ export default function PlatformSalesPage() {
                 {/* Pagination */}
                 <div className="flex flex-col gap-3 border-t border-[#E1EBEA] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm text-[#829391]">
-                        Page {page} of {totalPages}
+                        {t('super.pageOf', { page, total: totalPages })}
                     </p>
 
                     <div className="flex items-center gap-2">
@@ -343,7 +356,7 @@ export default function PlatformSalesPage() {
                             className="flex items-center gap-1 rounded-lg border border-[#E1EBEA] px-3 py-2 text-sm text-[#526461] transition hover:bg-[#F0F7F8] disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             <ChevronLeft size={16} />
-                            Previous
+                            {t('common.previous')}
                         </button>
 
                         <button
@@ -353,7 +366,7 @@ export default function PlatformSalesPage() {
                             disabled={page >= totalPages || loading}
                             className="flex items-center gap-1 rounded-lg border border-[#E1EBEA] px-3 py-2 text-sm text-[#526461] transition hover:bg-[#F0F7F8] disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                            Next
+                            {t('common.next')}
                             <ChevronRight size={16} />
                         </button>
                     </div>

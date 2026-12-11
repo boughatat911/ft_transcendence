@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from '@/i18n/TranslationContext';
 
 import { useState } from "react";
 import type { CostLine, ExcludedCharge, JournalEntry, SelectOption } from "@/types/accounting";
@@ -26,13 +27,6 @@ type CostAccountingViewProps = {
   defaultPeriod: string;
 };
 
-const tabs: SelectOption[] = [
-  { value: "overview", label: "Overview" },
-  { value: "distribution", label: "Distribution table" },
-  { value: "activities", label: "By activity" },
-  { value: "reconciliation", label: "Reconciliation" },
-];
-
 export default function CostAccountingView({
   costLines,
   excludedCharges,
@@ -40,6 +34,13 @@ export default function CostAccountingView({
   periodOptions,
   defaultPeriod,
 }: CostAccountingViewProps) {
+  const { t } = useTranslation();
+  const tabs: SelectOption[] = [
+    { value: 'overview', label: t('accounting.overview') },
+    { value: 'distribution', label: t('accounting.distributionTable') },
+    { value: 'activities', label: t('acct.byActivity') },
+    { value: 'reconciliation', label: t('accounting.reconciliation') },
+  ];
   const [activeTab, setActiveTab] = useState("overview");
   const [period, setPeriod] = useState(defaultPeriod);
 

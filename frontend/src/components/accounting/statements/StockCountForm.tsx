@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "@/i18n/TranslationContext";
 import { useState } from "react"; // package
 import type { ChangeEvent, FormEvent } from "react"; // package
 import type { InventoryValue, StockCount } from "@/types/accounting"; // local file
@@ -20,6 +21,7 @@ const inputClass =
   "focus:border-indigo-400 focus:outline-none";
 
 export default function StockCountForm({ inventoryValue, onSaved }: StockCountFormProps) {
+  const { t } = useTranslation();
   // The date starts on today, so the value starts with what the inventory says (the owner can change it).
   const [countDate, setCountDate] = useState(inventoryValue.date);
   const [stockValue, setStockValue] = useState(String(inventoryValue.value));
@@ -44,7 +46,7 @@ export default function StockCountForm({ inventoryValue, onSaved }: StockCountFo
     setSuccessMessage("");
 
     if (stockValue === "") {
-      setErrorMessage("Enter the value of your stock (write 0 if the shop is empty).");
+      setErrorMessage(t("acct.enterStockValue"));
       return;
     }
 
@@ -62,16 +64,16 @@ export default function StockCountForm({ inventoryValue, onSaved }: StockCountFo
         if (typeof problem.message === "string") {
           setErrorMessage(problem.message);
         } else {
-          setErrorMessage("Check the value (positive, at most 2 decimals) and the date.");
+          setErrorMessage(t("acct.checkStockValueDate"));
         }
         return;
       }
       const saved: StockCount = await response.json();
       onSaved(saved);
       setStockValue("");
-      setSuccessMessage("Stock count saved.");
+      setSuccessMessage(t("acct.stockCountSaved"));
     } catch {
-      setErrorMessage("Could not save the stock count.");
+      setErrorMessage(t("acct.couldNotSaveStockCount"));
     } finally {
       setIsSaving(false);
     }
@@ -83,7 +85,7 @@ export default function StockCountForm({ inventoryValue, onSaved }: StockCountFo
       className="flex flex-col gap-4 self-start rounded-[14px] border border-slate-200 bg-white p-5 shadow-card"
     >
       <div>
-        <h2 className="text-[15px] font-semibold text-slate-900">Record a stock count</h2>
+        <h2 className="text-[15px] font-semibold text-slate-900">{t("acct.recordStockCount")}</h2>
         <p className="text-[13px] text-slate-600">
           The value of the goods in your shop, at purchase price. A count on your start date is
           your opening stock; a count on 31 Dec closes the year.
@@ -91,12 +93,12 @@ export default function StockCountForm({ inventoryValue, onSaved }: StockCountFo
       </div>
 
       <label className="flex flex-col gap-1">
-        <span className="text-xs text-slate-500">Count date</span>
+        <span className="text-xs text-slate-500">{t("acct.countDate")}</span>
         <input type="date" value={countDate} onChange={handleDateChange} className={inputClass} />
       </label>
 
       <label className="flex flex-col gap-1">
-        <span className="text-xs text-slate-500">Stock value (MAD)</span>
+        <span className="text-xs text-slate-500">{t("acct.stockValueMad")}</span>
         <input
           type="number"
           min="0"
@@ -109,9 +111,9 @@ export default function StockCountForm({ inventoryValue, onSaved }: StockCountFo
 
       {countDate === inventoryValue.date && (
         <p className="-mt-2 text-xs text-slate-500">
-          From inventory today: {formatMoney(inventoryValue.value)} ({inventoryValue.productCount} product(s)).{" "}
+          {t("acct.fromInventoryToday", { value: formatMoney(inventoryValue.value), count: inventoryValue.productCount })}{" "}
           <button type="button" onClick={handleUseInventory} className="font-medium text-indigo-600 hover:underline">
-            Use this value
+            {t("acct.useThisValue")}
           </button>
         </p>
       )}
@@ -125,7 +127,7 @@ export default function StockCountForm({ inventoryValue, onSaved }: StockCountFo
         className="h-10 w-full rounded-lg bg-indigo-600 text-[13.5px] font-semibold text-white
           hover:bg-indigo-700 disabled:opacity-60"
       >
-        Save stock count
+        {t("acct.saveStockCount")}
       </button>
     </form>
   );

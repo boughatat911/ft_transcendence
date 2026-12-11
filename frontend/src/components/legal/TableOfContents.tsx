@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent } from "react";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export interface TocItem {
   id: string;
@@ -8,6 +9,7 @@ export interface TocItem {
 }
 
 export default function TableOfContents({ items }: { items: readonly TocItem[] }) {
+  const { t } = useTranslation();
   const [active, setActive] = useState<string>(items[0]?.id ?? "");
 
   useEffect(() => {
@@ -62,18 +64,18 @@ export default function TableOfContents({ items }: { items: readonly TocItem[] }
     <>
       <details className="rounded-xl border border-slate-200 bg-white shadow-sm lg:hidden print:hidden">
         <summary className="cursor-pointer select-none px-4 py-3 text-sm font-medium text-slate-900">
-          On this page
+          {t('pub.onThisPage')}
         </summary>
-        <nav aria-label="Table of contents" className="border-t border-slate-100 p-2">
+        <nav aria-label={t("pub.tableOfContentsAria")} className="border-t border-slate-100 p-2">
           {list}
         </nav>
       </details>
 
       <nav
-        aria-label="Table of contents"
+        aria-label={t("pub.tableOfContentsAria")}
         className="sticky top-24 hidden max-h-[calc(100vh-8rem)] self-start overflow-y-auto lg:block print:hidden"
       >
-        <p className="mb-2 px-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">On this page</p>
+        <p className="mb-2 px-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">{t('pub.onThisPage')}</p>
         {list}
       </nav>
     </>

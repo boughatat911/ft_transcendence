@@ -7,6 +7,7 @@ import ReactMarkdown from "react-markdown";
 import { ShineBorder } from "@/components/ui/shine-border";
 import { AI_LIMITS } from "@/types/aitypes";
 import { useApiCall } from "@/lib/APICall";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type Message = {
     id: number;
@@ -21,15 +22,13 @@ type ConversationSummary = {
     updated_at: string;
 };
 
-const WELCOME_MESSAGE: Message = {
-    id: 0,
-    role: "assistant",
-    content: "Hello! I'm your SellerFlow AI assistant. How can I help you today?",
-};
+function makeWelcome(t: (k: string) => string): Message {
+    return { id: 0, role: "assistant", content: t("ai.welcome") };
+}
 
-async function getErrorMessage(res: Response): Promise<string> {
-    if (res.status === 401) return "Your session has expired. Please log in again.";
-    if (res.status === 429) return "Too many requests. Please wait a moment and try again.";
+async function getErrorMessage(res: Response, t: (k: string) => string): Promise<string> {
+    if (res.status === 401) return t("ai.sessionExpired");
+    if (res.status === 429) return t("ai.tooManyRequests");
 
     try {
         const body = await res.json();
@@ -39,19 +38,21 @@ async function getErrorMessage(res: Response): Promise<string> {
         // ignore non-JSON bodies
     }
 
-    if (res.status === 413) return "Your message is too large.";
-    return "Sorry, something went wrong. Please try again.";
+    if (res.status === 413) return t("ai.messageTooLarge");
+    return t("ai.somethingWentWrong");
 }
 
 class ChatError extends Error {}
 
 export default function ChatArea() {
     const apiCall = useApiCall();
+    const { t } = useTranslation();
     const backAiurl = "/api/ai";
 
     const [conversations, setConversations] = useState<ConversationSummary[]>([]);
     const [activeConversationId, setActiveConversationId] = useState<number | null>(null);
-    const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
+    const welcomeMessage = makeWelcome(t);
+    const [messages, setMessages] = useState<Message[]>([welcomeMessage]);
 
     const scrollRef = useRef<HTMLDivElement>(null);
     const [selectedImage, setSelectedImage] = useState<File | null>(null);
@@ -97,7 +98,7 @@ export default function ChatArea() {
             }));
 
             setActiveConversationId(id);
-            setMessages(loaded.length > 0 ? loaded : [WELCOME_MESSAGE]);
+            setMessages(loaded.length > 0 ? loaded : [makeWelcome(t)]);
         } catch {
             // silent
         }
@@ -106,7 +107,7 @@ export default function ChatArea() {
     // ── New conversation ───────────────────────────────────────────────
     function startNewConversation() {
         setActiveConversationId(null);
-        setMessages([WELCOME_MESSAGE]);
+        setMessages([makeWelcome(t)]);
         setInput("");
         setSelectedImage(null);
         setImagePreview(null);
@@ -174,7 +175,7 @@ export default function ChatArea() {
             if (imageToSend) {
                 const formData = new FormData();
                 formData.append("image", imageToSend);
-                formData.append("prompt", input.trim() || "Analyze this image.");
+                formData.append("prompt", input.trim() || t("ai.analyzeImage"));
                 if (activeConversationId) {
                     formData.append("conversationId", String(activeConversationId));
                 }
@@ -185,7 +186,7 @@ export default function ChatArea() {
                     body: formData,
                 });
 
-                if (!res.ok) throw new ChatError(await getErrorMessage(res));
+                if (!res.ok) throw new ChatError(await getErrorMessage(res, t));
 
                 const data = await res.json();
 
@@ -220,7 +221,7 @@ export default function ChatArea() {
                     }),
                 });
 
-                if (!res.ok) throw new ChatError(await getErrorMessage(res));
+                if (!res.ok) throw new ChatError(await getErrorMessage(res, t));
 
                 if (!res.body) throw new Error("Streaming response is not supported.");
 
@@ -288,7 +289,7 @@ export default function ChatArea() {
             const errorMessage =
                 error instanceof ChatError
                     ? error.message
-                    : "Sorry, something went wrong. Please try again.";
+                    : t("ai.somethingWentWrong");
 
             setMessages((prev) => {
                 if (imageToSend) {
@@ -313,12 +314,12 @@ export default function ChatArea() {
             {/* Sidebar */}
             <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-50 md:flex">
                 <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-                    <h2 className="text-sm font-semibold text-slate-700">Conversations</h2>
+                    <h2 className="text-sm font-semibold text-slate-700">{t("ai.conversations")}</h2>
                     <button
                         type="button"
                         onClick={startNewConversation}
                         className="rounded-md p-1.5 text-slate-500 transition hover:bg-slate-200 hover:text-indigo-600"
-                        title="New conversation"
+                        title={t("ai.newConversation")}
                     >
                         <MessageSquarePlus size={18} />
                     </button>
@@ -327,7 +328,7 @@ export default function ChatArea() {
                 <div className="min-h-0 flex-1 overflow-y-auto">
                     {conversations.length === 0 ? (
                         <p className="px-4 py-6 text-center text-xs text-slate-400">
-                            No conversations yet
+                            {t("ai.noConversationsYet")}
                         </p>
                     ) : (
                         <ul className="divide-y divide-slate-100">
@@ -349,7 +350,7 @@ export default function ChatArea() {
                                             deleteConversation(conv.id);
                                         }}
                                         className="shrink-0 rounded p-1 text-slate-400 opacity-0 transition hover:bg-red-50 hover:text-red-500 group-hover:opacity-100"
-                                        title="Delete conversation"
+                                        title={t("ai.deleteConversation")}
                                     >
                                         <Trash2 size={14} />
                                     </button>
@@ -383,7 +384,7 @@ export default function ChatArea() {
                                     {message.image_url && (
                                         <img
                                             src={message.image_url}
-                                            alt="Uploaded"
+                                            alt={t("ai.uploadedImage")}
                                             className="mb-2 max-h-48 rounded-lg object-contain"
                                         />
                                     )}
@@ -445,7 +446,7 @@ export default function ChatArea() {
                             <div className="relative w-fit p-3">
                                 <img
                                     src={imagePreview}
-                                    alt="Selected image"
+                                    alt={t("misc.selectedImage")}
                                     className="h-20 w-20 rounded-xl object-cover"
                                 />
                                 <button
@@ -501,7 +502,7 @@ export default function ChatArea() {
                                         ? AI_LIMITS.MAX_PROMPT_CHARS
                                         : AI_LIMITS.MAX_MESSAGE_CHARS
                                 }
-                                placeholder="Ask your business assistant..."
+                                placeholder={t("ai.askAssistant")}
                                 className="h-11 min-w-0 flex-1 border-0 bg-transparent px-2 text-sm outline-none focus:ring-0"
                             />
 
@@ -510,7 +511,7 @@ export default function ChatArea() {
                                 disabled={(!input.trim() && selectedImage === null) || isTyping}
                                 className="flex h-10 shrink-0 items-center justify-center rounded-full bg-indigo-600 px-5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                Send
+                                {t("ai.send")}
                             </button>
                         </div>
                     </form>

@@ -5,6 +5,7 @@ import type { Expense } from "@/types/expense";
 import { getApiBase } from "@/utils/api";
 import { useToast } from "@/components/ui/ToastProvider";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type DeleteExpenseButtonProps = {
   expense: Expense;
@@ -15,6 +16,7 @@ export default function DeleteExpenseButton({ expense, onDeleted }: DeleteExpens
   const [isDeleting, setIsDeleting] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   async function executeDelete() {
     setShowConfirm(false);
@@ -25,13 +27,13 @@ export default function DeleteExpenseButton({ expense, onDeleted }: DeleteExpens
         credentials: "include",
       });
       if (!response.ok) {
-        toast("Could not delete this expense", "error");
+        toast(t("expenses.couldNotDeleteExpense"), "error");
         return;
       }
-      toast("Expense deleted", "success");
+      toast(t("expenses.expenseDeleted"), "success");
       onDeleted(expense.id);
     } catch {
-      toast("The server is not reachable", "error");
+      toast(t("expenses.serverNotReachable"), "error");
     } finally {
       setIsDeleting(false);
     }
@@ -45,13 +47,13 @@ export default function DeleteExpenseButton({ expense, onDeleted }: DeleteExpens
         disabled={isDeleting}
         className="text-[12px] font-medium text-red-600 hover:underline disabled:opacity-60"
       >
-        {isDeleting ? "Deleting..." : "Delete"}
+        {isDeleting ? t("common.deleting") : t("common.delete")}
       </button>
       <ConfirmDialog
         open={showConfirm}
-        title="Delete expense"
-        description={<>Delete <strong>{expense.categoryName}</strong> ({expense.amountTTC} MAD)? This cannot be undone.</>}
-        confirmLabel="Delete"
+        title={t("expenses.deleteExpense")}
+        description={<>{t("common.delete")} <strong>{expense.categoryName}</strong> ({expense.amountTTC} MAD)? {t("expenses.cannotBeUndone")}</>}
+        confirmLabel={t("common.delete")}
         tone="red"
         onConfirm={executeDelete}
         onCancel={() => setShowConfirm(false)}

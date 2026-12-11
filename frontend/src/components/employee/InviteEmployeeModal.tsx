@@ -2,6 +2,7 @@
 
 import { useApiCall } from "@/lib/APICall";
 import { useState, SubmitEvent } from "react"
+import { useTranslation } from "@/i18n/TranslationContext";
 
 
 type InviteemployeeProps = {
@@ -15,12 +16,12 @@ export default function InviteEmployeeModal({
 
 }: InviteemployeeProps) {
 
+    const { t } = useTranslation();
     const [email, setEmail] = useState("");
     const [role, setRole] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState("");
-
 
     const apiCall = useApiCall();
     if (!isOpen) return null;
@@ -31,11 +32,11 @@ export default function InviteEmployeeModal({
         setError("");
 
         if (!email.trim()) {
-            setError("please enter the employee email");
+            setError(t("empExp.errorEnterEmail"));
             return;
         }
         if (!role) {
-            setError("please select a role");
+            setError(t("empExp.errorSelectRole"));
             return;
         }
 
@@ -66,7 +67,7 @@ export default function InviteEmployeeModal({
 
             setEmail("");
             setRole("");
-            setSuccess(`Invitation successfully sent to ${email.trim()}!`);
+            setSuccess(t("empExp.invitationSentDesc", { email: email.trim() }));
 
         } catch (err) {
             setError(err instanceof Error ?
@@ -106,19 +107,18 @@ export default function InviteEmployeeModal({
                             id="invite-employee-title"
                             className="text-xl font-bold text-[#141827]"
                         >
-                            Invite employee
+                            {t("empExp.inviteEmployeeTitle")}
                         </h2>
 
                         <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                            send an invitaion to join your Sellerflow
-                            workspace.
+                            {t("empExp.inviteEmployeeSubtitle")}
                         </p>
                     </div>
 
                     <button
                         type="button"
                         onClick={onClose}
-                        aria-label="close invitation modal"
+                        aria-label={t("misc.closeInvitationModal")}
                         className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                     >
                         ✕
@@ -132,7 +132,7 @@ export default function InviteEmployeeModal({
                         </div>
 
                         <h3 className="mt-4 text-lg font-bold text-[#141827]">
-                            Invitation sent!
+                            {t("empExp.invitationSent")}
                         </h3>
 
                         <p className="mt-2 text-sm text-slate-500">
@@ -144,7 +144,7 @@ export default function InviteEmployeeModal({
                             onClick={handleClose}
                             className="mt-6 w-full rounded-lg bg-[#5048E4] px-4 py-3 text-sm font-semibold text-white hover:bg-[#4338CA]"
                         >
-                            Done
+                            {t("empExp.done")}
                         </button>
                     </div>
                 ) : (
@@ -154,7 +154,7 @@ export default function InviteEmployeeModal({
                                 htmlFor="inviteEmail"
                                 className="mb-2 block text-sm font-medium text-slate-700"
                             >
-                                Email address
+                                {t("empExp.emailAddressLabel")}
                             </label>
 
                             <input
@@ -162,7 +162,7 @@ export default function InviteEmployeeModal({
                                 type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                placeholder="employee@example.com"
+                                placeholder={t("empExp.emailPlaceholder")}
                                 autoComplete="email"
                                 className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-[#141827] outline-none focus:border-[#5048E4] focus:ring-2 focus:ring-indigo-100"
                                 required
@@ -174,7 +174,7 @@ export default function InviteEmployeeModal({
                                 htmlFor="inviteRole"
                                 className="mb-2 block text-sm font-medium text-slate-700"
                             >
-                                Role
+                                {t("empExp.roleLabel")}
                             </label>
 
                             <select
@@ -184,10 +184,10 @@ export default function InviteEmployeeModal({
                                 className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-[#141827] outline-none focus:border-[#5048E4] focus:ring-2 focus:ring-indigo-100"
                                 required
                             >
-                                <option value="">Select a role </option>
-                                <option value="manager">manager</option>
-                                <option value="cachier">cachier</option>
-                                <option value="accountant">accountant</option>
+                                <option value="">{t("empExp.selectRole")}</option>
+                                <option value="manager">{t("empExp.roleManager")}</option>
+                                <option value="cachier">{t("empExp.roleCashier")}</option>
+                                <option value="accountant">{t("empExp.roleAccountant")}</option>
                                 {/* <option value="SELLER">admin</option> */}
                             </select>
                         </div>
@@ -207,7 +207,7 @@ export default function InviteEmployeeModal({
                                 onClick={onClose}
                                 className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                             >
-                                Cancel
+                                {t("empExp.cancel")}
                             </button>
 
                             <button
@@ -215,7 +215,7 @@ export default function InviteEmployeeModal({
                                 disabled={loading}
                                 className="rounded-lg bg-[#5048E4] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4338CA]"
                             >
-                                {loading ? "Sending..." : "Send invitation"}
+                                {loading ? t("empExp.sending") : t("empExp.sendInvitation")}
                             </button>
                         </div>
                     </form>

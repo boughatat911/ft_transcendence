@@ -1,3 +1,6 @@
+"use client";
+import { useTranslation } from '@/i18n/TranslationContext';
+
 import type { LedgerAccount } from "@/types/accounting";
 import { formatMoney } from "@/lib/format";
 import StatCard from "@/components/accounting/StatCard";
@@ -18,28 +21,29 @@ export default function OverviewTab({
   equipmentValue,
   chargeAccounts,
 }: OverviewTabProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          title="Spent this period"
+          title={t("acct.spentThisPeriod")}
           value={formatMoney(chargesTotal)}
-          hint="All your expenses (class 6)"
+          hint={t("acct.allExpensesClass6")}
         />
         <StatCard
-          title="VAT you can recover"
+          title={t("acct.vatYouCanRecover")}
           value={formatMoney(recoverableVat)}
-          hint="To deduct in your VAT declaration"
+          hint={t("acct.vatDeductHint")}
         />
         <StatCard
-          title="You still owe"
+          title={t("acct.youStillOwe")}
           value={formatMoney(amountOwed)}
-          hint="Suppliers and staff, at the end of the period"
+          hint={t("acct.suppliersStaffHint")}
         />
         <StatCard
-          title="Equipment value"
+          title={t("acct.equipmentValue")}
           value={formatMoney(equipmentValue)}
-          hint="Purchase price minus depreciation"
+          hint={t("acct.purchaseMinusDepreciation")}
         />
       </div>
       <ChargesBreakdown accounts={chargeAccounts} />

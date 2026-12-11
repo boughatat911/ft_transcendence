@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export default function RecentActivities() {
     const [activities, setActivities] = useState<Activity[]>([]);
@@ -28,6 +29,7 @@ export default function RecentActivities() {
     const ApiCall = useApiCall();
     const [Refresh, setRefresh] = useState(false);
     const { toast } = useToast();
+    const { t } = useTranslation();
     useEffect(() => {
         async function getActivity() {
             setRefresh(false);
@@ -45,14 +47,14 @@ export default function RecentActivities() {
                 );
 
                 if (!response.ok) {
-                    throw new Error("Failed to fetch activities");
+                    throw new Error(t("misc.failedFetchActivities"));
                 }
 
                 const data: Activity[] = await response.json();
                 setActivities(data);
             } catch {
-                toast("Unable to load activities", "error");
-                setError("Unable to load activities. Please try again.");
+                toast(t("misc.unableLoadActivities"), "error");
+                setError(t("misc.unableLoadActivitiesRetry"));
             } finally {
                 setLoading(false);
             }
@@ -66,16 +68,16 @@ export default function RecentActivities() {
             Math.floor((Date.now() - new Date(date).getTime()) / 1000)
         );
 
-        if (diff < 60) return "Just now";
+        if (diff < 60) return t("common.justNow");
 
         const minutes = Math.floor(diff / 60);
-        if (minutes < 60) return `${minutes}m ago`;
+        if (minutes < 60) return t("common.minutesAgo", { count: minutes });
 
         const hours = Math.floor(minutes / 60);
-        if (hours < 24) return `${hours}h ago`;
+        if (hours < 24) return t("common.hoursAgo", { count: hours });
 
         const days = Math.floor(hours / 24);
-        if (days < 30) return `${days}d ago`;
+        if (days < 30) return t("common.daysAgo", { count: days });
 
         return new Date(date).toLocaleDateString();
     };
@@ -138,7 +140,7 @@ export default function RecentActivities() {
                 className="mb-5 flex items-center gap-2 text-sm font-medium text-gray-500 transition-colors hover:text-[#4f39f6]"
             >
                 <ArrowLeft size={17} />
-                Back to Dashboard
+                {t("misc.backToDashboard")}
             </Link>
             <div className="mx-auto max-w-5xl">
                 {/* Header */}
@@ -146,10 +148,10 @@ export default function RecentActivities() {
 
                     <div>
                         <h1 className="text-2xl font-bold text-gray-900">
-                            Recent Activities
+                            {t("misc.recentActivities")}
                         </h1>
                         <p className="mt-1 text-sm text-gray-500">
-                            Keep track of everything happening in your business.
+                            {t("misc.recentActivitiesSub")}
                         </p>
                     </div>
 
@@ -162,13 +164,13 @@ export default function RecentActivities() {
                             size={16}
                             className={loading ? "animate-spin" : ""}
                         />
-                        Refresh
+                        {t("common.refresh")}
                     </button>
                 </div>
 
                 {/* Summary */}
                 <div className="mb-6 rounded-xl border border-gray-200 bg-white p-5">
-                    <p className="text-sm text-gray-500">Total activities loaded</p>
+                    <p className="text-sm text-gray-500">{t("misc.totalActivitiesLoaded")}</p>
                     <p className="mt-1 text-2xl font-bold text-gray-900">
                         {activities.length}
                     </p>
@@ -179,7 +181,7 @@ export default function RecentActivities() {
                     <div className="rounded-xl border border-gray-200 bg-white p-12 text-center">
                         <BouncingDots className="w-16 text-indigo-600 mx-auto" />
                         <p className="mt-3 text-sm text-gray-500">
-                            Loading activities...
+                            {t("misc.loadingActivities")}
                         </p>
                     </div>
                 )}
@@ -197,10 +199,10 @@ export default function RecentActivities() {
                     <div className="rounded-xl border border-gray-200 bg-white p-12 text-center">
                         <ActivityIcon size={36} className="mx-auto text-gray-300" />
                         <h3 className="mt-4 font-semibold text-gray-800">
-                            No activities yet
+                            {t("misc.noActivitiesYet")}
                         </h3>
                         <p className="mt-1 text-sm text-gray-500">
-                            Activities will appear here as your business operates.
+                            {t("misc.noActivitiesDesc")}
                         </p>
                     </div>
                 )}
@@ -223,7 +225,7 @@ export default function RecentActivities() {
                             <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium capitalize text-gray-600">
-                                        {item.type.replaceAll("_", " ")}
+                                        {(() => { switch (item.type.toLowerCase()) { case "sale": return t("misc.activitySale"); case "product": return t("misc.activityProduct"); case "stock": return t("misc.activityStock"); case "purchase": return t("misc.activityPurchase"); case "expense": return t("misc.activityExpense"); case "employee": return t("misc.activityEmployee"); default: return item.type.replaceAll("_", " "); } })()}
                                     </span>
 
                                     <span className="flex items-center gap-1 text-xs text-gray-400">
@@ -237,9 +239,9 @@ export default function RecentActivities() {
                                 </p>
 
                                 <p className="mt-2 text-xs text-gray-500">
-                                    Performed by{" "}
+                                    {t("misc.performedBy")}{" "}
                                     <span className="font-medium text-gray-700">
-                                        {item.user?.FullName ?? "Unknown user"}
+                                        {item.user?.FullName ?? t("dashboard.unknownUser")}
                                     </span>
                                 </p>
 
@@ -247,7 +249,7 @@ export default function RecentActivities() {
                                 {item.type === "sale" && item.metadata && (
                                     <div className="mt-3 flex flex-wrap gap-3 text-xs text-gray-500">
                                         {item.metadata.orderNumber && (
-                                            <span>Order: {item.metadata.orderNumber}</span>
+                                            <span>{t("misc.orderNumber", { number: item.metadata.orderNumber })}</span>
                                         )}
 
                                         {item.metadata.total != null && (

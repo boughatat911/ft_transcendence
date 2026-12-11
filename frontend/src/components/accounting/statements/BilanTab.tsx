@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from '@/i18n/TranslationContext';
 
 import { useEffect, useState } from "react"; // package
 import type { BilanReport, ReportLine } from "@/types/accounting"; // local file
@@ -33,6 +34,7 @@ function BilanSection({ title, lines, total }: BilanSectionProps) {
 }
 
 export default function BilanTab({ year }: BilanTabProps) {
+  const { t } = useTranslation();
   const [report, setReport] = useState<BilanReport | null>(null);
   const [loadError, setLoadError] = useState("");
 
@@ -42,7 +44,7 @@ export default function BilanTab({ year }: BilanTabProps) {
         const bilan = await fetchBilan(year);
         setReport(bilan);
       } catch {
-        setLoadError("Could not load the Bilan.");
+        setLoadError(t("accounting.couldNotLoadBilan"));
       }
     }
     loadBilan();
@@ -53,7 +55,7 @@ export default function BilanTab({ year }: BilanTabProps) {
   }
 
   if (report === null) {
-    return <p className="text-[13px] text-slate-500">Loading the Bilan...</p>;
+    return <p className="text-[13px] text-slate-500">{t("acct.loadingBilan")}</p>;
   }
 
   const fixedAssetLines = report.fixedAssets.map((asset) => ({
@@ -73,28 +75,28 @@ export default function BilanTab({ year }: BilanTabProps) {
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <ReportPanel title={`Assets on ${report.date}`} description="What the shop has (amounts in MAD).">
-          <BilanSection title="Fixed assets" lines={fixedAssetLines} total={report.fixedAssetsTotal} />
-          <BilanSection title="Current assets" lines={report.currentAssets} total={report.currentAssetsTotal} />
-          <BilanSection title="Cash" lines={report.cashAssets} total={report.cashAssetsTotal} />
+        <ReportPanel title={t("acct.assetsOn", { date: report.date })} description={t("acct.whatShopHas")}>
+          <BilanSection title={t("accounting.fixedAssets")} lines={fixedAssetLines} total={report.fixedAssetsTotal} />
+          <BilanSection title={t("accounting.currentAssets")} lines={report.currentAssets} total={report.currentAssetsTotal} />
+          <BilanSection title={t("acct.cash")} lines={report.cashAssets} total={report.cashAssetsTotal} />
           <div className="rounded-b-[14px] bg-slate-50">
-            <StatementLine label="TOTAL ASSETS" amount={report.assetsTotal} isTotal={true} />
+            <StatementLine label={t("acct.totalAssets")} amount={report.assetsTotal} isTotal={true} />
           </div>
         </ReportPanel>
 
         <ReportPanel
           title={`Equity and liabilities on ${report.date}`}
-          description="Where the money came from (amounts in MAD)."
+          description={t("acct.whereMoneyCameFrom")}
         >
-          <BilanSection title="Equity" lines={report.equity} total={report.equityTotal} />
+          <BilanSection title={t("acct.equity")} lines={report.equity} total={report.equityTotal} />
           <BilanSection
-            title="Current liabilities"
+            title={t("accounting.currentLiabilities")}
             lines={report.currentLiabilities}
             total={report.currentLiabilitiesTotal}
           />
-          <BilanSection title="Bank overdraft" lines={report.cashLiabilities} total={report.cashLiabilitiesTotal} />
+          <BilanSection title={t("acct.bankOverdraft")} lines={report.cashLiabilities} total={report.cashLiabilitiesTotal} />
           <div className="rounded-b-[14px] bg-slate-50">
-            <StatementLine label="TOTAL EQUITY AND LIABILITIES" amount={report.liabilitiesTotal} isTotal={true} />
+            <StatementLine label={t("acct.totalEquityLiabilities")} amount={report.liabilitiesTotal} isTotal={true} />
           </div>
         </ReportPanel>
       </div>

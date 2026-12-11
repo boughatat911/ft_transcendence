@@ -1,12 +1,17 @@
+"use client";
+
 import Link from "next/link";
+import type { Locale } from "@/i18n/locale";
+import { useTranslation } from "@/i18n/TranslationContext";
+import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
 import type { LegalBlock, LegalDocument } from "@/types/legal";
 import { company, mail } from "@/data/legal/company";
 import RichText from "@/components/legal/RichText";
 import TableOfContents from "@/components/legal/TableOfContents";
 
 interface LegalPageProps {
-  doc: LegalDocument;
-  related: { label: string; href: string };
+  docs: Record<Locale, LegalDocument>;
+  related: { labelKey: string; href: string };
 }
 
 function Block({ block }: { block: LegalBlock }) {
@@ -57,7 +62,9 @@ function Block({ block }: { block: LegalBlock }) {
   }
 }
 
-export default function LegalPage({ doc, related }: LegalPageProps) {
+export default function LegalPage({ docs, related }: LegalPageProps) {
+  const { t, locale } = useTranslation();
+  const doc = docs[locale];
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur print:hidden">
@@ -71,31 +78,34 @@ export default function LegalPage({ doc, related }: LegalPageProps) {
             </span>
             {company.productName}
           </Link>
-          <nav aria-label="Legal" className="flex items-center gap-1 text-sm">
+          <nav aria-label={t("pub.legalNavAria")} className="flex items-center gap-1 text-sm">
             <Link href="/terms" className="rounded-md px-3 py-1.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900">
-              Terms
+              {t("nav.terms")}
             </Link>
             <Link href="/privacy" className="rounded-md px-3 py-1.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900">
-              Privacy
+              {t("nav.privacy")}
             </Link>
+            <span className="ml-2 hidden print:hidden sm:inline-block">
+              <LanguageSwitcher compact />
+            </span>
           </nav>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-14">
         <div className="mb-10 max-w-3xl">
-          <p className="text-sm font-medium text-indigo-600">Legal</p>
+          <p className="text-sm font-medium text-indigo-600">{t("pub.legalEyebrow")}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{doc.title}</h1>
           <p className="mt-3 text-lg leading-8 text-slate-600">
             <RichText text={doc.intro} />
           </p>
           <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-1 text-sm">
             <div className="flex gap-2">
-              <dt className="text-slate-500">Effective</dt>
+              <dt className="text-slate-500">{t("pub.effectiveLabel")}</dt>
               <dd className="font-medium">{doc.effectiveDate}</dd>
             </div>
             <div className="flex gap-2">
-              <dt className="text-slate-500">Last updated</dt>
+              <dt className="text-slate-500">{t("pub.lastUpdatedLabel")}</dt>
               <dd className="font-medium">{doc.lastUpdated}</dd>
             </div>
           </dl>
@@ -106,10 +116,10 @@ export default function LegalPage({ doc, related }: LegalPageProps) {
 
           <div className="min-w-0">
             <section
-              aria-label="Summary"
+              aria-label={t("pub.summaryAria")}
               className="mb-6 rounded-2xl border border-indigo-100 bg-white p-6 shadow-sm"
             >
-              <h2 className="text-sm font-semibold text-indigo-600">The short version</h2>
+              <h2 className="text-sm font-semibold text-indigo-600">{t("pub.shortVersion")}</h2>
               <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-700">
                 {doc.highlights.map((item) => (
                   <li key={item} className="flex gap-2.5">
@@ -120,7 +130,7 @@ export default function LegalPage({ doc, related }: LegalPageProps) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-xs text-slate-400">This summary is for convenience. The full text below is what applies.</p>
+              <p className="mt-4 text-xs text-slate-400">{t("pub.shortVersionNote")}</p>
             </section>
 
             <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10 print:border-0 print:p-0 print:shadow-none">
@@ -135,7 +145,7 @@ export default function LegalPage({ doc, related }: LegalPageProps) {
                     {section.title}
                     <a
                       href={`#${section.id}`}
-                      aria-label={`Link to section: ${section.title}`}
+                      aria-label={t("pub.linkToSection", { title: section.title })}
                       className="ml-2 text-slate-300 opacity-0 transition-opacity hover:text-indigo-600 focus:opacity-100 group-hover:opacity-100 print:hidden"
                     >
                       #
@@ -148,15 +158,15 @@ export default function LegalPage({ doc, related }: LegalPageProps) {
               ))}
             </article>
 
-            <nav aria-label="Related" className="mt-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
+            <nav aria-label={t("pub.relatedNavAria")} className="mt-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
               <Link href="/" className="text-sm font-medium text-slate-500 transition-colors hover:text-slate-900">
-                ← Back to {company.productName}
+                ← {t("pub.backToProduct")}
               </Link>
               <Link
                 href={related.href}
                 className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:border-indigo-300 hover:text-indigo-600"
               >
-                {related.label} →
+                {t(related.labelKey)} →
               </Link>
             </nav>
           </div>
@@ -164,7 +174,7 @@ export default function LegalPage({ doc, related }: LegalPageProps) {
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-400 print:hidden">
-        © {new Date().getFullYear()} <RichText text={company.legalName} />. All rights reserved.
+        {t("pub.allRightsReserved", { year: new Date().getFullYear() })}
       </footer>
     </div>
   );

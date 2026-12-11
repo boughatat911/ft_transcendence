@@ -5,6 +5,7 @@ import { BouncingDots } from '@/components/loading-ui/bouncing-dots';
 import MarkAsPaidForm from '@/components/expenses/MarkAsPaidForm';
 import DeleteExpenseButton from '@/components/expenses/DeleteExpenseButton';
 import EditExpenseButton from '@/components/expenses/EditExpenseButton';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 type ExpenseListProps = {
     expenses: Expense[];
@@ -27,10 +28,10 @@ export default function ExpenseList({
     isLoadingMore,
     onReachEnd
 }: ExpenseListProps) {
+    const { t } = useTranslation();
     const currentMonth = getToday().slice(0, 7);
 
     function handleScroll(e: UIEvent<HTMLDivElement>) {
-        // NEW CONCEPT: scroll measurements   scrollTop (how far down) + clientHeight (visible height) close to scrollHeight (full height) means "at the bottom".
         const box = e.currentTarget;
         const isNearBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 80;
         if (isNearBottom) {
@@ -40,20 +41,20 @@ export default function ExpenseList({
 
     return (
         <div className="rounded-[14px] border border-slate-200 bg-white p-5 shadow-card">
-            <h3 className="text-[15px] font-semibold text-slate-900">Expenses entered</h3>
-            <p className="mb-4 text-xs text-slate-500">Newest first, for the chosen filters.</p>
+            <h3 className="text-[15px] font-semibold text-slate-900">{t("empExp.expensesEntered")}</h3>
+            <p className="mb-4 text-xs text-slate-500">{t("empExp.expensesSubtitle")}</p>
 
             {isLoading && (
                 <div className="flex min-h-[200px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-12 shadow-card">
                     <BouncingDots className="w-16 text-indigo-600" />
-                    <p className="mt-4 text-xs font-medium text-slate-400">Loading your expenses...</p>
+                    <p className="mt-4 text-xs font-medium text-slate-400">{t("empExp.loadingExpenses")}</p>
                 </div>
             )}
 
             {loadError !== '' && <p className="text-[13px] text-red-600">{loadError}</p>}
 
             {!isLoading && loadError === '' && expenses.length === 0 && (
-                <p className="text-[13px] text-slate-500">No expenses yet. Fill the form to add one.</p>
+                <p className="text-[13px] text-slate-500">{t("empExp.noExpensesYet")}</p>
             )}
 
             <div onScroll={handleScroll} className="max-h-[70vh] overflow-y-auto pr-1">
@@ -66,7 +67,7 @@ export default function ExpenseList({
                                         {expense.categoryName}
                                         {expense.isEquipment && (
                                             <span className="ml-2 rounded bg-sky-50 px-1.5 py-0.5 text-[11px] text-sky-700">
-                                                Equipment · {expense.depreciationRate ? `${expense.depreciationRate} % per year` : `${expense.usefulLifeYears} years`}
+                                                {expense.depreciationRate ? t("empExp.equipmentBadgeRate", { rate: expense.depreciationRate }) : t("empExp.equipmentBadge", { years: expense.usefulLifeYears })}
                                             </span>
                                         )}
                                     </p>
@@ -88,8 +89,8 @@ export default function ExpenseList({
                                         }
                                     >
                                         {expense.paymentStatus === 'paid'
-                                            ? `Paid on ${expense.paidAt}`
-                                            : `To pay before ${expense.dueDate}`}
+                                            ? t("empExp.paidOn", { date: expense.paidAt || "" })
+                                            : t("empExp.toPayBefore", { date: expense.dueDate || "" })}
                                     </p>
                                 </div>
                             </div>
@@ -105,12 +106,12 @@ export default function ExpenseList({
                                     </>
                                 )}
                                 {expense.date.slice(0, 7) !== currentMonth && (
-                                    <p className="text-xs text-slate-400">Closed month · locked</p>
+                                    <p className="text-xs text-slate-400">{t("empExp.closedMonthLocked")}</p>
                                 )}
                             </div>
 
                             {expense.chargeType === 'excluded' && (
-                                <p className="text-xs text-slate-400">Not counted in activity costs</p>
+                                <p className="text-xs text-slate-400">{t("empExp.notCountedInCosts")}</p>
                             )}
                             <div className="flex flex-wrap gap-1.5">
                                 {expense.allocations.map((allocation) => (
@@ -118,14 +119,14 @@ export default function ExpenseList({
                                         key={allocation.costCenterId}
                                         className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600"
                                     >
-                                        {allocation.costCenterName} {allocation.percentage}% · {allocation.amount} MAD
+                                        {t("empExp.allocationFormat", { name: allocation.costCenterName, percent: allocation.percentage, amount: allocation.amount })}
                                     </span>
                                 ))}
                             </div>
                         </li>
                     ))}
                 </ul>
-                {isLoadingMore && <p className="py-3 text-center text-xs text-slate-500">Loading more...</p>}
+                {isLoadingMore && <p className="py-3 text-center text-xs text-slate-500">{t("empExp.loadingMore")}</p>}
             </div>
         </div>
     );

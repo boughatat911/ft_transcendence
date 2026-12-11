@@ -16,6 +16,19 @@ import {
     X,
 } from "lucide-react";
 import { Organization } from "@/types/profile";
+import { useTranslation } from "@/i18n/TranslationContext";
+function roleLabel(role: string | null | undefined, t: (key: string) => string): string {
+    if (!role) return t("misc.member");
+    switch (role.toLowerCase()) {
+        case "admin": return t("employees.admin");
+        case "manager": return t("super.managerRole");
+        case "cachier": case "cashier": return t("employees.cashier");
+        case "accountant": return t("employees.accountant");
+        case "super_admin": return t("super.superAdmin");
+        default: return role;
+    }
+}
+
 
 function InfoItem({
     label,
@@ -26,6 +39,7 @@ function InfoItem({
     value?: string | null;
     icon: React.ElementType;
 }) {
+    const { t } = useTranslation();
     return (
         <div className="flex items-start gap-3">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
@@ -34,13 +48,14 @@ function InfoItem({
 
             <div className="min-w-0">
                 <p className="text-xs font-medium text-slate-500">{label}</p>
-                <p className="mt-1 break-words text-sm font-semibold text-slate-800">{value || 'Not provided'}</p>
+                <p className="mt-1 break-words text-sm font-semibold text-slate-800">{value || t("misc.notProvided")}</p>
             </div>
         </div>
     );
 }
 
 export default function Profile() {
+    const { t } = useTranslation();
     const context = useContext(AuthContext);
     const user = context?.authUser;
 
@@ -74,7 +89,7 @@ export default function Profile() {
                 );
 
                 if (!response.ok) {
-                    throw new Error('Failed to fetch organization');
+                    throw new Error(t("misc.failedFetchOrganization"));
                 }
 
                 const data = await response.json();
@@ -84,7 +99,7 @@ export default function Profile() {
                     error instanceof Error &&
                     error.name !== "AbortError"
                 ) {
-                    toast("Could not load organization info", "error");
+                    toast(t("misc.couldNotLoadOrg"), "error");
                     setOrgError(true);
                 }
             } finally {
@@ -103,12 +118,12 @@ export default function Profile() {
         return (
             <div className="flex min-h-60 items-center justify-center">
                 <BouncingDots className="w-16 text-indigo-600" />
-                <p className="mt-4 text-xs font-medium text-slate-400">Loading profile...</p>
+                <p className="mt-4 text-xs font-medium text-slate-400">{t("misc.loadingProfile")}</p>
             </div>
         );
     }
 
-    const fullname = user.FullName ?? 'User';
+    const fullname = user.FullName ?? t("misc.userFallback");
     const initials = fullname
         .trim()
         .split(/\s+/)
@@ -119,45 +134,45 @@ export default function Profile() {
 
     const personalInfo = [
         {
-            label: 'Full name',
+            label: t("misc.fullName"),
             value: fullname,
             icon: UserRound
         },
         {
-            label: 'Email address',
+            label: t("misc.emailAddress"),
             value: user.email,
             icon: Mail
         },
         {
-            label: 'User phone number',
+            label: t("misc.userPhoneNumber"),
             value: user.phoneNumber,
             icon: Phone
         },
         {
-            label: 'Role',
-            value: user.role,
+            label: t("misc.role"),
+            value: user.role ? roleLabel(user.role, t) : user.role,
             icon: ShieldCheck
         }
     ];
 
     const organizationInfo = [
         {
-            label: 'Organization name',
+            label: t("misc.organizationName"),
             value: organization?.organization_name,
             icon: Building2
         },
         {
-            label: 'Organization phone number',
+            label: t("misc.organizationPhoneNumber"),
             value: organization?.phoneNumber,
             icon: Phone
         },
         {
-            label: 'City',
+            label: t("misc.city"),
             value: organization?.city,
             icon: MapPin
         },
         {
-            label: 'Address',
+            label: t("misc.address"),
             value: organization?.address,
             icon: MapPin
         }
@@ -167,8 +182,8 @@ export default function Profile() {
         <div className="space-y-6 pb-8">
             <div className="flex items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-xl font-bold text-slate-900">My Profile</h1>
-                    <p className="mt-1 text-sm text-slate-500">View your personal and organization information.</p>
+                    <h1 className="text-xl font-bold text-slate-900">{t("misc.myProfile")}</h1>
+                    <p className="mt-1 text-sm text-slate-500">{t("misc.myProfileSubtitle")}</p>
                 </div>
             </div>
 
@@ -179,7 +194,7 @@ export default function Profile() {
                             {user.profile_picture ? (
                                 <img
                                     src={user.profile_picture}
-                                    alt="Profile picture"
+                                    alt={t("misc.profilePicture")}
                                     className="size-full object-cover"
                                 />
                             ) : (
@@ -192,7 +207,7 @@ export default function Profile() {
                                 onClick={() => setShowPhoto(true)}
                                 className="absolute inset-0 flex items-center justify-center rounded-full bg-black/0 opacity-0 transition-all group-hover:bg-black/40 group-hover:opacity-100 cursor-pointer"
                             >
-                                <span className="text-xs font-semibold text-white drop-shadow">See photo</span>
+                                <span className="text-xs font-semibold text-white drop-shadow">{t("misc.seePhoto")}</span>
                             </button>
                         )}
                     </div>
@@ -202,12 +217,12 @@ export default function Profile() {
 
                         <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
                             <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
-                                {user.role || 'Member'}
+                                {user.role ? roleLabel(user.role, t) : t("misc.member")}
                             </span>
 
                             <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600">
                                 <span className="size-1.5 rounded-full bg-emerald-500" />
-                                Active account
+                                {t("misc.activeAccount")}
                             </span>
                         </div>
                     </div>
@@ -217,8 +232,8 @@ export default function Profile() {
             {/* Profile information */}
             <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                 <div className="border-b border-slate-100 px-5 py-4">
-                    <h3 className="text-sm font-bold text-slate-900">Profile information</h3>
-                    <p className="mt-1 text-xs text-slate-500">Your personal account and organization details</p>
+                    <h3 className="text-sm font-bold text-slate-900">{t("misc.profileInformation")}</h3>
+                    <p className="mt-1 text-xs text-slate-500">{t("misc.profileInformationSub")}</p>
                 </div>
 
                 <div className="grid gap-x-8 gap-y-7 p-5 sm:grid-cols-2">
@@ -233,9 +248,9 @@ export default function Profile() {
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-4">
                     <div>
-                        <p className="text-sm font-semibold text-slate-800">Need to update your information?</p>
+                        <p className="text-sm font-semibold text-slate-800">{t("misc.needUpdateInfo")}</p>
                         <p className="mt-1 text-xs text-slate-500">
-                            Manage your account and organization details in Settings.
+                            {t("misc.manageInSettings")}
                         </p>
                     </div>
 
@@ -244,7 +259,7 @@ export default function Profile() {
                         className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600"
                     >
                         <Settings size={14} />
-                        Update information
+                        {t("misc.updateInformation")}
                     </Link>
                 </div>
             </section>
@@ -265,7 +280,7 @@ export default function Profile() {
 
                         <img
                             src={user.profile_picture}
-                            alt="Profile picture"
+                            alt={t("misc.profilePicture")}
                             className="max-h-[85vh] max-w-[90vw] rounded-xl object-contain shadow-2xl"
                         />
                     </div>

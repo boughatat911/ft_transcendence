@@ -1,14 +1,18 @@
+"use client";
+
 import type { TopSupplier } from "./types";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type Props = {
   suppliers: TopSupplier[];
 };
 
 export default function TopSuppliers({ suppliers }: Props) {
+  const { t } = useTranslation();
   return (
     <div className="rounded-[14px] border border-slate-200 bg-white shadow-card p-5">
-      <h3 className="text-[14.5px] font-semibold text-slate-900">Top Suppliers</h3>
-      <p className="mt-0.5 text-xs text-slate-500">By total spend this year</p>
+      <h3 className="text-[14.5px] font-semibold text-slate-900">{t("purch.topSuppliers.title")}</h3>
+      <p className="mt-0.5 text-xs text-slate-500">{t("purch.topSuppliers.subtitle")}</p>
       <div className="mt-4 space-y-3">
         {suppliers.map((s) => (
           <div key={s.name} className="flex items-center gap-3">

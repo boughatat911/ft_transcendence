@@ -1,8 +1,11 @@
+"use client";
+
 import BrandLogo from "../BrandLogo"
 import ForgotPasswordForm from "./ForgotPasswordForm"
-
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export default function ForgotPasswordSection (){
+    const { t } = useTranslation();
 
     return(
         <section className="flex min-h-screen items-center justify-center bg-white px-6 py-12">
@@ -10,12 +13,11 @@ export default function ForgotPasswordSection (){
                 <BrandLogo />
 
                 <h1 className="mt-8 text-2xl font-bold text-[#141827]">
-                    Forgot your password?
+                    {t("auth.forgotPasswordTitle")}
                 </h1>
 
                 <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                    Enter your email and we'll
-                    send you instruction teo reset your password
+                    {t("auth.forgotPasswordSubtitle")}
                 </p>
 
                 <ForgotPasswordForm />

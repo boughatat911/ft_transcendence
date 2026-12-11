@@ -1,7 +1,10 @@
 import type { LegalDocument } from "@/types/legal";
+import type { Locale } from "@/i18n/locale";
 import { company, mail } from "@/data/legal/company";
+import { privacyFr } from "@/data/legal/privacy.fr";
+import { privacyEs } from "@/data/legal/privacy.es";
 
-export const privacyPolicy: LegalDocument = {
+const privacyEn: LegalDocument = {
   title: "Privacy Policy",
   description:
     "How SellerFlow collects, uses, shares, and protects personal data, including data processed by the AI Assistant.",
@@ -273,4 +276,10 @@ export const privacyPolicy: LegalDocument = {
       blocks: [{ type: "contact", kind: "privacy" }],
     },
   ],
+};
+
+export const privacyPolicy: Record<Locale, LegalDocument> = {
+  en: privacyEn,
+  fr: privacyFr,
+  es: privacyEs,
 };

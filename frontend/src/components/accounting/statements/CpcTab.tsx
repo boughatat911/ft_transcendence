@@ -6,12 +6,14 @@ import { fetchCpc } from '@/lib/expenseApi'; // local file
 import ReportPanel from '@/components/accounting/ReportPanel'; // local file
 import StatementLine from '@/components/accounting/statements/StatementLine'; // local file
 import StatementNote from '@/components/accounting/statements/StatementNote'; // local file
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type CpcTabProps = {
     year: number;
 };
 
 export default function CpcTab({ year }: CpcTabProps) {
+  const { t } = useTranslation();
     const [report, setReport] = useState<CpcReport | null>(null);
     const [loadError, setLoadError] = useState('');
 
@@ -21,7 +23,7 @@ export default function CpcTab({ year }: CpcTabProps) {
                 const cpc = await fetchCpc(year);
                 setReport(cpc);
             } catch {
-                setLoadError('Could not load the CPC.');
+                setLoadError(t('acct.couldNotLoadCpc'));
             }
         }
         loadCpc();
@@ -32,7 +34,7 @@ export default function CpcTab({ year }: CpcTabProps) {
     }
 
     if (report === null) {
-        return <p className="text-[13px] text-slate-500">Loading the CPC...</p>;
+        return <p className="text-[13px] text-slate-500">{t("acct.loadingCpc")}</p>;
     }
 
     const resultLabel = report.netResult >= 0 ? 'Net result: profit' : 'Net result: loss';
@@ -45,13 +47,13 @@ export default function CpcTab({ year }: CpcTabProps) {
                 title={`CPC ${report.year}   Compte de Produits et Charges`}
                 description="Income minus expenses of the year (amounts in MAD, VAT excluded)."
             >
-                <p className="px-5 pt-4 text-xs font-semibold uppercase text-slate-500">I. Operating income</p>
+                <p className="px-5 pt-4 text-xs font-semibold uppercase text-slate-500">{t("acct.operatingIncome")}</p>
                 {report.operatingIncome.map((line) => (
                     <StatementLine key={line.code} label={line.label} amount={line.amount} isTotal={false} />
                 ))}
                 <StatementLine label="Total operating income" amount={report.operatingIncomeTotal} isTotal={true} />
 
-                <p className="px-5 pt-4 text-xs font-semibold uppercase text-slate-500">II. Operating expenses</p>
+                <p className="px-5 pt-4 text-xs font-semibold uppercase text-slate-500">{t("acct.operatingExpenses")}</p>
                 {report.operatingExpenses.map((line) => (
                     <StatementLine key={line.code} label={line.label} amount={line.amount} isTotal={false} />
                 ))}

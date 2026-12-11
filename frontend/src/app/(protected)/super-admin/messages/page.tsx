@@ -11,6 +11,7 @@ import {
     Eye,
 } from "lucide-react";
 import { useApiCall } from "@/lib/APICall";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type ContactMessage = {
     id: number;
@@ -40,6 +41,9 @@ const statusStyles = {
 
 export default function MessagesPage() {
     const apiCall = useApiCall();
+    const { t, locale } = useTranslation();
+    const intlLocale = locale === 'fr' ? 'fr-FR' : locale === 'es' ? 'es-ES' : 'en-US';
+    const statusLabel = (s: ContactMessage['status']) => s === 'new' ? t('super.statusNew') : s === 'in_progress' ? t('super.inProgress') : t('super.statusResolved');
 
     const [messages, setMessages] = useState<ContactMessage[]>([]);
     const [selectedMessage, setSelectedMessage] =
@@ -80,7 +84,7 @@ export default function MessagesPage() {
 
                 if (!response.ok) {
                     throw new Error(
-                        result.message || "Failed to load messages."
+                        result.message || t("super.failedLoadMessages")
                     );
                 }
 
@@ -96,7 +100,7 @@ export default function MessagesPage() {
                     setError(
                         err instanceof Error
                             ? err.message
-                            : "Something went wrong."
+                            : t("super.somethingWentWrong")
                     );
                 }
             } finally {
@@ -109,7 +113,7 @@ export default function MessagesPage() {
         return () => {
             cancelled = true;
         };
-    }, [apiCall, page, status]);
+    }, [apiCall, page, status, t]);
 
     function handleStatusChange(value: string) {
         setStatus(value);
@@ -122,17 +126,17 @@ export default function MessagesPage() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-bold">
-                        Contact Messages
+                        {t("super.contactMessages")}
                     </h1>
                     <p className="text-sm text-[var(--muted-foreground)] mt-1">
-                        Manage messages sent through your contact page.
+                        {t('super.messagesSubtitle')}
                     </p>
                 </div>
 
                 <div className="flex items-center gap-2 rounded-xl bg-[var(--card)] border border-[var(--border)] px-4 py-3">
                     <Mail size={18} className="text-[var(--primary)]" />
                     <span className="text-sm font-medium">
-                        {total} messages
+                        {t('super.messagesCount', { count: total })}
                     </span>
                 </div>
             </div>
@@ -144,10 +148,10 @@ export default function MessagesPage() {
                     onChange={(e) => handleStatusChange(e.target.value)}
                     className="w-full sm:w-52 rounded-xl border border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] px-4 py-3 text-sm outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)]/20"
                 >
-                    <option value="">All messages</option>
-                    <option value="new">New</option>
-                    <option value="in_progress">In progress</option>
-                    <option value="resolved">Resolved</option>
+                    <option value="">{t('super.allMessagesFilter')}</option>
+                    <option value="new">{t('super.statusNew')}</option>
+                    <option value="in_progress">{t('super.inProgress')}</option>
+                    <option value="resolved">{t('super.statusResolved')}</option>
                 </select>
 
                 <button
@@ -158,7 +162,7 @@ export default function MessagesPage() {
                     className="flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm hover:bg-[var(--accent)] transition"
                 >
                     <RefreshCw size={15} />
-                    Reset filters
+                    {t('super.resetFilters')}
                 </button>
             </div>
 
@@ -166,7 +170,7 @@ export default function MessagesPage() {
                 {loading ? (
                     <div className="flex justify-center items-center py-16 text-[var(--muted-foreground)]">
                         <RefreshCw size={20} className="animate-spin mr-2" />
-                        Loading messages...
+                        {t("super.loadingMessages")}
                     </div>
                 ) : error ? (
                     <div className="py-12 px-6 text-center text-[var(--destructive)]">
@@ -178,9 +182,9 @@ export default function MessagesPage() {
                             size={32}
                             className="mx-auto text-[var(--muted-foreground)] mb-3"
                         />
-                        <p className="font-medium">No messages found</p>
+                        <p className="font-medium">{t("super.noMessages")}</p>
                         <p className="text-sm text-[var(--muted-foreground)] mt-1">
-                            Messages submitted through your contact page will appear here.
+                            {t("super.messagesAppearHere")}
                         </p>
                     </div>
                 ) : (
@@ -188,12 +192,12 @@ export default function MessagesPage() {
                         <table className="w-full text-left">
                             <thead className="bg-[var(--muted)] border-b border-[var(--border)]">
                                 <tr className="text-xs uppercase tracking-wide text-[var(--muted-foreground)]">
-                                    <th className="px-6 py-4 font-semibold">Sender</th>
-                                    <th className="px-6 py-4 font-semibold">Subject</th>
-                                    <th className="px-6 py-4 font-semibold">Date</th>
-                                    <th className="px-6 py-4 font-semibold">Status</th>
+                                    <th className="px-6 py-4 font-semibold">{t('super.senderColumn')}</th>
+                                    <th className="px-6 py-4 font-semibold">{t('super.subjectColumn')}</th>
+                                    <th className="px-6 py-4 font-semibold">{t("common.date")}</th>
+                                    <th className="px-6 py-4 font-semibold">{t("common.status")}</th>
                                     <th className="px-6 py-4 text-right font-semibold">
-                                        Action
+                                        {t('super.actionColumn')}
                                     </th>
                                 </tr>
                             </thead>
@@ -223,14 +227,14 @@ export default function MessagesPage() {
                                         </td>
 
                                         <td className="px-6 py-4 text-sm text-[var(--muted-foreground)] whitespace-nowrap">
-                                            {new Date(message.created_at).toLocaleDateString()}
+                                            {new Date(message.created_at).toLocaleDateString(intlLocale)}
                                         </td>
 
                                         <td className="px-6 py-4">
                                             <span
                                                 className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${statusStyles[message.status]}`}
                                             >
-                                                {message.status.replace("_", " ")}
+                                                {statusLabel(message.status)}
                                             </span>
                                         </td>
 
@@ -240,7 +244,7 @@ export default function MessagesPage() {
                                                 className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[var(--primary)] hover:bg-[var(--primary)]/10 transition"
                                             >
                                                 <Eye size={16} />
-                                                View
+                                                {t('super.viewAction')}
                                             </button>
                                         </td>
                                     </tr>
@@ -254,7 +258,7 @@ export default function MessagesPage() {
                 {!loading && !error && messages.length > 0 && (
                     <div className="flex items-center justify-between border-t border-[var(--border)] px-6 py-4">
                         <p className="text-xs text-[var(--muted-foreground)]">
-                            Page {page} of {totalPages}
+                            {t('super.pageOf', { page, total: totalPages })}
                         </p>
 
                         <div className="flex gap-2">
@@ -285,10 +289,10 @@ export default function MessagesPage() {
                         <div className="flex items-center justify-between border-b border-[var(--border)] p-6">
                             <div>
                                 <h2 className="text-lg font-bold">
-                                    Message details
+                                    {t('super.messageDetailsTitle')}
                                 </h2>
                                 <p className="text-xs text-[var(--muted-foreground)] mt-1">
-                                    Message #{selectedMessage.id}
+                                    {t('super.messageNumber', { id: selectedMessage.id })}
                                 </p>
                             </div>
 
@@ -302,7 +306,7 @@ export default function MessagesPage() {
 
                         <div className="space-y-5 p-6">
                             <div>
-                                <p className="text-xs text-[var(--muted-foreground)]">From</p>
+                                <p className="text-xs text-[var(--muted-foreground)]">{t('super.fromLabel')}</p>
                                 <p className="font-semibold mt-1">
                                     {selectedMessage.name}
                                 </p>
@@ -312,22 +316,23 @@ export default function MessagesPage() {
                             </div>
 
                             <div>
-                                <p className="text-xs text-[var(--muted-foreground)]">Subject</p>
+                                <p className="text-xs text-[var(--muted-foreground)]">{t('super.subjectColumn')}</p>
                                 <p className="font-semibold mt-1">
                                     {selectedMessage.subject}
                                 </p>
                             </div>
 
                             <div>
-                                <p className="text-xs text-[var(--muted-foreground)]">Message</p>
+                                <p className="text-xs text-[var(--muted-foreground)]">{t('super.messageLabel')}</p>
                                 <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-[var(--foreground)] break-all">
                                     {selectedMessage.message}
                                 </p>
                             </div>
 
                             <div className="border-t border-[var(--border)] pt-4 text-xs text-[var(--muted-foreground)]">
-                                Received on{" "}
-                                {new Date(selectedMessage.created_at).toLocaleString()}
+                                {t('super.receivedOn', {
+                                    date: new Date(selectedMessage.created_at).toLocaleString(intlLocale),
+                                })}
                             </div>
                         </div>
                     </div>

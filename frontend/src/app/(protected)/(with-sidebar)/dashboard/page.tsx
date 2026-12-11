@@ -28,6 +28,7 @@ import { useApiCall } from '@/lib/APICall';
 import AccessDenied from '@/components/shared/AccessDenied';
 import { BouncingDots } from '@/components/loading-ui/bouncing-dots';
 import { AreaChart as AreaChartIcon, LineChart as LineChartIcon } from 'lucide-react';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 const chartConfig = {
   revenue: {
@@ -40,32 +41,33 @@ const chartConfig = {
   }
 } satisfies ChartConfig;
 
-const getRelativeTime = (date: string) => {
+const getRelativeTime = (date: string, t: (key: string, params?: Record<string, string | number>) => string) => {
   const now = new Date();
   const createdAt = new Date(date);
 
   const diff = Math.floor((now.getTime() - createdAt.getTime()) / 1000);
 
-  if (diff < 60) return 'Just now';
+  if (diff < 60) return t('common.justNow');
 
   const minutes = Math.floor(diff / 60);
-  if (minutes < 60) return `${minutes} minutes ago`;
+  if (minutes < 60) return t('common.minutesAgo', { count: minutes });
 
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} hours ago`;
+  if (hours < 24) return t('common.hoursAgo', { count: hours });
 
   const days = Math.floor(hours / 24);
-  return `${days} days ago`;
+  return t('common.daysAgo', { count: days });
 };
 
 export default function DashboardPage() {
+  const { t, locale } = useTranslation();
   const [st, setst] = useState('revenue');
   const [d, setD] = useState('week');
   const [chartType, setChartType] = useState<'area' | 'line' | 'bar'>('area');
   const exportCSV = () => {
     if (!data?.profitchart?.length) return;
 
-    const headers = ['Date', 'Revenue', 'Profit'];
+    const headers = [t('common.date'), t('dashboard.revenue'), t('dashboard.profit')];
 
     const rows = data.profitchart.map((item: ProfitChartItem) => [item.date, item.revenue, item.profit]);
 
@@ -141,7 +143,7 @@ export default function DashboardPage() {
             body: errorText,
           });
 
-          throw new Error(`Failed to fetch recent sales: ${response.status}`);
+          throw new Error(t('misc.failedFetchRecentSales', { status: response.status }));
         }
 
         const body = await response.text();
@@ -186,7 +188,7 @@ export default function DashboardPage() {
         );
 
         if (!response.ok) {
-          throw new Error("Failed to fetch recent activities");
+          throw new Error(t('misc.failedFetchRecentActivities'));
         }
 
         const body = await response.text();
@@ -244,7 +246,7 @@ export default function DashboardPage() {
         }
 
         if (!response.ok) {
-          throw new Error("Failed to fetch dashboard statistics");
+          throw new Error(t('misc.failedFetchDashboardStats'));
         }
 
         const body = await response.text();
@@ -303,8 +305,8 @@ export default function DashboardPage() {
 
         <div className="page-header-left flex flex-col sm:flex-row sm:justify-between w-full sm:items-center gap-3">
           <div>
-            <h1>Good evening {realDAta}</h1>
-            <p>Here's what's happening with your business today.</p>
+            <h1>{t('dashboard.welcome', { name: realDAta })}</h1>
+            <p>{t('dashboard.whatsHappening')}</p>
           </div>
           <div className="flex flex-wrap items-center font-semibold text-xs gap-2 sm:gap-3">
             <Tabs
@@ -319,7 +321,7 @@ export default function DashboardPage() {
               className="flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-2 text-sm font-medium text-slate-500 shadow-sm transition-all duration-200 ease-in-out hover:bg-slate-100 hover:text-slate-900 sm:px-3"
             >
               <Download size={15} />
-              <span className="hidden sm:inline">Export CSV</span>
+              <span className="hidden sm:inline">{t('common.exportCsv')}</span>
             </button>
           </div>
         </div>
@@ -330,18 +332,18 @@ export default function DashboardPage() {
         <div className="grid grid-flow-dense grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5 flex-1">
           {Stats.map((s) => (
             <StatisticCard
-              key={s.title}
-              title={s.title}
+              key={s.key}
+              title={t(s.titleKey)}
               value={
-                s.title === "Revenue"
+                s.key === 'revenue'
                   ? data.sales?.totalSales
-                  : s.title === "Low Stock"
+                  : s.key === 'lowStock'
                     ? data.lowStock?.total
-                    : s.title === "Gross Profit" ?
+                    : s.key === 'grossProfit' ?
                       data.totalProfit.profit
-                      : s.title === "Total Products" ?
+                      : s.key === 'totalProducts' ?
                         data.totalProducts
-                        : s.title === "Sales Transactions" ?
+                        : s.key === 'salesTransactions' ?
                           data.salesTransactions : ""
               }
               currency={s.currency}
@@ -358,15 +360,15 @@ export default function DashboardPage() {
         <section className="grid grid-cols-1 rounded-xl border border-slate-200 bg-white shadow-sm lg:grid-cols-5">
           <div className="p-5 lg:col-span-3">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="text-base font-semibold tracking-tight">Sales Overview</h2>
+              <h2 className="text-base font-semibold tracking-tight">{t('dashboard.salesOverview')}</h2>
               <div className="flex flex-wrap items-center text-xs font-semibold gap-2">
                 <div className="flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-sm">
 
                   {([
-                    { type: "area", icon: AreaChartIcon, label: "Area" },
-                    { type: "line", icon: LineChartIcon, label: "Line" },
-                    { type: "bar", icon: BarChart3, label: "Bar" },
-                  ] as const).map(({ type, icon: Icon, label }) => (
+                    { type: "area", icon: AreaChartIcon, labelKey: "dashboard.area" },
+                    { type: "line", icon: LineChartIcon, labelKey: "dashboard.line" },
+                    { type: "bar", icon: BarChart3, labelKey: "dashboard.bar" },
+                  ] as const).map(({ type, icon: Icon, labelKey }) => (
                     <button
                       key={type}
                       type="button"
@@ -381,7 +383,7 @@ export default function DashboardPage() {
     `}
                     >
                       <Icon size={16} strokeWidth={2} />
-                      <span className="hidden sm:inline">{label}</span>
+                      <span className="hidden sm:inline">{t(labelKey)}</span>
                     </button>
                   ))}
                 </div>
@@ -448,16 +450,16 @@ export default function DashboardPage() {
 
           <div className="flex flex-col border-t border-slate-200 p-5 lg:col-span-2 lg:border-l lg:border-t-0">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-base font-semibold tracking-tight">Best selling products</h2>
-              <Link href="./sales" className="text-xs font-semibold text-[#793deb]">View All</Link>
+              <h2 className="text-base font-semibold tracking-tight">{t('dashboard.bestSellingProducts')}</h2>
+              <Link href="./sales" className="text-xs font-semibold text-[#793deb]">{t('common.viewAll')}</Link>
             </div>
             <div className="mt-5 flex-1">
               {
                 data.bestSellingProducts && data.bestSellingProducts.length > 0 ? <PieActiveArc datapassed={data.bestSellingProducts} /> :
                   <EmptyState
                     icon={SheetIcon}
-                    title="No sales were found"
-                    description="You haven't sold any products yet."
+                    title={t('dashboard.noSalesFound')}
+                    description={t('dashboard.noProductsSoldYet')}
                   />
               }
             </div>
@@ -468,35 +470,35 @@ export default function DashboardPage() {
         <section className="rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-sm">
           <div className="flex items-center justify-between gap-3 px-5 py-4">
             <h2 className="text-base font-semibold tracking-tight text-[var(--foreground)]">
-              Recent Sales
+              {t('dashboard.recentSales')}
             </h2>
 
             <Link
               href="/sales"
               className="text-sm font-medium text-[var(--primary)] hover:underline"
             >
-              View all
+              {t('common.viewAll')}
             </Link>
           </div>
           {salesLoading ? (
             <div className="border-t border-[var(--border)] px-5 py-10 text-center text-sm text-[var(--muted-foreground)]">
-              Loading recent sales...
+              {t('dashboard.loadingRecentSales')}
             </div>
           ) : recentSales.length === 0 ? (
             <div className="border-t border-[var(--border)] px-5 py-10 text-center text-sm text-[var(--muted-foreground)]">
-              No sales found yet.
+              {t('dashboard.noSalesFoundYet')}
             </div>
           ) : (
             <div className="overflow-x-auto border-t border-[var(--border)]">
               <table className="w-full min-w-[640px] text-sm text-left">
                 <thead>
                   <tr className="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
-                    <th className="py-3 pl-5 pr-4 font-medium">Order</th>
-                    <th className="py-3 pr-4 font-medium">Customer</th>
-                    <th className="py-3 pr-4 font-medium">Date</th>
-                    <th className="py-3 pr-4 font-medium">Payment</th>
-                    <th className="py-3 pr-4 font-medium">Status</th>
-                    <th className="py-3 pl-4 pr-5 text-right font-medium">Total</th>
+                    <th className="py-3 pl-5 pr-4 font-medium">{t('dashboard.orderColumn')}</th>
+                    <th className="py-3 pr-4 font-medium">{t('dashboard.customerColumn')}</th>
+                    <th className="py-3 pr-4 font-medium">{t('dashboard.dateColumn')}</th>
+                    <th className="py-3 pr-4 font-medium">{t('dashboard.paymentColumn')}</th>
+                    <th className="py-3 pr-4 font-medium">{t('dashboard.statusColumn')}</th>
+                    <th className="py-3 pl-4 pr-5 text-right font-medium">{t('dashboard.totalColumn')}</th>
                   </tr>
                 </thead>
 
@@ -515,7 +517,7 @@ export default function DashboardPage() {
                       </td>
 
                       <td className="py-4 pr-4 text-[var(--muted-foreground)] whitespace-nowrap">
-                        {new Date(sale.date).toLocaleDateString()}
+                        {new Date(sale.date).toLocaleDateString(locale === 'fr' ? 'fr-FR' : locale === 'es' ? 'es-ES' : 'en-US')}
                       </td>
 
                       <td className="py-4 pr-4 capitalize text-[var(--muted-foreground)]">
@@ -529,7 +531,7 @@ export default function DashboardPage() {
                             ? "bg-red-500/10 text-red-600"
                             : "bg-yellow-500/10 text-yellow-600"
                           }`}>
-                          {sale.status}
+                          {sale.status === 'paid' ? t('common.paid') : sale.status === 'refunded' ? t('sales.refunded') : t('purchases.pending')}
                         </span>
                       </td>
 
@@ -552,14 +554,14 @@ export default function DashboardPage() {
           <section className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold tracking-tight">Low Stock</h2>
+                <h2 className="text-base font-semibold tracking-tight">{t('misc.lowStockTitle')}</h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {lowStockProducts.length - 1} products below minimum
+                  {t('dashboard.productsBelowMinimum', { count: lowStockProducts.length - 1 })}
                 </p>
               </div>
 
               <Link href="./inventory" className="text-xs font-semibold text-[#793deb]">
-                View All
+                {t('common.viewAll')}
               </Link>
             </div>
 
@@ -573,7 +575,7 @@ export default function DashboardPage() {
                         className="flex items-center justify-between pb-2 text-xs font-medium text-muted-foreground"
                       >
                         <span>{item.name}</span>
-                        <span>STOCK / MINIMUM</span>
+                        <span>{t('dashboard.stockMinimum')}</span>
                       </li>
                     ) : (
                       <li key={item.id} className="flex flex-col items-stretch gap-2 py-3">
@@ -598,8 +600,8 @@ export default function DashboardPage() {
                 <div className="flex h-full flex-col items-center justify-center text-center">
                   <EmptyState
                     icon={PackageQuestionMark}
-                    title="No products to show."
-                    description="No low stock products at the moment."
+                    title={t('dashboard.noProductsToShow')}
+                    description={t('dashboard.noLowStockProducts')}
                   />
                 </div>
               )}
@@ -608,10 +610,10 @@ export default function DashboardPage() {
 
           <section className="flex h-[420px] flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-base font-semibold tracking-tight">Recent Activity</h2>
+              <h2 className="text-base font-semibold tracking-tight">{t('dashboard.recentActivity')}</h2>
               <button
                 onClick={() => setRefresh(true)}
-                aria-label="Refresh recent activity"
+                aria-label={t("misc.refreshRecentActivity")}
                 className="cursor-pointer rounded-md p-1 transition ease-out duration-500 hover:bg-[#eee] flex items-center justify-center gap-1 sm:gap-2"
               >
                 <RefreshCw color="#9063e1" />
@@ -625,24 +627,24 @@ export default function DashboardPage() {
                     <li key={item.id} className="flex items-start justify-between gap-4 py-3">
                       <span className="text-sm">
                         {item.user?.FullName === user.FullName
-                          ? "You "
-                          : (item.user?.FullName ?? "Unknown user") + " "}
+                          ? t('dashboard.you') + " "
+                          : (item.user?.FullName ?? t('dashboard.unknownUser')) + " "}
                         {item.description}
                       </span>
                       <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">
-                        {getRelativeTime(item.created_at)}
+                        {getRelativeTime(item.created_at, t)}
                       </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-muted-foreground">No recent activities found.</p>
+                <p className="text-sm text-muted-foreground">{t('dashboard.noRecentActivities')}</p>
               )}
             </div>
 
             <div className="mt-auto flex items-center justify-center border-t border-slate-200 pt-4">
               <Link href="/recentActivities" className="text-sm font-semibold text-[#9063e7]">
-                View all
+                {t('common.showMore')}
               </Link>
             </div>
           </section>
@@ -652,14 +654,14 @@ export default function DashboardPage() {
         <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
             <h2 className="text-base font-semibold tracking-tight text-slate-900">
-              Expenses Overview
+              {t('dashboard.expensesOverview')}
             </h2>
 
             <Link
               href="/expenses"
               className="text-sm font-medium text-[#5048E4] hover:underline"
             >
-              View all expenses
+              {t('common.viewAllExpenses')}
             </Link>
           </div>
 
@@ -668,28 +670,28 @@ export default function DashboardPage() {
             <div className="flex flex-col gap-3 p-5 xl:col-span-2">
               {[
                 {
-                  title: "Total Expenses",
+                  titleKey: "dashboard.totalExpenses",
                   value: data.expensesOverview?.totalExpenses ?? 0,
                   icon: Wallet,
                   color: "text-indigo-600",
                   bg: "bg-indigo-50",
                 },
                 {
-                  title: "Paid Expenses",
+                  titleKey: "dashboard.paidExpenses",
                   value: data.expensesOverview?.paidExpenses ?? 0,
                   icon: CircleCheck,
                   color: "text-green-600",
                   bg: "bg-green-50",
                 },
                 {
-                  title: "Unpaid Expenses",
+                  titleKey: "dashboard.unpaidExpenses",
                   value: data.expensesOverview?.unpaidExpenses ?? 0,
                   icon: Clock,
                   color: "text-amber-600",
                   bg: "bg-amber-50",
                 },
                 {
-                  title: "Transactions",
+                  titleKey: "dashboard.transactions",
                   value: data.expensesOverview?.expenseCount ?? 0,
                   icon: ReceiptText,
                   color: "text-blue-600",
@@ -710,12 +712,12 @@ export default function DashboardPage() {
                 if (index === 0) {
                   return (
                     <div
-                      key={item.title}
+                      key={item.titleKey}
                       className="rounded-lg border border-slate-200 p-5"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-sm text-slate-500">
-                          {item.title}
+                          {t(item.titleKey)}
                         </span>
                         <div className={`rounded-lg p-2 ${item.bg}`}>
                           <Icon size={18} className={item.color} />
@@ -731,13 +733,13 @@ export default function DashboardPage() {
 
                 return (
                   <div
-                    key={item.title}
+                    key={item.titleKey}
                     className="flex items-center gap-3 rounded-lg border border-slate-200 px-4 py-3"
                   >
                     <div className={`rounded-lg p-2 ${item.bg}`}>
                       <Icon size={18} className={item.color} />
                     </div>
-                    <span className="flex-1 text-sm text-slate-500">{item.title}</span>
+                    <span className="flex-1 text-sm text-slate-500">{t(item.titleKey)}</span>
                     <p className="whitespace-nowrap text-sm font-semibold text-slate-900">
                       {formattedValue}
                     </p>
@@ -748,7 +750,7 @@ export default function DashboardPage() {
 
             {/* Category breakdown */}
             <div className="border-t border-slate-100 p-5 xl:col-span-3 xl:border-l xl:border-t-0">
-              <h3 className="mb-5 font-semibold text-slate-900">Expenses by Category</h3>
+              <h3 className="mb-5 font-semibold text-slate-900">{t('dashboard.expensesByCategory')}</h3>
 
               {data.expensesByCategory?.length > 0 ? (
                 <div className="space-y-5">
@@ -767,7 +769,7 @@ export default function DashboardPage() {
                               {item.categoryName}
                             </p>
                             <p className="text-xs text-slate-400">
-                              {item.count} {item.count === 1 ? 'expense' : 'expenses'}
+                              {item.count} {item.count === 1 ? t('dashboard.expense') : t('dashboard.expensesPlural')}
                             </p>
                           </div>
 
@@ -800,9 +802,9 @@ export default function DashboardPage() {
               ) : (
                 <div className="flex min-h-[140px] flex-col items-center justify-center text-center">
                   <ReceiptText size={28} className="mb-2 text-slate-300" />
-                  <p className="text-sm font-medium text-slate-600">No expenses found</p>
+                  <p className="text-sm font-medium text-slate-600">{t('dashboard.noExpensesFound')}</p>
                   <p className="text-xs text-slate-400">
-                    Expenses will appear here when you register them.
+                    {t('dashboard.expensesWillAppear')}
                   </p>
                 </div>
               )}

@@ -12,6 +12,7 @@ import {
   panelClass,
   primaryClass,
 } from "./ui";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export default function ReferenceManager({
   categories,
@@ -22,6 +23,7 @@ export default function ReferenceManager({
   onSaved: (message: string) => void;
   onDeleted: (category: Category) => void;
 }) {
+  const { t } = useTranslation();
   const [deleting, setDeleting] = useState<Category | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -32,7 +34,7 @@ export default function ReferenceManager({
     const element = event.currentTarget;
     const name = String(new FormData(element).get("name") ?? "").trim();
     if (!name) {
-      setError("Enter a category name.");
+      setError(t('inv.enterCategoryName'));
       return;
     }
     submitting.current = true;
@@ -41,9 +43,9 @@ export default function ReferenceManager({
     try {
       await createCategory(name);
       element.reset();
-      onSaved("Category created.");
+      onSaved(t('inv.categoryCreated'));
     } catch (error) {
-      setError(errorMessage(error));
+      setError(errorMessage(error, t('inv.unableToComplete')));
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -52,15 +54,15 @@ export default function ReferenceManager({
   return (
     <details className={panelClass}>
       <summary className="cursor-pointer font-semibold">
-        Categories{" "}
+        {t('inv.categories')}{" "}
         <span className="ml-2 text-xs font-normal text-slate-400">
-          Organize your products
+          {t('inv.organizeProducts')}
         </span>
       </summary>
       <div className="mt-5 space-y-4">
         {error && <Notice error>{error}</Notice>}
         <ul
-          aria-label="Categories"
+          aria-label={t('inv.categories')}
           className="flex max-h-40 flex-wrap gap-2 overflow-y-auto"
         >
           {categories.map((item) => (
@@ -71,8 +73,8 @@ export default function ReferenceManager({
               <span className="min-w-0 break-words">{item.name}</span>
               <button
                 type="button"
-                aria-label={`Remove category ${item.name}`}
-                title="Remove category"
+                aria-label={t('inv.removeCategoryAria', { name: item.name })}
+                title={t('inv.removeCategoryTitle')}
                 disabled={busy}
                 onClick={() => setDeleting(item)}
                 className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:!bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-indigo-500 disabled:opacity-40"
@@ -84,14 +86,14 @@ export default function ReferenceManager({
         </ul>
         {!categories.length && (
           <p className="text-sm text-slate-500">
-            Categories help you filter and organize products.
+            {t('inv.categoriesHelp')}
           </p>
         )}
         <form onSubmit={submit}>
           <fieldset disabled={busy} className="max-w-md space-y-3">
-            <legend className="sr-only">Add category</legend>
+            <legend className="sr-only">{t('inv.addCategory')}</legend>
             <label className="block text-sm">
-              Category name
+              {t('inv.categoryName')}
               <input
                 name="name"
                 required
@@ -100,7 +102,7 @@ export default function ReferenceManager({
               />
             </label>
             <button className={primaryClass} disabled={busy}>
-              Save category
+              {t('inv.saveCategory')}
             </button>
           </fieldset>
         </form>

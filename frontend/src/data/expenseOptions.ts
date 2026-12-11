@@ -19,34 +19,34 @@ export const defaultCostCenters: CostCenter[] = [
 ];
 
 export const expenseAccountOptions: ChoiceOption[] = [
-  { value: "6131", label: "Rent" },
-  { value: "6125", label: "Water & electricity" },
-  { value: "6121", label: "Raw materials" },
-  { value: "6122", label: "Consumable supplies" },
-  { value: "6123", label: "Packaging" },
-  { value: "6145", label: "Phone & internet" },
-  { value: "6142", label: "Transport & delivery" },
-  { value: "6144", label: "Advertising" },
-  { value: "6133", label: "Repairs & maintenance" },
-  { value: "6134", label: "Insurance" },
-  { value: "6147", label: "Bank fees" },
-  { value: "617", label: "Staff" },
-  { value: "6583", label: "Fines & penalties" },
-  { value: "618", label: "Other" },
+  { value: "6131", label: "Rent", labelKey: "empExp.accRent" },
+  { value: "6125", label: "Water & electricity", labelKey: "empExp.accWaterElectricity" },
+  { value: "6121", label: "Raw materials", labelKey: "empExp.accRawMaterials" },
+  { value: "6122", label: "Consumable supplies", labelKey: "empExp.accConsumableSupplies" },
+  { value: "6123", label: "Packaging", labelKey: "empExp.accPackaging" },
+  { value: "6145", label: "Phone & internet", labelKey: "empExp.accPhoneInternet" },
+  { value: "6142", label: "Transport & delivery", labelKey: "empExp.accTransportDelivery" },
+  { value: "6144", label: "Advertising", labelKey: "empExp.accAdvertising" },
+  { value: "6133", label: "Repairs & maintenance", labelKey: "empExp.accRepairsMaintenance" },
+  { value: "6134", label: "Insurance", labelKey: "empExp.accInsurance" },
+  { value: "6147", label: "Bank fees", labelKey: "empExp.accBankFees" },
+  { value: "617", label: "Staff", labelKey: "empExp.accStaff" },
+  { value: "6583", label: "Fines & penalties", labelKey: "empExp.accFinesPenalties" },
+  { value: "618", label: "Other", labelKey: "empExp.accOther" },
 ];
 
 export const purchaseKindOptions: ChoiceOption[] = [
-  { value: "expense", label: "An expense (rent, bills, services...)" },
-  { value: "equipment", label: "Equipment (kept more than 1 year)" },
+  { value: "expense", label: "An expense (rent, bills, services...)", labelKey: "empExp.kindExpense" },
+  { value: "equipment", label: "Equipment (kept more than 1 year)", labelKey: "empExp.kindEquipment" },
 ];
 
 export const equipmentTypeOptions: ChoiceOption[] = [
-  { value: "2355", label: "Computer & IT" },
-  { value: "2351", label: "Furniture" },
-  { value: "2352", label: "Office equipment" },
-  { value: "2332", label: "Tools & machines" },
-  { value: "2340", label: "Vehicle" },
-  { value: "2356", label: "Shop fittings" },
+  { value: "2355", label: "Computer & IT", labelKey: "empExp.equipComputerIT" },
+  { value: "2351", label: "Furniture", labelKey: "empExp.equipFurniture" },
+  { value: "2352", label: "Office equipment", labelKey: "empExp.equipOfficeEquipment" },
+  { value: "2332", label: "Tools & machines", labelKey: "empExp.equipToolsMachines" },
+  { value: "2340", label: "Vehicle", labelKey: "empExp.equipVehicle" },
+  { value: "2356", label: "Shop fittings", labelKey: "empExp.equipShopFittings" },
 ];
 
 export const vatRateOptions: ChoiceOption[] = [
@@ -58,29 +58,29 @@ export const vatRateOptions: ChoiceOption[] = [
 ];
 
 export const yesNoOptions: ChoiceOption[] = [
-  { value: "yes", label: "Yes" },
-  { value: "no", label: "No" },
+  { value: "yes", label: "Yes", labelKey: "empExp.yes" },
+  { value: "no", label: "No", labelKey: "empExp.no" },
 ];
 
 export const paymentStatusOptions: ChoiceOption[] = [
-  { value: "paid", label: "Yes, paid" },
-  { value: "unpaid", label: "Not yet" },
+  { value: "paid", label: "Yes, paid", labelKey: "empExp.statusPaid" },
+  { value: "unpaid", label: "Not yet", labelKey: "empExp.statusUnpaid" },
 ];
 
 export const paymentMethodOptions: ChoiceOption[] = [
-  { value: "cash", label: "Cash" },
-  { value: "card", label: "Card" },
-  { value: "transfer", label: "Transfer" },
-  { value: "check", label: "Check" },
+  { value: "cash", label: "Cash", labelKey: "empExp.methodCash" },
+  { value: "card", label: "Card", labelKey: "empExp.methodCard" },
+  { value: "transfer", label: "Transfer", labelKey: "empExp.methodTransfer" },
+  { value: "check", label: "Check", labelKey: "empExp.methodCheck" },
 ];
 
 export const costBehaviorOptions: ChoiceOption[] = [
-  { value: "fixed", label: "Fixed (same every month)" },
-  { value: "variable", label: "Variable (changes with activity)" },
+  { value: "fixed", label: "Fixed (same every month)", labelKey: "empExp.behaviorFixed" },
+  { value: "variable", label: "Variable (changes with activity)", labelKey: "empExp.behaviorVariable" },
 ];
 
 export const chargeTypeOptions: ChoiceOption[] = [
-  { value: "direct", label: "One activity only" },
-  { value: "indirect", label: "Shared between activities" },
-  { value: "excluded", label: "Not a business cost (e.g. fines)" },
+  { value: "direct", label: "One activity only", labelKey: "empExp.chargeDirect" },
+  { value: "indirect", label: "Shared between activities", labelKey: "empExp.chargeIndirect" },
+  { value: "excluded", label: "Not a business cost (e.g. fines)", labelKey: "empExp.chargeExcluded" },
 ];
