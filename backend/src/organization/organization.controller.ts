@@ -69,11 +69,6 @@ export class OrganizationController {
     return organization;
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateOrganizationDto: UpdateOrganizationDto) {
-    return this.organizationService.update(+id, updateOrganizationDto);
-  }
-
   @Delete(':id')
   @UseGuards(AuthGuard)
   @HttpCode(204)
