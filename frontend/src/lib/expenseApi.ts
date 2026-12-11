@@ -9,7 +9,8 @@ import type {
     InventoryValue,
     JournalEntry,
     OpeningBalance,
-    StockCount
+    StockCount,
+    VatMonth
 } from '@/types/accounting';
 import { getApiBase } from '@/utils/api';
 import { toExpense } from '@/lib/expenseHelpers';
@@ -54,6 +55,24 @@ export async function fetchTradeEntries(): Promise<JournalEntry[]> {
         throw new Error('Could not load your sales and purchases.');
     }
     const data: JournalEntry[] = await response.json();
+    return data;
+}
+
+export async function fetchVatEntries(): Promise<JournalEntry[]> {
+    const response = await fetch(`${getApiBase()}/expenses/accounting/vat-entries`, { credentials: 'include' });
+    if (!response.ok) {
+        throw new Error('Could not load your VAT entries.');
+    }
+    const data: JournalEntry[] = await response.json();
+    return data;
+}
+
+export async function fetchVatMonths(): Promise<VatMonth[]> {
+    const response = await fetch(`${getApiBase()}/expenses/accounting/vat`, { credentials: 'include' });
+    if (!response.ok) {
+        throw new Error('Could not load your VAT declarations.');
+    }
+    const data: VatMonth[] = await response.json();
     return data;
 }
 

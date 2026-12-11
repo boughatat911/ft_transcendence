@@ -352,6 +352,10 @@ export class ExpensesService {
     let accountCode = '';
 
     if (dto.isEquipment) {
+      const hasRate = (dto.depreciationRate ?? 0) > 0;
+      if (!hasRate && dto.usefulLifeYears < 1) {
+        throw new BadRequestException('Equipment needs a useful life (years) or a depreciation rate (%)');
+      }
       for (const account of equipmentAccounts) {
         if (account.code === dto.equipmentAccountCode) {
           categoryName = account.name;
@@ -419,6 +423,7 @@ export class ExpensesService {
       accountCode: accountCode,
       isEquipment: dto.isEquipment,
       usefulLifeYears: dto.usefulLifeYears,
+      depreciationRate: dto.isEquipment ? dto.depreciationRate ?? 0 : 0,
       amountHT: dto.amountHT,
       vatRate: dto.vatRate,
       vatAmount: vatAmount,

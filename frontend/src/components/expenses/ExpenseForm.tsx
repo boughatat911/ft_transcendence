@@ -70,6 +70,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
     const [categoryId, setCategoryId] = useState(start.categoryId);
     const [equipmentType, setEquipmentType] = useState(start.equipmentType);
     const [usefulLife, setUsefulLife] = useState(start.usefulLife);
+    const [depreciationRate, setDepreciationRate] = useState(start.depreciationRate);
 
     const [amountHT, setAmountHT] = useState(start.amountHT);
     const [vatRate, setVatRate] = useState(start.vatRate);
@@ -175,7 +176,13 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
     const previewVat = getVatAmount(Number(amountHT), Number(vatRate));
     const previewTTC = roundMoney(Number(amountHT) + previewVat);
     const previewCost = vatDeductible === 'yes' ? Number(amountHT) : previewTTC;
-    const yearlyDepreciation = Number(usefulLife) > 0 ? roundMoney(previewCost / Number(usefulLife)) : 0;
+    // With a rate (e.g. 15 %), the yearly cost is cost × rate ÷ 100; otherwise cost ÷ years.
+    let yearlyDepreciation = 0;
+    if (Number(depreciationRate) > 0) {
+        yearlyDepreciation = roundMoney((previewCost * Number(depreciationRate)) / 100);
+    } else if (Number(usefulLife) > 0) {
+        yearlyDepreciation = roundMoney(previewCost / Number(usefulLife));
+    }
 
     function handlePurchaseKindSelect(value: string) {
         setPurchaseKind(value);
@@ -229,6 +236,10 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
 
     function handleUsefulLifeChange(e: ChangeEvent<HTMLInputElement>) {
         setUsefulLife(e.target.value);
+    }
+
+    function handleDepreciationRateChange(e: ChangeEvent<HTMLInputElement>) {
+        setDepreciationRate(e.target.value);
     }
 
     function handleAmountChange(e: ChangeEvent<HTMLInputElement>) {
@@ -375,14 +386,19 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
         const category = categories.find((item) => item.id === categoryId);
         const amount = Number(amountHT);
         const years = Number(usefulLife);
+        const rate = Number(depreciationRate);
         const splitTotal = getSplitTotal(percentages, costCenters);
 
         if (!isEquipment && !category) {
             showError('Choose what you paid for.');
             return;
         }
-        if (isEquipment && years <= 0) {
-            showError('Enter how many years you will use this equipment.');
+        if (isEquipment && years <= 0 && rate <= 0) {
+            showError('Enter how many years you will use this equipment, or a yearly rate (%).');
+            return;
+        }
+        if (isEquipment && rate > 100) {
+            showError('The yearly rate cannot be more than 100%.');
             return;
         }
         if (amount <= 0) {
@@ -421,7 +437,8 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                     isEquipment: isEquipment,
                     categoryId: isEquipment ? undefined : Number(categoryId),
                     equipmentAccountCode: isEquipment ? equipmentType : undefined,
-                    usefulLifeYears: isEquipment ? years : 0,
+                    usefulLifeYears: isEquipment && years > 0 ? years : 0,
+                    depreciationRate: isEquipment && rate > 0 ? rate : 0,
                     amountHT: amount,
                     vatRate: Number(vatRate),
                     vatDeductible: vatDeductible === 'yes',
@@ -483,6 +500,8 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                         onEquipmentTypeSelect={handleEquipmentTypeSelect}
                         usefulLife={usefulLife}
                         onUsefulLifeChange={handleUsefulLifeChange}
+                        depreciationRate={depreciationRate}
+                        onDepreciationRateChange={handleDepreciationRateChange}
                         yearlyDepreciation={yearlyDepreciation}
                     />
                 ) : (

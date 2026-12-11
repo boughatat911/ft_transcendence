@@ -100,6 +100,13 @@ export function sumAccounts(entries: JournalEntry[], prefix: string): number {
   return roundMoney(total);
 }
 
+// The monthly VAT settlement entries (id "vat-2026-09") clear 3455 and 4455.
+// Leaving them out gives the VAT paid or charged during the period itself.
+export function withoutVatSettlements(entries: JournalEntry[]): JournalEntry[] {
+  // NEW CONCEPT: .filter() — keeps only the entries whose id does not start with "vat-".
+  return entries.filter((entry) => !entry.id.startsWith("vat-"));
+}
+
 export function getAmountOwed(entries: JournalEntry[]): number {
   const total =
     sumAccounts(entries, "4411") + sumAccounts(entries, "4481") + sumAccounts(entries, "4432");

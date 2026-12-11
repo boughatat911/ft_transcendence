@@ -27,7 +27,7 @@ export default function FixedAssetsTab({ assets, currentYear }: FixedAssetsTabPr
                 <th className={headClass}>Equipment</th>
                 <th className={headClass}>Bought on</th>
                 <th className={headRightClass}>Cost</th>
-                <th className={headRightClass}>Years</th>
+                <th className={headRightClass}>Years / rate</th>
                 <th className={headRightClass}>Per year</th>
                 <th className={headRightClass}>{currentYear} (on 31 Dec)</th>
                 <th className={headRightClass}>Already depreciated</th>
@@ -43,7 +43,9 @@ export default function FixedAssetsTab({ assets, currentYear }: FixedAssetsTabPr
                   </td>
                   <td className={`${cellClass} whitespace-nowrap`}>{asset.purchaseDate}</td>
                   <td className={cellRightClass}>{formatNumber(asset.cost)}</td>
-                  <td className={cellRightClass}>{asset.usefulLifeYears}</td>
+                  <td className={cellRightClass}>
+                    {asset.depreciationRate > 0 ? `${asset.depreciationRate} %` : asset.usefulLifeYears}
+                  </td>
                   <td className={cellRightClass}>{formatNumber(asset.yearlyDepreciation)}</td>
                   <td className={cellRightClass}>{formatNumber(asset.thisYearDepreciation)}</td>
                   <td className={cellRightClass}>{formatNumber(asset.accumulatedDepreciation)}</td>

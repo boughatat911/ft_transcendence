@@ -4,6 +4,9 @@ export type ChartAccount = {
 };
 
 export const expenseAccounts: ChartAccount[] = [
+  { code: '6121', name: 'Raw materials purchased' },
+  { code: '6122', name: 'Consumable materials and supplies purchased' },
+  { code: '6123', name: 'Packaging purchased' },
   { code: '6125', name: 'Non-stored supplies (water, electricity)' },
   { code: '6131', name: 'Rent' },
   { code: '6133', name: 'Maintenance and repairs' },
@@ -37,6 +40,12 @@ export const tradeAccounts = {
   cash: { code: '5161', name: 'Cash' },
   purchasesOfGoods: { code: '6111', name: 'Purchases of goods for resale' },
   salesOfGoods: { code: '7111', name: 'Sales of goods in Morocco' },
+};
+
+// CGNC accounts of the monthly VAT settlement (déclaration de TVA).
+export const vatSettlementAccounts = {
+  vatCredit: { code: '3456', name: 'VAT credit' },
+  vatDue: { code: '4456', name: 'VAT due' },
 };
 
 // CGNC capital accounts: the owner's money put into the shop at the start.
