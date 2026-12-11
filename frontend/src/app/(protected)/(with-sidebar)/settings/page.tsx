@@ -22,6 +22,7 @@ import {
   SettingsProvider,
   useSettings,
 } from "@/components/settings/SettingsContext";
+import AccessDenied from "@/components/shared/AccessDenied";
 
 export default function SettingsPage() {
   return (
@@ -98,7 +99,9 @@ function SettingsPageInner() {
             <SettingsNav active={active} onSelect={setActive} />
 
             <div className="min-w-0 flex-1">
-              {active === "business" && (
+              {active === "business" && settings.account.role !== "admin" ? (
+                <AccessDenied message="You don't have permission to view Business Profile." />
+              ) : active === "business" && (
                 <BusinessProfileForm data={settings} errors={errors} onChange={update} />
               )}
 

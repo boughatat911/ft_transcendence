@@ -122,6 +122,13 @@ export default function ExpenseManager() {
     }
 
     return (
+        <>
+        <div className="page-header">
+            <div className="page-header-left">
+                <h1>Expenses</h1>
+                <p>Record and categorize everything your business spends.</p>
+            </div>
+        </div>
         <div className="grid items-start gap-5 lg:grid-cols-[1fr_380px]">
             {/* NEW CONCEPT: key   when the key changes, React builds a fresh form, so every useState starts again from the expense being edited. */}
             <ExpenseForm
@@ -149,5 +156,6 @@ export default function ExpenseManager() {
                 />
             </div>
         </div>
+        </>
     );
 }

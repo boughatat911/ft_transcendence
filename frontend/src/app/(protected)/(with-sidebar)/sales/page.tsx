@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useContext } from "react";
 import Link from 'next/link';
 import {
   ShoppingCart,
@@ -19,6 +19,7 @@ import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
 import { useToast } from "@/components/ui/ToastProvider";
 import AccessDenied from "@/components/shared/AccessDenied";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { AuthContext } from "@/contexts/AuthContext";
 
 export type EmployeeOption = {
   value: string | number;
@@ -49,6 +50,8 @@ export default function SalesPage() {
   const [employeeOptions, setEmployeeOptions] = useState<EmployeeOption[]>([{ value: "all", label: "All employees" }]);
   const [accessDenied, setAccessDenied] = useState(false);
   const [refundTarget, setRefundTarget] = useState<string | null>(null);
+  const { authCon } = useContext(AuthContext);
+  const user = authCon?.authUser;
 
   const statusTabItems = [
     { value: "All", label: "All" },
@@ -93,18 +96,18 @@ export default function SalesPage() {
 
       const res = await authFetch(`${apiBase}/sales?${params.toString()}`);
 
-	  if (res.status === 403) {
-		setAccessDenied(true);
-		setOrders([]);
-		setStats([]);
-		setActiveOrder(null);
-		setTotalOrders(0);
-		setTotalPages(1);
-		return;
-	}
+      if (res.status === 403) {
+        setAccessDenied(true);
+        setOrders([]);
+        setStats([]);
+        setActiveOrder(null);
+        setTotalOrders(0);
+        setTotalPages(1);
+        return;
+      }
 
       if (res.ok) {
-		setAccessDenied(false);
+        setAccessDenied(false);
         const data = await res.json();
         if (data && Array.isArray(data.orders)) {
           setOrders(data.orders);
@@ -185,6 +188,7 @@ export default function SalesPage() {
         const res = await authFetch(`${apiBase}/employee`);
         if (res.ok) {
           const data = await res.json();
+          console.log(data);
           const options: EmployeeOption[] = [{ value: "all", label: "All employees" }];
           if (Array.isArray(data)) {
             data.forEach((emp: { id: number; FullName?: string; name?: string }) => {
@@ -198,7 +202,9 @@ export default function SalesPage() {
         toast("Could not load employees", "error");
       }
     };
-    fetchEmployees();
+    if (user?.role === "admin") {
+      fetchEmployees();
+    }
   }, []);
 
   const attachStatIcon = (title: string) => {
@@ -215,9 +221,9 @@ export default function SalesPage() {
   };
   if (accessDenied) {
     return (
-        <AccessDenied message="You don't have permission to view Sales & Orders." />
+      <AccessDenied message="You don't have permission to view Sales & Orders." />
     );
-}
+  }
   return (
     <div className="space-y-[18px]">
       <PageHead

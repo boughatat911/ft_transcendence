@@ -67,6 +67,11 @@ export default function OpeningBalanceGate({ isHomePage, children }: OpeningBala
         if (isHomePage) {
             return (
                 <>
+                    <div className="page-header">
+                        <div className="page-header-left">
+                            <h1>Accounting</h1>
+                        </div>
+                    </div>
                     <p className="mb-4 text-[0.84rem] text-slate-500">
                         Set your starting balances to open your accounting sections.
                     </p>
@@ -90,6 +95,13 @@ export default function OpeningBalanceGate({ isHomePage, children }: OpeningBala
 
     return (
         <>
+            {isHomePage && (
+                <div className="page-header">
+                    <div className="page-header-left">
+                        <h1>Accounting</h1>
+                    </div>
+                </div>
+            )}
             {isHomePage && <p className="mb-4 text-[0.84rem] text-slate-500">Choose a section to open.</p>}
             {children}
             {isHomePage && (
