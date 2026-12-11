@@ -1,6 +1,7 @@
 import { Eye, ChevronLeft, ChevronRight } from "lucide-react";
 import StatusBadge from "./StatusBadge";
 import EmployeeAvatar from "./EmployeeAvatar";
+import { useTranslation, useLocale } from "@/i18n/TranslationContext";
 import {
   Table as ShadcnTable,
   TableHeader,
@@ -32,6 +33,10 @@ export default function Table({
   onViewOrder,
   className = "",
 }: TableProps) {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const localeMap: Record<string, string> = { en: 'en-US', fr: 'fr-FR', es: 'es-ES' };
+  const intlLocale = localeMap[locale] || 'en-US';
   const startIndex = (currentPage - 1) * pageSize + 1;
   const endIndex = Math.min(startIndex + orders.length - 1, totalOrders);
 
@@ -63,28 +68,28 @@ export default function Table({
         <TableHeader className="border-b border-slate-200 bg-slate-50">
           <TableRow className="border-b border-slate-200 hover:bg-transparent">
             <TableHead className="py-2.5 pl-[18px] pr-3.5 text-[11px] font-semibold uppercase tracking-[0.03em] text-slate-500 whitespace-nowrap h-auto">
-              Order ID
+              {t("sales.orderColumn")}
             </TableHead>
             <TableHead className="py-2.5 px-3.5 text-[11px] font-semibold uppercase tracking-[0.03em] text-slate-500 whitespace-nowrap h-auto">
-              Customer
+              {t("sales.customer")}
             </TableHead>
             <TableHead className="py-2.5 px-3.5 text-[11px] font-semibold uppercase tracking-[0.03em] text-slate-500 whitespace-nowrap h-auto">
-              Date
+              {t("sales.date")}
             </TableHead>
             <TableHead className="py-2.5 px-3.5 text-[11px] font-semibold uppercase tracking-[0.03em] text-slate-500 whitespace-nowrap h-auto">
-              Employee
+              {t("sales.employee")}
             </TableHead>
             <TableHead className="py-2.5 px-3.5 text-[11px] font-semibold uppercase tracking-[0.03em] text-slate-500 whitespace-nowrap h-auto">
-              Payment
+              {t("sales.payment")}
             </TableHead>
             <TableHead className="py-2.5 px-3.5 text-right text-[11px] font-semibold uppercase tracking-[0.03em] text-slate-500 whitespace-nowrap h-auto">
-              Total
+              {t("sales.total")}
             </TableHead>
             <TableHead className="py-2.5 px-3.5 text-[11px] font-semibold uppercase tracking-[0.03em] text-slate-500 whitespace-nowrap h-auto">
-              Status
+              {t("sales.status")}
             </TableHead>
             <TableHead className="py-2.5 pl-3.5 pr-[18px] text-right text-[11px] font-semibold uppercase tracking-[0.03em] text-slate-500 whitespace-nowrap h-auto">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("common.actions")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -93,15 +98,15 @@ export default function Table({
           {orders.length === 0 ? (
             <TableRow>
               <TableCell colSpan={8} className="py-12 text-center text-[13px] text-slate-500">
-                No orders found matching the filter criteria.
+                {t("sales.noOrders")}
               </TableCell>
             </TableRow>
           ) : (
             orders.map((order) => {
               const isRefunded = order.status.toLowerCase() === "refunded" || order.total < 0;
               const formattedAmount = isRefunded
-                ? `−${Math.abs(order.total).toLocaleString("en-US")}`
-                : order.total.toLocaleString("en-US");
+                ? `−${Math.abs(order.total).toLocaleString(intlLocale)}`
+                : order.total.toLocaleString(intlLocale);
 
               return (
                 <TableRow
@@ -121,7 +126,7 @@ export default function Table({
                     {order.customer}
                   </TableCell>
                   <TableCell className="py-3 px-3.5 whitespace-nowrap text-slate-500">
-                    {new Date(order.date).toLocaleString("en-US", {
+                    {new Date(order.date).toLocaleString(intlLocale, {
                       month: "short",
                       day: "numeric",
                       year: "numeric",
@@ -157,8 +162,8 @@ export default function Table({
                         type="button"
                         onClick={() => handleView(order)}
                         className="flex h-7 w-7 items-center justify-center rounded-[7px] border border-slate-200 bg-white text-slate-400 hover:border-slate-300 hover:text-slate-700 hover:bg-slate-50 shadow-sm transition-colors cursor-pointer"
-                        aria-label={`View order ${order.id}`}
-                        title="View order details"
+                        aria-label={`${t("caisseSales.orderDetails")} ${order.id}`}
+                        title={t("caisseSales.orderDetails")}
                       >
                         <Eye className="h-3.5 w-3.5 stroke-[1.9]" />
                       </button>
@@ -175,10 +180,10 @@ export default function Table({
         <span>
           {orders.length > 0 ? (
             <>
-              Showing {startIndex}–{endIndex} of {totalOrders.toLocaleString()} orders
+              {t("sales.showingOrders", { start: String(startIndex), end: String(endIndex), total: totalOrders.toLocaleString(intlLocale) })}
             </>
           ) : (
-            "Showing 0 orders"
+            t("sales.showingZeroOrders")
           )}
         </span>
 
@@ -188,7 +193,7 @@ export default function Table({
             disabled={currentPage <= 1}
             onClick={() => handlePageChange(currentPage - 1)}
             className="flex h-[30px] w-[30px] items-center justify-center rounded-[7px] border border-slate-200 bg-white font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-sm transition-colors"
-            aria-label="Previous page"
+            aria-label={t("caisseSales.previous")}
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -226,7 +231,7 @@ export default function Table({
             disabled={currentPage >= totalPages}
             onClick={() => handlePageChange(currentPage + 1)}
             className="flex h-[30px] w-[30px] items-center justify-center rounded-[7px] border border-slate-200 bg-white font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-sm transition-colors"
-            aria-label="Next page"
+            aria-label={t("caisseSales.next")}
           >
             <ChevronRight className="h-4 w-4" />
           </button>

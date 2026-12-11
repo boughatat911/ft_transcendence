@@ -10,19 +10,16 @@ import AccountSettings from "@/components/settings/AccountSettings";
 import TeamSettings from "@/components/settings/TeamSettings";
 import SecuritySettings from "@/components/settings/SecuritySettings";
 import {
-  validateSettings,
   type SectionId,
   type SettingsData,
-  type SettingsErrors,
 } from "@/components/settings/settings";
 import { BouncingDots } from "@/components/loading-ui/bouncing-dots";
-import { useToast } from "@/components/ui/ToastProvider";
-import { updateSettings as updateSettingsApi } from "@/lib/api/settings";
 import {
   SettingsProvider,
   useSettings,
 } from "@/components/settings/SettingsContext";
 import AccessDenied from "@/components/shared/AccessDenied";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export default function SettingsPage() {
   return (
@@ -34,38 +31,12 @@ export default function SettingsPage() {
 
 function SettingsPageInner() {
   const { settings, isSettingsLoaded, updateSettings } = useSettings();
-  const { toast } = useToast();
+  const { t } = useTranslation();
 
   const [active, setActive] = useState<SectionId>("account");
-  const [errors, setErrors] = useState<SettingsErrors>({});
 
   const update = (changes: Partial<SettingsData>) => {
     updateSettings(changes);
-  };
-
-  const handleSaveOther = async () => {
-    const validationErrors = validateSettings(settings);
-    setErrors(validationErrors);
-
-    if (Object.keys(validationErrors).length > 0) {
-      const businessError = validationErrors.businessName || validationErrors.phone;
-      if (businessError) setActive("business");
-      return;
-    }
-
-    try {
-      await updateSettingsApi({
-        businessName: settings.businessName,
-        phone: settings.phone,
-        city: settings.city,
-        address: settings.address,
-        language: settings.language,
-      });
-
-      toast("Changes saved successfully", "success");
-    } catch {
-      toast("Failed to save settings. Please try again.", "error");
-    }
   };
 
   return (
@@ -78,31 +49,16 @@ function SettingsPageInner() {
       )}
       {isSettingsLoaded && (
         <>
-          <PageHead
-            title="Settings"
-            subtitle="Manage your business profile, team, and preferences."
-          >
-            <div className="flex items-center gap-2">
-              {active !== "business" && active !== "account" && active !== "team" && active !== "security" && (
-                <button
-                  type="button"
-                  onClick={handleSaveOther}
-                  className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-3.5 text-[13px] font-semibold text-white shadow-card hover:bg-indigo-700 transition-colors"
-                >
-                  Save changes
-                </button>
-              )}
-            </div>
-          </PageHead>
+          <PageHead title={t("settings.title")} />
 
           <div className="flex flex-col gap-[18px] lg:flex-row lg:items-start">
             <SettingsNav active={active} onSelect={setActive} />
 
             <div className="min-w-0 flex-1">
               {active === "business" && settings.account.role !== "admin" ? (
-                <AccessDenied message="You don't have permission to view Business Profile." />
+                <AccessDenied message={t("settings.noPermissionBusinessProfile")} />
               ) : active === "business" && (
-                <BusinessProfileForm data={settings} errors={errors} onChange={update} />
+                <BusinessProfileForm data={settings} onChange={update} />
               )}
 
               {active === "language" && (

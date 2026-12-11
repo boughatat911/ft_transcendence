@@ -1,3 +1,6 @@
+"use client";
+import { useTranslation } from '@/i18n/TranslationContext';
+
 import type { ExcludedCharge, Reconciliation } from '@/types/accounting';
 import { formatNumber } from '@/lib/format';
 import ReportPanel from '@/components/accounting/ReportPanel';
@@ -10,11 +13,12 @@ type ReconciliationTabProps = {
 const rowClass = 'flex items-center justify-between gap-4 px-5 py-2.5 text-[13px]';
 
 export default function ReconciliationTab({ reconciliation, excludedCharges }: ReconciliationTabProps) {
+  const { t } = useTranslation();
     return (
         <div className="space-y-5">
             <ReportPanel
-                title="Reconciliation with general accounting"
-                description="Starting from the expenses of general accounting, we must find exactly the total of the cost table (amounts in MAD)."
+                title={t("acct.reconciliationWithGeneral")}
+                description={t("acct.reconciliationDesc")}
             >
                 <div className="px-5 pt-4">
                     {reconciliation.isMatching ? (
@@ -29,38 +33,38 @@ export default function ReconciliationTab({ reconciliation, excludedCharges }: R
                 </div>
                 <div className="divide-y divide-slate-100 pt-3">
                     <div className={rowClass}>
-                        <span className="text-slate-700">Expenses in general accounting (class 6)</span>
+                        <span className="text-slate-700">{t("acct.expensesClass6")}</span>
                         <span className="tabular-nums">{formatNumber(reconciliation.generalCharges)}</span>
                     </div>
                     <div className={rowClass}>
-                        <span className="text-slate-700">− Not counted in costs (e.g. fines)</span>
+                        <span className="text-slate-700">− {t("acct.notCountedFines")}</span>
                         <span className="tabular-nums">−{formatNumber(reconciliation.excluded)}</span>
                     </div>
                     <div className={rowClass}>
-                        <span className="text-slate-700">− Depreciation recorded on 31 December</span>
+                        <span className="text-slate-700">− {t("acct.depreciationDec31")}</span>
                         <span className="tabular-nums">−{formatNumber(reconciliation.generalDepreciation)}</span>
                     </div>
                     <div className={rowClass}>
-                        <span className="text-slate-700">+ Depreciation spread month by month</span>
+                        <span className="text-slate-700">+ {t("acct.depreciationSpread")}</span>
                         <span className="tabular-nums">+{formatNumber(reconciliation.spreadDepreciation)}</span>
                     </div>
                     <div className={`${rowClass} bg-slate-50 font-semibold`}>
-                        <span className="text-slate-900">= Expected cost</span>
+                        <span className="text-slate-900">= {t("acct.expectedCost")}</span>
                         <span className="tabular-nums">{formatNumber(reconciliation.expectedCost)}</span>
                     </div>
                     <div className={`${rowClass} font-semibold`}>
-                        <span className="text-slate-900">Total of the cost distribution table</span>
+                        <span className="text-slate-900">{t("acct.totalCostTable")}</span>
                         <span className="tabular-nums">{formatNumber(reconciliation.costTotal)}</span>
                     </div>
                 </div>
             </ReportPanel>
 
             <ReportPanel
-                title="Not counted in costs"
-                description="Expenses kept in general accounting but left out of your activities' costs."
+                title={t("acct.notCountedInCosts")}
+                description={t("acct.expensesKeptGeneral")}
             >
                 {excludedCharges.length === 0 && (
-                    <p className="p-5 text-[13px] text-slate-500">Nothing left out in this period.</p>
+                    <p className="p-5 text-[13px] text-slate-500">{t("acct.nothingLeftOut")}</p>
                 )}
                 <ul className="divide-y divide-slate-100">
                     {excludedCharges.map((charge) => (

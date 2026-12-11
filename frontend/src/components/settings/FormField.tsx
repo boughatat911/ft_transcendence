@@ -1,4 +1,7 @@
+"use client";
+
 import { useId } from "react";
+import { useTranslation } from "@/i18n/TranslationContext";
 import { Pencil, X, Check } from "lucide-react";
 
 type FormFieldProps = {
@@ -15,6 +18,7 @@ type FormFieldProps = {
 export default function FormField({
   label, value, onChange, placeholder, type = "text", error, disabled, editable = false,
 }: FormFieldProps) {
+  const { t } = useTranslation();
   const id = useId();
 
   return (
@@ -45,7 +49,7 @@ export default function FormField({
               <button
                 type="button"
                 className="p-1 text-slate-400 hover:text-indigo-600 transition-colors"
-                aria-label="Add value"
+                aria-label={t("misc.addValue")}
               >
                 <Pencil size={16} />
               </button>
@@ -54,7 +58,7 @@ export default function FormField({
               <button
                 type="button"
                 className="p-1 text-slate-400 hover:text-indigo-600 transition-colors"
-                aria-label="Edit"
+                aria-label={t("common.edit")}
               >
                 <Pencil size={16} />
               </button>
@@ -84,10 +88,11 @@ export function EditableFormField({
   onCancel?: (key: string) => void;
   originalValue?: string;
 }) {
+  const { t } = useTranslation();
   const id = useId();
   const editing = isEditing[editKey] || false;
 
-  const displayValue = value || (originalValue ?? "Not provided");
+  const displayValue = value || (originalValue ?? t("misc.notProvided"));
 
   return (
     <div className="space-y-2">
@@ -101,8 +106,8 @@ export function EditableFormField({
               type="button"
               onClick={() => onCancel ? onCancel(editKey) : onEditToggle(editKey)}
               className="p-1 text-slate-400 hover:text-red-500 transition-colors"
-              aria-label="Cancel edit - revert to original"
-              title="Cancel edit"
+              aria-label={t("settings.cancelEditRevert")}
+              title={t("settings.cancelEdit")}
             >
               <X size={16} />
             </button>
@@ -110,8 +115,8 @@ export function EditableFormField({
               type="button"
               onClick={() => onConfirm ? onConfirm(editKey) : onEditToggle(editKey)}
               className="p-1 text-slate-400 hover:text-indigo-600 transition-colors"
-              aria-label="Confirm edit - save changes"
-              title="Confirm edit"
+              aria-label={t("settings.confirmEditSave")}
+              title={t("settings.confirmEdit")}
             >
               <Check size={16} />
             </button>
@@ -121,7 +126,7 @@ export function EditableFormField({
             type="button"
             onClick={() => onEditToggle(editKey)}
             className="p-1 text-slate-400 hover:text-indigo-600 transition-colors"
-            aria-label="Edit"
+            aria-label={t("common.edit")}
           >
             <Pencil size={16} />
           </button>

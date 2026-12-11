@@ -3,21 +3,23 @@
 import { useState } from "react";
 import { ChevronDown, HelpCircle } from "lucide-react";
 
-const faqs = [
-  { question: "How do I process a refund in SellerFlow?", answer: "Go to Sales & Orders, search the transaction, open details, and select 'Refund order'." },
-  { question: "Can multiple employees use the POS simultaneously?", answer: "Yes. Each employee logs in with personal credentials; transactions track employee." },
-  { question: "How often is sales analytics data updated?", answer: "Sales, revenue, and stock update in real-time as transactions finalize." },
-  { question: "How do I export sales data for my accountant?", answer: "On Sales & Orders select date range and click Export to download CSV." },
-];
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export default function FAQSection() {
+  const { t } = useTranslation();
+  const faqs = [
+    { question: t("misc.faq1Q"), answer: t("misc.faq1A") },
+    { question: t("misc.faq2Q"), answer: t("misc.faq2A") },
+    { question: t("misc.faq3Q"), answer: t("misc.faq3A") },
+    { question: t("misc.faq4Q"), answer: t("misc.faq4A") },
+  ];
   const [expanded, setExpanded] = useState<number | null>(null);
   return (
     <div className="rounded-[14px] border border-slate-200 bg-white shadow-card overflow-hidden">
       <div className="border-b border-slate-100 px-5 py-4 flex items-center justify-between">
         <div>
-          <h3 className="text-[14.5px] font-semibold text-slate-900">Frequently Asked Questions</h3>
-          <p className="mt-0.5 text-xs text-slate-500">Quick answers to common questions about SellerFlow.</p>
+          <h3 className="text-[14.5px] font-semibold text-slate-900">{t("misc.faqTitle")}</h3>
+          <p className="mt-0.5 text-xs text-slate-500">{t("misc.faqSubtitle")}</p>
         </div>
         <HelpCircle className="h-5 w-5 text-slate-400" />
       </div>

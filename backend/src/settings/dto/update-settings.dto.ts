@@ -1,4 +1,4 @@
-import { IsBoolean, IsNumber, IsOptional, IsString, Matches, MaxLength, MinLength } from "class-validator";
+import { IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from "class-validator";
 
 export class UpdateSettingsDto {
     @IsOptional()
@@ -23,5 +23,6 @@ export class UpdateSettingsDto {
 
     @IsOptional()
     @IsString()
+    @IsIn(["en", "fr", "es"], { message: "language must be one of: en, fr, es" })
     language?: string;
 }

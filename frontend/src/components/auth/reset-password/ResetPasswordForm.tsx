@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation"
 import { useState, useId } from "react";
 import { Eye, EyeOff, Check, X } from "lucide-react";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 const requirements = [
     { label: "8+ characters", test: (p: string) => p.length >= 8 },
@@ -91,6 +92,7 @@ function RequirementChecks({ password }: { password: string }) {
 }
 
 export default function ResetPasswordForm() {
+    const { t } = useTranslation();
 
     const searchParams = useSearchParams();
 
@@ -133,7 +135,7 @@ export default function ResetPasswordForm() {
         setErrors({});
 
         if (!id || !token) {
-            setErrors({ submit: "Invalid password reset link." });
+            setErrors({ submit: t("auth.invalidOrExpiredToken") });
             return;
         }
 
@@ -161,14 +163,14 @@ export default function ResetPasswordForm() {
                 const message = Array.isArray(data.message)
                     ? data.message.join(", ") : data.message;
 
-                throw new Error(message || "Failed to reset password");
+                throw new Error(message || t("auth.registrationFailed"));
             }
 
             setSubmitted(true);
 
         } catch (err) {
             setErrors({
-                submit: err instanceof Error ? err.message : "Something went wrong, please try again"
+                submit: err instanceof Error ? err.message : t("auth.somethingWentWrong")
             });
         } finally {
             setLoading(false);
@@ -191,19 +193,18 @@ export default function ResetPasswordForm() {
                 </div>
 
                 <h2 className="text-2xl font-bold text-[#141827]">
-                    Password updated
+                    {t("auth.passwordResetSuccess")}
                 </h2>
 
                 <p className="mt-3 text-sm leading-relaxed text-slate-500">
-                    Your password has been changed successfully.
-                    You can now sign in with your new password.
+                    {t("auth.passwordResetSuccessDesc")}
                 </p>
 
                 <Link
                     href="/signin"
                     className="mt-7 block rounded-lg bg-[#5048E4] py-3 text-center text-sm font-semibold text-white hover:bg-[#4338CA]"
                 >
-                    Continue to Sign in
+                    {t("auth.continueToSignIn")}
                 </Link>
             </div>
         );
@@ -213,13 +214,13 @@ export default function ResetPasswordForm() {
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div className="space-y-2">
                 <PasswordInput
-                    label="New password"
+                    label={t("auth.newPassword")}
                     value={password}
                     onChange={(v) => {
                         setPassword(v);
                         setErrors((e) => ({ ...e, password: undefined, submit: undefined }));
                     }}
-                    placeholder="Enter your new password"
+                    placeholder={t("auth.newPasswordPlaceholder")}
                     error={errors.password}
                 />
 
@@ -228,13 +229,13 @@ export default function ResetPasswordForm() {
 
             <div>
                 <PasswordInput
-                    label="Confirm new password"
+                    label={t("auth.confirmNewPassword")}
                     value={confirmPassword}
                     onChange={(v) => {
                         setConfirmPassword(v);
                         setErrors((e) => ({ ...e, confirmPassword: undefined, submit: undefined }));
                     }}
-                    placeholder="Re-enter your new password"
+                    placeholder={t("auth.confirmNewPasswordPlaceholder")}
                     error={errors.confirmPassword}
                 />
 
@@ -242,7 +243,7 @@ export default function ResetPasswordForm() {
                     <span className={`mt-2 inline-flex items-center gap-1 text-[11px] font-medium ${passwordsMatch ? "text-emerald-600" : "text-red-500"
                         }`}>
                         {passwordsMatch ? <Check size={12} /> : <X size={12} />}
-                        {passwordsMatch ? "Passwords match" : "Passwords don't match"}
+                        {passwordsMatch ? `${t("auth.passwordsMatch")}` : t("auth.passwordsDontMatch")}
                     </span>
                 )}
             </div>
@@ -261,7 +262,7 @@ export default function ResetPasswordForm() {
                 disabled={loading || !canSubmit}
                 className="w-full rounded-lg bg-[#5048E4] py-3 text-sm font-semibold text-white transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-50"
             >
-                {loading ? "Updating password..." : "Reset Password"}
+                {loading ? t("auth.resetting") : t("auth.resetPasswordBtn")}
             </button>
 
             <div>
@@ -269,7 +270,7 @@ export default function ResetPasswordForm() {
                     href="/signin"
                     className="text-sm font-medium text-[#5048E4] hover:underline"
                 >
-                    ← Back to Sign in
+                    ← {t("auth.backToSignIn")}
                 </Link>
             </div>
         </form>

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export type ConfirmTone = "red" | "green";
 
@@ -35,13 +36,14 @@ export default function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   tone = "red",
   busy = false,
   onConfirm,
   onCancel,
 }: Props) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -75,7 +77,7 @@ export default function ConfirmDialog({
         </h2>
         <button
           type="button"
-          aria-label="Close dialog"
+          aria-label={t("misc.closeDialog")}
           disabled={busy}
           onClick={onCancel}
           className={`${baseBtn} border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shrink-0 !px-3`}
@@ -98,7 +100,7 @@ export default function ConfirmDialog({
               onClick={onCancel}
               className={`${baseBtn} border-slate-200 bg-white text-slate-700 hover:bg-slate-50`}
             >
-              {cancelLabel}
+              {cancelLabel ?? t("common.cancel")}
             </button>
             <button
               type="button"
@@ -106,7 +108,7 @@ export default function ConfirmDialog({
               onClick={onConfirm}
               className={styles.confirm}
             >
-              {busy ? "Please wait…" : confirmLabel}
+              {busy ? t("misc.pleaseWait") : (confirmLabel ?? t("common.confirm"))}
             </button>
           </div>
         </div>

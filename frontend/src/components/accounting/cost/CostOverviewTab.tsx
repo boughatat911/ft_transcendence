@@ -1,3 +1,6 @@
+"use client";
+import { useTranslation } from '@/i18n/TranslationContext';
+
 import type { ActivityTotal } from "@/types/accounting";
 import { formatMoney } from "@/lib/format";
 import StatCard from "@/components/accounting/StatCard";
@@ -18,28 +21,29 @@ export default function CostOverviewTab({
   excludedTotal,
   activities,
 }: CostOverviewTabProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          title="Total cost"
+          title={t("acct.totalCost")}
           value={formatMoney(totalCost)}
-          hint="Everything your activities cost"
+          hint={t("acct.everythingActivitiesCost")}
         />
         <StatCard
-          title="Direct costs"
+          title={t("accounting.directCosts")}
           value={formatMoney(directCost)}
-          hint="Used by one activity only"
+          hint={t("acct.usedByOneActivity")}
         />
         <StatCard
-          title="Shared costs"
+          title={t("acct.sharedCosts")}
           value={formatMoney(indirectCost)}
-          hint="Split between activities"
+          hint={t("acct.splitBetweenActivities")}
         />
         <StatCard
-          title="Not counted"
+          title={t("acct.notCounted")}
           value={formatMoney(excludedTotal)}
-          hint="Not a business cost (e.g. fines)"
+          hint={t("acct.notBusinessCost")}
         />
       </div>
       <ActivityBars activities={activities} />

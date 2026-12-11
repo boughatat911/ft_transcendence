@@ -5,6 +5,7 @@ import { CreditCard, Banknote } from 'lucide-react';
 import { createSale } from '@/lib/api/sales';
 import type { PaymentMethod, CartItem, SaleResult } from './types';
 import { buttonClass, inputClass, money, MoneyInput, Notice, parseCents, primaryClass } from './ui';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 type Props = {
     sessionId: number;
@@ -14,6 +15,7 @@ type Props = {
     onPayingChange: (paying: boolean) => void;
 };
 export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPayingChange }: Props) {
+    const { t, locale } = useTranslation();
     const [method, setMethod] = useState<PaymentMethod>('cash');
     const [cashAmount, setCashAmount] = useState('');
     const [discount, setDiscount] = useState('');
@@ -48,7 +50,7 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPa
             });
             await onPaid(sale);
         } catch (error) {
-            setError(error instanceof Error ? error.message : 'Unable to confirm payment.');
+            setError(error instanceof Error ? error.message : t('caisseSales.unableToConfirmPayment'));
         } finally {
             submitting.current = false;
             setSaving(false);
@@ -58,9 +60,9 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPa
     return (
         <form onSubmit={submit} className="mt-5 border-t border-slate-100 pt-5">
             <fieldset disabled={saving} className="space-y-4">
-                <legend className="mb-4 text-base font-semibold">Payment</legend>
+                <legend className="mb-4 text-base font-semibold">{t('caisseSales.payment')}</legend>
                 <label htmlFor="customer-name" className="block text-sm font-medium text-slate-700">
-                    Customer name (optional)
+                    {t('caisseSales.customerNameOptional')}
                     <input
                         id="customer-name"
                         type="text"
@@ -68,17 +70,17 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPa
                         maxLength={150}
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
-                        placeholder="Walk-in customer"
+                        placeholder={t('caisseSales.walkInCustomer')}
                         className={inputClass}
                     />
                 </label>
                 <div className="flex justify-between text-sm text-slate-500">
-                    <span>Subtotal</span>
-                    <span>{money(totalCents / 100)}</span>
+                    <span>{t('caisseSales.subtotal')}</span>
+                    <span>{money(totalCents / 100, locale)}</span>
                 </div>
                 <MoneyInput
                     id="sale-discount"
-                    label="Discount (MAD)"
+                    label={t('caisseSales.discount')}
                     value={discount}
                     onChange={(value) => {
                         setDiscount(value);
@@ -87,11 +89,11 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPa
                 />
                 {!validDiscount && (
                     <p role="alert" className="text-sm text-rose-600">
-                        Discount must be smaller than the subtotal. The total must be at least 0.01 MAD.
+                        {t('caisseSales.discountError')}
                     </p>
                 )}
                 <fieldset>
-                    <legend className="mb-2 text-sm font-medium text-slate-700">Payment method</legend>
+                    <legend className="mb-2 text-sm font-medium text-slate-700">{t('caisseSales.paymentMethod')}</legend>
                     <div className="grid grid-cols-2 gap-2">
                         {(['cash', 'tpe'] as const).map((value) => (
                             <button
@@ -111,7 +113,7 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPa
                                 ) : (
                                     <CreditCard size={18} aria-hidden="true" />
                                 )}
-                                {value === 'cash' ? 'Cash' : 'TPE'}
+                                {value === 'cash' ? t('caisseSales.cash') : t('caisseSales.tpe')}
                             </button>
                         ))}
                     </div>
@@ -120,7 +122,7 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPa
                     <>
                         <MoneyInput
                             id="cash-amount"
-                            label="Amount received (MAD)"
+                            label={t('caisseSales.amountReceived')}
                             required
                             value={cashAmount}
                             onChange={(value) => {
@@ -137,27 +139,26 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPa
                                 setError('');
                             }}
                         >
-                            Use exact amount
+                            {t('caisseSales.useExactAmount')}
                         </button>
                         {received !== null && received < due && (
-                            <p className="text-sm text-amber-700">Amount received is less than the total.</p>
+                            <p className="text-sm text-amber-700">{t('caisseSales.amountReceivedLessThanTotal')}</p>
                         )}
                     </>
                 ) : (
                     <p className="text-xs leading-relaxed text-slate-500">
-                        Confirm only after the payment is approved on your card terminal. This records the payment in
-                        SellerFlow.
+                        {t('caisseSales.confirmAfterCardTerminal')}
                     </p>
                 )}
                 <div className="rounded-xl bg-slate-50 p-4">
                     <div className="flex justify-between gap-2 text-lg font-bold">
-                        <span>Total to pay</span>
-                        <span>{validDiscount ? money(due / 100) : ' '}</span>
+                        <span>{t('caisseSales.totalToPay')}</span>
+                        <span>{validDiscount ? money(due / 100, locale) : ' '}</span>
                     </div>
                     {method === 'cash' && validPayment && (
                         <div className="mt-2 flex justify-between text-sm text-emerald-700">
-                            <span>Change</span>
-                            <span>{money(((received ?? 0) - due) / 100)}</span>
+                            <span>{t('caisseSales.change')}</span>
+                            <span>{money(((received ?? 0) - due) / 100, locale)}</span>
                         </div>
                     )}
                 </div>
@@ -167,7 +168,7 @@ export default function PaymentForm({ sessionId, items, totalCents, onPaid, onPa
                     disabled={saving || !validPayment || !items.length}
                     className={`${primaryClass} w-full`}
                 >
-                    {saving ? 'Saving payment…' : 'Confirm payment'}
+                    {saving ? t('caisseSales.savingPayment') : t('caisseSales.confirmPayment')}
                 </button>
             </fieldset>
         </form>

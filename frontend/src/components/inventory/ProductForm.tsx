@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { saveInventoryProduct } from '@/lib/api/inventory';
 import type { Category, Product } from './types';
 import { buttonClass, errorMessage, inputClass, InventoryDialog, Notice, primaryClass } from './ui';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 type Props = {
     product: Product | null;
@@ -12,6 +13,7 @@ type Props = {
     onClose: () => void;
 };
 export default function ProductForm({ product, categories, onSaved, onClose }: Props) {
+    const { t } = useTranslation();
     const [form, setForm] = useState({
         name: product?.name ?? '',
         description: product?.description ?? '',
@@ -34,15 +36,15 @@ export default function ProductForm({ product, categories, onSaved, onClose }: P
         if (submitting.current) return;
         const decimal = /^\d+(\.\d{1,2})?$/;
         if (!form.name.trim()) {
-            setError('Enter a product name.');
+            setError(t('inv.enterProductName'));
             return;
         }
         if (![form.purchase, form.selling].every((value) => decimal.test(value) && Number(value) <= 99999999.99)) {
-            setError('Prices must be between 0 and 99,999,999.99 MAD, with at most two decimals.');
+            setError(t('inv.priceRange'));
             return;
         }
         if (Number(form.selling) < 0.01) {
-            setError('Selling price must be at least 0.01 MAD, otherwise the Caisse would sell it for free.');
+            setError(t('inv.sellingPriceMin'));
             return;
         }
         if (
@@ -50,7 +52,7 @@ export default function ProductForm({ product, categories, onSaved, onClose }: P
                 (value) => /^\d+$/.test(value) && Number(value) <= 2147483647
             )
         ) {
-            setError('Stock values must be whole numbers between 0 and 2,147,483,647.');
+            setError(t('inv.stockRange'));
             return;
         }
         submitting.current = true;
@@ -70,21 +72,21 @@ export default function ProductForm({ product, categories, onSaved, onClose }: P
                 },
                 product?.id
             );
-            onSaved(product ? 'Product updated.' : 'Product created.');
+            onSaved(product ? t('inv.productUpdated') : t('inv.productCreated'));
         } catch (error) {
-            setError(errorMessage(error));
+            setError(errorMessage(error, t('inv.unableToComplete')));
         } finally {
             submitting.current = false;
             setBusy(false);
         }
     }
     return (
-        <InventoryDialog title={product ? 'Edit product' : 'Add product'} busy={busy} onClose={onClose}>
+        <InventoryDialog title={product ? t('inv.editProduct') : t('common.addProduct')} busy={busy} onClose={onClose}>
             <form onSubmit={submit}>
                 <fieldset disabled={busy} className="space-y-5">
                     <div className="grid gap-4 sm:grid-cols-2">
                         <label className="text-sm font-medium">
-                            Product name
+                            {t('inv.productName')}
                             <input
                                 autoFocus
                                 required
@@ -95,14 +97,14 @@ export default function ProductForm({ product, categories, onSaved, onClose }: P
                             />
                         </label>
                         <label htmlFor="product-category" className="text-sm font-medium">
-                            Category
+                            {t('common.category')}
                             <select
                                 id="product-category"
                                 value={form.category}
                                 onChange={(event) => update('category', event.target.value)}
                                 className={inputClass}
                             >
-                                <option value="">Uncategorized</option>
+                                <option value="">{t('inv.uncategorized')}</option>
                                 {categories.map((item) => (
                                     <option key={item.id} value={item.id}>
                                         {item.name}
@@ -112,8 +114,8 @@ export default function ProductForm({ product, categories, onSaved, onClose }: P
                         </label>
                         {(
                             [
-                                ['purchase', 'Purchase price without VAT (MAD)'],
-                                ['selling', 'Selling price (MAD)']
+                                ['purchase', t('inv.purchasePriceWithoutVat')],
+                                ['selling', t('inv.sellingPrice')]
                             ] as const
                         ).map(([key, label]) => (
                             <label key={key} className="text-sm font-medium">
@@ -127,13 +129,13 @@ export default function ProductForm({ product, categories, onSaved, onClose }: P
                                         const value = event.target.value.replace(',', '.');
                                         if (/^\d{0,8}(\.\d{0,2})?$/.test(value)) update(key, value);
                                     }}
-                                    placeholder="0.00"
+                                    placeholder={t('inv.pricePlaceholder')}
                                     className={inputClass}
                                 />
                             </label>
                         ))}
                         <label htmlFor="product-vat" className="text-sm font-medium">
-                            VAT rate (included in selling price)
+                            {t('inv.vatRate')}
                             <select
                                 id="product-vat"
                                 value={form.vat}
@@ -144,12 +146,12 @@ export default function ProductForm({ product, categories, onSaved, onClose }: P
                                 <option value="14">14%</option>
                                 <option value="10">10%</option>
                                 <option value="7">7%</option>
-                                <option value="0">0% (no VAT)</option>
+                                <option value="0">{t('inv.vatZero')}</option>
                             </select>
                         </label>
                         {!product && (
                             <label className="text-sm font-medium">
-                                Opening stock
+                                {t('inv.openingStock')}
                                 <input
                                     required
                                     type="text"
@@ -166,7 +168,7 @@ export default function ProductForm({ product, categories, onSaved, onClose }: P
                             </label>
                         )}
                         <label className="text-sm font-medium">
-                            Minimum stock
+                            {t('inv.minimumStock')}
                             <input
                                 required
                                 type="text"
@@ -183,7 +185,7 @@ export default function ProductForm({ product, categories, onSaved, onClose }: P
                         </label>
                     </div>
                     <label className="block text-sm font-medium">
-                        Description <span className="font-normal text-slate-400">(optional)</span>
+                        {t('common.description')} <span className="font-normal text-slate-400">{t('inv.optional')}</span>
                         <textarea
                             rows={3}
                             value={form.description}
@@ -193,17 +195,16 @@ export default function ProductForm({ product, categories, onSaved, onClose }: P
                     </label>
                     {product && (
                         <p className="rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
-                            Current stock: {product.stock_quantity} units. Use Adjust stock to change quantities and
-                            keep a movement history.
+                            {t('inv.currentStockInfo', { count: String(product.stock_quantity) })}
                         </p>
                     )}
                     {error && <Notice error>{error}</Notice>}
                     <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
                         <button type="button" className={buttonClass} onClick={onClose}>
-                            Cancel
+                            {t('common.cancel')}
                         </button>
                         <button className={primaryClass} disabled={busy}>
-                            {busy ? 'Saving…' : 'Save product'}
+                            {busy ? t('common.saving') : t('inv.saveProduct')}
                         </button>
                     </div>
                 </fieldset>

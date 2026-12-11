@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "@/i18n/TranslationContext";
 import type { FixedAsset, JournalEntry, SelectOption, VatMonth } from "@/types/accounting";
 import {
   buildLedger,
@@ -29,15 +30,6 @@ type GeneralAccountingViewProps = {
   currentYear: string;
 };
 
-const tabs: SelectOption[] = [
-  { value: "overview", label: "Overview" },
-  { value: "journal", label: "Journal" },
-  { value: "ledger", label: "Ledger" },
-  { value: "trial-balance", label: "Trial balance" },
-  { value: "fixed-assets", label: "Fixed assets" },
-  { value: "vat", label: "VAT" },
-];
-
 export default function GeneralAccountingView({
   entries,
   fixedAssets,
@@ -46,6 +38,15 @@ export default function GeneralAccountingView({
   defaultPeriod,
   currentYear,
 }: GeneralAccountingViewProps) {
+  const { t } = useTranslation();
+  const tabs: SelectOption[] = [
+    { value: "overview", label: t("acct.overview") },
+    { value: "journal", label: t("acct.journal") },
+    { value: "ledger", label: t("acct.ledger") },
+    { value: "trial-balance", label: t("acct.trialBalance") },
+    { value: "fixed-assets", label: t("acct.fixedAssets") },
+    { value: "vat", label: t("acct.vat") },
+  ];
   const [activeTab, setActiveTab] = useState("overview");
   const [period, setPeriod] = useState(defaultPeriod);
 

@@ -1,6 +1,7 @@
 import type { ChangeEvent } from "react";
 import { equipmentTypeOptions } from "@/data/expenseOptions";
 import ChoiceGroup from "@/components/expenses/ChoiceGroup";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type EquipmentFieldsProps = {
   equipmentType: string;
@@ -21,21 +22,21 @@ export default function EquipmentFields({
   onDepreciationRateChange,
   yearlyDepreciation,
 }: EquipmentFieldsProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-3">
       <p className="rounded-lg bg-sky-50 px-3 py-2.5 text-[13px] text-sky-800">
-        Equipment is not an expense: it is an <strong>asset</strong> (immobilisation). Its cost is
-        spread over the years you use it (amortissement).
+        {t("empExp.equipmentInfo")}
       </p>
 
-      <p className="text-xs text-slate-500">What kind of equipment?</p>
+      <p className="text-xs text-slate-500">{t("empExp.equipmentTypeLabel")}</p>
       <ChoiceGroup
         options={equipmentTypeOptions}
         selectedValue={equipmentType}
         onSelect={onEquipmentTypeSelect}
       />
 
-      <p className="text-xs text-slate-500">How many years will you use it?</p>
+      <p className="text-xs text-slate-500">{t("empExp.usefulLifeLabel")}</p>
       <div className="flex items-center gap-2">
         <input
           type="number"
@@ -45,11 +46,11 @@ export default function EquipmentFields({
           onChange={onUsefulLifeChange}
           className="h-10 w-24 rounded-lg border border-slate-200 px-3 text-[13.5px]"
         />
-        <span className="text-[13px] text-slate-500">years</span>
+        <span className="text-[13px] text-slate-500">{t("empExp.yearsUnit")}</span>
       </div>
 
       <p className="text-xs text-slate-500">
-        Or a yearly rate (optional, e.g. 15 %). If you fill it, it replaces the years.
+        {t("empExp.rateHint")}
       </p>
       <div className="flex items-center gap-2">
         <input
@@ -62,12 +63,12 @@ export default function EquipmentFields({
           placeholder="—"
           className="h-10 w-24 rounded-lg border border-slate-200 px-3 text-[13.5px]"
         />
-        <span className="text-[13px] text-slate-500">% per year</span>
+        <span className="text-[13px] text-slate-500">{t("empExp.percentPerYear")}</span>
       </div>
 
       {yearlyDepreciation > 0 && (
         <p className="text-[13px] text-slate-600">
-          About <span className="font-semibold">{yearlyDepreciation} MAD</span> of cost per year.
+          {t("empExp.yearlyDepreciation", { amount: yearlyDepreciation })}
         </p>
       )}
     </div>

@@ -1,3 +1,6 @@
+"use client";
+import { useTranslation } from '@/i18n/TranslationContext';
+
 import type { FixedAsset } from "@/types/accounting";
 import { formatNumber } from "@/lib/format";
 import ReportPanel from "@/components/accounting/ReportPanel";
@@ -13,25 +16,26 @@ const cellClass = "px-4 py-2 text-slate-700";
 const cellRightClass = "px-4 py-2 text-right tabular-nums text-slate-900";
 
 export default function FixedAssetsTab({ assets, currentYear }: FixedAssetsTabProps) {
+  const { t } = useTranslation();
   return (
     <ReportPanel
-      title="Fixed assets and depreciation"
-      description="Your equipment today (amounts in MAD). Depreciation is recorded each year on 31 December."
+      title={t("accounting.fixedAssets")}
+      description={t("acct.fixedAssetsDesc")}
     >
-      {assets.length === 0 && <p className="p-5 text-[13px] text-slate-500">No equipment yet.</p>}
+      {assets.length === 0 && <p className="p-5 text-[13px] text-slate-500">{t("acct.noEquipmentYet")}</p>}
       {assets.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
             <thead className="bg-slate-50">
               <tr>
                 <th className={headClass}>Equipment</th>
-                <th className={headClass}>Bought on</th>
+                <th className={headClass}>{t("acct.boughtOn")}</th>
                 <th className={headRightClass}>Cost</th>
-                <th className={headRightClass}>Years / rate</th>
-                <th className={headRightClass}>Per year</th>
+                <th className={headRightClass}>{t("acct.yearsRate")}</th>
+                <th className={headRightClass}>{t("acct.perYear")}</th>
                 <th className={headRightClass}>{currentYear} (on 31 Dec)</th>
-                <th className={headRightClass}>Already depreciated</th>
-                <th className={headRightClass}>Net value</th>
+                <th className={headRightClass}>{t("acct.alreadyDepreciated")}</th>
+                <th className={headRightClass}>{t("acct.netValue")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

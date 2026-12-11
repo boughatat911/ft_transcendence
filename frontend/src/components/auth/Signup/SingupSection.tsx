@@ -1,9 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import SingupForm from "./SingupForm";
 import Logo from "@/components/logo/logo";
-
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export default function SignupSection() {
+    const { t } = useTranslation();
 
     return (
         <section className="flex min-h-screen items-center justify-center bg-white px-6 py-12">
@@ -12,22 +15,22 @@ export default function SignupSection() {
             </div>
             <div className="w-full max-w-sm ">
                 <h1 className="mt-8 text-2xl font-bold text-[#141827] ">
-                    Create a business account
+                    {t("auth.createBusinessAccount")}
                 </h1>
 
                 <p className="mt-2 text-sm text-slate-500">
-                    Get started with SellerFlow in a few steps.
+                    {t("auth.signUpSubtitle")}
                 </p>
 
                 <SingupForm />
 
                 <p className="mt-6 text-center text-sm text-slate-500">
-                    Already have an account?{" "}
+                    {t("auth.alreadyHaveAccount")}{" "}
                     <Link
                         href="/signin"
                         className="font-semibold text-[#5048E4] hover:underline"
                     >
-                        Sign in
+                        {t("auth.signIn")}
                     </Link>
                 </p>
             </div>

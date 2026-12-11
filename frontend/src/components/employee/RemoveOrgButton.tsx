@@ -1,8 +1,8 @@
 import { useApiCall } from "@/lib/APICall"
 import { useContext, useState } from "react";
-import { tr } from "zod/v4/locales";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import { AuthContext } from "@/contexts/AuthContext";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 
 type DeletableOrganization = {
@@ -14,6 +14,7 @@ export default function RemoveOrgButton() {
 
     const apiCall = useApiCall();
     const {setHasOrg} = useContext(AuthContext);
+    const { t } = useTranslation();
 
     const [organization, setOrganization] = useState<DeletableOrganization | null>(null);
     const [checking, setchecking] = useState(false);
@@ -33,19 +34,19 @@ export default function RemoveOrgButton() {
             });
 
             if (!response.ok) {
-                throw new Error("Could not check whether you can remove this organization");
+                throw new Error(t("empExp.couldNotCheckRemove"));
             }
 
             const data: {organization: DeletableOrganization | null} = await response.json();
 
             if (!data.organization) {
-                setError("Only the organization owner with the admin role can remove it");
+                setError(t("empExp.onlyOwnerCanRemove"));
                 return;
             }
 
             setOrganization(data.organization);
         } catch(err) {
-            setError (err instanceof Error ? err.message : "could not check organization access");
+            setError (err instanceof Error ? err.message : t("empExp.couldNotCheckRemove"));
         } finally {
             setchecking(false);
         }
@@ -68,11 +69,11 @@ export default function RemoveOrgButton() {
                 const message = Array.isArray(data?.message)
                 ? data.message.join(", ") : data?.message
 
-                throw new Error(message || "could not remove the organization");
+                throw new Error(message || t("empExp.couldNotRemoveOrg"));
             }
         } catch(err) {
             setError(
-                err instanceof Error ? err.message : "could not remove the organization"
+                err instanceof Error ? err.message : t("empExp.couldNotRemoveOrg")
             );
             return;
         } finally {
@@ -99,7 +100,7 @@ export default function RemoveOrgButton() {
             onClick={() => checkOrganization()}
             className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
             >
-                {checking ? "Cheking access..." : "remove organization"}
+                {checking ? t("empExp.checkingAccess") : t("empExp.removeOrgButton")}
             </button>
 
             <div aria-live="polite">
@@ -110,23 +111,19 @@ export default function RemoveOrgButton() {
 
             <ConfirmDialog
             open= {organization !== null}
-            title="Remove organization"
+            title={t("empExp.removeOrgTitle")}
             description={
                 <>
                 <p>
-                    permanently remove{" "}
-                    <strong>
-                        {organization?.organization_name || "this organization"}
-                    </strong>
-                    ? everyone will lose access to this workspace
+                    {t("empExp.removeOrgDesc", { name: organization?.organization_name || "this organization" })}
                 </p>
                 <div aria-live="polite">
                     {error && <p className="mt-3 text-red-700">{error}</p>}
                 </div>
                 </>
             }
-            confirmLabel="Remove organization"
-            cancelLabel="Keep organization"
+            confirmLabel={t("empExp.removeOrgConfirm")}
+            cancelLabel={t("empExp.keepOrg")}
             tone="red"
             busy={removing}
             onConfirm={() => removeOrganization()}
@@ -134,11 +131,6 @@ export default function RemoveOrgButton() {
             />
         </div>
     )
-    
-    
-    
-    
-    
-    
-    
+
+
 }

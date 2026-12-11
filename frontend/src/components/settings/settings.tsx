@@ -16,8 +16,6 @@ export type SettingsData = {
   };
 };
 
-export type SettingsErrors = Partial<Record<keyof SettingsData, string>>;
-
 export type SectionId =
   | "business"
   | "account"
@@ -49,15 +47,6 @@ function validatePhone(phoneNumber: string) {
   if (regionPhone === "+212" && /^\d{9}$/.test(numbers))
     return true;
   return false
-}
-
-export function validateSettings(data: SettingsData): SettingsErrors {
-  const errors: SettingsErrors = {};
-  if (data.businessName.trim().length < 2)
-    errors.businessName = "Business name must have at least 2 characters.";
-  if (data.phone.trim().length != 13 || !validatePhone(data.phone.trim()))
-    errors.phone = "Enter a valid phone number, example : +212XXXXXXXXX";
-  return errors;
 }
 
 export function validateAccount(data: { fullName?: string; email?: string; phoneNumber?: string }): { fullName?: string; email?: string; phoneNumber?: string } {

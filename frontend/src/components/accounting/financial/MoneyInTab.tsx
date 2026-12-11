@@ -1,3 +1,6 @@
+"use client";
+import { useTranslation } from '@/i18n/TranslationContext';
+
 import type { Receipt } from "@/types/accounting"; // local file
 import { formatMoney, formatNumber } from "@/lib/format"; // local file
 import ReportPanel from "@/components/accounting/ReportPanel"; // local file
@@ -15,27 +18,28 @@ const cellClass = "px-4 py-2 text-slate-700";
 const cellRightClass = "px-4 py-2 text-right tabular-nums text-slate-900";
 
 export default function MoneyInTab({ receipts, moneyIn, customersOwe }: MoneyInTabProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-5">
       <div className="grid gap-4 md:grid-cols-2">
         <StatCard
-          title="Money in this period"
+          title={t("acct.moneyInThisPeriod")}
           value={formatMoney(moneyIn)}
-          hint="Paid by customers, VAT included, refunds taken off"
+          hint={t("acct.moneyInHint")}
         />
         <StatCard
-          title="Customers still owe you"
+          title={t("accounting.customersOweYou")}
           value={formatMoney(customersOwe)}
-          hint="Sales not paid yet (all time)"
+          hint={t("acct.salesNotPaidYet")}
         />
       </div>
 
       <ReportPanel
-        title="Money received from sales"
-        description="Each payment from a customer, and each refund given back (amounts in MAD, VAT included)."
+        title={t("acct.moneyReceivedFromSales")}
+        description={t("accounting.eachPayment")}
       >
         {receipts.length === 0 && (
-          <p className="p-5 text-[13px] text-slate-500">No money received in this period.</p>
+          <p className="p-5 text-[13px] text-slate-500">{t("acct.noMoneyReceivedPeriod")}</p>
         )}
         {receipts.length > 0 && (
           <div className="overflow-x-auto">

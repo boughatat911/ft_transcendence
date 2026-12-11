@@ -4,23 +4,30 @@ function esc(str: string): string {
     return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-function fmt(n: number): string {
-    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function fmt(n: number, locale: string): string {
+    return n.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-export default function printReceipt(order: Order) {
+type TranslationFn = (key: string, params?: Record<string, string | number>) => string;
+
+export default function printReceipt(order: Order, t?: TranslationFn) {
     const currency = order.currency ?? 'MAD';
     const items = order.items ?? [];
     const subtotal = order.subtotal ?? order.total;
     const discount = order.discount ?? 0;
     const isRefunded = order.status === 'refunded';
-    const dateStr = new Date(order.date).toLocaleString('en-GB', {
+
+    // Determine locale from t function or default to en-US
+    const locale = t ? (t('__locale__') || 'en-US') : 'en-US';
+    const dateStr = new Date(order.date).toLocaleString(locale, {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
         hour: '2-digit',
         minute: '2-digit'
     });
+
+    const tr = (key: string, params?: Record<string, string | number>) => t ? t(key, params) : key;
 
     const itemRows = items
         .map(
@@ -29,8 +36,8 @@ export default function printReceipt(order: Order) {
       <td class="cell">${i + 1}</td>
       <td class="cell">${esc(item.productName)}</td>
       <td class="cell-right">${item.quantity}</td>
-      <td class="cell-right">${fmt(item.unitPrice)}</td>
-      <td class="cell-right">${fmt(item.lineTotal)}</td>
+      <td class="cell-right">${fmt(item.unitPrice, locale)}</td>
+      <td class="cell-right">${fmt(item.lineTotal, locale)}</td>
     </tr>`
         )
         .join('');
@@ -41,9 +48,9 @@ export default function printReceipt(order: Order) {
       <td class="jcell jref">${esc(order.id)}</td>
       <td class="jcell">${esc(order.customer)}</td>
       <td class="jcell">
-        <span class="account-code">5161</span> Caisse
+        <span class="account-code">5161</span> ${tr('caisseSales.caisseAccount')}
       </td>
-      <td class="jcell-right">${fmt(order.total)}</td>
+      <td class="jcell-right">${fmt(order.total, locale)}</td>
       <td class="jcell-right"></td>
     </tr>
     ${
@@ -54,9 +61,9 @@ export default function printReceipt(order: Order) {
       <td class="jcell"></td>
       <td class="jcell"></td>
       <td class="jcell indent">
-        <span class="account-code">7119</span> RRR accordés
+        <span class="account-code">7119</span> ${tr('caisseSales.rrrAccordes')}
       </td>
-      <td class="jcell-right">${fmt(discount)}</td>
+      <td class="jcell-right">${fmt(discount, locale)}</td>
       <td class="jcell-right"></td>
     </tr>`
             : ''
@@ -66,17 +73,17 @@ export default function printReceipt(order: Order) {
       <td class="jcell"></td>
       <td class="jcell"></td>
       <td class="jcell indent">
-        <span class="account-code">7111</span> Ventes de marchandises
+        <span class="account-code">7111</span> ${tr('caisseSales.ventesDeMarchandises')}
       </td>
       <td class="jcell-right"></td>
-      <td class="jcell-right">${fmt(subtotal)}</td>
+      <td class="jcell-right">${fmt(subtotal, locale)}</td>
     </tr>`;
 
     const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="${locale.startsWith('fr') ? 'fr' : locale.startsWith('es') ? 'es' : 'en'}">
 <head>
 <meta charset="utf-8" />
-<title>Receipt ${esc(order.id)}</title>
+<title>${tr('caisseSales.receiptTitle')} ${esc(order.id)}</title>
 <style>
   @page { size: A4; margin: 18mm 15mm; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -133,36 +140,34 @@ export default function printReceipt(order: Order) {
   <div class="header">
     <div>
       <div class="brand">SellerFlow</div>
-      <div class="receipt-label">Sales Receipt</div>
+      <div class="receipt-label">${tr('caisseSales.receiptLabel')}</div>
     </div>
     <div class="header-right">
       <div style="font-size:12px;font-weight:600;color:#1e293b;">${esc(order.id)}</div>
       <div>${dateStr}</div>
-      <div><span class="status-badge ${isRefunded ? 'status-refunded' : 'status-paid'}">${
-        isRefunded ? 'Refunded' : 'Paid'
-    }</span></div>
+      <div><span class="status-badge ${isRefunded ? 'status-refunded' : 'status-paid'}">${isRefunded ? tr('caisseSales.statusRefunded') : tr('caisseSales.statusPaid')}</span></div>
     </div>
   </div>
 
   <div class="meta-grid">
-    <div><div class="meta-label">Customer</div><div class="meta-value">${esc(order.customer)}</div></div>
-    <div><div class="meta-label">Payment Method</div><div class="meta-value">${esc(order.payment)}</div></div>
-    <div><div class="meta-label">Cashier</div><div class="meta-value">${esc(order.employee.name)}</div></div>
-    <div><div class="meta-label">Currency</div><div class="meta-value">${esc(currency)}</div></div>
+    <div><div class="meta-label">${tr('caisseSales.customer')}</div><div class="meta-value">${esc(order.customer)}</div></div>
+    <div><div class="meta-label">${tr('caisseSales.paymentMethod')}</div><div class="meta-value">${esc(order.payment)}</div></div>
+    <div><div class="meta-label">${tr('caisseSales.cashier')}</div><div class="meta-value">${esc(order.employee.name)}</div></div>
+    <div><div class="meta-label">${tr('caisseSales.currency')}</div><div class="meta-value">${esc(currency)}</div></div>
   </div>
 
   ${
       items.length > 0
           ? `
-  <div class="section-title">Items Detail</div>
+  <div class="section-title">${tr('caisseSales.itemsDetail')}</div>
   <table class="items">
     <thead>
       <tr>
         <th style="width:30px">#</th>
-        <th>Product</th>
-        <th class="right">Qty</th>
-        <th class="right">Unit Price</th>
-        <th class="right">Amount</th>
+        <th>${tr('caisseSales.product')}</th>
+        <th class="right">${tr('caisseSales.qty')}</th>
+        <th class="right">${tr('caisseSales.unitPrice')}</th>
+        <th class="right">${tr('caisseSales.amount')}</th>
       </tr>
     </thead>
     <tbody>${itemRows}</tbody>
@@ -171,44 +176,45 @@ export default function printReceipt(order: Order) {
   }
 
   <div class="totals">
-    <div class="totals-row"><span>Subtotal</span><span>${fmt(subtotal)} ${esc(currency)}</span></div>
+    <div class="totals-row"><span>${tr('caisseSales.subtotal')}</span><span>${fmt(subtotal, locale)} ${esc(currency)}</span></div>
     ${
         discount > 0
-            ? `<div class="totals-row"><span>Discount</span><span>−${fmt(discount)} ${esc(currency)}</span></div>`
+            ? `<div class="totals-row"><span>${tr('caisseSales.discount')}</span><span>−${fmt(discount, locale)} ${esc(currency)}</span></div>`
             : ''
     }
-    <div class="totals-row grand ${isRefunded ? 'refund' : ''}"><span>Total</span><span>${isRefunded ? '−' : ''}${fmt(
-        order.total
+    <div class="totals-row grand ${isRefunded ? 'refund' : ''}"><span>${tr('caisseSales.total')}</span><span>${isRefunded ? '−' : ''}${fmt(
+        order.total,
+        locale
     )} ${esc(currency)}</span></div>
   </div>
 
   <div class="journal-wrap">
-    <div class="section-title">Journal Entry   Écriture comptable</div>
+    <div class="section-title">${tr('caisseSales.journalEntry')}</div>
     <table class="journal">
       <thead>
         <tr>
-          <th>Date</th>
-          <th>Ref.</th>
-          <th>Label</th>
-          <th>Account</th>
-          <th class="right">Debit</th>
-          <th class="right">Credit</th>
+          <th>${tr('caisseSales.date')}</th>
+          <th>${tr('caisseSales.ref')}</th>
+          <th>${tr('caisseSales.label')}</th>
+          <th>${tr('caisseSales.account')}</th>
+          <th class="right">${tr('caisseSales.debit')}</th>
+          <th class="right">${tr('caisseSales.credit')}</th>
         </tr>
       </thead>
       <tbody>${journalRows}</tbody>
       <tfoot>
         <tr class="journal-total">
-          <td colspan="4">Total</td>
-          <td class="jcell-right" style="font-weight:600">${fmt(subtotal)}</td>
-          <td class="jcell-right" style="font-weight:600">${fmt(subtotal)}</td>
+          <td colspan="4">${tr('common.total')}</td>
+          <td class="jcell-right" style="font-weight:600">${fmt(subtotal, locale)}</td>
+          <td class="jcell-right" style="font-weight:600">${fmt(subtotal, locale)}</td>
         </tr>
       </tfoot>
     </table>
   </div>
 
   <div class="footer">
-    <span>Generated by SellerFlow   ${new Date().toLocaleDateString('en-GB')}</span>
-    <span>Comptabilité analytique</span>
+    <span>${tr('caisseSales.generatedBy')}   ${new Date().toLocaleDateString(locale)}</span>
+    <span>${tr('caisseSales.analyticAccounting')}</span>
   </div>
 
   <script>window.onload=function(){window.print();}<\/script>

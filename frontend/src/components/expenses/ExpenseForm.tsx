@@ -39,6 +39,7 @@ import EquipmentFields from '@/components/expenses/EquipmentFields';
 import CostAllocationFields from '@/components/expenses/CostAllocationFields';
 import AddOptionInput from '@/components/expenses/AddOptionInput';
 import { useToast } from '@/components/ui/ToastProvider';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 type ExpenseFormProps = {
     editingExpense: Expense | null;
@@ -60,6 +61,7 @@ function getCategoryIcon(name: string) {
 }
 
 export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: ExpenseFormProps) {
+    const { t } = useTranslation();
     const isEditing = editingExpense !== null;
     const start = isEditing ? getFormValuesFromExpense(editingExpense) : getEmptyFormValues();
 
@@ -98,16 +100,14 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
     const [isSaving, setIsSaving] = useState(false);
     const { toast } = useToast();
 
-    // NEW CONCEPT: useEffect   runs code after the form appears on screen; the empty [] means "only once".
     useEffect(() => {
         async function loadCategories() {
             try {
-                // NEW CONCEPT: fetch with credentials "include"   asks the backend and sends the login cookie with the request.
                 const response = await fetch(`${getApiBase()}/expenses/categories`, {
                     credentials: 'include'
                 });
                 if (!response.ok) {
-                    setErrorMessage('Could not load your categories.');
+                    setErrorMessage(t('empExp.errorLoadCategories'));
                     return;
                 }
                 const data: ApiExpenseCategory[] = await response.json();
@@ -118,7 +118,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                 }));
                 setCategories(loaded);
             } catch {
-                setErrorMessage('The server is not reachable.');
+                setErrorMessage(t('empExp.serverNotReachable'));
             }
         }
 
@@ -128,7 +128,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                     credentials: 'include'
                 });
                 if (!response.ok) {
-                    setErrorMessage('Could not load your activities.');
+                    setErrorMessage(t('empExp.errorLoadActivities'));
                     return;
                 }
                 const data: ApiCostCenter[] = await response.json();
@@ -138,7 +138,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                 }));
                 setCostCenters(loaded);
             } catch {
-                setErrorMessage('The server is not reachable.');
+                setErrorMessage(t('empExp.serverNotReachable'));
             }
         }
 
@@ -148,7 +148,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                     credentials: 'include'
                 });
                 if (!response.ok) {
-                    setErrorMessage('Could not load your suppliers.');
+                    setErrorMessage(t('empExp.errorLoadSuppliers'));
                     return;
                 }
                 const data: ApiSupplier[] = await response.json();
@@ -158,7 +158,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                 }));
                 setSuppliers(loaded);
             } catch {
-                setErrorMessage('The server is not reachable.');
+                setErrorMessage(t('empExp.serverNotReachable'));
             }
         }
 
@@ -169,9 +169,9 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
 
     const isEquipment = purchaseKind === 'equipment';
 
-    let saveLabel = isEditing ? 'Save changes' : 'Save expense';
+    let saveLabel = isEditing ? t('empExp.editExpenseTitle') : t('empExp.addExpenseTitle');
     if (isSaving) {
-        saveLabel = 'Saving...';
+        saveLabel = t('common.saving');
     }
     const previewVat = getVatAmount(Number(amountHT), Number(vatRate));
     const previewTTC = roundMoney(Number(amountHT) + previewVat);
@@ -196,7 +196,6 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
 
     async function handleAddCategory(name: string, accountCode: string, vatRate: number, behavior: string) {
         try {
-            // NEW CONCEPT: fetch with method "POST"   sends data to the backend; body is the data turned into JSON text.
             const response = await fetch(`${getApiBase()}/expenses/categories`, {
                 method: 'POST',
                 credentials: 'include',
@@ -209,11 +208,11 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                 })
             });
             if (response.status === 409) {
-                showError('This category already exists.');
+                showError(t('empExp.errorCategoryExists'));
                 return;
             }
             if (!response.ok) {
-                showError('Could not add the category.');
+                showError(t('empExp.errorAddCategory'));
                 return;
             }
             const saved: ApiExpenseCategory = await response.json();
@@ -226,7 +225,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
             handleCategorySelect(newCategory);
             setErrorMessage('');
         } catch {
-            showError('The server is not reachable.');
+            showError(t('empExp.serverNotReachable'));
         }
     }
 
@@ -295,11 +294,11 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                 body: JSON.stringify({ name: name })
             });
             if (response.status === 409) {
-                showError('This activity already exists.');
+                showError(t('empExp.errorActivityExists'));
                 return;
             }
             if (!response.ok) {
-                showError('Could not add the activity.');
+                showError(t('empExp.errorAddActivity'));
                 return;
             }
             const saved: ApiCostCenter = await response.json();
@@ -307,7 +306,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
             setCostCenters([...costCenters, newCenter]);
             setErrorMessage('');
         } catch {
-            showError('The server is not reachable.');
+            showError(t('empExp.serverNotReachable'));
         }
     }
 
@@ -325,7 +324,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                     showError(problem.message.join(' '));
                     return;
                 }
-                showError(problem.message || 'Could not add the supplier.');
+                showError(problem.message || t('empExp.errorAddSupplier'));
                 return;
             }
             const data: { supplier: ApiSupplier } = await response.json();
@@ -334,7 +333,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
             setSupplierId(newSupplier.id);
             setErrorMessage('');
         } catch {
-            showError('The server is not reachable.');
+            showError(t('empExp.serverNotReachable'));
         }
     }
 
@@ -390,35 +389,35 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
         const splitTotal = getSplitTotal(percentages, costCenters);
 
         if (!isEquipment && !category) {
-            showError('Choose what you paid for.');
+            showError(t('empExp.errorChooseCategory'));
             return;
         }
         if (isEquipment && years <= 0 && rate <= 0) {
-            showError('Enter how many years you will use this equipment, or a yearly rate (%).');
+            showError(t('empExp.errorEnterUsefulLife'));
             return;
         }
         if (isEquipment && rate > 100) {
-            showError('The yearly rate cannot be more than 100%.');
+            showError(t('empExp.errorRateTooHigh'));
             return;
         }
         if (amount <= 0) {
-            showError('Enter an amount greater than 0.');
+            showError(t('empExp.errorAmountPositive'));
             return;
         }
         if (vatDeductible === '') {
-            showError('Say if you can recover this VAT.');
+            showError(t('empExp.errorVatDeductible'));
             return;
         }
         if (paymentStatus === 'unpaid' && dueDate === '') {
-            showError('Choose the date you must pay before.');
+            showError(t('empExp.errorDueDate'));
             return;
         }
         if (chargeType === 'direct' && directCenterId === '') {
-            showError('Choose the activity this cost is for.');
+            showError(t('empExp.errorChooseActivity'));
             return;
         }
         if (chargeType === 'indirect' && splitTotal !== 100) {
-            showError(`The split must total 100% (now ${splitTotal}%).`);
+            showError(t('empExp.errorSplitTotal', { total: splitTotal }));
             return;
         }
 
@@ -452,17 +451,16 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
             });
             const data = await response.json();
             if (!response.ok) {
-                // NEW CONCEPT: Array.isArray   true when the value is a list; the backend sends one message or a list of messages.
                 const message = Array.isArray(data.message) ? data.message[0] : data.message;
-                showError(message || 'Could not save the expense.');
+                showError(message || t('empExp.errorSaveExpense'));
                 return;
             }
             const saved = toExpense(data);
             onSave(saved);
             resetForm();
-            toast(`${isEditing ? 'Updated' : 'Saved'}: ${saved.categoryName}   ${saved.amountTTC} MAD`, 'success');
+            toast(t(isEditing ? 'empExp.toastUpdated' : 'empExp.toastSaved', { name: saved.categoryName, amount: saved.amountTTC }), 'success');
         } catch {
-            showError('The server is not reachable.');
+            showError(t('empExp.serverNotReachable'));
         } finally {
             setIsSaving(false);
         }
@@ -475,7 +473,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
         >
             <div className="flex items-center justify-between gap-3">
                 <h3 className="text-[15px] font-semibold text-slate-900">
-                    {isEditing ? 'Edit expense' : 'Add an expense'}
+                    {isEditing ? t('empExp.editExpenseTitle') : t('empExp.addExpenseTitle')}
                 </h3>
                 {isEditing && (
                     <button
@@ -483,12 +481,12 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                         onClick={onCancelEdit}
                         className="text-[13px] font-medium text-slate-500 hover:text-slate-900"
                     >
-                        Cancel edit
+                        {t('empExp.cancelEdit')}
                     </button>
                 )}
             </div>
 
-            <FormSection title="What did you pay for?">
+            <FormSection title={t('empExp.sectionWhatPaidFor')}>
                 <ChoiceGroup
                     options={purchaseKindOptions}
                     selectedValue={purchaseKind}
@@ -514,7 +512,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                 )}
             </FormSection>
 
-            <FormSection title="How much?" hint="Amount without VAT (HT), then the VAT rate.">
+            <FormSection title={t('empExp.sectionHowMuch')} hint={t('empExp.hintAmountVat')}>
                 <div className="flex items-center gap-2">
                     <input
                         type="number"
@@ -525,13 +523,13 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                         placeholder="0.00"
                         className={inputClass}
                     />
-                    <span className="text-[13px] text-slate-500">MAD</span>
+                    <span className="text-[13px] text-slate-500">{t('empExp.madSuffix')}</span>
                 </div>
                 <ChoiceGroup options={vatRateOptions} selectedValue={vatRate} onSelect={handleVatRateSelect} />
                 <p className="text-[13px] text-slate-600">
-                    VAT: {previewVat} MAD · <span className="font-semibold">Total TTC: {previewTTC} MAD</span>
+                    {t('empExp.vatPreview', { vat: previewVat, ttc: previewTTC })}
                 </p>
-                <p className="text-xs text-slate-500">Can you recover this VAT? (deductible)</p>
+                <p className="text-xs text-slate-500">{t('empExp.vatDeductibleLabel')}</p>
                 <ChoiceGroup
                     options={yesNoOptions}
                     selectedValue={vatDeductible}
@@ -539,17 +537,17 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                 />
             </FormSection>
 
-            <FormSection title="When?">
+            <FormSection title={t('empExp.sectionWhen')}>
                 <input type="date" value={date} onChange={handleDateChange} className={inputClass} />
             </FormSection>
 
-            <FormSection title="Is it paid?">
+            <FormSection title={t('empExp.sectionIsPaid')}>
                 <ChoiceGroup
                     options={paymentStatusOptions}
                     selectedValue={paymentStatus}
                     onSelect={handlePaymentStatusSelect}
                 />
-                <p className="pt-1 text-xs text-slate-500">How?</p>
+                <p className="pt-1 text-xs text-slate-500">{t('empExp.howLabel')}</p>
                 <ChoiceGroup
                     options={paymentMethodOptions}
                     selectedValue={paymentMethod}
@@ -557,14 +555,14 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                 />
                 {paymentStatus === 'unpaid' && (
                     <div className="space-y-1 pt-1">
-                        <p className="text-xs text-slate-500">Pay before:</p>
+                        <p className="text-xs text-slate-500">{t('empExp.payBeforeLabel')}</p>
                         <input type="date" value={dueDate} onChange={handleDueDateChange} className={inputClass} />
                     </div>
                 )}
             </FormSection>
 
             {!isEquipment && (
-                <FormSection title="What kind of cost is it?">
+                <FormSection title={t('empExp.sectionCostKind')}>
                     <ChoiceGroup
                         options={costBehaviorOptions}
                         selectedValue={costBehavior}
@@ -573,7 +571,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                 </FormSection>
             )}
 
-            <FormSection title="Who is this cost for?" hint="Which activity of your shop uses it.">
+            <FormSection title={t('empExp.sectionCostFor')} hint={t('empExp.hintActivityUses')}>
                 <CostAllocationFields
                     costCenters={costCenters}
                     chargeType={chargeType}
@@ -593,7 +591,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                     onClick={handleToggleDetails}
                     className="text-[13px] font-medium text-slate-600 hover:text-slate-900"
                 >
-                    {showDetails ? '▾ Hide details' : '▸ More details (optional)'}
+                    {showDetails ? t('empExp.hideDetails') : t('empExp.moreDetails')}
                 </button>
                 {showDetails && (
                     <div className="space-y-4">
@@ -602,12 +600,12 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                                 type="text"
                                 value={receiptNumber}
                                 onChange={handleReceiptNumberChange}
-                                placeholder="Receipt / invoice n°"
+                                placeholder={t('empExp.receiptPlaceholder')}
                                 className={inputClass}
                             />
                             <div className="space-y-2">
                                 <select value={supplierId} onChange={handleSupplierChange} className={inputClass}>
-                                    <option value="">No supplier</option>
+                                    <option value="">{t('empExp.noSupplierOption')}</option>
                                     {suppliers.map((supplier) => (
                                         <option key={supplier.id} value={supplier.id}>
                                             {supplier.name}
@@ -615,8 +613,8 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                                     ))}
                                 </select>
                                 <AddOptionInput
-                                    buttonLabel="+ Add a supplier"
-                                    placeholder="e.g. Lydec"
+                                    buttonLabel={t('empExp.addSupplierButton')}
+                                    placeholder={t('empExp.supplierPlaceholder')}
                                     onAdd={handleAddSupplier}
                                 />
                             </div>
@@ -624,7 +622,7 @@ export default function ExpenseForm({ editingExpense, onSave, onCancelEdit }: Ex
                                 type="text"
                                 value={note}
                                 onChange={handleNoteChange}
-                                placeholder="Note (e.g. Rent November)"
+                                placeholder={t('empExp.notePlaceholder')}
                                 className={inputClass}
                             />
                         </div>

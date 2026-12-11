@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "@/i18n/TranslationContext";
 
 interface socialLoginProps {
     invitationtoken?: string;
@@ -8,6 +9,7 @@ interface socialLoginProps {
 
 
 export default function SocialLogin({invitationtoken,}: socialLoginProps){
+    const { t } = useTranslation();
     
 
 
@@ -33,7 +35,7 @@ export default function SocialLogin({invitationtoken,}: socialLoginProps){
     return (
         <>
             <div className="auth-divider">
-                <span>or</span>
+                <span>{t("common.or")}</span>
             </div>
 
 
@@ -66,7 +68,7 @@ export default function SocialLogin({invitationtoken,}: socialLoginProps){
                     />
                 </svg>
 
-                <span>Continue with Google</span>
+                <span>{t("auth.continueWithGoogle")}</span>
                 
             </button>
         </>     

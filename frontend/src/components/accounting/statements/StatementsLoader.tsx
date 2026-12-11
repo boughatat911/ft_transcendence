@@ -5,8 +5,10 @@ import type { InventoryValue, StockCount } from '@/types/accounting'; // local f
 import { fetchInventoryValue, fetchStatementYears, fetchStockCounts } from '@/lib/expenseApi'; // local file
 import StatementsView from '@/components/accounting/statements/StatementsView'; // local file
 import { BouncingDots } from '@/components/loading-ui/bouncing-dots';
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export default function StatementsLoader() {
+  const { t } = useTranslation();
     const [stockCounts, setStockCounts] = useState<StockCount[]>([]);
     const [inventoryValue, setInventoryValue] = useState<InventoryValue | null>(null);
     const [years, setYears] = useState<number[]>([]);
@@ -23,7 +25,7 @@ export default function StatementsLoader() {
                 setInventoryValue(todayValue);
                 setYears(allYears);
             } catch {
-                setLoadError('Could not load your annual statements.');
+                setLoadError(t('acct.couldNotLoadAnnualStatements'));
             } finally {
                 setIsLoading(false);
             }
@@ -42,7 +44,7 @@ export default function StatementsLoader() {
         return (
             <div className="flex min-h-[200px] flex-col items-center justify-center rounded-[14px] border border-slate-200 bg-white p-12 shadow-card">
                 <BouncingDots className="w-16 text-indigo-600" />
-                <p className="mt-4 text-xs font-medium text-slate-400">Loading your annual statements...</p>
+                <p className="mt-4 text-xs font-medium text-slate-400">{t("acct.loadingAnnualStatements")}</p>
             </div>
         );
     }

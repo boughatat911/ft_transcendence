@@ -1,3 +1,6 @@
+"use client";
+import { useTranslation } from '@/i18n/TranslationContext';
+
 import type { JournalEntry } from "@/types/accounting";
 import { getJournalTotals } from "@/lib/generalAccounting";
 import { formatNumber } from "@/lib/format";
@@ -13,12 +16,13 @@ const cellClass = "px-4 py-2 text-slate-700";
 const cellRightClass = "px-4 py-2 text-right tabular-nums text-slate-900";
 
 export default function JournalTab({ entries }: JournalTabProps) {
+  const { t } = useTranslation();
   const totals = getJournalTotals(entries);
 
   return (
-    <ReportPanel title="Journal" description="Every accounting entry, in date order (amounts in MAD).">
+    <ReportPanel title={t("accounting.journal")} description={t("acct.journalDesc")}>
       {entries.length === 0 && (
-        <p className="p-5 text-[13px] text-slate-500">No entries in this period.</p>
+        <p className="p-5 text-[13px] text-slate-500">{t("acct.noEntriesPeriod")}</p>
       )}
       {entries.length > 0 && (
         <div className="overflow-x-auto">

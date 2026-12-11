@@ -1,5 +1,8 @@
+"use client";
+
 import type { LedgerAccount } from "@/types/accounting";
 import { formatMoney } from "@/lib/format";
+import { useTranslation } from '@/i18n/TranslationContext';
 import ReportPanel from "@/components/accounting/ReportPanel";
 
 type ChargesBreakdownProps = {
@@ -7,13 +10,14 @@ type ChargesBreakdownProps = {
 };
 
 export default function ChargesBreakdown({ accounts }: ChargesBreakdownProps) {
+  const { t } = useTranslation();
   const largest = accounts.length > 0 ? accounts[0].balance : 0;
 
   return (
-    <ReportPanel title="Where your money went" description="Expenses by account for this period.">
+    <ReportPanel title={t("acct.whereMoneyWent")} description={t("acct.expensesByAccount")}>
       <div className="space-y-3 p-5">
         {accounts.length === 0 && (
-          <p className="text-[13px] text-slate-500">No expenses in this period.</p>
+          <p className="text-[13px] text-slate-500">{t("acct.noExpensesPeriod")}</p>
         )}
         {accounts.map((account) => (
           <div key={account.accountCode} className="space-y-1">

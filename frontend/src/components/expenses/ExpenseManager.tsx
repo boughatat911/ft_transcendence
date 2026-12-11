@@ -8,8 +8,10 @@ import ExpenseForm from '@/components/expenses/ExpenseForm';
 import ExpenseList from '@/components/expenses/ExpenseList';
 import ExpenseFilters from '@/components/expenses/ExpenseFilters';
 import AccessDenied from '@/components/shared/AccessDenied';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 export default function ExpenseManager() {
+    const { t } = useTranslation();
     const [expenses, setExpenses] = useState<Expense[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
@@ -31,11 +33,10 @@ export default function ExpenseManager() {
                 setPage(1);
                 setHasMore(firstPage.length === EXPENSES_PAGE_SIZE);
             } catch (error) {
-                // NEW CONCEPT: instanceof   checks that what was thrown is a real Error, so we can read its message.
                 if (error instanceof Error && error.message === ACCESS_DENIED) {
                     setIsDenied(true);
                 } else {
-                    setLoadError('Could not load your expenses.');
+                    setLoadError(t("misc.couldNotLoadExpenses"));
                 }
             } finally {
                 setIsLoading(false);
@@ -43,7 +44,6 @@ export default function ExpenseManager() {
         }
 
         loadFirstPage();
-        // NEW CONCEPT: useEffect dependencies   the effect runs again every time month or unpaidOnly changes.
     }, [month, unpaidOnly]);
 
     async function handleLoadMore() {
@@ -57,7 +57,7 @@ export default function ExpenseManager() {
             setPage(page + 1);
             setHasMore(nextPage.length === EXPENSES_PAGE_SIZE);
         } catch {
-            setLoadError('Could not load more expenses.');
+            setLoadError(t("misc.couldNotLoadMoreExpenses"));
         } finally {
             setIsLoadingMore(false);
         }
@@ -105,7 +105,6 @@ export default function ExpenseManager() {
         if (editingExpense !== null && editingExpense.id === id) {
             setEditingExpense(null);
         }
-        // NEW CONCEPT: .filter()   builds a new list keeping only the items where the test is true (here: every expense except the deleted one).
         setExpenses(expenses.filter((expense) => expense.id !== id));
     }
 
@@ -117,20 +116,28 @@ export default function ExpenseManager() {
         }
     }
 
+    const pageHeader = (
+        <div className="page-header">
+            <div className="page-header-left">
+                <h1>{t("empExp.pageExpensesTitle")}</h1>
+                <p>{t("empExp.pageExpensesSubtitle")}</p>
+            </div>
+        </div>
+    );
+
     if (isDenied) {
-        return <AccessDenied message="You don't have permission to view Expenses." />;
+        return (
+            <>
+                {pageHeader}
+                <AccessDenied message={t("empExp.noPermissionExpenses")} />
+            </>
+        );
     }
 
     return (
         <>
-        <div className="page-header">
-            <div className="page-header-left">
-                <h1>Expenses</h1>
-                <p>Record and categorize everything your business spends.</p>
-            </div>
-        </div>
-        <div className="grid items-start gap-5 lg:grid-cols-[1fr_380px]">
-            {/* NEW CONCEPT: key   when the key changes, React builds a fresh form, so every useState starts again from the expense being edited. */}
+            {pageHeader}
+            <div className="grid items-start gap-5 lg:grid-cols-[1fr_380px]">
             <ExpenseForm
                 key={editingExpense === null ? 'new' : editingExpense.id}
                 editingExpense={editingExpense}
@@ -155,7 +162,7 @@ export default function ExpenseManager() {
                     onReachEnd={handleLoadMore}
                 />
             </div>
-        </div>
+            </div>
         </>
     );
 }

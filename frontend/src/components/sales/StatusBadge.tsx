@@ -1,12 +1,15 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export type StatusVariant = "paid" | "refunded" | "neutral" | "gray";
 
-const badgeStyles: Record<StatusVariant, { bg: string; text: string; label: string }> = {
-  paid: { bg: "bg-emerald-50", text: "text-emerald-700", label: "Paid" },
-  refunded: { bg: "bg-red-50", text: "text-red-700", label: "Refunded" },
-  neutral: { bg: "bg-slate-100", text: "text-slate-600", label: "" },
-  gray: { bg: "bg-slate-100", text: "text-slate-600", label: "" },
+const badgeStyles: Record<StatusVariant, { bg: string; text: string; labelKey: string }> = {
+  paid: { bg: "bg-emerald-50", text: "text-emerald-700", labelKey: "common.paid" },
+  refunded: { bg: "bg-red-50", text: "text-red-700", labelKey: "sales.refunded" },
+  neutral: { bg: "bg-slate-100", text: "text-slate-600", labelKey: "" },
+  gray: { bg: "bg-slate-100", text: "text-slate-600", labelKey: "" },
 };
 
 export type StatusBadgeProps = {
@@ -24,9 +27,10 @@ export default function StatusBadge({
   className = "",
   icon,
 }: StatusBadgeProps) {
+  const { t } = useTranslation();
   const normalizedKey = status.toLowerCase() as StatusVariant;
   const config = badgeStyles[normalizedKey] || badgeStyles.neutral;
-  const displayText = label ?? (config.label || status);
+  const displayText = label ?? (config.labelKey ? t(config.labelKey) : status);
 
   return (
     <span

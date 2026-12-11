@@ -5,6 +5,7 @@ import SettingsCard from "./SettingsCard";
 import { useToast } from "@/components/ui/ToastProvider";
 import { changePassword } from "@/lib/api/settings";
 import { Eye, EyeOff, KeyRound, Check, X } from "lucide-react";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 function PasswordInput({
   label,
@@ -91,6 +92,7 @@ function RequirementChecks({ password }: { password: string }) {
 
 export default function SecuritySettings() {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const [isOpen, setIsOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -113,15 +115,15 @@ export default function SecuritySettings() {
 
   const validate = (): boolean => {
     const errs: Record<string, string | undefined> = {};
-    if (!currentPassword) errs.currentPassword = "Current password is required";
-    if (!newPassword) errs.newPassword = "New password is required";
-    else if (newPassword.length < 8) errs.newPassword = "At least 8 characters";
-    else if (newPassword.length > 64) errs.newPassword = "Maximum 64 characters";
-    else if (!/[A-Z]/.test(newPassword)) errs.newPassword = "Needs an uppercase letter";
-    else if (!/[a-z]/.test(newPassword)) errs.newPassword = "Needs a lowercase letter";
-    else if (!/\d/.test(newPassword)) errs.newPassword = "Needs a number";
-    if (!confirmPassword) errs.confirmPassword = "Please confirm your password";
-    else if (newPassword !== confirmPassword) errs.confirmPassword = "Passwords don't match";
+    if (!currentPassword) errs.currentPassword = t("settings.currentPasswordRequired");
+    if (!newPassword) errs.newPassword = t("auth.newPasswordRequired");
+    else if (newPassword.length < 8) errs.newPassword = t("auth.atLeast8Chars");
+    else if (newPassword.length > 64) errs.newPassword = t("auth.max64Chars");
+    else if (!/[A-Z]/.test(newPassword)) errs.newPassword = t("auth.needsUppercase");
+    else if (!/[a-z]/.test(newPassword)) errs.newPassword = t("auth.needsLowercase");
+    else if (!/\d/.test(newPassword)) errs.newPassword = t("auth.needsNumber");
+    if (!confirmPassword) errs.confirmPassword = t("auth.pleaseConfirmPassword");
+    else if (newPassword !== confirmPassword) errs.confirmPassword = t("auth.passwordsDontMatch");
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -131,11 +133,11 @@ export default function SecuritySettings() {
     try {
       setIsSaving(true);
       await changePassword({ currentPassword, newPassword });
-      toast("Password changed successfully", "success");
+      toast(t("settings.passwordChangedSuccess"), "success");
       reset();
       setIsOpen(false);
     } catch (error: any) {
-      toast(error?.message || "Failed to change password", "error");
+      toast(error?.message || t("settings.failedChangePassword"), "error");
     } finally {
       setIsSaving(false);
     }
@@ -146,7 +148,7 @@ export default function SecuritySettings() {
   const canSave = currentPassword !== "" && allRequirementsMet && passwordsMatch;
 
   return (
-    <SettingsCard title="Security & Access" subtitle="Password security and session authentication">
+    <SettingsCard title={t("settings.securityAccess")} subtitle={t("settings.passwordSecurity")}>
       <div className="space-y-4 flex justify-center">
         {!isOpen ? (
           <button
@@ -155,34 +157,34 @@ export default function SecuritySettings() {
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 hover:border-slate-300 transition-colors"
           >
             <KeyRound size={14} className="text-slate-500" />
-            Change Password
+            {t("settings.changePassword")}
           </button>
         ) : (
           <div className="rounded-xl border border-slate-200 bg-slate-50/50 w-full h-full p-6">
             <PasswordInput
-              label="Current Password"
+              label={t("settings.currentPassword")}
               value={currentPassword}
               onChange={(v) => { setCurrentPassword(v); setErrors((e) => ({ ...e, currentPassword: undefined })); }}
-              placeholder="Enter your current password"
+              placeholder={t("settings.enterCurrentPassword")}
               error={errors.currentPassword}
               autoFocus
             />
             <div className="grid gap-3.5 sm:grid-cols-2 pt-4 pb-4">
               <div className="space-y-2">
                 <PasswordInput
-                  label="New Password"
+                  label={t("settings.newPassword")}
                   value={newPassword}
                   onChange={(v) => { setNewPassword(v); setErrors((e) => ({ ...e, newPassword: undefined })); }}
-                  placeholder="Enter new password"
+                  placeholder={t("settings.enterNewPassword")}
                   error={errors.newPassword}
                 />
                 <RequirementChecks password={newPassword} />
               </div>
               <PasswordInput
-                label="Confirm New Password"
+                label={t("settings.confirmNewPassword")}
                 value={confirmPassword}
                 onChange={(v) => { setConfirmPassword(v); setErrors((e) => ({ ...e, confirmPassword: undefined })); }}
-                placeholder="Re-enter new password"
+                placeholder={t("settings.reenterNewPassword")}
                 error={errors.confirmPassword}
               />
             </div>
@@ -193,7 +195,7 @@ export default function SecuritySettings() {
                   }`}
               >
                 {passwordsMatch ? <Check size={12} /> : <X size={12} />}
-                {passwordsMatch ? "Passwords match" : "Passwords don't match"}
+                {passwordsMatch ? t("auth.passwordsMatch") : t("auth.passwordsDontMatch")}
               </span>
             )}
 
@@ -204,7 +206,7 @@ export default function SecuritySettings() {
                 disabled={isSaving}
                 className="inline-flex h-8 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-50"
               >
-                Cancel
+                {t("common.cancel")}
               </button>
               <button
                 type="button"
@@ -212,7 +214,7 @@ export default function SecuritySettings() {
                 disabled={isSaving || !canSave}
                 className="inline-flex h-8 items-center justify-center rounded-lg bg-indigo-600 px-3 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50 transition-colors"
               >
-                {isSaving ? "Saving..." : "Update Password"}
+                {isSaving ? t("common.saving") : t("settings.updatePassword")}
               </button>
             </div>
           </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { BookOpen, Wallet, Sparkles } from "lucide-react";
 
 import GuideCard, { type Tone } from "@/components/help/GuideCard";
+import { useTranslation } from "@/i18n/TranslationContext";
 import {
   Dialog,
   DialogContent,
@@ -24,49 +25,36 @@ type GuideItem = {
   content: string[];
 };
 
-const guides: GuideItem[] = [
-  {
-    id: "getting-started",
-    title: "Getting started guide",
-    text: "Set up your business, add products, and record your first sale.",
-    tone: "indigo",
-    icon: <BookOpen className={iconClass} />,
-    content: [
-      "Go to Settings > Business Profile.",
-      "Navigate to Products/Stock.",
-      "Open the Caisse POS.",
-      "Review sales on dashboard.",
-    ],
-  },
-  {
-    id: "caisse-handbook",
-    title: "Caisse handbook",
-    text: "How sessions, refunds, and cash differences work day to day.",
-    tone: "emerald",
-    icon: <Wallet className={iconClass} />,
-    content: [
-      "Open session with starting cash.",
-      "Process cash/card/transfer sales.",
-      "Issue refunds by order number.",
-      "Close session end-of-day.",
-    ],
-  },
-  {
-    id: "ai-assistant",
-    title: "Using the AI assistant",
-    text: "What it can answer, and where its numbers come from, Ask and Compare.",
-    tone: "violet",
-    icon: <Sparkles className={iconClass} />,
-    content: [
-      "Ask natural language questions.",
-      "Compare profit margins.",
-      "Receive low-stock alerts.",
-      "Calculations verified against logs.",
-    ],
-  },
-];
+
 
 export default function Guides() {
+  const { t } = useTranslation();
+  const guides: GuideItem[] = [
+    {
+      id: "getting-started",
+      title: t("misc.guideGettingStartedTitle"),
+      text: t("misc.guideGettingStartedText"),
+      tone: "indigo",
+      icon: <BookOpen className={iconClass} />,
+      content: [t("misc.guideGsStep1"), t("misc.guideGsStep2"), t("misc.guideGsStep3"), t("misc.guideGsStep4")],
+    },
+    {
+      id: "caisse-handbook",
+      title: t("misc.guideCaisseTitle"),
+      text: t("misc.guideCaisseText"),
+      tone: "emerald",
+      icon: <Wallet className={iconClass} />,
+      content: [t("misc.guideCaisseStep1"), t("misc.guideCaisseStep2"), t("misc.guideCaisseStep3"), t("misc.guideCaisseStep4")],
+    },
+    {
+      id: "ai-assistant",
+      title: t("misc.guideAiTitle"),
+      text: t("misc.guideAiText"),
+      tone: "violet",
+      icon: <Sparkles className={iconClass} />,
+      content: [t("misc.guideAiStep1"), t("misc.guideAiStep2"), t("misc.guideAiStep3"), t("misc.guideAiStep4")],
+    },
+  ];
   const [selectedGuide, setSelectedGuide] = useState<GuideItem | null>(null);
   return (
     <>
@@ -96,7 +84,7 @@ export default function Guides() {
 
               <DialogFooter>
                 <button type="button" onClick={() => setSelectedGuide(null)} className="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
-                  Done
+                  {t("misc.done")}
                 </button>
               </DialogFooter>
             </>

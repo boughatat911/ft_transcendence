@@ -11,6 +11,7 @@ import { EditableFormField } from "./FormField";
 import { Camera, Trash2 } from "lucide-react";
 import { authFetch } from "@/utils/api";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 import { AuthUser } from "@/types/settings";
 
@@ -47,6 +48,7 @@ export default function AccountSettings() {
   const { settings, updateSettings } = useSettings();
   const authContext = useContext(AuthContext);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const authUser = authContext?.authUser as AuthUser | null;
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -80,17 +82,17 @@ export default function AccountSettings() {
 
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
     if (!allowedTypes.includes(file.type)) {
-      setAvatarError("Only JPEG, PNG and WebP images are allowed.");
+      setAvatarError(t("settings.onlyImageTypes"));
       event.target.value = "";
       return;
     }
     if (!(await isValidImage(file))) {
-      setAvatarError("Invalid image file. Please upload JPEG, PNG or WebP.");
+      setAvatarError(t("settings.invalidImageFile"));
       event.target.value = "";
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setAvatarError("Image must be smaller than 5MB.");
+      setAvatarError(t("settings.imageTooLarge"));
       event.target.value = "";
       return;
     }
@@ -108,7 +110,7 @@ export default function AccountSettings() {
 
       if (!response.ok) {
         const data = await response.json().catch(() => null);
-        throw new Error(data?.message || "Failed to upload image.");
+        throw new Error(data?.message || t("settings.failedUploadImage"));
       }
 
       const data = await response.json();
@@ -116,9 +118,9 @@ export default function AccountSettings() {
         ...prev,
         profile_picture: data.profile_picture,
       }));
-      toast("Profile picture updated", "success");
+      toast(t("settings.profilePictureUpdated"), "success");
     } catch (error) {
-      setAvatarError(error instanceof Error ? error.message : "Upload failed.");
+      setAvatarError(error instanceof Error ? error.message : t("settings.uploadFailed"));
     } finally {
       setIsUploading(false);
       event.target.value = "";
@@ -135,15 +137,15 @@ export default function AccountSettings() {
       });
       if (!response.ok) {
         const data = await response.json().catch(() => null);
-        throw new Error(data?.message || "Failed to delete image.");
+        throw new Error(data?.message || t("settings.failedDeleteImage"));
       }
       authContext?.setAuthUser((prev: any) => ({
         ...prev,
         profile_picture: null,
       }));
-      toast("Profile picture removed", "success");
+      toast(t("settings.profilePictureRemoved"), "success");
     } catch (error) {
-      setAvatarError(error instanceof Error ? error.message : "Delete failed.");
+      setAvatarError(error instanceof Error ? error.message : t("settings.deleteFailed"));
     } finally {
       setIsDeleting(false);
     }
@@ -155,21 +157,21 @@ export default function AccountSettings() {
 
   const validateDisplayName = (name: string): string | undefined => {
     const trimmed = name.trim();
-    if (trimmed.length === 0) return "Display name is required";
-    if (trimmed.length < 2) return "Display name must have at least 2 characters";
-    if (trimmed.length > 50) return "Display name must have at most 50 characters";
-    if (/\s{2,}/.test(name)) return "Display name should not contain multiple consecutive spaces";
-    if (name !== trimmed) return "Display name should not have leading or trailing spaces";
+    if (trimmed.length === 0) return t("settings.displayNameRequired");
+    if (trimmed.length < 2) return t("settings.displayNameMin");
+    if (trimmed.length > 50) return t("settings.displayNameMax");
+    if (/\s{2,}/.test(name)) return t("settings.displayNameNoSpaces");
+    if (name !== trimmed) return t("settings.displayNameNoTrim");
     return undefined;
   };
 
   const validatePhoneField = (phoneValue: string): string | undefined => {
     const trimmed = phoneValue.trim();
     if (trimmed.length === 0) return undefined;
-    if (trimmed.length !== 13) return "Enter a valid phone number, example: +212XXXXXXXXX";
+    if (trimmed.length !== 13) return t("settings.validPhoneNumber");
     const regionPhone = trimmed.slice(0, 4);
     const numbers = trimmed.slice(4, trimmed.length);
-    if (regionPhone !== "+212" || !/^\d{9}$/.test(numbers)) return "Enter a valid phone number, example: +212XXXXXXXXX";
+    if (regionPhone !== "+212" || !/^\d{9}$/.test(numbers)) return t("settings.validPhoneNumber");
     return undefined;
   };
 
@@ -184,7 +186,7 @@ export default function AccountSettings() {
     const phoneError = validatePhoneField(phoneNumber);
 
     if (nameError || phoneError) {
-      toast("Please fix validation errors before saving", "info");
+      toast(t("settings.fixValidationErrors"), "info");
       return;
     }
 
@@ -208,10 +210,10 @@ export default function AccountSettings() {
       setOriginalName(fullName);
       setOriginalPhone(phoneNumber || "");
 
-      toast("Account profile updated successfully", "success");
+      toast(t("settings.accountProfileUpdated"), "success");
       setIsEditing({});
     } catch (error: any) {
-      toast(error?.message || "Failed to update account details", "error");
+      toast(error?.message || t("settings.failedUpdateAccount"), "error");
     } finally {
       setIsSaving(false);
     }
@@ -223,8 +225,8 @@ export default function AccountSettings() {
 
   return (
     <SettingsCard
-      title="Account Details"
-      subtitle="Personal profile and login credentials"
+      title={t("settings.accountDetails")}
+      subtitle={t("settings.personalProfile")}
     >
       <div className="space-y-4">
         <div className="flex items-center gap-4 pb-4 border-b border-slate-100">
@@ -233,7 +235,7 @@ export default function AccountSettings() {
               {(authContext?.authUser as any)?.profile_picture ? (
                 <img
                   src={(authContext?.authUser as any).profile_picture}
-                  alt="Profile picture"
+                  alt={t("misc.profilePicture")}
                   className="size-full object-cover"
                 />
               ) : (
@@ -245,7 +247,7 @@ export default function AccountSettings() {
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
               className="absolute bottom-0 right-0 flex size-7 items-center justify-center rounded-full border-2 border-white bg-indigo-600 text-white shadow-md transition hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
-              title="Change profile picture"
+              title={t("settings.changeProfilePicture")}
             >
               <Camera size={13} />
             </button>
@@ -273,11 +275,11 @@ export default function AccountSettings() {
                 className="mt-1 inline-flex items-center gap-1 text-[11px] text-red-500 hover:text-red-700 transition-colors disabled:opacity-50"
               >
                 <Trash2 size={11} />
-                {isDeleting ? "Removing..." : "Remove photo"}
+                {isDeleting ? t("settings.removing") : t("settings.removePhoto")}
               </button>
             )}
             {isUploading && (
-              <p className="mt-1 text-[11px] text-indigo-600">Uploading...</p>
+              <p className="mt-1 text-[11px] text-indigo-600">{t("settings.uploading")}</p>
             )}
             {avatarError && (
               <p className="mt-1 text-[11px] text-red-500">{avatarError}</p>
@@ -287,10 +289,10 @@ export default function AccountSettings() {
 
         <div className="grid gap-3.5 sm:grid-cols-2">
           <EditableFormField
-            label="Display Name"
+            label={t("settings.displayName")}
             value={fullName}
             onChange={setFullName}
-            placeholder="Your name"
+            placeholder={t("settings.yourNamePlaceholder")}
             error={validateDisplayName(fullName)}
             editKey="fullName"
             isEditing={isEditing}
@@ -300,10 +302,10 @@ export default function AccountSettings() {
             originalValue={originalName}
           />
           <EditableFormField
-            label="Phone"
+            label={t("settings.phone")}
             value={phoneNumber}
             onChange={setPhoneNumber}
-            placeholder="+212 X XX XX XX XX"
+            placeholder={t("settings.phonePlaceholder")}
             error={validatePhoneField(phoneNumber)}
             editKey="phoneNumber"
             isEditing={isEditing}
@@ -314,7 +316,7 @@ export default function AccountSettings() {
           />
           <div className="space-y-2">
             <div className="flex h-6 items-center">
-              <span className="text-xs font-semibold text-slate-700">Team Members</span>
+              <span className="text-xs font-semibold text-slate-700">{t("settings.teamMembers")}</span>
             </div>
             <div className="relative flex h-[38px] items-center rounded-lg bg-slate-100 px-3">
               <span className="text-sm text-slate-800">
@@ -333,16 +335,16 @@ export default function AccountSettings() {
               disabled={isSaving}
               className="inline-flex h-8 items-center justify-center rounded-lg bg-indigo-600 px-3 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50 transition-colors"
             >
-              {isSaving ? "Saving..." : "Save"}
+              {isSaving ? t("common.saving") : t("common.save")}
             </button>
           </div>
         )}
       </div>
       <ConfirmDialog
         open={showDeleteAvatar}
-        title="Delete profile picture"
-        description="Are you sure you want to delete your profile picture?"
-        confirmLabel="Delete"
+        title={t("settings.deleteProfilePicture")}
+        description={t("settings.deleteProfilePictureConfirm")}
+        confirmLabel={t("common.delete")}
         tone="red"
         onConfirm={handleDeleteAvatar}
         onCancel={() => setShowDeleteAvatar(false)}

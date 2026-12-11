@@ -6,6 +6,7 @@ import { useRouter, usePathname } from "next/navigation";
 
 import { AuthContext } from "@/contexts/AuthContext";
 import { ToastProvider } from "@/components/ui/ToastProvider";
+import { OrgLocaleSync } from "@/i18n/OrgLocaleSync";
 
 export default function ProtectedPageLayout({
   children,
@@ -105,5 +106,10 @@ export default function ProtectedPageLayout({
 
   if (!isSuperAdmin && hasOrg === true && isCreateOrgPage) return null;
 
-  return <ToastProvider>{children}</ToastProvider>;
+  return (
+    <ToastProvider>
+      <OrgLocaleSync />
+      {children}
+    </ToastProvider>
+  );
 }

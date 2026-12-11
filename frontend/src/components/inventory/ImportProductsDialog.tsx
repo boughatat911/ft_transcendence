@@ -5,6 +5,7 @@ import { parseProductsFile } from '@/lib/import-products';
 import { previewProductImport, confirmProductImport } from '@/lib/api/inventory';
 import type { ImportProductRow, ImportPreview } from './import-types';
 import { InventoryDialog, Notice, buttonClass, primaryClass, inputClass, errorMessage } from './ui';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 type PreviewData = {
     rows: ImportProductRow[];
@@ -19,6 +20,7 @@ export default function ImportProductsDialog({
     onClose: () => void;
     onImported: (message: string) => void;
 }) {
+    const { t } = useTranslation();
     const [data, setData] = useState<PreviewData | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
@@ -49,7 +51,7 @@ export default function ImportProductsDialog({
 
             setData({ rows, preview, requestId: crypto.randomUUID() });
         } catch (error) {
-            setError(errorMessage(error));
+            setError(errorMessage(error, t('inv.unableToComplete')));
         } finally {
             processing.current = false;
             setBusy(false);
@@ -69,27 +71,25 @@ export default function ImportProductsDialog({
             importedCount = result.importedCount;
             setCompleted(true);
         } catch (error) {
-            setError(errorMessage(error));
+            setError(errorMessage(error, t('inv.unableToComplete')));
             return;
         } finally {
             processing.current = false;
             setBusy(false);
             setConfirming(false);
         }
-        onImported(`${importedCount} products imported successfully.`);
+        onImported(t('inv.importedSuccessfully', { count: String(importedCount) }));
     }
 
     return (
-        <InventoryDialog title="Import products" busy={busy} onClose={onClose}>
+        <InventoryDialog title={t('common.importProducts')} busy={busy} onClose={onClose}>
             <div className="space-y-4">
                 <p className="text-sm text-slate-500">
-                    Choose a JSON or CSV file. Maximum 2 MB and 500 products. This creates new products.
-                    Category and description are optional. Missing categories will be created when you confirm.
-                    If VAT is omitted, 20% is used. Preview does not save products.
+                    {t('inv.importIntro')}
                 </p>
 
                 <label className="block text-sm font-medium">
-                    Products file
+                    {t('inv.productsFile')}
                     <input
                         type="file"
                         accept=".json,.csv,application/json,text/csv"
@@ -101,47 +101,53 @@ export default function ImportProductsDialog({
 
                 {fileName && <p className="break-all text-sm">{fileName}</p>}
 
-                {busy && <p role="status">{confirming ? 'Importing products…' : 'Checking products…'}</p>}
+                {busy && <p role="status">{t(confirming ? 'inv.importingProducts' : 'inv.checkingProducts')}</p>}
 
                 {error && <Notice error>{error}</Notice>}
                 {attempted && !completed && !busy && (
                     <p className="text-sm text-slate-500">
-                        Retry here with the same file before closing this dialog. The same request will not import
-                        products twice, even if its first response was lost.
+                        {t('inv.retryHere')}
                     </p>
                 )}
 
                 {data && (
                     <>
                         <Notice error={!data.preview.canImport}>
-                            {data.preview.totalRows} products: {data.preview.validRows} valid,{' '}
-                            {data.preview.invalidRows} invalid.
+                            {t('inv.importPreviewSummary', {
+                                totalRows: String(data.preview.totalRows),
+                                validRows: String(data.preview.validRows),
+                                invalidRows: String(data.preview.invalidRows),
+                            })}
                         </Notice>
 
-                        <ul aria-label="Import preview" className="max-h-64 space-y-3 overflow-y-auto">
+                        <ul aria-label={t('inv.importPreview')} className="max-h-64 space-y-3 overflow-y-auto">
                             {data.preview.rows.map((row) => (
                                 <li key={row.rowNumber} className="rounded-lg border border-slate-200 p-3">
                                     <p className="break-words font-medium">
                                         {row.rowNumber}. {row.name}
                                     </p>
                                     <p className="text-sm text-slate-500">
-                                        Category: {row.category || 'Uncategorized'}
-                                        {' · '}Stock: {row.stock_quantity}
-                                        {' · '}Minimum stock: {row.minimum_stock}
+                                        {t('inv.importRowMeta', {
+                                            category: row.category ?? t('inv.uncategorized'),
+                                            stock: String(row.stock_quantity),
+                                            minimum: String(row.minimum_stock),
+                                        })}
                                     </p>
                                     <p className="text-sm text-slate-500">
-                                        Purchase: {row.purchase_price} MAD
-                                        {' · '}Selling: {row.selling_price} MAD
-                                        {' · '}VAT: {row.vat_rate}%
+                                        {t('inv.importRowPrices', {
+                                            purchase: String(row.purchase_price),
+                                            selling: String(row.selling_price),
+                                            vat: String(row.vat_rate),
+                                        })}
                                     </p>
                                     {row.categoryWillBeCreated && (
                                         <p className="break-words text-sm text-indigo-700">
-                                            New category will be created: {row.category}
+                                            {t('inv.importNewCategory', { category: row.category })}
                                         </p>
                                     )}
                                     {row.description && (
                                         <p className="whitespace-pre-wrap break-words text-sm text-slate-500">
-                                            Description: {row.description}
+                                            {t('inv.importDescription', { description: row.description })}
                                         </p>
                                     )}
                                     {row.errors.map((message, index) => (
@@ -163,16 +169,16 @@ export default function ImportProductsDialog({
                         onClick={() => void confirm()}
                     >
                         {confirming
-                            ? 'Importing…'
+                            ? t('inv.importingShort')
                             : completed
-                            ? 'Imported'
+                            ? t('inv.importedShort')
                             : attempted
-                            ? 'Retry import'
-                            : `Import ${data.preview.totalRows} products`}
+                            ? t('inv.retryImport')
+                            : t('inv.importProductsCount', { count: String(data.preview.totalRows) })}
                     </button>
                 )}
                 <button type="button" disabled={busy} onClick={onClose} className={buttonClass}>
-                    Close
+                    {t('common.close')}
                 </button>
             </div>
         </InventoryDialog>

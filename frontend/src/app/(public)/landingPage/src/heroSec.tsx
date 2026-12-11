@@ -1,4 +1,7 @@
+'use client';
+
 import Link from "next/link";
+import { useTranslation } from '@/i18n/TranslationContext';
 
 const title = 'font-bold leading-[1.08] tracking-tight ' + 'text-[clamp(2.5rem,5vw,6.5rem)]';
 
@@ -17,6 +20,7 @@ const buttons =
 const product = 'whitespace-nowrap text-[#fff]/60 ' + 'text-[clamp(0.75rem,0.95vw,1.2rem)]';
 
 function HeroSec() {
+    const { t } = useTranslation();
     return (
         <section
             id="heroSec"
@@ -25,17 +29,16 @@ function HeroSec() {
             <div className="mx-auto flex w-full flex-1 flex-col items-center justify-center px-5 pt-24 pb-10 sm:px-8 lg:px-12 2xl:px-20">
                 {/* Main title */}
                 <div className="flex w-full flex-col items-center gap-4 text-center 2xl:gap-6">
-                    <h1 className={`${title} text-[#f1f5f9]`}>Run Your Whole Shop from</h1>
+                    <h1 className={`${title} text-[#f1f5f9]`}>{t('pub.heroTitle1')}</h1>
 
                     <h1
                         className={`${title} bg-gradient-to-r from-[#5546e5] to-[#763eeb] bg-clip-text text-transparent`}
                     >
-                        one dashboard.
+                        {t('pub.heroTitle2')}
                     </h1>
 
                     <p className={description}>
-                        Sales, caisse, inventory, employees, and expenses in one place with an AI assistant that
-                        explains your profit using numbers it never makes up.
+                        {t('pub.heroDesc')}
                     </p>
                 </div>
 
@@ -44,10 +47,10 @@ function HeroSec() {
                     <Link
                         href='/signup'
                         className={`${buttons} flex-1 bg-[#5048e4]`}>
-                        Start now
+                        {t('pub.startNow')}
                     </Link>
                     <a href="#howItworks" className={`${buttons} flex-1 border border-indigo-500 hover:text-[#5048e4]`}>
-                        How it works
+                        {t('nav.howItWorks')}
                     </a>
                 </div>
 
@@ -59,12 +62,12 @@ function HeroSec() {
             <div className="w-full border-y border-[#d2bce6]/15 bg-[#181e34]">
                 <div className="mx-auto flex w-full max-w-[2200px] flex-wrap items-center justify-center gap-x-8 gap-y-5 px-5 py-[clamp(1rem,2vw,2.5rem)] sm:px-8 lg:justify-between lg:px-16 2xl:px-24">
                     {[
-                        'Cosmetics',
-                        'Clothing',
-                        'Electronics',
-                        'Mini-markets',
-                        'Instagram sellers',
-                        'Service businesses'
+                        t('pub.catCosmetics'),
+                        t('pub.catClothing'),
+                        t('pub.catElectronics'),
+                        t('pub.catMiniMarkets'),
+                        t('pub.catInstagramSellers'),
+                        t('pub.catServiceBusinesses')
                     ].map((item) => (
                         <span key={item} className={product}>
                             {item}

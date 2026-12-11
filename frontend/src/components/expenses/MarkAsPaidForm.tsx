@@ -8,6 +8,7 @@ import { getToday, toExpense } from "@/lib/expenseHelpers";
 import { getApiBase } from "@/utils/api";
 import ChoiceGroup from "@/components/expenses/ChoiceGroup";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type MarkAsPaidFormProps = {
   expense: Expense;
@@ -21,6 +22,7 @@ export default function MarkAsPaidForm({ expense, onPaid }: MarkAsPaidFormProps)
   const [errorMessage, setErrorMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   function handleOpen() {
     setIsOpen(true);
@@ -51,13 +53,13 @@ export default function MarkAsPaidForm({ expense, onPaid }: MarkAsPaidFormProps)
       const data = await response.json();
       if (!response.ok) {
         const message = Array.isArray(data.message) ? data.message[0] : data.message;
-        setErrorMessage(message || "Could not mark it as paid.");
+        setErrorMessage(message || t("expenses.couldNotMarkAsPaid"));
         return;
       }
-      toast("Expense marked as paid", "success");
+      toast(t("expenses.expenseMarkedPaid"), "success");
       onPaid(toExpense(data));
     } catch {
-      toast("The server is not reachable", "error");
+      toast(t("expenses.serverNotReachable"), "error");
     } finally {
       setIsSaving(false);
     }
@@ -70,14 +72,14 @@ export default function MarkAsPaidForm({ expense, onPaid }: MarkAsPaidFormProps)
         onClick={handleOpen}
         className="text-[12px] font-medium text-indigo-600 hover:underline"
       >
-        Mark as paid
+        {t("expenses.markAsPaid")}
       </button>
     );
   }
 
   return (
     <div className="space-y-2 rounded-lg border border-slate-100 bg-slate-50 p-3">
-      <p className="text-xs text-slate-500">Paid on:</p>
+      <p className="text-xs text-slate-500">{t("expenses.paidOn")}:</p>
       <input
         type="date"
         value={paidAt}
@@ -85,7 +87,7 @@ export default function MarkAsPaidForm({ expense, onPaid }: MarkAsPaidFormProps)
         onChange={handlePaidAtChange}
         className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px]"
       />
-      <p className="text-xs text-slate-500">How?</p>
+      <p className="text-xs text-slate-500">{t("expenses.how")}?</p>
       <ChoiceGroup
         options={paymentMethodOptions}
         selectedValue={paymentMethod}
@@ -99,14 +101,14 @@ export default function MarkAsPaidForm({ expense, onPaid }: MarkAsPaidFormProps)
           disabled={isSaving}
           className="h-9 rounded-lg bg-indigo-600 px-4 text-[13px] font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
         >
-          {isSaving ? "Saving..." : "Confirm"}
+          {isSaving ? t("common.saving") : t("common.confirm")}
         </button>
         <button
           type="button"
           onClick={handleCancel}
           className="h-9 rounded-lg px-3 text-[13px] text-slate-500 hover:bg-slate-100"
         >
-          Cancel
+          {t("common.cancel")}
         </button>
       </div>
     </div>

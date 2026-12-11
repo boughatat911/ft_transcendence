@@ -5,6 +5,7 @@ import { ApiError } from '@/lib/api/client';
 import { createAdjustment, getInventoryProduct, getStockMovements } from '@/lib/api/inventory';
 import type { Product, StockMovement } from './types';
 import { buttonClass, errorMessage, inputClass, InventoryDialog, Notice, primaryClass } from './ui';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 type Props = {
     productId: number;
@@ -12,6 +13,7 @@ type Props = {
     onClose: () => void;
 };
 export default function StockPanel({ productId, onChanged, onClose }: Props) {
+    const { t } = useTranslation();
     const [product, setProduct] = useState<Product | null>(null);
     const [movements, setMovements] = useState<StockMovement[]>([]);
     const [loading, setLoading] = useState(true);
@@ -35,7 +37,7 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
                     setMovements(rows);
                 }
             } catch (error) {
-                if (!cancelled) setLoadError(errorMessage(error));
+                if (!cancelled) setLoadError(errorMessage(error, t('inv.unableToComplete')));
             } finally {
                 if (!cancelled) setLoading(false);
             }
@@ -44,7 +46,7 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
         return () => {
             cancelled = true;
         };
-    }, [productId, reload]);
+    }, [productId, reload, t]);
     const delta = Number(quantity);
     const nextStock = product ? product.stock_quantity + delta : 0;
     const valid =
@@ -61,7 +63,7 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
         setError('');
         setUncertain('');
         setReload((value) => value + 1);
-        onChanged('Stock adjustment saved.');
+        onChanged(t('inv.stockAdjustmentSaved'));
     }
     async function submit(event: FormEvent) {
         event.preventDefault();
@@ -74,7 +76,7 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
             await createAdjustment(productId, delta, note.trim(), reference);
             saved();
         } catch (error) {
-            if (error instanceof ApiError && error.status >= 400 && error.status < 500) setError(errorMessage(error));
+            if (error instanceof ApiError && error.status >= 400 && error.status < 500) setError(errorMessage(error, t('inv.unableToComplete')));
             else {
                 // The API does not deduplicate adjustments. Read back; never blindly replay.
                 const rows = await getStockMovements(productId).catch(() => null);
@@ -82,7 +84,7 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
                 else {
                     setUncertain(reference);
                     setError(
-                        'The adjustment result is unknown. Refresh history and reconcile the stock before entering another adjustment. Do not repeat this request automatically.'
+                        t('inv.adjustmentUnknown')
                     );
                     setReload((value) => value + 1);
                 }
@@ -94,22 +96,22 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
     }
     const recovered = uncertain && movements.some((row) => row.reference_id === uncertain);
     return (
-        <InventoryDialog title={product ? `Stock · ${product.name}` : 'Stock movements'} busy={busy} onClose={onClose}>
+        <InventoryDialog title={product ? t('inv.stockTitle', { name: product.name }) : t('inv.stockMovementsTitle')} busy={busy} onClose={onClose}>
             <div className="space-y-5">
                 <div className="flex items-center justify-between gap-3">
-                    <p className="text-sm text-slate-500">Changes recorded for this product.</p>
+                    <p className="text-sm text-slate-500">{t('inv.changesRecorded')}</p>
                     <button
                         type="button"
                         className={buttonClass}
                         disabled={loading || busy}
                         onClick={() => setReload((value) => value + 1)}
                     >
-                        Refresh history
+                        {t('inv.refreshHistory')}
                     </button>
                 </div>
                 {loading ? (
                     <p role="status" className="py-5 text-slate-500">
-                        Loading stock history…
+                        {t('inv.loadingStockHistory')}
                     </p>
                 ) : loadError ? (
                     <Notice error>{loadError}</Notice>
@@ -118,24 +120,24 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
                         <>
                             <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4">
                                 <div>
-                                    <p className="text-xs text-slate-500">Current stock</p>
-                                    <p className="mt-1 text-xl font-semibold">{product.stock_quantity} units</p>
+                                    <p className="text-xs text-slate-500">{t('inv.currentStock')}</p>
+                                    <p className="mt-1 text-xl font-semibold">{t('inv.units', { count: String(product.stock_quantity) })}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs text-slate-500">Minimum stock</p>
-                                    <p className="mt-1 text-xl font-semibold">{product.minimum_stock} units</p>
+                                    <p className="text-xs text-slate-500">{t('inv.minimumStock')}</p>
+                                    <p className="mt-1 text-xl font-semibold">{t('inv.units', { count: String(product.minimum_stock) })}</p>
                                 </div>
                             </div>
                             {error && <Notice error>{error}</Notice>}
                             {uncertain ? (
                                 <div className="space-y-3 rounded-xl border border-amber-200 p-4">
                                     <p className="break-all text-xs text-slate-500">
-                                        Adjustment reference: {uncertain}
+                                        {t('inv.adjustmentReference', { reference: uncertain })}
                                     </p>
                                     <p className="text-sm">
                                         {recovered
-                                            ? 'This adjustment is now visible in history. It was saved successfully.'
-                                            : 'Review the history and current stock. A delayed request may still complete; do not make the same adjustment twice.'}
+                                            ? t('inv.adjustmentSaved')
+                                            : t('inv.adjustmentReview')}
                                     </p>
                                     <button
                                         type="button"
@@ -145,18 +147,18 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
                                             setQuantity('');
                                             setNote('');
                                             setError('');
-                                            onChanged('Inventory refreshed after stock reconciliation.');
+                                            onChanged(t('inv.inventoryRefreshed'));
                                         }}
                                     >
-                                        {recovered ? 'Continue' : 'I have reconciled the stock'}
+                                        {recovered ? t('inv.continueBtn') : t('inv.reconciledStock')}
                                     </button>
                                 </div>
                             ) : (
                                 <form onSubmit={submit}>
                                     <fieldset disabled={busy} className="space-y-4">
-                                        <legend className="mb-3 font-semibold">Adjust stock</legend>
+                                        <legend className="mb-3 font-semibold">{t('inv.adjustStock')}</legend>
                                         <label className="block text-sm font-medium">
-                                            Quantity change (+ / −)
+                                            {t('inv.quantityChange')}
                                             <input
                                                 required
                                                 type="number"
@@ -168,23 +170,22 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
                                                     setQuantity(event.target.value);
                                                     setError('');
                                                 }}
-                                                placeholder="e.g. 5 or -2"
+                                                placeholder={t('inv.quantityChangePlaceholder')}
                                                 className={inputClass}
                                             />
                                         </label>
                                         <p className="text-xs text-slate-500">
-                                            Enter a change, not the final stock count. Use a negative number to remove
-                                            units.
+                                            {t('inv.quantityChangeHint')}
                                         </p>
                                         <label className="block text-sm font-medium">
-                                            Reason
+                                            {t('inv.reason')}
                                             <textarea
                                                 required
                                                 maxLength={1000}
                                                 rows={2}
                                                 value={note}
                                                 onChange={(event) => setNote(event.target.value)}
-                                                placeholder="e.g. Stock count correction"
+                                                placeholder={t('inv.reasonPlaceholder')}
                                                 className={inputClass}
                                             />
                                         </label>
@@ -196,30 +197,31 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
                                                         : 'text-slate-600'
                                                 }`}
                                             >
-                                                Estimated stock after adjustment:{' '}
-                                                {Number.isFinite(nextStock) ? nextStock : ' '}
+                                                {t('inv.estimatedStock', { stock: Number.isFinite(nextStock) ? String(nextStock) : ' ' })}
                                             </p>
                                         )}
                                         <button className={primaryClass} disabled={busy || !valid}>
-                                            {busy ? 'Saving…' : 'Apply adjustment'}
+                                            {busy ? t('common.saving') : t('inv.applyAdjustment')}
                                         </button>
                                     </fieldset>
                                 </form>
                             )}
                             <section aria-labelledby="movement-history">
                                 <h3 id="movement-history" className="mb-3 font-semibold">
-                                    Movement history{' '}
-                                    <span className="text-sm font-normal text-slate-400">({movements.length})</span>
+                                    {t('inv.movementHistory')}
+                                    <span className="text-sm font-normal text-slate-400">
+                                        {t('inv.movementHistoryCount', { count: String(movements.length) })}
+                                    </span>
                                 </h3>
                                 {movements.length === 0 ? (
                                     <p className="rounded-xl border border-dashed border-slate-200 p-5 text-sm text-slate-500">
-                                        No movements yet. Opening stock is set when a product is created.
+                                        {t('inv.noMovements')}
                                     </p>
                                 ) : (
                                     <ul
                                         className="max-h-80 space-y-3 overflow-y-auto"
                                         tabIndex={0}
-                                        aria-label="Stock movements"
+                                        aria-label={t('inv.stockMovements')}
                                     >
                                         {movements.map((movement) => {
                                             const change =
@@ -253,7 +255,7 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
                                                     )}
                                                     {movement.reference_id && (
                                                         <p className="mt-1 break-all text-xs text-slate-400">
-                                                            Reference: {movement.reference_id}
+                                                            {t('inv.referenceLabel', { reference: movement.reference_id })}
                                                         </p>
                                                     )}
                                                 </li>
@@ -267,7 +269,7 @@ export default function StockPanel({ productId, onChanged, onClose }: Props) {
                 )}
                 <div className="flex justify-end border-t border-slate-100 pt-4">
                     <button type="button" disabled={busy} className={buttonClass} onClick={onClose}>
-                        Done
+                        {t('inv.done')}
                     </button>
                 </div>
             </div>

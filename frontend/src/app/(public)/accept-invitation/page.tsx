@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { type FormEvent, useState, useId } from "react";
 import { Eye, EyeOff, Check, X } from "lucide-react";
 import SocialLogin from "@/components/auth/SocialLogin";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 const requirements = [
     { label: "8+ characters", test: (p: string) => p.length >= 8 },
@@ -28,6 +29,7 @@ function PasswordInput({
 }) {
     const id = useId();
     const [visible, setVisible] = useState(false);
+    const { t } = useTranslation();
 
     return (
         <div>
@@ -56,7 +58,7 @@ function PasswordInput({
                     tabIndex={-1}
                     onClick={() => setVisible((v) => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
-                    aria-label={visible ? "Hide password" : "Show password"}
+                    aria-label={visible ? t("auth.hidePassword") : t("auth.showPassword")}
                 >
                     {visible ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -91,6 +93,7 @@ function RequirementChecks({ password }: { password: string }) {
 }
 
 export default function AccepteInvitationPage() {
+    const { t } = useTranslation();
 
 
     const searchParam = useSearchParams();
@@ -116,22 +119,22 @@ export default function AccepteInvitationPage() {
         setSuccess("");
 
         if (!token) {
-            setError("invalid invitation link, Token is missing");
+            setError(t("pub.invMissingToken"));
             return;
         }
 
         if (!fullName.trim()) {
-            setError("please enter your full name");
+            setError(t("pub.invEnterName"));
             return;
         }
 
         if (!allRequirementsMet) {
-            setError("Password must be 8–64 characters and include an uppercase letter, a lowercase letter, and a number");
+            setError(t("pub.invPasswordShort"));
             return;
         }
 
         if (password !== confirmPassword) {
-            setError("passwords do not match");
+            setError(t("pub.invPasswordMismatch"));
             return;
         }
 
@@ -156,17 +159,17 @@ export default function AccepteInvitationPage() {
                 const message = Array.isArray(data.message)
                     ? data.message.join(", ") : data.message;
 
-                throw new Error(message || "failled to accepe invitation");
+                throw new Error(message || t("pub.invFailedAccept"));
             }
 
-            setSuccess("your account has been created successfylly, Redirecting to sign in ...");
+            setSuccess(t("pub.invSuccess"));
 
             setPassword("");
             setConfirmPassword("");
 
         } catch (err) {
             setError(err instanceof Error ? err.message :
-                "Something went wrong, please try again."
+                t("errors.unknownError")
             );
         } finally {
             setLoading(false);
@@ -192,12 +195,11 @@ export default function AccepteInvitationPage() {
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                     <h1 className="text-2xl font-bold text-[#141827]">
-                        join your team
+                        {t('pub.invTitle')}
                     </h1>
 
                     <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                        you've been invited to join a SellerFlow workspace.
-                        Create your account to get started.
+                        {t('pub.invSubtitle')}
                     </p>
 
                     {!token ? (
@@ -205,8 +207,7 @@ export default function AccepteInvitationPage() {
                             className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-600"
                             role="alert"
                         >
-                            Invalid invitation link, please ask your organization
-                            owner to send a new invitation.
+                            {t('pub.invInvalidLink')}
                         </div>
                     ) : success ? (
                         <div className="mt-6 space-y-4">
@@ -221,7 +222,7 @@ export default function AccepteInvitationPage() {
                                 href="/signin"
                                 className="block rounded-lg bg-[#5048E4] px-4 py-3 text-center text-sm font-semibold text-white hover:bg-[#4338CA]"
                             >
-                                Go to sign in
+                                {t('pub.goToSignIn')}
                             </Link>
                         </div>
                     ) : (
@@ -235,7 +236,7 @@ export default function AccepteInvitationPage() {
                                     htmlFor="FullName"
                                     className="mb-2 block text-sm font-medium text-slate-700"
                                 >
-                                    Full Name
+                                    {t('auth.fullName')}
                                 </label>
 
                                 <input
@@ -243,7 +244,7 @@ export default function AccepteInvitationPage() {
                                     type="text"
                                     value={fullName}
                                     onChange={(e) => setFullName(e.target.value)}
-                                    placeholder="Enter your full name"
+                                    placeholder={t('pub.enterFullNamePlaceholder')}
                                     autoComplete="name"
                                     className={inputStyle}
                                     required
@@ -252,10 +253,10 @@ export default function AccepteInvitationPage() {
 
                             <div className="space-y-2">
                                 <PasswordInput
-                                    label="Password"
+                                    label={t('auth.password')}
                                     value={password}
                                     onChange={(v) => { setPassword(v); setError(""); }}
-                                    placeholder="Enter your password"
+                                    placeholder={t('pub.passwordMinPlaceholder')}
                                 />
 
                                 <RequirementChecks password={password} />
@@ -263,16 +264,16 @@ export default function AccepteInvitationPage() {
 
                             <div>
                                 <PasswordInput
-                                    label="Confirm password"
+                                    label={t('auth.confirmPassword')}
                                     value={confirmPassword}
                                     onChange={(v) => { setConfirmPassword(v); setError(""); }}
-                                    placeholder="Confirm your password"
+                                    placeholder={t('pub.confirmPlaceholder')}
                                 />
 
                                 {confirmPassword && (
                                     <span className={`mt-2 inline-flex items-center gap-1 text-[11px] font-medium ${passwordsMatch ? "text-emerald-600" : "text-red-500"}`}>
                                         {passwordsMatch ? <Check size={12} /> : <X size={12} />}
-                                        {passwordsMatch ? "Passwords match" : "Passwords don't match"}
+                                        {passwordsMatch ? t("auth.passwordsMatch") : t("auth.passwordsDontMatch")}
                                     </span>
                                 )}
                             </div>
@@ -292,8 +293,7 @@ export default function AccepteInvitationPage() {
                                 disabled={loading || !allRequirementsMet || !passwordsMatch}
                                 className="w-full rounded-lg bg-[#5048E4] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                {loading ? "accepting invitation ..." :
-                                    "Accept invitation"}
+                                {loading ? t('pub.acceptingInvitation') : t('employees.acceptInvitation')}
                             </button>
                         </form>
 
@@ -301,8 +301,7 @@ export default function AccepteInvitationPage() {
                             <SocialLogin invitationtoken={token} />
 
                             <p className="mt-3 text-center text-xs text-slate-500">
-                                use the Google account associated
-                                with your invitation email.
+                                {t('pub.googleNote')}
                             </p>
                         </div>
                         </>
@@ -310,12 +309,12 @@ export default function AccepteInvitationPage() {
 
                     {!success && (
                         <p className="mt-6 text-center text-sm text-slate-500">
-                            Aleready have an account? {" "}
+                            {t('pub.alreadyHaveAccount')}{" "}
                             <Link
                                 href="/signin"
                                 className="font-semibold text-[#5048E4] hover:underline"
                             >
-                                sign in
+                                {t('auth.signIn')}
                             </Link>
                         </p>
                     )}

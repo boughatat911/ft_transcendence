@@ -5,6 +5,7 @@ import type { ChangeEvent, FormEvent } from 'react'; // package
 import type { OpeningBalance } from '@/types/accounting'; // local file
 import { getApiBase } from '@/utils/api'; // local file
 import { getToday } from '@/lib/expenseHelpers'; // local file
+import { useTranslation } from '@/i18n/TranslationContext'; // local file
 
 type OpeningBalanceFormProps = {
     onSaved: (saved: OpeningBalance) => void;
@@ -15,6 +16,7 @@ const inputClass =
     'focus:border-indigo-400 focus:outline-none';
 
 export default function OpeningBalanceForm({ onSaved }: OpeningBalanceFormProps) {
+    const { t } = useTranslation();
     const [legalForm, setLegalForm] = useState('sole_owner');
     const [startDate, setStartDate] = useState(getToday());
     const [cashAmount, setCashAmount] = useState('');
@@ -43,7 +45,7 @@ export default function OpeningBalanceForm({ onSaved }: OpeningBalanceFormProps)
         e.preventDefault();
 
         if (cashAmount === '' || bankAmount === '') {
-            setErrorMessage('Enter both amounts (write 0 if there is none).');
+            setErrorMessage(t('acct.enterBothAmounts'));
             return;
         }
 
@@ -62,17 +64,17 @@ export default function OpeningBalanceForm({ onSaved }: OpeningBalanceFormProps)
                 })
             });
             if (response.status === 409) {
-                setErrorMessage('Your starting balances are already set.');
+                setErrorMessage(t('acct.startingBalancesAlreadySet'));
                 return;
             }
             if (!response.ok) {
-                setErrorMessage('Check the amounts (positive, at most 2 decimals) and the date.');
+                setErrorMessage(t('acct.checkAmountsDate'));
                 return;
             }
             const saved: OpeningBalance = await response.json();
             onSaved(saved);
         } catch {
-            setErrorMessage('Could not save your starting balances.');
+            setErrorMessage(t('acct.couldNotSaveStartingBalances'));
         } finally {
             setIsSaving(false);
         }
@@ -85,14 +87,14 @@ export default function OpeningBalanceForm({ onSaved }: OpeningBalanceFormProps)
         bg-white p-5 shadow-card"
         >
             <div>
-                <h2 className="text-[15px] font-semibold text-slate-900">Set your starting balances</h2>
+                <h2 className="text-[15px] font-semibold text-slate-900">{t('acct.setStartingBalances')}</h2>
                 <p className="text-[13px] text-slate-600">
-                    Asked once. It tells the accounting how much money the shop had on the day you started.
+                    {t('acct.startingBalancesIntro')}
                 </p>
             </div>
 
             <fieldset className="flex flex-col gap-2">
-                <legend className="mb-1 text-xs text-slate-500">Your shop is</legend>
+                <legend className="mb-1 text-xs text-slate-500">{t("acct.yourShopIs")}</legend>
                 <label className="flex items-center gap-2 text-[13.5px]">
                     <input
                         type="radio"
@@ -101,7 +103,7 @@ export default function OpeningBalanceForm({ onSaved }: OpeningBalanceFormProps)
                         checked={legalForm === 'sole_owner'}
                         onChange={handleLegalFormChange}
                     />
-                    Sole owner (one person owns the shop)
+                    {t('acct.soleOwnerOnePerson')}
                 </label>
                 <label className="flex items-center gap-2 text-[13.5px]">
                     <input
@@ -111,17 +113,17 @@ export default function OpeningBalanceForm({ onSaved }: OpeningBalanceFormProps)
                         checked={legalForm === 'company'}
                         onChange={handleLegalFormChange}
                     />
-                    Company (SARL, SA…)
+                    {t('acct.companySarlSa')}
                 </label>
             </fieldset>
 
             <label className="flex flex-col gap-1">
-                <span className="text-xs text-slate-500">Start date</span>
+                <span className="text-xs text-slate-500">{t("acct.startDate")}</span>
                 <input type="date" value={startDate} onChange={handleStartDateChange} className={inputClass} />
             </label>
 
             <label className="flex flex-col gap-1">
-                <span className="text-xs text-slate-500">Cash in the register (MAD)</span>
+                <span className="text-xs text-slate-500">{t("acct.cashInRegister")}</span>
                 <input
                     type="number"
                     min="0"
@@ -133,7 +135,7 @@ export default function OpeningBalanceForm({ onSaved }: OpeningBalanceFormProps)
             </label>
 
             <label className="flex flex-col gap-1">
-                <span className="text-xs text-slate-500">Money in the bank (MAD)</span>
+                <span className="text-xs text-slate-500">{t("acct.moneyInBank")}</span>
                 <input
                     type="number"
                     min="0"
@@ -152,7 +154,7 @@ export default function OpeningBalanceForm({ onSaved }: OpeningBalanceFormProps)
                 className="h-10 w-full rounded-lg bg-indigo-600 text-[13.5px] font-semibold text-white
           hover:bg-indigo-700 disabled:opacity-60"
             >
-                Save starting balances
+                {t('acct.saveStartingBalances')}
             </button>
         </form>
     );

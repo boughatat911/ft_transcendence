@@ -4,12 +4,13 @@
 import { useState, useId } from "react";
 import { useApiCall } from "@/lib/APICall";
 import { Eye, EyeOff, Check, X } from "lucide-react";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 const requirements = [
-    { label: "8+ characters", test: (p: string) => p.length >= 8 },
-    { label: "Uppercase (A-Z)", test: (p: string) => /[A-Z]/.test(p) },
-    { label: "Lowercase (a-z)", test: (p: string) => /[a-z]/.test(p) },
-    { label: "Number (0-9)", test: (p: string) => /\d/.test(p) },
+    { labelKey: "auth.req8Chars", test: (p: string) => p.length >= 8 },
+    { labelKey: "auth.reqUppercase", test: (p: string) => /[A-Z]/.test(p) },
+    { labelKey: "auth.reqLowercase", test: (p: string) => /[a-z]/.test(p) },
+    { labelKey: "auth.reqNumber", test: (p: string) => /\d/.test(p) },
 ];
 
 function PasswordInput({
@@ -55,7 +56,7 @@ function PasswordInput({
                     tabIndex={-1}
                     onClick={() => setVisible((v) => !v)}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
-                    aria-label={visible ? "Hide password" : "Show password"}
+                    aria-label={visible ? "Hide" : "Show"}
                 >
                     {visible ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
@@ -67,6 +68,7 @@ function PasswordInput({
 }
 
 function RequirementChecks({ password }: { password: string }) {
+    const { t } = useTranslation();
     if (!password) return null;
 
     return (
@@ -76,12 +78,12 @@ function RequirementChecks({ password }: { password: string }) {
 
                 return (
                     <span
-                        key={req.label}
+                        key={req.labelKey}
                         className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors ${met ? "text-emerald-600" : "text-slate-400"
                             }`}
                     >
                         {met ? <Check size={12} /> : <X size={12} />}
-                        {req.label}
+                        {t(req.labelKey)}
                     </span>
                 );
             })}
@@ -90,6 +92,7 @@ function RequirementChecks({ password }: { password: string }) {
 }
 
 export default function SingupForm() {
+    const { t } = useTranslation();
     const [fullName, setFullName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -111,15 +114,15 @@ export default function SingupForm() {
     const validate = (): boolean => {
         const errs: Record<string, string | undefined> = {};
 
-        if (!password) errs.password = "New password is required";
-        else if (password.length < 8) errs.password = "At least 8 characters";
-        else if (password.length > 64) errs.password = "Maximum 64 characters";
-        else if (!/[A-Z]/.test(password)) errs.password = "Needs an uppercase letter";
-        else if (!/[a-z]/.test(password)) errs.password = "Needs a lowercase letter";
-        else if (!/\d/.test(password)) errs.password = "Needs a number";
+        if (!password) errs.password = t("auth.newPasswordRequired");
+        else if (password.length < 8) errs.password = t("auth.atLeast8Chars");
+        else if (password.length > 64) errs.password = t("auth.max64Chars");
+        else if (!/[A-Z]/.test(password)) errs.password = t("auth.needsUppercase");
+        else if (!/[a-z]/.test(password)) errs.password = t("auth.needsLowercase");
+        else if (!/\d/.test(password)) errs.password = t("auth.needsNumber");
 
-        if (!confirmPassword) errs.confirmPassword = "Please confirm your password";
-        else if (password !== confirmPassword) errs.confirmPassword = "Passwords don't match";
+        if (!confirmPassword) errs.confirmPassword = t("auth.pleaseConfirmPassword");
+        else if (password !== confirmPassword) errs.confirmPassword = t("auth.passwordsDontMatch");
 
         setErrors(errs);
         return Object.keys(errs).length === 0;
@@ -134,7 +137,7 @@ export default function SingupForm() {
         if (!validate()) return;
 
         if (!accepteTerms) {
-            setErrors({ terms: "You must accept the terms and conditions." });
+            setErrors({ terms: t("auth.mustAcceptTerms") });
             return;
         }
 
@@ -155,25 +158,23 @@ export default function SingupForm() {
 
             if (!response.ok) {
                 if (response.status === 409) {
-                    throw new Error("An account with this email already exists.");
+                    throw new Error(t("auth.accountAlreadyExists"));
                 }
 
                 if (response.status === 400) {
-                    throw new Error("Invalid registration details.");
+                    throw new Error(t("auth.invalidRegistration"));
                 }
 
-                throw new Error("Registration failed, please try again.");
+                throw new Error(t("auth.registrationFailed"));
             }
 
-            setSuccess(
-                "Account created successfully, please check your email to verify your account."
-            );
+            setSuccess(t("auth.accountCreatedSuccess"));
 
         } catch (err) {
             setErrors({
                 submit: err instanceof Error
                     ? err.message
-                    : "Something went wrong, please try again.",
+                    : t("auth.somethingWentWrong"),
             });
         } finally {
             setLoading(false);
@@ -189,7 +190,7 @@ export default function SingupForm() {
 
             <div>
                 <label htmlFor="fullName" className={labelStyle}>
-                    Full Name
+                    {t("auth.fullName")}
                 </label>
 
                 <input
@@ -197,7 +198,7 @@ export default function SingupForm() {
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Enter your full name"
+                    placeholder={t("auth.enterFullName")}
                     autoComplete="name"
                     required
                     className={inputStyle}
@@ -206,7 +207,7 @@ export default function SingupForm() {
 
             <div>
                 <label htmlFor="email" className={labelStyle}>
-                    Email
+                    {t("auth.email")}
                 </label>
 
                 <input
@@ -214,7 +215,7 @@ export default function SingupForm() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@business.com"
+                    placeholder={t("auth.emailPlaceholder")}
                     autoComplete="email"
                     className={inputStyle}
                     required
@@ -223,13 +224,13 @@ export default function SingupForm() {
 
             <div className="space-y-2">
                 <PasswordInput
-                    label="Password"
+                    label={t("auth.password")}
                     value={password}
                     onChange={(v) => {
                         setPassword(v);
                         setErrors((e) => ({ ...e, password: undefined, submit: undefined }));
                     }}
-                    placeholder="Enter your password"
+                    placeholder={t("auth.passwordPlaceholder")}
                     error={errors.password}
                 />
 
@@ -238,13 +239,13 @@ export default function SingupForm() {
 
             <div>
                 <PasswordInput
-                    label="Confirm password"
+                    label={t("auth.confirmPassword")}
                     value={confirmPassword}
                     onChange={(v) => {
                         setConfirmPassword(v);
                         setErrors((e) => ({ ...e, confirmPassword: undefined, submit: undefined }));
                     }}
-                    placeholder="Confirm your password"
+                    placeholder={t("auth.confirmPasswordPlaceholder")}
                     error={errors.confirmPassword}
                 />
 
@@ -252,7 +253,7 @@ export default function SingupForm() {
                     <span className={`mt-2 inline-flex items-center gap-1 text-[11px] font-medium ${passwordsMatch ? "text-emerald-600" : "text-red-500"
                         }`}>
                         {passwordsMatch ? <Check size={12} /> : <X size={12} />}
-                        {passwordsMatch ? "Passwords match" : "Passwords don't match"}
+                        {passwordsMatch ? t("auth.passwordsMatch") : t("auth.passwordsDontMatch")}
                     </span>
                 )}
             </div>
@@ -276,23 +277,23 @@ export default function SingupForm() {
                         : "text-slate-600"
                         }`}
                 >
-                    I agree to the{" "}
+                    {t("auth.iAgreeTo")}{" "}
                     <a
                         href="/terms"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-medium text-[#5048E4] hover:underline"
                     >
-                        Terms and conditions
+                        {t("auth.termsAndConditions")}
                     </a>
-                    {" "}and{" "}
+                    {" "}{t("common.and")}{" "}
                     <a
                         href="/privacy"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-medium text-[#5048E4] hover:underline"
                     >
-                        Privacy Policy
+                        {t("auth.privacyPolicy")}
                     </a>
                     .
                 </label>
@@ -324,7 +325,7 @@ export default function SingupForm() {
                 disabled={loading || !canSubmit}
                 className="w-full rounded-lg bg-[#5048E4] py-3 text-sm font-semibold text-white hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-50"
             >
-                {loading ? "Creating account..." : "Create account"}
+                {loading ? t("auth.creatingAccount") : t("auth.createAccount")}
             </button>
         </form>
     );

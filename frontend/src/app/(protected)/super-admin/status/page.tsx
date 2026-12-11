@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { RefreshCw, Activity, Database, Server, Clock, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
+import { useTranslation } from '@/i18n/TranslationContext';
 
 type ServiceStatus = {
     status: 'healthy' | 'unhealthy';
@@ -24,23 +25,24 @@ type HealthData = {
 };
 
 function StatusBadge({ status }: { status: 'healthy' | 'unhealthy' | 'degraded' }) {
+    const { t } = useTranslation();
     const config = {
         healthy: {
-            label: 'Operational',
+            label: t('super.operational'),
             icon: CheckCircle2,
             bg: 'bg-[var(--success-muted,#dcfce7)]',
             text: 'text-[var(--success,#16a34a)]',
             dot: 'bg-[var(--success,#16a34a)]'
         },
         degraded: {
-            label: 'Degraded',
+            label: t('super.degraded'),
             icon: AlertTriangle,
             bg: 'bg-[var(--warning-muted,#fef3c7)]',
             text: 'text-[var(--warning-foreground,#d97706)]',
             dot: 'bg-[var(--warning-foreground,#d97706)]'
         },
         unhealthy: {
-            label: 'Down',
+            label: t('super.down'),
             icon: XCircle,
             bg: 'bg-[var(--destructive)]/10',
             text: 'text-[var(--destructive)]',
@@ -61,6 +63,8 @@ function StatusBadge({ status }: { status: 'healthy' | 'unhealthy' | 'degraded' 
 }
 
 export default function PageStatusPage() {
+    const { t, locale } = useTranslation();
+    const intlLocale = locale === 'fr' ? 'fr-FR' : locale === 'es' ? 'es-ES' : 'en-US';
     const [health, setHealth] = useState<HealthData | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -76,18 +80,18 @@ export default function PageStatusPage() {
             });
 
             if (!res.ok) {
-                throw new Error(`Health check failed (${res.status})`);
+                throw new Error(t('super.healthCheckFailed', { status: res.status }));
             }
 
             const data: HealthData = await res.json();
             setHealth(data);
             setLastChecked(new Date());
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to fetch health status.');
+            setError(err instanceof Error ? err.message : t('super.failedFetchHealth'));
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [t]);
 
     useEffect(() => {
         fetchHealth();
@@ -96,24 +100,24 @@ export default function PageStatusPage() {
     }, [fetchHealth]);
 
     const formatTime = (iso: string) =>
-        new Date(iso).toLocaleString('en-US', {
+        new Date(iso).toLocaleString(intlLocale, {
             dateStyle: 'medium',
             timeStyle: 'medium'
         });
 
     const services = [
         {
-            name: 'API Server',
+            name: t('super.apiServer'),
             icon: Server,
             service: health?.services.api,
-            description: 'NestJS backend application',
+            description: t('super.apiServerDesc'),
             color: 'bg-[var(--primary)]/10 text-[var(--primary)]'
         },
         {
-            name: 'PostgreSQL Database',
+            name: t('super.postgresDatabase'),
             icon: Database,
             service: health?.services.database,
-            description: 'Primary data store',
+            description: t('super.postgresDatabaseDesc'),
             color: 'bg-[var(--info-muted)] text-[var(--info)]'
         }
     ];
@@ -123,9 +127,9 @@ export default function PageStatusPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-[var(--foreground)]">Page Status</h1>
+                    <h1 className="text-2xl font-bold text-[var(--foreground)]">{t('super.pageStatus')}</h1>
                     <p className="text-sm text-[var(--muted-foreground)] mt-1">
-                        Real-time platform health and service monitoring.
+                        {t('super.statusSubtitle')}
                     </p>
                 </div>
 
@@ -135,7 +139,7 @@ export default function PageStatusPage() {
                     className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm font-medium text-[var(--primary)] hover:bg-[var(--accent)] disabled:opacity-50 transition"
                 >
                     <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-                    Refresh
+                    {t('super.refresh')}
                 </button>
             </div>
 
@@ -144,7 +148,7 @@ export default function PageStatusPage() {
                 <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--destructive)]/30 bg-[var(--destructive)]/10 px-4 py-3 text-sm text-[var(--destructive)]">
                     <span>{error}</span>
                     <button onClick={fetchHealth} className="font-semibold">
-                        Retry
+                        {t('super.retry')}
                     </button>
                 </div>
             )}
@@ -157,13 +161,13 @@ export default function PageStatusPage() {
                             <Activity size={24} />
                         </div>
                         <div>
-                            <h2 className="text-lg font-bold text-[var(--foreground)]">System Health</h2>
-                            <p className="text-sm text-[var(--muted-foreground)]">Overall platform status</p>
+                            <h2 className="text-lg font-bold text-[var(--foreground)]">{t('super.systemHealth')}</h2>
+                            <p className="text-sm text-[var(--muted-foreground)]">{t('super.overallPlatformStatus')}</p>
                         </div>
                     </div>
 
                     {health && <StatusBadge status={health.status} />}
-                    {loading && !health && <span className="text-sm text-[var(--muted-foreground)]">Checking...</span>}
+                    {loading && !health && <span className="text-sm text-[var(--muted-foreground)]">{t('super.checking')}</span>}
                 </div>
             </div>
 
@@ -175,13 +179,13 @@ export default function PageStatusPage() {
                         <div className="w-10 h-10 rounded-xl bg-[var(--success-muted,#dcfce7)] text-[var(--success,#16a34a)] flex items-center justify-center">
                             <Clock size={19} />
                         </div>
-                        <p className="text-sm text-[var(--muted-foreground)]">Uptime</p>
+                        <p className="text-sm text-[var(--muted-foreground)]">{t('super.uptime')}</p>
                     </div>
                     <p className="text-2xl font-bold text-[var(--foreground)]">
                         {loading && !health ? ' ' : health?.uptime.human ?? ' '}
                     </p>
                     <p className="text-xs text-[var(--muted-foreground)] mt-1">
-                        {health ? `Since ${formatTime(health.uptime.since)}` : ''}
+                        {health ? t('super.sinceDate', { date: formatTime(health.uptime.since) }) : ''}
                     </p>
                 </div>
 
@@ -191,18 +195,18 @@ export default function PageStatusPage() {
                         <div className="w-10 h-10 rounded-xl bg-[var(--info-muted)] text-[var(--info)] flex items-center justify-center">
                             <RefreshCw size={19} />
                         </div>
-                        <p className="text-sm text-[var(--muted-foreground)]">Last Health Check</p>
+                        <p className="text-sm text-[var(--muted-foreground)]">{t('super.lastHealthCheck')}</p>
                     </div>
                     <p className="text-2xl font-bold text-[var(--foreground)]">
                         {lastChecked
-                            ? lastChecked.toLocaleTimeString('en-US', {
+                            ? lastChecked.toLocaleTimeString(intlLocale, {
                                   hour: '2-digit',
                                   minute: '2-digit',
                                   second: '2-digit'
                               })
                             : ' '}
                     </p>
-                    <p className="text-xs text-[var(--muted-foreground)] mt-1">Auto-refresh every 30s</p>
+                    <p className="text-xs text-[var(--muted-foreground)] mt-1">{t('super.autoRefresh30s')}</p>
                 </div>
 
                 {/* DB Latency */}
@@ -211,18 +215,18 @@ export default function PageStatusPage() {
                         <div className="w-10 h-10 rounded-xl bg-[var(--warning-muted,#fef3c7)] text-[var(--warning-foreground,#d97706)] flex items-center justify-center">
                             <Database size={19} />
                         </div>
-                        <p className="text-sm text-[var(--muted-foreground)]">DB Latency</p>
+                        <p className="text-sm text-[var(--muted-foreground)]">{t('super.dbLatency')}</p>
                     </div>
                     <p className="text-2xl font-bold text-[var(--foreground)]">
                         {health?.services.database.latencyMs != null ? `${health.services.database.latencyMs}ms` : ' '}
                     </p>
-                    <p className="text-xs text-[var(--muted-foreground)] mt-1">PostgreSQL response time</p>
+                    <p className="text-xs text-[var(--muted-foreground)] mt-1">{t('super.postgresResponseTime')}</p>
                 </div>
             </div>
 
             {/* Service Details */}
             <div>
-                <h2 className="text-lg font-bold text-[var(--foreground)] mb-4">Services</h2>
+                <h2 className="text-lg font-bold text-[var(--foreground)] mb-4">{t('super.servicesTitle')}</h2>
 
                 <div className="space-y-4">
                     {services.map((svc) => {
@@ -250,7 +254,7 @@ export default function PageStatusPage() {
                                     {health ? (
                                         <StatusBadge status={status} />
                                     ) : loading ? (
-                                        <span className="text-xs text-[var(--muted-foreground)]">Checking...</span>
+                                        <span className="text-xs text-[var(--muted-foreground)]">{t('super.checking')}</span>
                                     ) : null}
                                 </div>
 
@@ -262,7 +266,7 @@ export default function PageStatusPage() {
 
                                 {svc.service?.latencyMs != null && (
                                     <p className="mt-3 text-xs text-[var(--muted-foreground)]">
-                                        Response time: {svc.service.latencyMs}ms
+                                        {t('super.responseTimeMs', { ms: svc.service.latencyMs })}
                                     </p>
                                 )}
                             </div>

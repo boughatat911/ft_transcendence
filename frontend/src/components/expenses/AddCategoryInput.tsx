@@ -4,12 +4,14 @@ import { useState } from "react";
 import type { ChangeEvent } from "react";
 import { costBehaviorOptions, expenseAccountOptions, vatRateOptions } from "@/data/expenseOptions";
 import ChoiceGroup from "@/components/expenses/ChoiceGroup";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type AddCategoryInputProps = {
   onAdd: (name: string, accountCode: string, vatRate: number, behavior: string) => void;
 };
 
 export default function AddCategoryInput({ onAdd }: AddCategoryInputProps) {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState("");
   const [accountCode, setAccountCode] = useState("618");
@@ -60,7 +62,7 @@ export default function AddCategoryInput({ onAdd }: AddCategoryInputProps) {
         onClick={handleOpen}
         className="text-[13px] font-medium text-indigo-600 hover:underline"
       >
-        + Add a category
+        + {t("expenses.addCategory")}
       </button>
     );
   }
@@ -71,18 +73,18 @@ export default function AddCategoryInput({ onAdd }: AddCategoryInputProps) {
         type="text"
         value={name}
         onChange={handleNameChange}
-        placeholder="e.g. Cleaning"
+        placeholder={t("empExp.categoryPlaceholder")}
         className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13.5px]"
       />
-      <p className="text-xs text-slate-500">What kind of expense is it closest to?</p>
+      <p className="text-xs text-slate-500">{t("empExp.accountTypeLabel")}</p>
       <ChoiceGroup
         options={expenseAccountOptions}
         selectedValue={accountCode}
         onSelect={handleAccountSelect}
       />
-      <p className="text-xs text-slate-500">Usual VAT rate?</p>
+      <p className="text-xs text-slate-500">{t("empExp.vatRateLabel")}</p>
       <ChoiceGroup options={vatRateOptions} selectedValue={vatRate} onSelect={handleVatRateSelect} />
-      <p className="text-xs text-slate-500">Fixed or variable?</p>
+      <p className="text-xs text-slate-500">{t("empExp.behaviorLabel")}</p>
       <ChoiceGroup options={costBehaviorOptions} selectedValue={behavior} onSelect={handleBehaviorSelect} />
       <div className="flex gap-2 pt-1">
         <button
@@ -90,14 +92,14 @@ export default function AddCategoryInput({ onAdd }: AddCategoryInputProps) {
           onClick={handleAdd}
           className="h-10 rounded-lg bg-indigo-600 px-4 text-[13px] font-medium text-white hover:bg-indigo-700"
         >
-          Add
+          {t("empExp.addButton")}
         </button>
         <button
           type="button"
           onClick={handleCancel}
           className="h-10 rounded-lg px-3 text-[13px] text-slate-500 hover:bg-slate-100"
         >
-          Cancel
+          {t("common.cancel")}
         </button>
       </div>
     </div>

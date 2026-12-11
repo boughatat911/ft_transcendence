@@ -3,6 +3,7 @@
 import * as React from "react";
 import { X } from "lucide-react";
 import { cn } from "cn";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 type DialogContextType = {
   open: boolean;
@@ -41,6 +42,7 @@ export function DialogContent({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   const { open, onOpenChange } = useDialog();
+  const { t } = useTranslation();
 
   // Close on Escape key
   React.useEffect(() => {
@@ -79,7 +81,7 @@ export function DialogContent({
           type="button"
           onClick={() => onOpenChange(false)}
           className="absolute right-4 top-4 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer"
-          aria-label="Close dialog"
+          aria-label={t("misc.closeDialog")}
         >
           <X className="h-4 w-4" />
         </button>

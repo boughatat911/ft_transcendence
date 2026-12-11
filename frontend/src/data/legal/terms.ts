@@ -1,7 +1,10 @@
 import type { LegalDocument } from "@/types/legal";
+import type { Locale } from "@/i18n/locale";
 import { company, mail } from "@/data/legal/company";
+import { termsFr } from "@/data/legal/terms.fr";
+import { termsEs } from "@/data/legal/terms.es";
 
-export const termsOfService: LegalDocument = {
+const termsEn: LegalDocument = {
   title: "Terms of Service",
   description:
     "The rules for using SellerFlow, including accounts, billing, your data, financial figures, and the AI Assistant.",
@@ -278,4 +281,10 @@ export const termsOfService: LegalDocument = {
       blocks: [{ type: "contact", kind: "support" }],
     },
   ],
+};
+
+export const termsOfService: Record<Locale, LegalDocument> = {
+  en: termsEn,
+  fr: termsFr,
+  es: termsEs,
 };

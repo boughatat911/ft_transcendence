@@ -11,6 +11,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { createTicket } from "@/lib/api/help";
+import { useTranslation } from "@/i18n/TranslationContext";
 
 export type Ticket = {
   id: string;
@@ -34,6 +35,7 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState("");
+  const { t, locale } = useTranslation();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,14 +43,14 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
     const next: Partial<Record<"subject" | "message", string>> = {};
 
     if (subject.trim().length < 3)
-      next.subject = "Subject must be at least 3 characters.";
+      next.subject = t("misc.subjectMinThree");
     else if (subject.trim().length > 50)
-      next.subject = "Subject must be at most 50 characters.";
+      next.subject = t("misc.subjectMaxFifty");
 
     if (message.trim().length < 10)
-      next.message = "Message must be at least 10 characters.";
+      next.message = t("misc.messageMinTen");
     else if (message.trim().length > 1000)
-      next.message = "Message must be at most 1000 characters.";
+      next.message = t("misc.messageMaxThousand");
     setErrors(next);
     setApiError("");
 
@@ -64,7 +66,7 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
         priority,
       });
 
-      const dateFormat = new Intl.DateTimeFormat("en-US", {
+      const dateFormat = new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : locale === "es" ? "es-ES" : "en-US", {
         weekday: "long",
         year: "numeric",
         month: "long",
@@ -86,7 +88,7 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
       onAddTicket(newTicket);
       setSubmitted(true);
     } catch (error) {
-      setApiError(error instanceof Error ? error.message : "Could not submit your ticket. Please try again.");
+      setApiError(error instanceof Error ? error.message : t("misc.couldNotSubmitTicket"));
     } finally {
       setLoading(false);
     }
@@ -106,9 +108,9 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Contact Support Team</DialogTitle>
+          <DialogTitle>{t("misc.contactSupportTeam")}</DialogTitle>
           <DialogDescription>
-            Direct assistance with your caisse, inventory, or billing inquiries.
+            {t("misc.contactSupportTeamSub")}
           </DialogDescription>
         </DialogHeader>
 
@@ -118,10 +120,10 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
               <CheckCircle2 className="h-6 w-6" />
             </div>
             <h4 className="text-[15px] font-semibold text-slate-900">
-              Ticket Created
+              {t("misc.ticketCreated")}
             </h4>
             <p className="text-[13px] text-slate-500 max-w-xs mx-auto">
-              Our support team has received your inquiry.
+              {t("misc.ticketCreatedSub")}
             </p>
             <DialogFooter>
               <button
@@ -129,7 +131,7 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
                 onClick={close}
                 className="w-full rounded-lg bg-indigo-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-indigo-700"
               >
-                Done
+                {t("misc.done")}
               </button>
             </DialogFooter>
           </div>
@@ -137,7 +139,7 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
           <form onSubmit={submit} className="space-y-3.5 pt-1">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Subject
+                {t("misc.subject")}
               </label>
               <input
                 value={subject}
@@ -146,7 +148,7 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
                   if (errors.subject)
                     setErrors((p) => ({ ...p, subject: undefined }));
                 }}
-                placeholder="e.g. Question about caisse settlement"
+                placeholder={t("misc.subjectPlaceholder")}
                 className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] outline-none"
               />
               {errors.subject && (
@@ -156,7 +158,7 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Priority
+                {t("misc.priority")}
               </label>
               <select
                 value={priority}
@@ -165,14 +167,14 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
                 }
                 className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px]"
               >
-                <option value="normal">Normal priority</option>
-                <option value="high">High priority (urgent issue)</option>
+                <option value="normal">{t("misc.normalPriority")}</option>
+                <option value="high">{t("misc.highPriority")}</option>
               </select>
             </div>
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Message
+                {t("misc.message")}
               </label>
               <textarea
                 rows={4}
@@ -182,7 +184,7 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
                   if (errors.message)
                     setErrors((p) => ({ ...p, message: undefined }));
                 }}
-                placeholder="Describe your issue..."
+                placeholder={t("misc.messagePlaceholder")}
                 className="w-full rounded-lg border border-slate-200 bg-white p-3 text-[13px] outline-none"
               />
               {errors.message && (
@@ -201,14 +203,14 @@ export default function SupportDialog({ open, onClose, onAddTicket }: Props) {
                 disabled={loading}
                 className="rounded-lg border border-slate-200 px-3.5 py-1.5 text-[13px] font-semibold text-slate-700"
               >
-                Cancel
+                {t("common.cancel")}
               </button>
               <button
                 type="submit"
                 disabled={loading}
                 className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-[13px] font-semibold text-white disabled:opacity-50"
               >
-                {loading ? "Submitting..." : "Submit ticket"}
+                {loading ? t("misc.submitting") : t("misc.submitTicket")}
               </button>
             </DialogFooter>
           </form>

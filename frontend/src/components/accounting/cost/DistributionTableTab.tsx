@@ -1,3 +1,6 @@
+"use client";
+import { useTranslation } from '@/i18n/TranslationContext';
+
 import type { Activity, ActivityTotal, DistributionRow } from "@/types/accounting";
 import { formatNumber } from "@/lib/format";
 import ReportPanel from "@/components/accounting/ReportPanel";
@@ -21,6 +24,7 @@ export default function DistributionTableTab({
   activityTotals,
   totalCost,
 }: DistributionTableTabProps) {
+  const { t } = useTranslation();
   const directRows = rows.filter((row) => row.kind === "direct");
   const indirectRows = rows.filter((row) => row.kind === "indirect");
 
@@ -31,10 +35,10 @@ export default function DistributionTableTab({
 
   return (
     <ReportPanel
-      title="Cost distribution table"
-      description="Each cost by nature and by activity (amounts in MAD)."
+      title={t("acct.costDistributionTable")}
+      description={t("accounting.eachCostByNature")}
     >
-      {rows.length === 0 && <p className="p-5 text-[13px] text-slate-500">No costs in this period.</p>}
+      {rows.length === 0 && <p className="p-5 text-[13px] text-slate-500">{t("acct.noCostsInPeriod")}</p>}
       {rows.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
@@ -51,15 +55,15 @@ export default function DistributionTableTab({
             </thead>
 
             {directRows.length > 0 && (
-              <DistributionRows title="Direct costs" rows={directRows} activities={activities} />
+              <DistributionRows title={t("accounting.directCosts")} rows={directRows} activities={activities} />
             )}
             {indirectRows.length > 0 && (
-              <DistributionRows title="Shared costs (indirect)" rows={indirectRows} activities={activities} />
+              <DistributionRows title={t("acct.sharedCostsIndirect")} rows={indirectRows} activities={activities} />
             )}
 
             <tfoot className="border-t-2 border-slate-300 bg-slate-50 font-semibold">
               <tr>
-                <td className={cellClass}>Total cost</td>
+                <td className={cellClass}>{t("acct.totalCost")}</td>
                 {activities.map((activity) => (
                   <td key={activity.id} className={cellRightClass}>
                     {formatNumber(getActivityTotal(activity.id))}

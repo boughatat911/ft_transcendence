@@ -1,3 +1,6 @@
+"use client";
+import { useTranslation } from '@/i18n/TranslationContext';
+
 import type { LedgerAccount } from '@/types/accounting';
 import { getTrialBalanceTotals } from '@/lib/generalAccounting';
 import { formatNumber } from '@/lib/format';
@@ -13,15 +16,16 @@ const cellClass = 'px-4 py-2 text-slate-700';
 const cellRightClass = 'px-4 py-2 text-right tabular-nums text-slate-900';
 
 export default function TrialBalanceTab({ accounts }: TrialBalanceTabProps) {
+  const { t } = useTranslation();
     const totals = getTrialBalanceTotals(accounts);
     const isBalanced = totals.debit === totals.credit && totals.debitBalance === totals.creditBalance;
 
     return (
         <ReportPanel
-            title="Trial balance"
-            description="Totals and balance of each account for this period (amounts in MAD)."
+            title={t("accounting.trialBalance")}
+            description={t("acct.trialBalanceDesc")}
         >
-            {accounts.length === 0 && <p className="p-5 text-[13px] text-slate-500">No entries in this period.</p>}
+            {accounts.length === 0 && <p className="p-5 text-[13px] text-slate-500">{t("acct.noEntriesPeriod")}</p>}
             {accounts.length > 0 && (
                 <>
                     <div className="px-5 pt-4">
@@ -40,10 +44,10 @@ export default function TrialBalanceTab({ accounts }: TrialBalanceTabProps) {
                             <thead className="bg-slate-50">
                                 <tr>
                                     <th className={headClass}>Account</th>
-                                    <th className={headRightClass}>Total debit</th>
-                                    <th className={headRightClass}>Total credit</th>
-                                    <th className={headRightClass}>Debit balance</th>
-                                    <th className={headRightClass}>Credit balance</th>
+                                    <th className={headRightClass}>{t("acct.totalDebit")}</th>
+                                    <th className={headRightClass}>{t("acct.totalCredit")}</th>
+                                    <th className={headRightClass}>{t("acct.debitBalance")}</th>
+                                    <th className={headRightClass}>{t("acct.creditBalance")}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">

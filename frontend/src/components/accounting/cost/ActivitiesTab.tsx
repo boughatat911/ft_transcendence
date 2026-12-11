@@ -1,4 +1,5 @@
 import type { ActivityTotal } from "@/types/accounting";
+import { useTranslation } from "@/i18n/TranslationContext";
 import ActivityCard from "@/components/accounting/cost/ActivityCard";
 
 type ActivitiesTabProps = {
@@ -6,11 +7,12 @@ type ActivitiesTabProps = {
 };
 
 export default function ActivitiesTab({ activities }: ActivitiesTabProps) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-4">
       {activities.length === 0 && (
         <p className="rounded-[14px] border border-slate-200 bg-white p-5 text-[13px] text-slate-500">
-          No costs in this period.
+          {t("acct.noCostsInPeriod")}
         </p>
       )}
       <div className="grid items-start gap-4 lg:grid-cols-2">
@@ -19,7 +21,7 @@ export default function ActivitiesTab({ activities }: ActivitiesTabProps) {
         ))}
       </div>
       <p className="text-xs text-slate-400">
-        Result by activity (revenue − cost) will appear here once the Sales data is connected.
+        {t("acct.resultByActivity")}
       </p>
     </div>
   );

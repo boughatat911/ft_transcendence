@@ -3,6 +3,7 @@
 
 import { ReactNode, useState } from "react";
 import { Menu } from "lucide-react";
+import { useTranslation } from "@/i18n/TranslationContext";
 import SuperAdminSidebar from "./SuperAdminSidebar";
 import SuperAdminTopbar from "./SuperAdminTopbar";
 
@@ -12,6 +13,7 @@ export default function SuperAdminShell({
     children: ReactNode;
 }) {
     const [mobileOpen, setMobileOpen] = useState(false);
+    const { t } = useTranslation();
 
     return (
         <div className="flex h-dvh overflow-hidden bg-[var(--background)]">
@@ -27,13 +29,13 @@ export default function SuperAdminShell({
                         type="button"
                         onClick={() => setMobileOpen(true)}
                         className="p-2 rounded-lg text-[var(--foreground)] hover:bg-[var(--accent)] transition"
-                        aria-label="Open navigation menu"
+                        aria-label={t("super.openNavigationMenu")}
                     >
                         <Menu size={22} />
                     </button>
 
                     <span className="font-semibold text-[var(--foreground)]">
-                        Super Admin
+                        {t("super.superAdmin")}
                     </span>
                 </div>
 
