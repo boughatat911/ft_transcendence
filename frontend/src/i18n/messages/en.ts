@@ -257,6 +257,7 @@ const en = {
     uploadedImage: "Uploaded",
     conversations: "Conversations",
     noConversationsYet: "No conversations yet",
+    disclaimer: "AI can make mistakes. Always verify important information.",
   },
   dashboard: {
     goodMorning: "Good morning {name}",

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PulsatingDots } from "@/components/ui/pulsating-dots";
-import { MessageSquarePlus, Paperclip, Trash2, X } from "lucide-react";
+import { MessageSquarePlus, PanelLeft, Paperclip, Trash2, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { ShineBorder } from "@/components/ui/shine-border";
 import { AI_LIMITS } from "@/types/aitypes";
@@ -42,7 +42,7 @@ async function getErrorMessage(res: Response, t: (k: string) => string): Promise
     return t("ai.somethingWentWrong");
 }
 
-class ChatError extends Error {}
+class ChatError extends Error { }
 
 export default function ChatArea() {
     const apiCall = useApiCall();
@@ -55,8 +55,12 @@ export default function ChatArea() {
     const [messages, setMessages] = useState<Message[]>([welcomeMessage]);
 
     const scrollRef = useRef<HTMLDivElement>(null);
+    const streamBufferRef = useRef("");
+    const revealPosRef = useRef(0);
+    const rafRef = useRef<number>(0);
     const [selectedImage, setSelectedImage] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
+    const [sidebarOpen, setSidebarOpen] = useState(true);
     const [isTyping, setIsTyping] = useState(false);
     const [input, setInput] = useState("");
 
@@ -165,10 +169,31 @@ export default function ChatArea() {
         setInput("");
 
         if (!imageToSend) {
+            streamBufferRef.current = "";
+            revealPosRef.current = 0;
             setMessages((prev) => [
                 ...prev,
                 { id: assistantId, role: "assistant", content: "" },
             ]);
+
+            const reveal = () => {
+                const full = streamBufferRef.current;
+                const pos = revealPosRef.current;
+                if (pos < full.length) {
+                    const step = Math.max(2, Math.ceil((full.length - pos) / 50));
+                    const next = Math.min(pos + step, full.length);
+                    revealPosRef.current = next;
+                    setMessages((prev) =>
+                        prev.map((m) =>
+                            m.id === assistantId
+                                ? { ...m, content: full.slice(0, next) }
+                                : m
+                        )
+                    );
+                }
+                rafRef.current = requestAnimationFrame(reveal);
+            };
+            rafRef.current = requestAnimationFrame(reveal);
         }
 
         try {
@@ -265,13 +290,7 @@ export default function ChatArea() {
 
                         if (typeof parsed.content === "string") {
                             accumulatedContent += parsed.content;
-                            setMessages((prev) =>
-                                prev.map((m) =>
-                                    m.id === assistantId
-                                        ? { ...m, content: accumulatedContent }
-                                        : m
-                                )
-                            );
+                            streamBufferRef.current = accumulatedContent;
                         }
                     }
 
@@ -283,6 +302,15 @@ export default function ChatArea() {
                 }
 
                 reader.releaseLock();
+                cancelAnimationFrame(rafRef.current);
+                rafRef.current = 0;
+                setMessages((prev) =>
+                    prev.map((m) =>
+                        m.id === assistantId
+                            ? { ...m, content: accumulatedContent }
+                            : m
+                    )
+                );
                 loadConversations();
             }
         } catch (error) {
@@ -303,6 +331,10 @@ export default function ChatArea() {
                 );
             });
         } finally {
+            if (rafRef.current) {
+                cancelAnimationFrame(rafRef.current);
+                rafRef.current = 0;
+            }
             setSelectedImage(null);
             setIsTyping(false);
         }
@@ -312,7 +344,7 @@ export default function ChatArea() {
     return (
         <div className="flex h-full max-h-[calc(100vh-140px)] overflow-hidden rounded-xl border border-slate-200 bg-white">
             {/* Sidebar */}
-            <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-50 md:flex">
+            <aside className={`w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-50 ${sidebarOpen ? "hidden md:flex" : "hidden"}`}>
                 <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
                     <h2 className="text-sm font-semibold text-slate-700">{t("ai.conversations")}</h2>
                     <button
@@ -335,11 +367,10 @@ export default function ChatArea() {
                             {conversations.map((conv) => (
                                 <li
                                     key={conv.id}
-                                    className={`group flex items-center gap-2 px-4 py-3 text-sm cursor-pointer transition ${
-                                        activeConversationId === conv.id
+                                    className={`group flex items-center gap-2 px-4 py-3 text-sm cursor-pointer transition ${activeConversationId === conv.id
                                             ? "bg-indigo-50 text-indigo-700"
                                             : "text-slate-600 hover:bg-slate-100"
-                                    }`}
+                                        }`}
                                     onClick={() => loadConversation(conv.id)}
                                 >
                                     <span className="min-w-0 flex-1 truncate">{conv.title}</span>
@@ -363,6 +394,15 @@ export default function ChatArea() {
 
             {/* Chat area */}
             <div className="flex min-w-0 flex-1 flex-col">
+                <div className="hidden md:flex items-center border-b border-slate-200 px-3 py-2">
+                    <button
+                        type="button"
+                        onClick={() => setSidebarOpen((prev) => !prev)}
+                        className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600"
+                    >
+                        <PanelLeft size={18} />
+                    </button>
+                </div>
                 <div
                     ref={scrollRef}
                     className="min-h-0 flex-1 space-y-2 overflow-y-auto p-5"
@@ -375,11 +415,10 @@ export default function ChatArea() {
                                 className={`flex ${isUser ? "justify-end" : "justify-start"}`}
                             >
                                 <div
-                                    className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm leading-6 ${
-                                        isUser
+                                    className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm leading-6 ${isUser
                                             ? "rounded-br-sm bg-indigo-600 text-white break-all"
                                             : "rounded-bl-sm bg-slate-100 text-slate-700 break-keep"
-                                    }`}
+                                        }`}
                                 >
                                     {message.image_url && (
                                         <img
@@ -462,6 +501,10 @@ export default function ChatArea() {
                                 </button>
                             </div>
                         )}
+
+                        <p className="px-3 pt-2 text-center text-[11px] text-slate-400">
+                            {t("ai.disclaimer")}
+                        </p>
 
                         <div className="flex items-center gap-3 px-3 py-2">
                             <label

@@ -85,7 +85,7 @@ export default function BilanTab({ year }: BilanTabProps) {
         </ReportPanel>
 
         <ReportPanel
-          title={`Equity and liabilities on ${report.date}`}
+          title={t("acct.equityLiabilitiesOn", { date: report.date })}
           description={t("acct.whereMoneyCameFrom")}
         >
           <BilanSection title={t("acct.equity")} lines={report.equity} total={report.equityTotal} />

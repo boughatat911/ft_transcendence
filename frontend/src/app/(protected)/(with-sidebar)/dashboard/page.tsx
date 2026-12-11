@@ -113,6 +113,10 @@ export default function DashboardPage() {
     },
     expensesByCategory: [],
   };
+  const cont = useContext(AuthContext);
+  const user = cont?.authUser;
+  const isAdmin = user?.role === 'admin';
+
   const apiCall = useApiCall();
   const [actvity, setActivity] = useState({} as Activity[]);
   const [refresh, setRefresh] = useState(false);
@@ -122,6 +126,7 @@ export default function DashboardPage() {
   const [salesLoading, setSalesLoading] = useState(true);
 
   useEffect(() => {
+    if (loading || res) return;
     let cancelled = false;
 
     async function fetchRecentSales() {
@@ -172,9 +177,10 @@ export default function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [loading, res]);
 
   useEffect(() => {
+    if (loading || res) return;
     let cancelled = false;
     let timeout: ReturnType<typeof setTimeout>;
 
@@ -216,13 +222,11 @@ export default function DashboardPage() {
       cancelled = true;
       clearTimeout(timeout);
     };
-  }, []);
+  }, [loading, res]);
 
 
   const [data, setData] = useState(d1);
 
-  const cont = useContext(AuthContext);
-  const user = cont?.authUser;
   useEffect(() => {
     if (!user?.id || !user?.organization_id) return;
 
