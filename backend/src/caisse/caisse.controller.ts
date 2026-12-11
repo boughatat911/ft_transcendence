@@ -110,12 +110,12 @@ export class CaisseController {
       payload.id,
     );
 
-    this.caisseService.closeCaisseSession(
+    return this.caisseService.closeCaisseSession(
       id,
       dto,
       organizationId,
       payload.id,
     );
-    // return this.caisseService.closeCaisseSession(id, dto, organizationId);
+    // return this.caisseService.closeCaisseSession(id, dto, organizationId, payload.id);
   }
 }
