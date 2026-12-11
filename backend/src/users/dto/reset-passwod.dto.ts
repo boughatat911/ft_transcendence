@@ -1,13 +1,15 @@
 
-import { IsNotEmpty, IsNumber, IsString, MaxLength, Min, MinLength } from "class-validator";
+import { IsNotEmpty, IsNumber, IsString, Matches, MaxLength, Min, MinLength } from "class-validator";
 
 
 export class ResetPasswordDto{
-    
+
     @IsString()
-    @MinLength(8)
-    @MaxLength(64)
-    @IsNotEmpty()
+    @IsNotEmpty({ message: "Password is required" })
+    @Matches(/^(?=[\s\S]*[A-Z])(?=[\s\S]*[a-z])(?=[\s\S]*[0-9])[\s\S]{8,64}$/, {
+        message:
+            "Password must be 8–64 characters and include an uppercase letter (A–Z), a lowercase letter (a–z), and a number (0–9)",
+    })
     newPassword : string;
 
     @IsNumber()

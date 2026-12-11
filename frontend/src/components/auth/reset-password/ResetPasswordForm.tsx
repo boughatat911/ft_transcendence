@@ -3,7 +3,92 @@
 import { useApiCall } from "@/lib/APICall";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation"
-import { useState, SubmitEvent } from "react";
+import { useState, useId } from "react";
+import { Eye, EyeOff, Check, X } from "lucide-react";
+
+const requirements = [
+    { label: "8+ characters", test: (p: string) => p.length >= 8 },
+    { label: "Uppercase (A-Z)", test: (p: string) => /[A-Z]/.test(p) },
+    { label: "Lowercase (a-z)", test: (p: string) => /[a-z]/.test(p) },
+    { label: "Number (0-9)", test: (p: string) => /\d/.test(p) },
+];
+
+function PasswordInput({
+    label,
+    value,
+    onChange,
+    placeholder,
+    error,
+}: {
+    label: string;
+    value: string;
+    onChange: (v: string) => void;
+    placeholder: string;
+    error?: string;
+}) {
+    const id = useId();
+    const [visible, setVisible] = useState(false);
+
+    return (
+        <div>
+            <label htmlFor={id} className="mb-2 block text-sm font-medium text-slate-700">
+                {label}
+            </label>
+
+            <div className="relative">
+                <input
+                    id={id}
+                    type={visible ? "text" : "password"}
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    placeholder={placeholder}
+                    maxLength={64}
+                    autoComplete="new-password"
+                    aria-invalid={!!error}
+                    className={`w-full rounded-lg border bg-white px-4 py-3 pr-16 text-sm text-[#141827] outline-none transition-colors focus:ring-2 ${error
+                        ? "border-red-400 focus:ring-red-50"
+                        : "border-slate-200 focus:border-[#5048E4] focus:ring-indigo-100"
+                        }`}
+                />
+
+                <button
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => setVisible((v) => !v)}
+                    className="absolute inset-y-0 right-3 text-xs font-medium text-slate-500 hover:text-[#5048E4]"
+                    aria-label={visible ? "Hide password" : "Show password"}
+                >
+                    {visible ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
+            </div>
+
+            {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+        </div>
+    );
+}
+
+function RequirementChecks({ password }: { password: string }) {
+    if (!password) return null;
+
+    return (
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
+            {requirements.map((req) => {
+                const met = req.test(password);
+
+                return (
+                    <span
+                        key={req.label}
+                        className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors ${met ? "text-emerald-600" : "text-slate-400"
+                            }`}
+                    >
+                        {met ? <Check size={12} /> : <X size={12} />}
+                        {req.label}
+                    </span>
+                );
+            })}
+        </div>
+    );
+}
 
 export default function ResetPasswordForm() {
 
@@ -12,41 +97,47 @@ export default function ResetPasswordForm() {
     const id = searchParams.get("id");
     const token = searchParams.get("token");
 
-    const [password, SetPassword] = useState("");
-    const [ConfirmPassword, SetConfirmPassword] = useState("");
+    const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
 
-    const [ShowPassword, SetShowPassword] = useState(false);
-    const [ShowConfirmPassword, SetShowConfirmPassword] = useState(false);
-
-    const [error, setError] = useState("");
+    const [errors, setErrors] = useState<Record<string, string | undefined>>({});
     const [loading, setLoading] = useState(false);
-    const [submitted, SetSubmitted] = useState(false);
+    const [submitted, setSubmitted] = useState(false);
 
-     const apiCall = useApiCall();
+    const apiCall = useApiCall();
 
-    async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    const allRequirementsMet = requirements.every((r) => r.test(password));
+    const passwordsMatch = password === confirmPassword && confirmPassword !== "";
+    const canSubmit = allRequirementsMet && passwordsMatch;
+
+    const validate = (): boolean => {
+        const errs: Record<string, string | undefined> = {};
+
+        if (!password) errs.password = "New password is required";
+        else if (password.length < 8) errs.password = "At least 8 characters";
+        else if (password.length > 64) errs.password = "Maximum 64 characters";
+        else if (!/[A-Z]/.test(password)) errs.password = "Needs an uppercase letter";
+        else if (!/[a-z]/.test(password)) errs.password = "Needs a lowercase letter";
+        else if (!/\d/.test(password)) errs.password = "Needs a number";
+
+        if (!confirmPassword) errs.confirmPassword = "Please confirm your password";
+        else if (password !== confirmPassword) errs.confirmPassword = "Passwords don't match";
+
+        setErrors(errs);
+        return Object.keys(errs).length === 0;
+    };
+
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
 
         e.preventDefault();
-        setError("");
+        setErrors({});
 
         if (!id || !token) {
-            setError("invalid pasword reset link");
+            setErrors({ submit: "Invalid password reset link." });
             return;
         }
 
-        if (!password) {
-            setError("please enter new password");
-            return;
-        }
-
-        if (password.length < 6) {
-            setError("password must contain at least 6 caracters");
-        }
-
-        if (password !== ConfirmPassword) {
-            setError("passwords don't match");
-            return;
-        }
+        if (!validate()) return;
 
         setLoading(true);
 
@@ -70,16 +161,15 @@ export default function ResetPasswordForm() {
                 const message = Array.isArray(data.message)
                     ? data.message.join(", ") : data.message;
 
-                throw new Error(message || "Failled to reset password");
+                throw new Error(message || "Failed to reset password");
             }
 
-
-            SetSubmitted(true);
+            setSubmitted(true);
 
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Something went wrong, please try again"
-            );
+            setErrors({
+                submit: err instanceof Error ? err.message : "Something went wrong, please try again"
+            });
         } finally {
             setLoading(false);
         }
@@ -101,12 +191,12 @@ export default function ResetPasswordForm() {
                 </div>
 
                 <h2 className="text-2xl font-bold text-[#141827]">
-                    password updated
+                    Password updated
                 </h2>
 
                 <p className="mt-3 text-sm leading-relaxed text-slate-500">
-                    your password has been change successfully.
-                    you can now sign in with your new password
+                    Your password has been changed successfully.
+                    You can now sign in with your new password.
                 </p>
 
                 <Link
@@ -121,99 +211,57 @@ export default function ResetPasswordForm() {
 
     return (
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-            {/* New password */}
-            <div>
-                <label
-                    htmlFor="password"
-                    className="mb-2 block text-sm font-medium text-slate-700"
-                >
-                    New password
-                </label>
+            <div className="space-y-2">
+                <PasswordInput
+                    label="New password"
+                    value={password}
+                    onChange={(v) => {
+                        setPassword(v);
+                        setErrors((e) => ({ ...e, password: undefined, submit: undefined }));
+                    }}
+                    placeholder="Enter your new password"
+                    error={errors.password}
+                />
 
-
-                <div className="relative">
-                    <input
-                        id="password"
-                        type={ShowPassword ? "text" : "password"}
-                        value={password}
-                        onChange={(e) => SetPassword(e.target.value)}
-                        placeholder="Enter your new password"
-                        autoComplete="new-password"
-                        className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 pr-16 text-sm text-[#141827] outline-none focus:border-[#5048E4] focus:ring-2 focus:ring-indigo-100"
-                        required
-                    />
-
-                    <button
-                        type="button"
-                        onClick={() => SetShowPassword(!ShowPassword)}
-                        className="absolute inset-y-0 right-3 text-xs font-medium text-slate-500 hover:text-[#5048E4]"
-                    >
-                        {ShowPassword ? "Hide" : "Show"}
-                    </button>
-                </div>
+                <RequirementChecks password={password} />
             </div>
 
-            {/* confirm password */}
             <div>
-                <label
-                    htmlFor="confirmPassword"
-                    className="mb-2 bloc text-sm font-meduim text-slate-700"
-                >
-                    Confirm new password
-                </label>
+                <PasswordInput
+                    label="Confirm new password"
+                    value={confirmPassword}
+                    onChange={(v) => {
+                        setConfirmPassword(v);
+                        setErrors((e) => ({ ...e, confirmPassword: undefined, submit: undefined }));
+                    }}
+                    placeholder="Re-enter your new password"
+                    error={errors.confirmPassword}
+                />
 
-                <div className="relative">
-                    <input
-                        id="confirmPasword"
-                        type={
-                            ShowConfirmPassword ? "text" : "password"
-                        }
-                        value={ConfirmPassword}
-                        onChange={(e) => SetConfirmPassword(e.target.value)}
-                        placeholder="Re-enter your new password"
-                        autoComplete="new-password"
-                        className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 pr-16 text-sm text-[#141827] outline-none focus:border-[#5048E4] focus:ring-2 focus:ring-indigo-100"
-                        required
-                    />
-
-                    <button
-                        type="button"
-                        onClick={() => SetShowConfirmPassword(!ShowConfirmPassword)}
-                        className="absolute inset-y-0 right-3 text-xs font-medium text-slate-500 hover:text-[#5048E4]"
-                    >
-                        {ShowConfirmPassword ? "Hide" : "Show"}
-                    </button>
-                </div>
-
-                {ConfirmPassword.length > 0 && (
-                    <p
-                        className={`mt-2 text-xs ${password === ConfirmPassword
-                            ? "text-emerald-600" :
-                            "text-red-500"
-                            }`}
-                    >
-                        {password === ConfirmPassword
-                            ? "✓ password match"
-                            : "password don't match"}
-                    </p>
+                {confirmPassword && (
+                    <span className={`mt-2 inline-flex items-center gap-1 text-[11px] font-medium ${passwordsMatch ? "text-emerald-600" : "text-red-500"
+                        }`}>
+                        {passwordsMatch ? <Check size={12} /> : <X size={12} />}
+                        {passwordsMatch ? "Passwords match" : "Passwords don't match"}
+                    </span>
                 )}
             </div>
 
-            {error && (
+            {errors.submit && (
                 <p
                     role="alert"
                     className="rounded-lg bg-red-50 p-3 text-sm text-red-600"
                 >
-                    {error}
+                    {errors.submit}
                 </p>
             )}
 
             <button
                 type="submit"
-                disabled={loading}
-                className="w-full rounded-lg bg-[#5048E4] py-3 text-sm font-semibold text-white transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={loading || !canSubmit}
+                className="w-full rounded-lg bg-[#5048E4] py-3 text-sm font-semibold text-white transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-50"
             >
-                {loading ? "updating password..." : "Reset Password"}
+                {loading ? "Updating password..." : "Reset Password"}
             </button>
 
             <div>

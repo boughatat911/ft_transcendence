@@ -21,33 +21,11 @@ type ConversationSummary = {
     updated_at: string;
 };
 
-type PassedData = {
-    role: "user" | "assistant";
-    content: string;
-};
-
 const WELCOME_MESSAGE: Message = {
     id: 0,
     role: "assistant",
     content: "Hello! I'm your SellerFlow AI assistant. How can I help you today?",
 };
-
-function buildHistory(all: { role: "user" | "assistant"; content: string }[]): PassedData[] {
-    const history: PassedData[] = [];
-    let total = 0;
-
-    for (let i = all.length - 1; i >= 0; i--) {
-        if (history.length >= AI_LIMITS.MAX_MESSAGES) break;
-
-        const content = all[i].content.slice(0, AI_LIMITS.MAX_MESSAGE_CHARS);
-        if (total + content.length > AI_LIMITS.MAX_TOTAL_CHARS) break;
-
-        total += content.length;
-        history.unshift({ role: all[i].role, content });
-    }
-
-    return history;
-}
 
 async function getErrorMessage(res: Response): Promise<string> {
     if (res.status === 401) return "Your session has expired. Please log in again.";
@@ -232,19 +210,12 @@ export default function ChatArea() {
 
                 loadConversations();
             } else {
-                const history = buildHistory([
-                    ...messages
-                        .filter((m) => m.role === "user" || m.role === "assistant")
-                        .map((m) => ({ role: m.role, content: m.content })),
-                    { role: "user" as const, content: input.trim() },
-                ]);
-
                 const res = await apiCall(`${backAiurl}/stream`, {
                     method: "POST",
                     credentials: "include",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        arrays: history,
+                        arrays: [{ role: "user", content: input.trim() }],
                         conversationId: activeConversationId ?? undefined,
                     }),
                 });

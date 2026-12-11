@@ -56,12 +56,13 @@ export class AiService {
     return this.conversationRepo.save(conv);
   }
 
-  private async loadHistory(conversationId: number) {
+  private async loadHistory(conversationId: number, limit = 5) {
     const messages = await this.messageRepo.find({
       where: { conversation_id: conversationId },
-      order: { created_at: 'ASC' },
+      order: { created_at: 'DESC' },
+      take: limit,
     });
-    return messages.map((m) => ({
+    return messages.reverse().map((m) => ({
       role: m.role as 'user' | 'assistant',
       content: m.content,
     }));

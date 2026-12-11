@@ -17,5 +17,8 @@ export class RegisterDto {
   @IsNotEmpty()
   @IsString()
   @Length(2, 150)
+  @Matches(/^\p{L}[\p{L}\p{M}]*(?:[ '’-]\p{L}[\p{L}\p{M}]*)*$/u, {
+    message: 'Full name must contain only letters, spaces, apostrophes, or hyphens',
+  })
   FullName: string;
 }

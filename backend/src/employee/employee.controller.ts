@@ -54,16 +54,6 @@ export class EmployeeController {
     };
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.employeeService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateEmployeeDto: AcceptInvitationDto) {
-    return this.employeeService.update(+id, updateEmployeeDto);
-  }
-
   @Delete(':id')
   @UseGuards(AuthGuard)
   removeEmployee(
