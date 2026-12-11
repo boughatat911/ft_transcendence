@@ -28,10 +28,10 @@ services:
     environment:
       - NODE_EXTRA_CA_CERTS=/vault-ca/vault.crt
       - VAULT_ADDR=https://vault:8200
-      - FRONTEND_ORIGIN=https://localhost:8443
-      - CLIENT_DOMAIN=https://localhost:8443
-      - DOMAIN=https://localhost:8443/api
-      - GOOGLE_CALLBACK_URL=https://localhost:8443/api/users/google/callback
+      - FRONTEND_ORIGIN=https://${APP_HOST:-localhost}:8443
+      - CLIENT_DOMAIN=https://${APP_HOST:-localhost}:8443
+      - DOMAIN=https://${APP_HOST:-localhost}:8443/api
+      - GOOGLE_CALLBACK_URL=https://${APP_HOST:-localhost}:8443/api/users/google/callback
     networks:
       - default
       - vault-net
@@ -89,7 +89,7 @@ services:
     ports:
       - "8443:8443"
     environment:
-      - SERVER_NAME=localhost
+      - SERVER_NAME=${APP_HOST:-localhost}
       - SSL_CERT_FILE=/waf/tls/waf.crt
       - SSL_CERT_KEY_FILE=/waf/tls/waf.key
       - SSL_PROTOCOLS=TLSv1.2 TLSv1.3
