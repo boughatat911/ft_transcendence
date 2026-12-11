@@ -340,14 +340,6 @@ export class EmployeeService {
     });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} employee`;
-  }
-
-  update(id: number, updateEmployeeDto: AcceptInvitationDto) {
-    return `This action updates a #${id} employee`;
-  }
-
   async removeEmployee(ownerId: number, employeeId: number) {
     const owner = await this.userRepository.findOne({
       where: { id: ownerId },
