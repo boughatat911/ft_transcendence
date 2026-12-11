@@ -263,6 +263,7 @@ export type BreakEven = {
   period: string;
   sales: number;
   goodsPurchases: number;
+  stockChange: number;
   variableExpenses: number;
   variableCosts: number;
   margin: number;

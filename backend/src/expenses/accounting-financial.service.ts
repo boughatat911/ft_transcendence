@@ -7,7 +7,8 @@ import { toDay } from './journal.js';
 import type { JournalEntry } from './journal.js';
 import { AccountingCostService } from './accounting-cost.service.js';
 import { AccountingTradesService } from './accounting-trades.service.js';
-import { tradeAccounts } from './chart-of-accounts.js';
+import { StockCountService } from './stock-count.service.js';
+import { stockAccounts, tradeAccounts } from './chart-of-accounts.js';
 
 // The Financial page: what the shop still owes (debts) and the money already paid out.
 // Built from expenses only for now; sales and purchases come in a later step.
@@ -63,11 +64,13 @@ export class AccountingFinancialService {
     private readonly expensesRepository: Repository<Expense>,
     private readonly accountingCostService: AccountingCostService,
     private readonly accountingTradesService: AccountingTradesService,
+    private readonly stockCountService: StockCountService,
   ) {}
 
   // Break-even point for a period ("2026-12" = a month, "2026" = a year, "" = all time):
   // - sales: sales of goods without VAT (account 7111, refunds already taken off)
-  // - variable costs: purchases of goods (6111) + expenses marked "variable"
+  // - variable costs: cost of the goods sold (purchases 6111 + change in stock 6114) + expenses marked "variable"
+  //   (goods still on the shelf at the end were bought but not sold, so they are not a cost of these sales)
   // - fixed costs: expenses marked "fixed" + monthly depreciation of equipment
   // - margin rate = (sales − variable costs) ÷ sales
   // - break-even sales = fixed costs ÷ margin rate
@@ -93,6 +96,21 @@ export class AccountingFinancialService {
       }
     }
 
+    // Change in stock (6114) from the stock counts: opening stock − closing stock.
+    // Example: stock 30,000 → 45,000 gives −15,000 (15,000 of the purchases were not sold).
+    let stockChange = 0;
+    const stockEntries = await this.stockCountService.findStockEntries(organizationId);
+    for (const entry of stockEntries) {
+      if (!entry.date.startsWith(period)) {
+        continue;
+      }
+      for (const line of entry.lines) {
+        if (line.accountCode === stockAccounts.changeInStock.code) {
+          stockChange = stockChange + line.debit - line.credit;
+        }
+      }
+    }
+
     let fixedCosts = 0;
     let variableExpenses = 0;
     const costSummary = await this.accountingCostService.findCostSummary(organizationId);
@@ -108,7 +126,7 @@ export class AccountingFinancialService {
     }
 
     sales = roundMoney(sales);
-    const variableCosts = roundMoney(goodsPurchases + variableExpenses);
+    const variableCosts = roundMoney(goodsPurchases + stockChange + variableExpenses);
     const margin = roundMoney(sales - variableCosts);
 
     // No sales, or variable costs eat all the sales: there is no break-even to compute.
@@ -123,6 +141,7 @@ export class AccountingFinancialService {
       period: period,
       sales: sales,
       goodsPurchases: roundMoney(goodsPurchases),
+      stockChange: roundMoney(stockChange),
       variableExpenses: roundMoney(variableExpenses),
       variableCosts: variableCosts,
       margin: margin,

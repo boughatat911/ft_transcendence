@@ -46,6 +46,9 @@ export default function BreakEvenPanel({ period }: BreakEvenPanelProps) {
     >
       <StatementLine label={t("acct.sales")} amount={breakEven.sales} isTotal={false} />
       <StatementLine label="− Goods bought for resale" amount={breakEven.goodsPurchases} isTotal={false} />
+      {breakEven.stockChange !== 0 && (
+        <StatementLine label="− Change in stock (opening − closing)" amount={breakEven.stockChange} isTotal={false} />
+      )}
       <StatementLine label="− Variable expenses" amount={breakEven.variableExpenses} isTotal={false} />
       <StatementLine label={t("acct.marginOnVariableCosts")} amount={breakEven.margin} isTotal={true} />
       <StatementLine label={t("accounting.fixedCosts")} amount={breakEven.fixedCosts} isTotal={false} />
