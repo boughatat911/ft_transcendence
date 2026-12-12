@@ -6,7 +6,10 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { inviteableRoles, InviteEmployeeDto } from './dto/invite-employee.dto.js';
+import {
+  inviteableRoles,
+  InviteEmployeeDto,
+} from './dto/invite-employee.dto.js';
 import { AcceptInvitationDto } from './dto/accept-invitation.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { invitation } from './entities/invitation.entity.js';
@@ -33,7 +36,7 @@ export class EmployeeService {
     private readonly config: ConfigService,
     private readonly mailService: MailService,
     private readonly dataSource: DataSource,
-  ) { }
+  ) {}
 
   async inviteEmployee(dto: InviteEmployeeDto, ownerId: number) {
     if (!Object.values(inviteableRoles).includes(dto.role)) {
@@ -186,8 +189,6 @@ export class EmployeeService {
       throw new ForbiddenException('you must belong to an organization');
     }
 
-    // console.log("Organization ID:", owner.organization_id);
-
     const employee = await this.userRepository.find({
       where: { organization_id: owner.organization_id, removed_at: IsNull() },
       select: {
@@ -332,7 +333,10 @@ export class EmployeeService {
           user_id: savedEmployee.id,
           type: 'employee_joined',
           description: `${fullName} accepted Google invitation and joined as ${employeeInvitation.role}`,
-          metadata: { employeeId: savedEmployee.id, role: employeeInvitation.role },
+          metadata: {
+            employeeId: savedEmployee.id,
+            role: employeeInvitation.role,
+          },
         }),
       );
 
@@ -387,7 +391,11 @@ export class EmployeeService {
         user_id: ownerId,
         type: 'employee_removed',
         description: `removed employee "${employee.FullName || employee.email}"`,
-        metadata: { employeeId, employeeName: employee.FullName, employeeEmail: employee.email },
+        metadata: {
+          employeeId,
+          employeeName: employee.FullName,
+          employeeEmail: employee.email,
+        },
       }),
     );
 
