@@ -36,7 +36,6 @@ export class Googlestrategy extends PassportStrategy(Strategy, 'google')
             throw new UnauthorizedException("Google email is missing or not verified");
         }
 
-        console.log('Google profile received:', !!profile.id);
         
         return {
             googleId: profile.id,

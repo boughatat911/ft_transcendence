@@ -102,25 +102,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         };
     }, [apiCall]);
 
-    // useEffect(() => {
-    //     // console.log("== useEffect setHasOrg in AuthContext ==")
-    //     if (!isAuthLoaded)
-    //         return ;
-
-    //     if (isLoggedIn && authUser.organization_id != null) {
-    //         setHasOrg(true)
-    //     } else {
-    //         setHasOrg(false)
-    //     }
-
-    //     if (!isLoggedIn) {
-    //         localStorage.removeItem("authContext");
-    //         return ;
-    //     }
-
-    //     localStorage.setItem("authContext", JSON.stringify({ isLoggedIn, authUser }))
-    // }, [isLoggedIn, authUser])
-
     return (
         <AuthContext.Provider value={values}>
             {children}
