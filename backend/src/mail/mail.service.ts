@@ -18,8 +18,7 @@ export class MailService {
                     template: 'login',
                     context: { email, today }
             })
-            } catch (error) {
-                console.log(error);
+            } catch {
                 throw new RequestTimeoutException();
             }
     }
@@ -41,8 +40,7 @@ export class MailService {
                     template: 'verify-email',
                     context: { link }
             })
-            } catch (error) {
-                console.log(error);
+            } catch {
                 throw new RequestTimeoutException();
             }
     }
@@ -63,8 +61,7 @@ export class MailService {
                     template: 'reset-password',
                     context: { ResetPasswordLink }
             })
-            } catch (error) {
-                console.log(error);
+            } catch {
                 throw new RequestTimeoutException();
             }
     }
@@ -80,8 +77,7 @@ export class MailService {
                     template: 'sendInvitation',
                     context: { InvitationLink }
             })
-            } catch (error) {
-                console.log(error);
+            } catch {
                 throw new RequestTimeoutException();
             }
     }

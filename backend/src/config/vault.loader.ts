@@ -71,6 +71,4 @@ export async function loadVaultSecrets(): Promise<void> {
   for (const secret of VAULT_SECRETS) {
     process.env[secret.key] = await readSecret(address, token, secret);
   }
-
-  console.log(`Vault: ${VAULT_SECRETS.length} secrets loaded`);
 }

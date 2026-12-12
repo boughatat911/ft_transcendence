@@ -69,10 +69,6 @@ export default function CreateOrganizationPage() {
         const city = form.city.trim();
         const address = form.address.trim();
 
-        // if (organizationName.length < 6 || organizationName.length > 50) {
-        //     setError('Organization name must be between 6 and 50 characters.');
-        //     return;
-        // }
 
         if (businessNameError) {
             setError(businessNameError);

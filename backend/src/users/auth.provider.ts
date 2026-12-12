@@ -213,7 +213,6 @@ export class AuthProvider {
     public async resetPassword(dto: ResetPasswordDto) {
         const { userId, resetPasswordToken, newPassword } = dto;
 
-        // const user = await this.usersRepository.findOne({where: { id: userId }});
         const user = await this.usersRepository
             .createQueryBuilder('user')
             .select('user.id')

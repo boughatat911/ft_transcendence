@@ -26,7 +26,6 @@ export class SuperAdminSeeder implements OnApplicationBootstrap {
         });
 
         if (existingUser) {
-            console.log('Super Admin already exists.');
             return;
         }
 
@@ -43,6 +42,5 @@ export class SuperAdminSeeder implements OnApplicationBootstrap {
 
         await this.userRepository.save(superAdmin);
 
-        console.log('Super Admin account created successfully.');
     }
 }

@@ -178,7 +178,6 @@ export class EmployeeService {
   }
 
   async getEmployees(ownerId: number) {
-    console.log('Fetching employees for owner ID:', ownerId);
     0;
     const owner = await this.userRepository.findOne({ where: { id: ownerId } });
     if (!owner) {
@@ -220,7 +219,6 @@ export class EmployeeService {
         now - employee.lastseen.getTime() < onlineTreshold,
     }));
 
-    // return employee;
   }
 
   async validateInvitation(token: string) {

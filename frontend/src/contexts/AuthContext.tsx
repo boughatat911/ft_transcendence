@@ -2,11 +2,6 @@
 import { useApiCall } from '@/lib/APICall';
 import React, { createContext, useContext, useEffect, useState } from 'react'
 
-// type AuthContextType = {
-//     isLoggedIn: boolean;
-//     hasOrg: boolean;
-//     authUser: object;
-// }; 
 
 export const AuthContext = createContext<any | null>(null);
 

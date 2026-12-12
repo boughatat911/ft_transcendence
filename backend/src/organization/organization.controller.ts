@@ -42,10 +42,6 @@ export class OrganizationController {
     return this.organizationService.findDeletableOrganization(paylod.id);
   }
 
-  //   @Get(':id')
-  //   findOne(@Param('id') id: string) {
-  //     return this.organizationService.findOne(+id);
-  //   }
 
   @Get(':id')
   async findOne(

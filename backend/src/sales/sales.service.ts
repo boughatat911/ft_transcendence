@@ -357,14 +357,6 @@ export class SalesService {
             }
 
             const caisseSessionId = dto.caisse_session_id;
-            // const session = await this.dataSource
-            // .getRepository(CaisseSession)
-            // .findOne({
-            // 	where: {
-            // 	id: caisseSessionId,
-            // 	organization_id: orgId,
-            // 	},
-            // });
             const session = await sessionRepo.findOne({
                 where: {
                     id: caisseSessionId,
@@ -427,7 +419,6 @@ export class SalesService {
                 });
             }
 
-            // const total = Number((subtotal - discount).toFixed(2));
             const subtotalCents = Math.round(subtotal * 100);
             const discountCents = Math.round(discount * 100);
 
@@ -493,10 +484,6 @@ export class SalesService {
                         },
                     },
                 });
-                // if (product) {
-                //     product.stock_quantity -= item.quantity;
-                //     await productRepo.save(product);
-                // }
                 if (!product) {
                     throw new NotFoundException(
                         `Product ${item.product_id} not found`,
@@ -518,20 +505,6 @@ export class SalesService {
                 await stockMovementRepo.save(movement);
             }
 
-            // Update caisse session balance for cash payments
-            // if (paymentMethod === PaymentMethod.CASH) {
-            //     const session = await sessionRepo.findOne({
-            // 		where: {
-            // 		  id: caisseSessionId,
-            // 		  organization_id: orgId,
-            // 		},
-            // 		lock: { mode: 'pessimistic_write' },
-            // 	  });
-            //     if (session) {
-            //         session.expected_balance = Number(session.expected_balance) + total;
-            //         await sessionRepo.save(session);
-            //     }
-            // }
             if (paymentMethod === PaymentMethod.CASH) {
                 session.expected_balance =
                     Number(session.expected_balance) + total;

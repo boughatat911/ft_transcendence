@@ -16,7 +16,6 @@ import {
 import { CategoriesService } from './categories.service.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { UpdateCategoryDto } from './dto/update-category.dto.js';
-// import { UserGard } from '../users/Guards/user.guard.js';
 import { PermissionsGuard } from '../permissions/Guards/permissions.guard.js';
 
 @UseGuards(AuthGuard)

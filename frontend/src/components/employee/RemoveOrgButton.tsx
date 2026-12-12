@@ -81,7 +81,6 @@ export default function RemoveOrgButton() {
         }
 
         setOrganization(null);
-        // window.location.reload();
         setHasOrg(false);
     }
 

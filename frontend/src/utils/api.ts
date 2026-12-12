@@ -1,10 +1,3 @@
-// export function getApiBase(): string {
-//   if (typeof window !== "undefined") {
-//     const host = window.location.hostname || "localhost";
-//     return `http://${host}:5000`;
-//   }
-//   return process.env.NEXT_PUBLIC_API_URL || "/api";
-// }
 export function getApiBase(): string {
 	return process.env.NEXT_PUBLIC_API_URL || "/api";
   }

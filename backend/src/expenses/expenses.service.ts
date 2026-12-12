@@ -281,6 +281,7 @@ export class ExpensesService {
   }
 
   async create(dto: CreateExpenseDto, organizationId: number, userId?: number) {
+    this.assertOpenMonth(dto.date);
     const fields = await this.buildExpenseFields(dto, organizationId);
 
     const expense = this.expensesRepository.create({

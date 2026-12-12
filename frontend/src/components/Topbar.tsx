@@ -30,8 +30,8 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
       await logout();
 
       router.replace("/signin");
-    } catch (error) {
-      console.log("Logout failed", error);
+    } catch {
+      // Logout failed: stay on the current page.
     }
   }
   const path = usePathname();
