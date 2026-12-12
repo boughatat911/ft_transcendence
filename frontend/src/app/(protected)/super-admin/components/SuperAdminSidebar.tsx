@@ -47,8 +47,8 @@ export default function SuperAdminSidebar({
             await logout();
 
             router.replace("/signin");
-        } catch (error) {
-            console.log("Logout failed", error);
+        } catch {
+            // Logout failed: stay on the current page.
         }
     }
 

@@ -12,8 +12,6 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { useTranslation } from "@/i18n/TranslationContext";
 
 
-// const { user } = useContext(AuthContext);
-// const isAdmin = user.role === "admin";
 
 type Filter = "All" | "Active" | "Suspended";
 

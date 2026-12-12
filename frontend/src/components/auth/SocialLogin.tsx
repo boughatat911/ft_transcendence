@@ -15,7 +15,6 @@ export default function SocialLogin({invitationtoken,}: socialLoginProps){
 
     const HandlegooleSingin = () => {
         
-        // const url = new URL("/users/google", process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000");
 		const url = new URL("/api/users/google", window.location.origin);
 
         if (invitationtoken !== undefined) {
@@ -28,7 +27,6 @@ export default function SocialLogin({invitationtoken,}: socialLoginProps){
         // "http://localhost:5000/users/google";
         // Temporary demo navigation, shoudle route it with google api 
 
-        // router.push("/dashboard");
     };
 
 

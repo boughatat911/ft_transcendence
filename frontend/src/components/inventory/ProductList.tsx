@@ -43,7 +43,6 @@ export default function ProductList({ products, selectedIds, onToggleSelection, 
                 {products.map((product) => (
                     <li key={product.id} className={`grid min-w-0 items-center gap-4 py-5 sm:grid-cols-2 ${columns}`}>
                         <div className="min-w-0">
-                            {/* <p className="break-words font-semibold">{product.name}</p> */}
                             <label className="flex min-h-11 cursor-pointer items-center gap-3">
                                 <input
                                     type="checkbox"

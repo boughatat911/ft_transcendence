@@ -1,7 +1,6 @@
 import { Injectable, Scope, UnauthorizedException } from "@nestjs/common";
 import { PassportStrategy } from "@nestjs/passport" 
 import { Profile, Strategy, type StrategyOptions } from "passport-google-oauth20";
-// import { AuthProvider } from "../auth.provider.js";
 import { ConfigService } from "@nestjs/config";
 
 
@@ -9,7 +8,6 @@ import { ConfigService } from "@nestjs/config";
 export class Googlestrategy extends PassportStrategy(Strategy, 'google') 
 {
     constructor(
-        // private readonly authprovider: AuthProvider,
         config: ConfigService,
     ) {
         const options : Omit<StrategyOptions, "store"> & {store: boolean} = {

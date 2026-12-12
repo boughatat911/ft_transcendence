@@ -188,7 +188,6 @@ export default function InviteEmployeeModal({
                                 <option value="manager">{t("empExp.roleManager")}</option>
                                 <option value="cachier">{t("empExp.roleCashier")}</option>
                                 <option value="accountant">{t("empExp.roleAccountant")}</option>
-                                {/* <option value="SELLER">admin</option> */}
                             </select>
                         </div>
 

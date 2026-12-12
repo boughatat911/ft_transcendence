@@ -162,31 +162,4 @@ export class OptionalAuthGuard implements CanActivate {
 
 
 
-// export class AuthGuard implements CanActivate {
-//     constructor(
-//         private readonly jwtService: JwtService,
-//         private readonly configService: ConfigService
-//     ) {} 
     
-//     async canActivate(context: ExecutionContext) {
-//         const request = context.switchToHttp().getRequest();
-//         const [type, Token] =  request.headers.authorization?.split(" ") ?? [];
-//         if (Token && type === "Bearer"){
-//             try {
-//                 const payload: JWTpayloadtypes = await this.jwtService.verifyAsync(
-//                 Token,
-//                 {
-//                     secret: this.configService.get<string>("JWT_SECRET")
-//                 }
-//             );
-//             request[CURRENT_USER_KEY] = payload;
-//             } catch (error) {
-//                 throw new UnauthorizedException("access denied, invalid Token");
-//             }
-//         } else{
-//             throw new UnauthorizedException("access denied, No Token provided");
-//         }
-//         return true;
-//     }
-
-// }

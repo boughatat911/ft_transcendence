@@ -44,21 +44,7 @@ export class CaisseController {
     );
   }
 
-  //   @Get('sessions/active')
-  //   async getActiveCaisseSession(@Res() response: Response) {
-  //     response.json(await this.caisseService.getActiveCaisseSession());
-  //   }
-  // @Get('sessions/active')
-  // @UseGuards(AuthGuard)
-  // async getActiveCaisseSession(
-  //   @CurrentUser() payload: JWTpayloadtypes,
-  // ) {
-  //   const organizationId =
-  //     await this.usersService.getOrganizationId(payload.id);
 
-  // //   return this.caisseService.getActiveCaisseSession();
-  // return this.caisseService.getActiveCaisseSession(organizationId);
-  // }
   @Get('sessions/active')
   @UseGuards(PermissionsGuard('caisse', 'view'))
   async getActiveCaisseSession(
@@ -74,18 +60,7 @@ export class CaisseController {
     );
   }
 
-  //   @Get('sessions/:id')
-  //   getCaisseSessionById(@Param('id', ParseIntPipe) id: number) {
-  //     return this.caisseService.getCaisseSessionById(id);
-  //   }
 
-  //   @Patch('sessions/:id/close')
-  //   closeCaisseSession(
-  //     @Param('id', ParseIntPipe) id: number,
-  //     @Body() dto: CloseCaisseSessionDto,
-  //   ) {
-  //     return this.caisseService.closeCaisseSession(id, dto);
-  //   }
   @Get('sessions/:id')
   @UseGuards(PermissionsGuard('caisse', 'view'))
   async getCaisseSessionById(
@@ -116,6 +91,5 @@ export class CaisseController {
       organizationId,
       payload.id,
     );
-    // return this.caisseService.closeCaisseSession(id, dto, organizationId, payload.id);
   }
 }

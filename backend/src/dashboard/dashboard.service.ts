@@ -33,10 +33,8 @@ export type StockMovementType =
 
 @Injectable()
 export class DashboardService {
-  // @InjectRepository(User) private readonly userRepo: Repository<User>;
   @InjectRepository(Sale) private readonly salesRepo: Repository<Sale>;
   @InjectRepository(SaleItem) private readonly saleItemRepo: Repository<SaleItem>;
-  // @InjectRepository(Expense) private readonly expenseRepo: Repository<Expense>;
   @InjectRepository(Product) private readonly productRepo: Repository<Product>;
   @InjectRepository(StockMovement) private readonly stockRepo: Repository<StockMovement>;
   @InjectRepository(Inventory) private readonly inventoryRepo: Repository<Inventory>;
@@ -313,11 +311,6 @@ export class DashboardService {
     period: string,
   ) {
     const days = this.getPeriodDays(period);
-    console.log("Expenses overview:", {
-      organizationId,
-      period,
-      days,
-    });
 
     const result = await this.dataSource.query(
       `

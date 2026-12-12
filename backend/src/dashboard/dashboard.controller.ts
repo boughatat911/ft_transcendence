@@ -25,32 +25,9 @@ export class DashboardController {
     private readonly userRepository: Repository<User>,
   ) {}
 
-  //   @Get('stats')
-  //   async getStats(
-  //     @Req() request: Request,
-  //     @Query('stats') stats: string,
-  //     @Query('orgId') orgId: string,
-  //   ) {
-  //     const payload = request[CURRENT_USER_KEY] as { id: number };
 
-  //     const user = await this.userRepository.findOne({
-  //       where: { id: payload.id },
-  //       select: {
-  //         id: true,
-  //         role: true,
-  //       },
-  //     });
 
-  //     if (!user || user.role !== userType.ADMIN) {
-  //       return null;
-  //     }
 
-  //     return this.dashboardService.handlePeriods(
-  //       stats,
-  //       String(user.id),
-  //       orgId,
-  //     );
-  //   }
   @Get('stats')
   async getStats(@Req() request: Request, @Query('stats') stats: string) {
     const payload = request[CURRENT_USER_KEY] as { id: number };
