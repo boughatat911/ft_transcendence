@@ -115,7 +115,7 @@ export default function OtherProfilePage() {
                 }
 
                 const data: Employee[] = await response.json();
-                console.log("data : ", data);
+
                 const foundEmployee = data.find(
                     (item) => String(item.id) === employeeId
                 );
