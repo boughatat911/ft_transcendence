@@ -42,7 +42,7 @@ The application uses organization membership and role permissions to control acc
 | Member            | Intra login  | GitHub username | Role(s)                     | Responsibilities                                                                                                                                                                                           |
 | ----------------- | ------------ | --------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Yahya El Maachi   | **yael-maa** | `ym-2cali`      | Product Owner / Developer   | Product vision, Expenses and Accounting (frontend + backend), security (Vault + WAF/HTTPS)                                                                                                                 |
-| Soufiane Baghdadi | **sbaghdad** | `lboghdadyy`    | Tech Lead / Developer       | Technical decisions, expense management, purchasing module, supplier management, accounting, AI assistant, image recognition, help/contact system, super-admin panel                                       |
+| Soufiane Baghdadi | **sbaghdad** | `lboghdadyy`    | Tech Lead / Developer       | Technical decisions, AI assistant, image recognition, help/contact system, super-admin panel, advanced analytics dashboar with interactive charts and data visualization                                   |
 | Oussama Farah     | **oufarah**  | `oussama-fa`    | Project Manager / Developer | Project coordination, settings page, sales and orders, help and support, purchases (frontend + backend), super-admin panel (health check / status), Docker, backups and restore, translations (EN, FR, ES) |
 | Naoufal Bougrine  | **nbougrin** | `boughatat`     | Developer                   | Caisse, inventory, stock movements, payment methods and sales/refunds (frontend + backend), backend architecture, permissions system, CI                                                                   |
 | Ayoub Ameur       | **ayameur**  | `ayoub.amr1`    | Developer                   | Authentication (email/password, Google OAuth, password reset), employee management (invite, onboarding, removal), permission matrix integration                                                            |
@@ -125,28 +125,28 @@ users ──────────┐
 | **Google OAuth**                | Sign in with Google as an alternative authentication method                                                    | ayameur                     |
 | **Organization System**         | Create organizations, invite employees by email, assign roles                                                  | nbougrin, ayameur           |
 | **Role-Based Permissions**      | Granular permission matrix (view/create/edit/delete) per section per role                                      | nbougrin                    |
-| **Dashboard**                   | Overview with sales stats, charts (MUI/Recharts), recent activity                                              | yael-maa                    |
+| **Dashboard**                   | Overview with sales stats, charts (MUI/Recharts), recent activity                                              | sbaghdad                    |
 | **Point of Sale (Caisse)**      | Open/close cash sessions, process sales, track expected vs. actual drawer balance, payment methods (cash, TPE) | nbougrin, oufarah, yael-maa |
 | **Sales Management**            | Create sales, partial/full refunds, order history with filters                                                 | nbougrin, oufarah, yael-maa |
 | **Inventory Management**        | Product CRUD, stock quantities, and stock adjustments                                                          | nbougrin, oufarah, yael-maa |
 | **Stock Movements**             | Automatic tracking of sale, return, purchase, and adjustment movements                                         | oufarah, nbougrin           |
-| **Categories**                  | Organization-scoped product categories                                                                         | oufarah                     |
-| **Purchases**                   | Purchase orders, supplier management, purchase-to-stock flow                                                   | oufarah, sbaghdad           |
-| **Expenses**                    | Expense tracking, allocations, categories, cost centers                                                        | sbaghdad, yael-maa          |
-| **Accounting**                  | General accounting, financial statements, opening balances, stock counts                                       | sbaghdad, yael-maa          |
+| **Categories**                  | Organization-scoped product categories                                                                         | nbougrin                    |
+| **Purchases**                   | Purchase orders, supplier management, purchase-to-stock flow                                                   | oufarah                     |
+| **Expenses**                    | Expense tracking, allocations, categories, cost centers                                                        | yael-maa                    |
+| **Accounting**                  | General accounting, financial statements, opening balances, stock counts                                       | yael-maa                    |
 | **AI Business Assistant**       | LLM-powered assistant for business queries using Groq                                                          | sbaghdad                    |
 | **Image Recognition & Tagging** | Image analysis with automatic descriptive tags in the AI assistant                                             | sbaghdad                    |
 | **Employee Management**         | Invite, accept, remove employees with role assignment                                                          | ayameur                     |
-| **Settings**                    | Business profile, organization settings, language preferences                                                  | oufarah, yael-maa           |
-| **Super Admin Panel**           | Platform-wide administration: users, organizations, tickets, messaging                                         | sbaghdad, oufarah           |
-| **Help & Support**              | Contact form, support tickets, help center                                                                     | oufarah, sbaghdad           |
+| **Settings**                    | Business profile, organization settings, language preferences                                                  | oufarah                     |
+| **Super Admin Panel**           | Platform-wide administration: users, organizations, tickets, messaging                                         | oufarah, sbaghdad           |
+| **Help & Support**              | Contact form, support tickets, help center                                                                     | oufarah                     |
 | **Multi-language (i18n)**       | English, French and Spanish translations with a language switcher                                              | oufarah                     |
-| **Landing Page**                | Public marketing page showcasing features                                                                      | oufarah                     |
-| **Privacy Policy & Terms**      | Legal pages accessible from the footer                                                                         | nbougrin                    |
-| **Activity Logging**            | Records business activity such as sales, refunds, stock changes, and expenses                                  | nbougrin                    |
-| **Health Check & Backups**      | Health endpoint, status page, automated database backups and restore                                           | nbougrin, oufarah           |
+| **Landing Page**                | Public marketing page showcasing features                                                                      | sbaghdad                    |
+| **Privacy Policy & Terms**      | Legal pages accessible from the footer                                                                         | oufarah, sbaghdad           |
+| **Activity Logging**            | Records business activity such as sales, refunds, stock changes, and expenses                                  | sbaghdad                    |
+| **Health Check & Backups**      | Health endpoint, status page, automated database backups and restore                                           | oufarah                     |
 | **Security Hardening**          | HashiCorp Vault for secrets, ModSecurity/OWASP WAF, HTTPS via Nginx                                            | yael-maa                    |
-| **Responsive Design**           | Mobile and tablet friendly layouts across all pages                                                            | yael-maa                    |
+| **Responsive Design**           | Mobile and tablet friendly layouts across all pages                                                            | sbaghdad                    |
 
 ---
 
@@ -224,13 +224,14 @@ cd ft_transcendence
 
 # 2. Create environment file
 cp .env.example .env
+cp .env.backend.example .env.backend
 # Edit .env with your credentials (DB password, JWT secret, SMTP, etc.)
 
 # 3. Build and start all services
 make up
 
 # 4. Access the application
-# Open https://localhost:8443 in Google Chrome
+# Open https://localhost:8443 in your browser
 ```
 
 ### Environment Variables
@@ -273,35 +274,49 @@ make up
 
 ### Yahya El Maachi (yael-maa) - Product Owner / Developer
 
--   **Expenses and Accounting (full stack):** expenses, categories, cost centers and allocations; journal, ledger, VAT, depreciation, break-even, CPC and Bilan based on the Moroccan CGNC.
--   **Security:** HashiCorp Vault for secrets, and the ModSecurity WAF with HTTPS, custom rules and rate limits.
--   **Shared work:** connected accounting to the sales, purchases and inventory modules.
+- **Moroccan Accounting & Financial Management Engine (full stack):** expenses, categories, cost centers and allocations; journal, ledger, VAT, depreciation, break-even, CPC and Bilan based on the Moroccan CGNC.
+- **Cybersecurity:** HashiCorp Vault for secrets management and ModSecurity WAF with HTTPS, custom security rules and rate limiting.
+- **Integrated Retail Operations (shared):** connected accounting operations with sales, purchases and inventory to maintain consistent financial records.
+- **Shared work:** contributed to the overall architecture and coordination of the project.
 
 ### Soufiane Baghdadi (sbaghdad) - Tech Lead / Developer
 
--   **AI assistant (full stack):** streamed answers, conversation history, image analysis and rate limiting.
--   **Dashboard (full stack):** statistics, interactive charts, period filters, CSV export and the recent activities feed.
--   **Platform:** super-admin panel, landing page and contact form, user profiles and avatar upload.
--   **Shared work:** activity logging across the backend services, and password creation after Google sign-in.
+- **AI Assistant (full stack):** LLM-powered assistant with streamed responses, conversation history, image analysis and rate limiting.
+- **Advanced Analytics Dashboard (full stack):** business statistics, interactive charts and data visualization, customizable period filters, CSV export and recent activity feed.
+- **Platform:** landing page, contact form, user profiles and avatar upload.
+- **Super-Admin Panel (shared):** platform-level administration and management features.
+- **Shared work:** technical decisions, activity logging across backend services, password creation after Google sign-in and integration of platform features.
 
 ### Oussama Farah (oufarah) - Project Manager / Developer
 
--   **Purchases, Settings and Help (full stack):** purchase orders and suppliers, business and account settings, and support tickets.
--   **Sales and orders:** sales history page, filters, refunds and receipts, shared with nbougrin.
--   **Platform:** English, French and Spanish translations, shared toast messages and dialogs, and the Privacy Policy and Terms pages.
--   **DevOps:** health check, status page, and database backup and restore.
+- **Purchases, Settings and Help (full stack):** purchase orders, supplier management, business and account settings, and support ticket system.
+- **Sales and Orders (shared with nbougrin):** sales history, advanced filters, refunds and receipt generation.
+- **Internationalization:** English, French and Spanish translations.
+- **User Experience:** shared toast notification system, reusable dialogs, Privacy Policy and Terms pages.
+- **DevOps:** health check, system status page, database backup and restore.
+- **Super-Admin Panel (shared):** platform administration features.
 
 ### Naoufal Bougrine (nbougrin) - Developer
 
--   **Inventory (full stack):** products, categories, stock movements, JSON/CSV import and export, and bulk updates.
--   **Caisse and sales:** cash sessions, cart, checkout, cash and TPE payments, and refunds that update the stock and the drawer.
--   **Shared work:** permission checks on the inventory, caisse, sales and purchases routes, organization deletion, Docker Compose setup and Discord notifications for pull requests.
+- **Inventory Management (full stack):** products, categories, stock movements, JSON/CSV import and export, advanced filtering and bulk updates.
+- **Caisse and Sales (full stack):** cash sessions, shopping cart, checkout, cash and TPE payments, and refunds that automatically update inventory and cash balances.
+- **Integrated Retail Operations (shared):** integration between inventory, caisse, sales and purchases.
+- **Shared work:** permission checks on inventory, caisse, sales and purchases routes, organization deletion, Docker Compose configuration and Discord notifications for pull requests.
 
 ### Ayoub Ameur (ayameur) - Developer
 
--   **Authentication (full stack):** sign up, sign in, email verification, password reset, Google OAuth and logout.
--   **Employees (full stack):** employee list, email invitations, onboarding, removal and online status.
--   **Permissions and organizations:** organization creation, the role-permission table and `PermissionsGuard`.
+- **Authentication (full stack):** sign up, sign in, email verification, password reset, Google OAuth 2.0 and logout.
+- **Employee Management (full stack):** employee list, email invitations, onboarding, employee removal and online status.
+- **Advanced Permissions System:** role-permission management, permission assignment and `PermissionsGuard` for enforcing access control.
+- **Organization System:** organization creation and management, user association and organization-based access control.
+
+### Shared Team Contributions
+
+- **Complete Notification System:** application notifications, reusable toast messages and Discord pull-request notifications.
+- **Advanced Search:** filtering, sorting and pagination across relevant management modules.
+- **Cross-Browser Compatibility:** support and testing for Chrome, Firefox, Safari and Brave.
+- **Integrated Retail Workflow:** coordination between sales, purchases, inventory, caisse and accounting.
+- **Platform Administration:** shared implementation of the super-admin panel.
 
 ---
 
