@@ -11,6 +11,6 @@ export function databaseConfig(config: ConfigService): TypeOrmModuleOptions {
     database: config.get<string>('POSTGRES_DB'),
     autoLoadEntities: true,
     // Apply versioned migrations in every environment; schema sync cannot consolidate data.
-    synchronize: false,
+    synchronize: true,
   };
 }
