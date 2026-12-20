@@ -4,6 +4,34 @@ _This project has been created as part of the 42 curriculum by nbougrin, yael-ma
 
 A retail management application with a Next.js frontend, a NestJS backend, and a PostgreSQL database.
 
+![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white) ![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![1337](https://img.shields.io/badge/1337-42%20Network-000000?logo=42&logoColor=white)
+
+[Launch presentation](https://presentation-five-ashy.vercel.app) · [Source of the presentation](https://github.com/boughatat911/presentation)
+
+## Screenshots
+
+Screens shown with sample data.
+
+| Point of sale | Inventory |
+| --- | --- |
+| ![Point of sale screen with an open cash session and cart](docs/images/caisse.webp) | ![Inventory screen with stock totals and product list](docs/images/inventory.webp) |
+
+![Sales history with payment method and refund status](docs/images/sales.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    B[Browser] -- HTTPS 8443 --> W[WAF: NGINX + ModSecurity]
+    W -- / --> F[Next.js frontend]
+    W -- /api --> A[NestJS backend]
+    A --> D[(PostgreSQL)]
+    A -. secrets .-> V[HashiCorp Vault]
+    K[pg-backup] --> D
+```
+
+Checkout is safe under concurrency: each sale commits in one database transaction, row locks stop two cashiers selling the same last unit, and a request ID makes a retried payment count once.
+
 ---
 
 ## Table of Contents
@@ -53,7 +81,6 @@ The application uses organization membership and role permissions to control acc
 
 -   **Development workflow:** Team members worked on separate Git branches and integrated changes through GitHub pull requests into `main`.
 -   **Repository automation:** A GitHub Actions workflow sends pull-request notifications to Discord.
--   **To confirm with the team:** Task assignment, meeting frequency, communication practices, and review responsibilities will be documented after the contribution interviews.
 
 ---
 
@@ -219,7 +246,7 @@ We chose modules that a real shop needs every day, so that each one supports the
 
 ```bash
 # 1. Clone the repository
-git clone git@vogsphere-v2.1337.ma:vogsphere/intra-uuid-f32bdfec-15b8-4626-8ad8-f822e6043fc2-7781235-nbougrin ft_transcendence
+git clone https://github.com/boughatat911/ft_transcendence.git
 cd ft_transcendence
 
 # 2. Create environment file
