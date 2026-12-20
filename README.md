@@ -6,7 +6,7 @@ A retail management application with a Next.js frontend, a NestJS backend, and a
 
 ![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white) ![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![1337](https://img.shields.io/badge/1337-42%20Network-000000?logo=42&logoColor=white)
 
-[Launch presentation](https://presentation-five-ashy.vercel.app) · [Source of the presentation](https://github.com/boughatat911/presentation)
+[Launch presentation](https://sellerflow-presentation.vercel.app) · [Source of the presentation](https://github.com/boughatat911/presentation)
 
 ## Screenshots
 
