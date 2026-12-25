@@ -18,7 +18,7 @@ export default function printReceipt(order: Order, t?: TranslationFn) {
     const isRefunded = order.status === 'refunded';
 
     // Determine locale from t function or default to en-US
-    const locale = t ? (t('__locale__') || 'en-US') : 'en-US';
+	const locale = document.documentElement.lang || 'en-US';
     const dateStr = new Date(order.date).toLocaleString(locale, {
         day: '2-digit',
         month: 'short',
